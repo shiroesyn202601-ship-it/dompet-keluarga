@@ -1707,6 +1707,12 @@ body.mode-pilih::after { content: ""; position: fixed; left: 0; right: 0; bottom
 .bar-item.bisa-ketuk { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
 .bar-item.bisa-ketuk:active { background: var(--card-2); }
 .pemisah-chip { flex: none; width: 1px; margin: 6px 2px; background: var(--line); }
+.segmen-grafik-emas { display: inline-grid; margin: 0 0 10px; }
+.kotak-grafik-emas { min-height: 60px; }
+.info-grafik-emas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 22px; margin: 2px 0 4px; font-size: 13px; }
+.info-grafik-emas span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.grafik.grafik-emas { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.grafik .penanda-emas { stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; pointer-events: none; }
 .grafik .garis-batas { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .55; }
 .banding > span:last-child small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
 

@@ -1964,3 +1964,18 @@ Object.assign(KAMUS, {
   'Pengeluaran wajib {jumlah}': 'Essential spending {jumlah}',
   '{nama} · {persen}% dari pengeluaran, tidak dihitung boros': '{nama} · {persen}% of spending, not counted as overspending',
 });
+
+Object.assign(KAMUS, {
+  // ---------- Grafik harga emas ----------
+  '1 bln': '1M', '3 bln': '3M', '6 bln': '6M', '1 thn': '1Y',
+  'Grafik harga per gram': 'Price chart per gram',
+  'Memuat grafik…': 'Loading chart…',
+  'Grafik belum bisa dimuat. Periksa internet, lalu buka lagi.': 'The chart could not be loaded. Check your connection, then open it again.',
+  'Data harga {platform} belum cukup untuk grafik.': 'Not enough {platform} price data for a chart yet.',
+  'Harga beli': 'Buy price',
+  'Harga jual (buyback)': 'Sell price (buyback)',
+  'Grafik harga emas per gram': 'Gold price chart per gram',
+  'Perubahan harga beli': 'Buy price change',
+  'Perubahan harga jual': 'Sell price change',
+  'Data harga tersedia sejak {tgl}.': 'Price data is available since {tgl}.',
+});

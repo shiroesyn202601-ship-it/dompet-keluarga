@@ -808,6 +808,18 @@ const PLATFORM_EMAS = [
 ];
 const platformEmas = id => PLATFORM_EMAS.find(p => p[0] === id) || PLATFORM_EMAS[PLATFORM_EMAS.length - 1];
 const namaPlatformEmas = id => platformEmas(id)[1];
+/**
+ * Satu baris harga dari daftar baris sumber (sudah disaring emas, harga > 0): ukuran 1 gram (kalau tidak ada, yang
+ * terkecil), dan kalau ada beberapa produk (Galeri 24 menjual Galeri 24, UBS, Lotus Archi, Antam), produk yang
+ * namanya sama dengan platform didahulukan. Dipakai harga hari ini & grafik supaya keduanya produk yang sama.
+ */
+function pilihBarisEmas(baris, id) {
+  const berat = baris.some(b => Number(b.weight) === 1) ? 1 : Math.min(...baris.map(b => Number(b.weight)));
+  const ukuran = baris.filter(b => Number(b.weight) === berat);
+  const nama = namaPlatformEmas(id).toLowerCase();
+  return ukuran.find(b => String(b.materialType || '').toLowerCase() === nama)
+    || ukuran.find(b => String(b.materialType || '').toLowerCase().includes(nama)) || ukuran[0];
+}
 const infoEmas = w => ((S.data && S.data.emas) || {})[w.nama] || null;
 const formatGram = g => T('{gram} gram', { gram: (Number(g) || 0).toLocaleString(LOKAL, { maximumFractionDigits: 4 }) });
 const angkaGram = s => { const n = parseFloat(String(s || '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -859,8 +871,8 @@ async function muatHargaEmas(ids, paksa) {
       const j = await r.json();
       const baris = (j && j.success && Array.isArray(j.data) ? j.data : [])
         .filter(x => x.material === 'gold' && Number(x.sellPrice) > 0 && Number(x.weight) > 0);
-      const x = baris.find(b => Number(b.weight) === 1) || baris.sort((a, b) => a.weight - b.weight)[0];
-      if (!x) return false;
+      if (!baris.length) return false;
+      const x = pilihBarisEmas(baris, id);
       const beli = Math.round(x.sellPrice / x.weight), jual = Math.round((Number(x.buybackPrice) || 0) / x.weight);
       if (beli < 300000 || beli > 50000000) return false; // angka tidak masuk akal: abaikan
       const c = cacheHargaEmas();
@@ -1070,6 +1082,7 @@ function bukaDetailEmas(w, sudahDimuat) {
       <button type="button" class="btn btn-kedua" data-aksi="mutasi-emas" data-arah="jual" data-nama="${esc(w.nama)}" ${e.gram > 0 ? '' : 'disabled'}>${T('− Kurangi gram')}</button>
       <button type="button" class="btn btn-utama" data-aksi="mutasi-emas" data-arah="beli" data-nama="${esc(w.nama)}">${T('＋ Tambah gram')}</button>
     </div>
+    ${platformEmas(e.platform)[2] ? htmlKotakGrafikEmas(e.platform) : ''}
     ${htmlRiwayatEmas(e)}
     <div class="aksi-form">
       ${platformEmas(e.platform)[2] ? `<button type="button" class="btn btn-kedua" data-aksi="perbarui-harga-emas" data-nama="${esc(w.nama)}">${T('🔄 Perbarui harga')}</button>` : ''}
@@ -1084,6 +1097,154 @@ function bukaDetailEmas(w, sudahDimuat) {
     });
   }
 }
+
+// ---------- Grafik harga emas (beli & jual per gram) ----------
+// Riwayat harian dari endpoint /history sumber yang sama (tersedia sejak ± Mei 2026). Diambil sekali sehari per
+// platform lalu disimpan di HP. Sumber dengan banyak ukuran (Antam, Galeri 24) disaring ke 1 gram; satu harga per hari
+// (yang paling akhir dicatat), dari satu produk yang sama dengan harga hari ini supaya garisnya tidak loncat antar produk.
+
+const KUNCI_GRAFIK_EMAS = 'dk_grafik_emas_';
+const RENTANG_GRAFIK_EMAS = [['1b', T('1 bln'), 1], ['3b', T('3 bln'), 3], ['6b', T('6 bln'), 6], ['1t', T('1 thn'), 12]];
+/** Grafik yang sedang tampil: { platform, rentang, titik: [[tgl, beli, jual]], x0, lebar } (dipakai saat grafik disentuh). */
+const GE = { platform: '', rentang: '1b', titik: [] };
+
+/** [[tgl 'yyyy-mm-dd', beli, jual]] urut lama → baru; dari HP kalau sudah diambil hari ini. null = gagal. */
+async function muatGrafikEmas(id) {
+  let c = null;
+  try { c = JSON.parse(bacaHp(KUNCI_GRAFIK_EMAS + id)); } catch (e) { /* kosong */ }
+  if (c && c.diambil === hariIni() && Array.isArray(c.data)) return c.data;
+  if (!navigator.onLine) return c ? c.data : null;
+  const ambil = async q => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const j = await (await fetch(API_HARGA_EMAS + platformEmas(id)[2] + '/history?' + q, { signal: ctrl.signal })).json();
+      return (j && j.success && Array.isArray(j.data) ? j.data : []).filter(x => x.material === 'gold' && Number(x.sellPrice) > 0 && Number(x.weight) > 0);
+    } finally { clearTimeout(t); }
+  };
+  try {
+    let baris = await ambil('weight=1&length=5000');
+    if (!baris.length) baris = await ambil('length=5000'); // mis. Pegadaian dicatat per 0,01 gram
+    if (!baris.length) return c ? c.data : null;
+    // Produk yang sama dengan harga hari ini: pilihan pilihBarisEmas di hari terakhir yang tercatat.
+    const terakhir = baris.reduce((a, x) => (String(x.recordedDate) > a ? String(x.recordedDate) : a), '');
+    const acuan = pilihBarisEmas(baris.filter(x => String(x.recordedDate) === terakhir), id);
+    const berat = Number(acuan.weight), jenis = acuan.materialType;
+    baris = baris.filter(x => Number(x.weight) === berat);
+    const perHari = {};
+    baris.filter(x => x.materialType === jenis).forEach(x => {
+      const tgl = String(x.recordedDate || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return;
+      if (!perHari[tgl] || String(x.createdAt) > String(perHari[tgl].createdAt)) perHari[tgl] = x;
+    });
+    const data = Object.keys(perHari).sort().map(tgl => {
+      const x = perHari[tgl];
+      return [tgl, Math.round(x.sellPrice / berat), Math.round((Number(x.buybackPrice) || 0) / berat)];
+    }).filter(r => r[1] >= 300000 && r[1] <= 50000000);
+    tulisHp(KUNCI_GRAFIK_EMAS + id, JSON.stringify({ diambil: hariIni(), data }));
+    return data;
+  } catch (e) {
+    return c ? c.data : null;
+  }
+}
+
+function htmlKotakGrafikEmas(platform) {
+  if (GE.platform !== platform) Object.assign(GE, { platform, rentang: '1b', titik: [] });
+  setTimeout(() => gambarGrafikEmas(platform), 0);
+  return `<h4 class="sub-laporan">${T('Grafik harga per gram')}</h4>
+    <div class="segmen segmen-kecil segmen-grafik-emas">${RENTANG_GRAFIK_EMAS.map(([k, label]) =>
+      `<button type="button" class="${k === GE.rentang ? 'aktif' : ''}" data-aksi="rentang-grafik-emas" data-rentang="${k}">${label}</button>`).join('')}</div>
+    <div id="grafik-emas" class="kotak-grafik-emas"><p class="info-kecil">${T('Memuat grafik…')}</p></div>`;
+}
+
+async function gambarGrafikEmas(platform) {
+  const data = await muatGrafikEmas(platform);
+  const el = $('#grafik-emas');
+  if (!el || GE.platform !== platform) return;
+  if (!data) { el.innerHTML = `<p class="info-kecil">${T('Grafik belum bisa dimuat. Periksa internet, lalu buka lagi.')}</p>`; return; }
+  const bulan = RENTANG_GRAFIK_EMAS.find(r => r[0] === GE.rentang)[2];
+  const d = keTanggal(hariIni());
+  d.setMonth(d.getMonth() - bulan);
+  const titik = data.filter(r => r[0] >= tanggalIso(d));
+  GE.titik = titik;
+  if (titik.length < 2) { el.innerHTML = `<p class="info-kecil">${T('Data harga {platform} belum cukup untuk grafik.', { platform: namaPlatformEmas(platform) })}</p>`; return; }
+  el.innerHTML = htmlGrafikEmas(titik, bulan, data[0][0]);
+}
+
+function htmlGrafikEmas(titik, bulan, awalData) {
+  const W = 340, H = 180, kiri = 44, kanan = 8, atas = 12, bawah = 22;
+  const nilai = titik.flatMap(r => [r[1], r[2]].filter(Boolean));
+  // Sumbu memakai kelipatan yang rapi (mis. 2,3 jt · 2,4 jt · 2,5 jt), supaya angka di sumbu tepat sama dengan garisnya.
+  const rendah = Math.min(...nilai), tinggi0 = Math.max(...nilai);
+  const langkah = [10000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000, 2000000]
+    .find(l => Math.ceil(tinggi0 / l) - Math.floor(rendah / l) <= 5) || 5000000;
+  let min = Math.floor(rendah / langkah) * langkah, maks = Math.ceil(tinggi0 / langkah) * langkah;
+  if (maks === min) maks += langkah;
+  const lebar = W - kiri - kanan, tinggi = H - atas - bawah;
+  const x = i => kiri + (titik.length === 1 ? lebar / 2 : i / (titik.length - 1) * lebar);
+  const y = v => atas + (1 - (v - min) / (maks - min)) * tinggi;
+  Object.assign(GE, { kiri, lebar, W });
+  const garis = (f, kelas) => {
+    const p = titik.map((r, i) => [x(i), r[f] ? y(r[f]) : null]).filter(t => t[1] !== null);
+    return p.length > 1 ? `<path class="garis ${kelas}" d="${jalurHalus(p)}" pathLength="1"/>` : '';
+  };
+  const labelSumbu = v => (v / 1e6).toLocaleString(LOKAL, { maximumFractionDigits: 3 }) + T('jt');
+  let grid = '';
+  for (let v = min; v <= maks + 1; v += langkah) {
+    grid += `<line class="grid" x1="${kiri}" x2="${W - kanan}" y1="${y(v)}" y2="${y(v)}"/>
+      <text class="sumbu" x="${kiri - 5}" y="${y(v) + 3}" text-anchor="end">${labelSumbu(v)}</text>`;
+  }
+  // Label tanggal: awal, tengah, akhir.
+  const label = [0, Math.floor((titik.length - 1) / 2), titik.length - 1].map((i, n) =>
+    `<text class="sumbu" x="${x(i)}" y="${H - 6}" text-anchor="${n === 0 ? 'start' : n === 2 ? 'end' : 'middle'}">${esc(tanggalPendek(titik[i][0]))}</text>`).join('');
+
+  const awal = titik[0], akhir = titik[titik.length - 1];
+  const ubah = (f, nama) => {
+    if (!awal[f] || !akhir[f]) return '';
+    const s = akhir[f] - awal[f], p = Math.round(s / awal[f] * 1000) / 10;
+    return `<div class="baris-rincian"><span>${nama}</span><b class="${s > 0 ? 'masuk' : s < 0 ? 'keluar' : ''}">${s > 0 ? '▲ +' : s < 0 ? '▼ −' : ''}${rp(Math.abs(s))} (${Math.abs(p).toLocaleString(LOKAL)}%)</b></div>`;
+  };
+  const kurang = awalData > tanggalIso(new Date(Date.now() - (bulan * 30 - 5) * 864e5));
+  return `<div class="legenda"><span><i class="sw seri-1"></i>${T('Harga beli')}</span><span><i class="sw seri-2"></i>${T('Harga jual (buyback)')}</span></div>
+    <div class="info-grafik-emas" id="info-grafik-emas">${infoTitikEmas(titik.length - 1)}</div>
+    <svg class="grafik grafik-emas" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Grafik harga emas per gram')}">
+      ${grid}${label}${garis(2, 'seri-2')}${garis(1, 'seri-1')}
+      <line class="penanda-emas" id="penanda-emas" x1="${x(titik.length - 1)}" x2="${x(titik.length - 1)}" y1="${atas}" y2="${atas + tinggi}"/>
+    </svg>
+    ${ubah(1, T('Perubahan harga beli'))}${ubah(2, T('Perubahan harga jual'))}
+    ${kurang ? `<p class="info-kecil" style="text-align:left">${T('Data harga tersedia sejak {tgl}.', { tgl: esc(tanggalPendek(awalData)) })}</p>` : ''}`;
+}
+
+function infoTitikEmas(i) {
+  const r = GE.titik[i];
+  if (!r) return '';
+  return `<b>${esc(labelTanggal(r[0]))}</b><span><i class="sw seri-1"></i>${rp(r[1])}</span>${r[2] ? `<span><i class="sw seri-2"></i>${rp(r[2])}</span>` : ''}`;
+}
+
+/** Sentuh / geser / arahkan kursor di grafik: garis penanda pindah ke hari terdekat dan harganya tampil di atas grafik. */
+function sorotGrafikEmas(e) {
+  const svgEl = e.target.closest && e.target.closest('.grafik-emas');
+  if (!svgEl || GE.titik.length < 2) return;
+  const r = svgEl.getBoundingClientRect();
+  const px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * GE.W;
+  const i = Math.max(0, Math.min(GE.titik.length - 1, Math.round((px - GE.kiri) / GE.lebar * (GE.titik.length - 1))));
+  const xi = GE.kiri + i / (GE.titik.length - 1) * GE.lebar;
+  const garis = $('#penanda-emas');
+  if (garis) { garis.setAttribute('x1', xi); garis.setAttribute('x2', xi); }
+  const info = $('#info-grafik-emas');
+  if (info) info.innerHTML = infoTitikEmas(i);
+}
+document.addEventListener('pointermove', sorotGrafikEmas, { passive: true });
+document.addEventListener('pointerdown', sorotGrafikEmas, { passive: true });
+document.addEventListener('touchmove', sorotGrafikEmas, { passive: true });
+
+Object.assign(AKSI, {
+  'rentang-grafik-emas': el => {
+    GE.rentang = el.dataset.rentang;
+    document.querySelectorAll('.segmen-grafik-emas button').forEach(b => b.classList.toggle('aktif', b === el));
+    gambarGrafikEmas(GE.platform);
+  },
+});
 
 // ---------- Riwayat harga barang (dari struk yang difoto di aplikasi atau dikirim ke bot) ----------
 

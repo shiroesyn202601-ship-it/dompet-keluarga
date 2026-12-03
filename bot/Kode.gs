@@ -3174,7 +3174,12 @@ function ambilHargaEmas_(platform, hari) {
         const j = JSON.parse(res.getContentText());
         const baris = (j && j.success && Array.isArray(j.data) ? j.data : [])
           .filter(x => x.material === 'gold' && Number(x.sellPrice) > 0 && Number(x.weight) > 0);
-        const x = baris.find(b => Number(b.weight) === 1) || baris.sort((a, b) => a.weight - b.weight)[0];
+        // Sama dengan pilihBarisEmas di aplikasi: 1 gram, produk yang namanya sama dengan platform didahulukan.
+        const berat = baris.some(b => Number(b.weight) === 1) ? 1 : Math.min.apply(null, baris.map(b => Number(b.weight)));
+        const ukuran = baris.filter(b => Number(b.weight) === berat);
+        const nama = String(NAMA_PLATFORM_EMAS[perlu[i]] || '').toLowerCase();
+        const x = ukuran.find(b => String(b.materialType || '').toLowerCase() === nama)
+          || ukuran.find(b => nama && String(b.materialType || '').toLowerCase().indexOf(nama) >= 0) || ukuran[0];
         if (x) {
           const beli = Math.round(x.sellPrice / x.weight), jual = Math.round((Number(x.buybackPrice) || 0) / x.weight);
           if (beli >= 300000 && beli <= 50000000) h = { beli, jual, tgl: String(x.recordedDate || hari).slice(0, 10), diambil: hari };
