@@ -1104,9 +1104,10 @@ function bukaDetailEmas(w, sudahDimuat) {
 // (yang paling akhir dicatat), dari satu produk yang sama dengan harga hari ini supaya garisnya tidak loncat antar produk.
 
 const KUNCI_GRAFIK_EMAS = 'dk_grafik_emas_';
-const RENTANG_GRAFIK_EMAS = [['1b', T('1 bln'), 1], ['3b', T('3 bln'), 3], ['6b', T('6 bln'), 6], ['1t', T('1 thn'), 12]];
-/** Grafik yang sedang tampil: { platform, rentang, titik: [[tgl, beli, jual]], x0, lebar } (dipakai saat grafik disentuh). */
-const GE = { platform: '', rentang: '1b', titik: [] };
+/** [kunci, label, jumlah hari] */
+const RENTANG_GRAFIK_EMAS = [['7h', T('7 Hari'), 7], ['1b', T('1 Bulan'), 30], ['3b', T('3 Bulan'), 91], ['1t', T('1 Tahun'), 365]];
+/** Grafik yang sedang tampil: { platform, seri ('jual' | 'beli'), rentang, titik: [[tgl, beli, jual]], x0, lebar } (dipakai saat grafik disentuh). */
+const GE = { platform: '', seri: 'jual', rentang: '1b', titik: [] };
 
 /** [[tgl 'yyyy-mm-dd', beli, jual]] urut lama → baru; dari HP kalau sudah diambil hari ini. null = gagal. */
 async function muatGrafikEmas(id) {
@@ -1148,13 +1149,19 @@ async function muatGrafikEmas(id) {
   }
 }
 
+// Tampilan: tab Harga Jual / Harga Beli (satu garis per tab), bilah tanggal + harga di atas grafik, grafik area,
+// lalu pilihan rentang di bawahnya. Penanda (garis tegak + titik) ada di hari terakhir; sentuh/geser untuk hari lain.
 function htmlKotakGrafikEmas(platform) {
-  if (GE.platform !== platform) Object.assign(GE, { platform, rentang: '1b', titik: [] });
+  if (GE.platform !== platform) Object.assign(GE, { platform, seri: 'jual', rentang: '1b', titik: [] });
   setTimeout(() => gambarGrafikEmas(platform), 0);
   return `<h4 class="sub-laporan">${T('Grafik harga per gram')}</h4>
-    <div class="segmen segmen-kecil segmen-grafik-emas">${RENTANG_GRAFIK_EMAS.map(([k, label]) =>
-      `<button type="button" class="${k === GE.rentang ? 'aktif' : ''}" data-aksi="rentang-grafik-emas" data-rentang="${k}">${label}</button>`).join('')}</div>
-    <div id="grafik-emas" class="kotak-grafik-emas"><p class="info-kecil">${T('Memuat grafik…')}</p></div>`;
+    <section class="kartu kartu-grafik-emas">
+      <div class="tab-grafik-emas" role="tablist">${[['jual', T('Harga Jual Emas')], ['beli', T('Harga Beli Emas')]].map(([k, label]) =>
+        `<button type="button" role="tab" aria-selected="${k === GE.seri}" class="${k === GE.seri ? 'aktif' : ''}" data-aksi="seri-grafik-emas" data-seri="${k}">${label}</button>`).join('')}</div>
+      <div id="grafik-emas" class="kotak-grafik-emas"><p class="info-kecil">${T('Memuat grafik…')}</p></div>
+      <div class="rentang-grafik-emas">${RENTANG_GRAFIK_EMAS.map(([k, label]) =>
+        `<button type="button" class="${k === GE.rentang ? 'aktif' : ''}" data-aksi="rentang-grafik-emas" data-rentang="${k}">${label}</button>`).join('')}</div>
+    </section>`;
 }
 
 async function gambarGrafikEmas(platform) {
@@ -1162,66 +1169,62 @@ async function gambarGrafikEmas(platform) {
   const el = $('#grafik-emas');
   if (!el || GE.platform !== platform) return;
   if (!data) { el.innerHTML = `<p class="info-kecil">${T('Grafik belum bisa dimuat. Periksa internet, lalu buka lagi.')}</p>`; return; }
-  const bulan = RENTANG_GRAFIK_EMAS.find(r => r[0] === GE.rentang)[2];
+  const hari = RENTANG_GRAFIK_EMAS.find(r => r[0] === GE.rentang)[2];
   const d = keTanggal(hariIni());
-  d.setMonth(d.getMonth() - bulan);
-  const titik = data.filter(r => r[0] >= tanggalIso(d));
+  d.setDate(d.getDate() - hari);
+  const f = GE.seri === 'jual' ? 2 : 1;
+  const titik = data.filter(r => r[0] >= tanggalIso(d) && r[f] > 0);
   GE.titik = titik;
   if (titik.length < 2) { el.innerHTML = `<p class="info-kecil">${T('Data harga {platform} belum cukup untuk grafik.', { platform: namaPlatformEmas(platform) })}</p>`; return; }
-  el.innerHTML = htmlGrafikEmas(titik, bulan, data[0][0]);
+  el.innerHTML = htmlGrafikEmas(titik, f, hari, data[0][0]);
 }
 
-function htmlGrafikEmas(titik, bulan, awalData) {
-  const W = 340, H = 180, kiri = 44, kanan = 8, atas = 12, bawah = 22;
-  const nilai = titik.flatMap(r => [r[1], r[2]].filter(Boolean));
-  // Sumbu memakai kelipatan yang rapi (mis. 2,3 jt · 2,4 jt · 2,5 jt), supaya angka di sumbu tepat sama dengan garisnya.
+function htmlGrafikEmas(titik, f, hari, awalData) {
+  const W = 340, H = 170, kiri = 8, kanan = 8, atas = 10, bawah = 22;
+  const nilai = titik.map(r => r[f]);
   const rendah = Math.min(...nilai), tinggi0 = Math.max(...nilai);
-  const langkah = [10000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000, 2000000]
-    .find(l => Math.ceil(tinggi0 / l) - Math.floor(rendah / l) <= 5) || 5000000;
-  let min = Math.floor(rendah / langkah) * langkah, maks = Math.ceil(tinggi0 / langkah) * langkah;
-  if (maks === min) maks += langkah;
+  const pad = Math.max((tinggi0 - rendah) * 0.12, tinggi0 * 0.002);
+  const min = rendah - pad, maks = tinggi0 + pad;
   const lebar = W - kiri - kanan, tinggi = H - atas - bawah;
-  const x = i => kiri + (titik.length === 1 ? lebar / 2 : i / (titik.length - 1) * lebar);
+  const x = i => kiri + i / (titik.length - 1) * lebar;
   const y = v => atas + (1 - (v - min) / (maks - min)) * tinggi;
-  Object.assign(GE, { kiri, lebar, W });
-  const garis = (f, kelas) => {
-    const p = titik.map((r, i) => [x(i), r[f] ? y(r[f]) : null]).filter(t => t[1] !== null);
-    return p.length > 1 ? `<path class="garis ${kelas}" d="${jalurHalus(p)}" pathLength="1"/>` : '';
-  };
-  const labelSumbu = v => (v / 1e6).toLocaleString(LOKAL, { maximumFractionDigits: 3 }) + T('jt');
-  let grid = '';
-  for (let v = min; v <= maks + 1; v += langkah) {
-    grid += `<line class="grid" x1="${kiri}" x2="${W - kanan}" y1="${y(v)}" y2="${y(v)}"/>
-      <text class="sumbu" x="${kiri - 5}" y="${y(v) + 3}" text-anchor="end">${labelSumbu(v)}</text>`;
-  }
-  // Label tanggal: awal, tengah, akhir.
-  const label = [0, Math.floor((titik.length - 1) / 2), titik.length - 1].map((i, n) =>
-    `<text class="sumbu" x="${x(i)}" y="${H - 6}" text-anchor="${n === 0 ? 'start' : n === 2 ? 'end' : 'middle'}">${esc(tanggalPendek(titik[i][0]))}</text>`).join('');
-
-  const awal = titik[0], akhir = titik[titik.length - 1];
-  const ubah = (f, nama) => {
-    if (!awal[f] || !akhir[f]) return '';
-    const s = akhir[f] - awal[f], p = Math.round(s / awal[f] * 1000) / 10;
-    return `<div class="baris-rincian"><span>${nama}</span><b class="${s > 0 ? 'masuk' : s < 0 ? 'keluar' : ''}">${s > 0 ? '▲ +' : s < 0 ? '▼ −' : ''}${rp(Math.abs(s))} (${Math.abs(p).toLocaleString(LOKAL)}%)</b></div>`;
-  };
-  const kurang = awalData > tanggalIso(new Date(Date.now() - (bulan * 30 - 5) * 864e5));
-  return `<div class="legenda"><span><i class="sw seri-1"></i>${T('Harga beli')}</span><span><i class="sw seri-2"></i>${T('Harga jual (buyback)')}</span></div>
-    <div class="info-grafik-emas" id="info-grafik-emas">${infoTitikEmas(titik.length - 1)}</div>
-    <svg class="grafik grafik-emas" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Grafik harga emas per gram')}">
-      ${grid}${label}${garis(2, 'seri-2')}${garis(1, 'seri-1')}
-      <line class="penanda-emas" id="penanda-emas" x1="${x(titik.length - 1)}" x2="${x(titik.length - 1)}" y1="${atas}" y2="${atas + tinggi}"/>
+  Object.assign(GE, { kiri, lebar, W, atas, tinggi, min, maks, f });
+  const p = titik.map((r, i) => [x(i), y(r[f])]);
+  const jalur = jalurHalus(p);
+  const area = `${jalur} L${p[p.length - 1][0]},${atas + tinggi} L${p[0][0]},${atas + tinggi} Z`;
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(k => `<line class="grid-emas" x1="${kiri}" x2="${W - kanan}" y1="${atas + k * tinggi}" y2="${atas + k * tinggi}"/>`).join('');
+  const label = [0, Math.round((titik.length - 1) / 3), Math.round((titik.length - 1) * 2 / 3), titik.length - 1].map((i, n) =>
+    `<text class="sumbu" x="${x(i)}" y="${H - 5}" text-anchor="${n === 0 ? 'start' : n === 3 ? 'end' : 'middle'}">${esc(tanggalSumbuEmas(titik[i][0], hari))}</text>`).join('');
+  const akhir = titik.length - 1;
+  const awal = titik[0][f], kini = titik[akhir][f], s = kini - awal, persen = Math.round(s / awal * 1000) / 10;
+  const kurang = awalData > tanggalIso(new Date(Date.now() - (hari - 5) * 864e5));
+  return `<div class="bilah-grafik-emas" id="info-grafik-emas">${infoTitikEmas(akhir)}</div>
+    <svg class="grafik grafik-emas" viewBox="0 0 ${W} ${H}" role="img" aria-label="${GE.seri === 'jual' ? T('Grafik harga jual emas') : T('Grafik harga beli emas')}">
+      <defs><linearGradient id="isi-grafik-emas" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--primary)" stop-opacity=".32"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>
+      ${grid}<path class="area-emas" d="${area}"/><path class="garis garis-emas" d="${jalur}" pathLength="1"/>${label}
+      <line class="penanda-emas" id="penanda-emas" x1="${x(akhir)}" x2="${x(akhir)}" y1="${atas}" y2="${atas + tinggi}"/>
+      <circle class="titik-emas" id="titik-emas" cx="${x(akhir)}" cy="${y(kini)}" r="4.5"/>
     </svg>
-    ${ubah(1, T('Perubahan harga beli'))}${ubah(2, T('Perubahan harga jual'))}
-    ${kurang ? `<p class="info-kecil" style="text-align:left">${T('Data harga tersedia sejak {tgl}.', { tgl: esc(tanggalPendek(awalData)) })}</p>` : ''}`;
+    <p class="ubah-grafik-emas"><span>${T('Perubahan {rentang}', { rentang: RENTANG_GRAFIK_EMAS.find(r => r[0] === GE.rentang)[1].toLowerCase() })}</span>
+      <b class="${s > 0 ? 'masuk' : s < 0 ? 'keluar' : ''}">${s > 0 ? '▲ +' : s < 0 ? '▼ −' : ''}${rp(Math.abs(s))} (${Math.abs(persen).toLocaleString(LOKAL)}%)</b></p>
+    ${kurang ? `<p class="info-kecil" style="text-align:left;margin:4px 0 0">${T('Data harga tersedia sejak {tgl}.', { tgl: esc(tanggalPendek(awalData)) })}</p>` : ''}`;
+}
+
+/** Label sumbu waktu: "27 Nov" (rentang pendek) atau "Nov 26" (1 tahun). */
+function tanggalSumbuEmas(tgl, hari) {
+  const d = keTanggal(tgl);
+  return hari > 120 ? d.toLocaleDateString(LOKAL, { month: 'short', year: '2-digit' }) : d.toLocaleDateString(LOKAL, { day: 'numeric', month: 'short' });
 }
 
 function infoTitikEmas(i) {
   const r = GE.titik[i];
   if (!r) return '';
-  return `<b>${esc(labelTanggal(r[0]))}</b><span><i class="sw seri-1"></i>${rp(r[1])}</span>${r[2] ? `<span><i class="sw seri-2"></i>${rp(r[2])}</span>` : ''}`;
+  const tgl = keTanggal(r[0]).toLocaleDateString(LOKAL, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  return `<span>${esc(tgl)}</span><b>${T('{harga}/gram', { harga: rp(r[GE.f || 2]) })}</b>`;
 }
 
-/** Sentuh / geser / arahkan kursor di grafik: garis penanda pindah ke hari terdekat dan harganya tampil di atas grafik. */
+/** Sentuh / geser / arahkan kursor di grafik: penanda pindah ke hari terdekat dan harganya tampil di bilah atas. */
 function sorotGrafikEmas(e) {
   const svgEl = e.target.closest && e.target.closest('.grafik-emas');
   if (!svgEl || GE.titik.length < 2) return;
@@ -1229,8 +1232,10 @@ function sorotGrafikEmas(e) {
   const px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * GE.W;
   const i = Math.max(0, Math.min(GE.titik.length - 1, Math.round((px - GE.kiri) / GE.lebar * (GE.titik.length - 1))));
   const xi = GE.kiri + i / (GE.titik.length - 1) * GE.lebar;
-  const garis = $('#penanda-emas');
+  const yi = GE.atas + (1 - (GE.titik[i][GE.f] - GE.min) / (GE.maks - GE.min)) * GE.tinggi;
+  const garis = $('#penanda-emas'), titik = $('#titik-emas');
   if (garis) { garis.setAttribute('x1', xi); garis.setAttribute('x2', xi); }
+  if (titik) { titik.setAttribute('cx', xi); titik.setAttribute('cy', yi); }
   const info = $('#info-grafik-emas');
   if (info) info.innerHTML = infoTitikEmas(i);
 }
@@ -1241,7 +1246,12 @@ document.addEventListener('touchmove', sorotGrafikEmas, { passive: true });
 Object.assign(AKSI, {
   'rentang-grafik-emas': el => {
     GE.rentang = el.dataset.rentang;
-    document.querySelectorAll('.segmen-grafik-emas button').forEach(b => b.classList.toggle('aktif', b === el));
+    document.querySelectorAll('.rentang-grafik-emas button').forEach(b => b.classList.toggle('aktif', b === el));
+    gambarGrafikEmas(GE.platform);
+  },
+  'seri-grafik-emas': el => {
+    GE.seri = el.dataset.seri;
+    document.querySelectorAll('.tab-grafik-emas button').forEach(b => { b.classList.toggle('aktif', b === el); b.setAttribute('aria-selected', b === el); });
     gambarGrafikEmas(GE.platform);
   },
 });

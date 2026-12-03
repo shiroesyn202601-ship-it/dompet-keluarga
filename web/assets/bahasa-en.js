@@ -1967,7 +1967,10 @@ Object.assign(KAMUS, {
 
 Object.assign(KAMUS, {
   // ---------- Grafik harga emas ----------
-  '1 bln': '1M', '3 bln': '3M', '6 bln': '6M', '1 thn': '1Y',
+  '7 Hari': '7D', '1 Bulan': '1M', '3 Bulan': '3M', '1 Tahun': '1Y',
+  'Harga Jual Emas': 'Gold Sell Price', 'Harga Beli Emas': 'Gold Buy Price',
+  'Grafik harga jual emas': 'Gold sell price chart', 'Grafik harga beli emas': 'Gold buy price chart',
+  'Perubahan {rentang}': 'Change over {rentang}', '{harga}/gram': '{harga}/gram',
   'Grafik harga per gram': 'Price chart per gram',
   'Memuat grafik…': 'Loading chart…',
   'Grafik belum bisa dimuat. Periksa internet, lalu buka lagi.': 'The chart could not be loaded. Check your connection, then open it again.',

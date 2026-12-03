@@ -1707,12 +1707,24 @@ body.mode-pilih::after { content: ""; position: fixed; left: 0; right: 0; bottom
 .bar-item.bisa-ketuk { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
 .bar-item.bisa-ketuk:active { background: var(--card-2); }
 .pemisah-chip { flex: none; width: 1px; margin: 6px 2px; background: var(--line); }
-.segmen-grafik-emas { display: inline-grid; margin: 0 0 10px; }
+.kartu-grafik-emas { padding: 6px 14px 14px; }
+.tab-grafik-emas { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -4px 10px; }
+.tab-grafik-emas button { position: relative; padding: 12px 4px 14px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.tab-grafik-emas button.aktif { color: var(--primary); }
+.tab-grafik-emas button.aktif::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 28px; height: 4px; margin-left: -14px; border-radius: 4px 4px 0 0; background: var(--primary); }
 .kotak-grafik-emas { min-height: 60px; }
-.info-grafik-emas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 22px; margin: 2px 0 4px; font-size: 13px; }
-.info-grafik-emas span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bilah-grafik-emas { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 8px; border-radius: 10px; background: var(--primary-soft); font-size: 13.5px; }
+.bilah-grafik-emas b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grafik.grafik-emas { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
-.grafik .penanda-emas { stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; pointer-events: none; }
+.grafik .grid-emas { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .35; }
+.grafik .area-emas { fill: url(#isi-grafik-emas); stroke: none; }
+.grafik .garis.garis-emas { stroke: var(--primary); stroke-width: 2; }
+.grafik .penanda-emas { stroke: var(--primary); stroke-width: 1.5; pointer-events: none; }
+.grafik .titik-emas { fill: var(--primary); stroke: var(--card); stroke-width: 2.5; pointer-events: none; }
+.ubah-grafik-emas { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.rentang-grafik-emas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rentang-grafik-emas button { padding: 9px 2px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--text); background: var(--card-2); }
+.rentang-grafik-emas button.aktif { border-color: var(--primary); color: var(--primary); background: var(--card); }
 .grafik .garis-batas { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .55; }
 .banding > span:last-child small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
 
