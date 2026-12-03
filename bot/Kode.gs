@@ -3323,9 +3323,15 @@ function kirimRekapBulanan_(idSheet, p, tujuan, hari) {
     baris.push('', '<b>Paling banyak untuk</b>');
     top.forEach((n, i) => baris.push((i + 1) + '. ' + ikonKategori_(d, { tipe: TIPE.KELUAR, kategori: n }) + ' ' + html_(n) + ' · ' + rp_(a.per[n])));
   }
-  if (b.keluar && a.keluar) {
-    const persen = Math.round((a.keluar - b.keluar) / b.keluar * 100);
-    if (persen) baris.push('', (persen > 0 ? '📈 Pengeluaran naik ' : '📉 Pengeluaran turun ') + Math.abs(persen) + '% dibanding ' + html_(namaBulan_(bulanSebelum_(lalu))) + '.');
+  // Pengeluaran wajib (nafkah, kiriman orang tua) tidak ikut naik/turun, sama dengan aplikasi.
+  const wajib = d.kategori.filter(k => k.tipe === TIPE.KELUAR && k.wajib).map(k => k.nama);
+  const jmlWajib = r => wajib.reduce((x, n) => x + (r.per[n] || 0), 0);
+  const wA = jmlWajib(a), wB = jmlWajib(b);
+  if (wA) baris.push('', '🔒 Pengeluaran wajib: <b>' + rp_(wA) + '</b> (' + wajib.filter(n => a.per[n]).map(html_).join(', ') + ')');
+  if (b.keluar - wB > 0 && a.keluar - wA > 0) {
+    const persen = Math.round((a.keluar - wA - (b.keluar - wB)) / (b.keluar - wB) * 100);
+    if (persen) baris.push('', (persen > 0 ? '📈 Pengeluaran naik ' : '📉 Pengeluaran turun ') + Math.abs(persen) + '% dibanding ' + html_(namaBulan_(bulanSebelum_(lalu)))
+      + (wA || wB ? ' (tanpa pengeluaran wajib)' : '') + '.');
   }
   baris.push('', '✨ Buka aplikasi untuk kilas balik lengkapnya. Semangat untuk periode baru!');
   const teks = baris.join('\n');
