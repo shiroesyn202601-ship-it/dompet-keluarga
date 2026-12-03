@@ -339,17 +339,21 @@ function htmlKalenderRiwayat(trx) {
   const r = SERVER.rentangPeriode(S.bulan, S.data.mulaiPeriode || 1);
   const hari = [];
   for (let d = keTanggal(r.awal); tanggalIso(d) <= r.akhir; d.setDate(d.getDate() + 1)) hari.push(tanggalIso(d));
-  const keluar = {}, masuk = {};
+  // Warna hemat→boros dari pengeluaran di luar pengeluaran wajib (nafkah, kiriman orang tua, ...);
+  // angka kecil di sel tetap total pengeluaran hari itu.
+  const keluar = {}, bebas = {}, masuk = {};
+  const wajib = namaKategoriWajib();
   trx.forEach(t => {
     if (t.tipe === TIPE.KELUAR) keluar[t.tanggal] = (keluar[t.tanggal] || 0) + t.jumlah;
+    if (keluarBebas(t, wajib)) bebas[t.tanggal] = (bebas[t.tanggal] || 0) + t.jumlah;
     if (t.tipe === TIPE.MASUK) masuk[t.tanggal] = (masuk[t.tanggal] || 0) + t.jumlah;
   });
-  const maks = Math.max(1, ...Object.values(keluar));
+  const maks = Math.max(1, ...Object.values(bebas));
   const pilih = S.hariKalender && hari.includes(S.hariKalender) ? S.hariKalender : (hari.includes(hariIni()) ? hariIni() : '');
   const kosongAwal = (keTanggal(hari[0]).getDay() + 6) % 7; // Senin = kolom pertama
   const sel = tgl => {
-    const k = keluar[tgl] || 0;
-    const tingkat = k ? Math.min(4, 1 + Math.floor(k / maks * 3.999)) : 0;
+    const k = keluar[tgl] || 0, b = bebas[tgl] || 0;
+    const tingkat = b ? Math.min(4, 1 + Math.floor(b / maks * 3.999)) : k ? 1 : 0;
     return `<button type="button" class="hari-kal t${tingkat} ${tgl === pilih ? 'pilih' : ''} ${tgl === hariIni() ? 'ini' : ''} ${tgl > hariIni() ? 'nanti' : ''}"
       data-aksi="pilih-hari-kal" data-tgl="${tgl}" aria-label="${esc(labelTanggal(tgl))}${k ? ': ' + rp(k) : ''}">
       <span>${+tgl.slice(8)}</span>${k ? `<small>${rpPendek(k)}</small>` : masuk[tgl] ? '<i class="titik-masuk"></i>' : ''}</button>`;

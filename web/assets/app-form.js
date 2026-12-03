@@ -517,6 +517,9 @@ const polaKata = kata => new RegExp('\\b(?:' + kata.split('|').map(w => w.length
  * Grup pemasukan (gaji, bonus, usaha, investasi) hanya terpakai kalau tipenya Pemasukan.
  */
 const KATA_KATEGORI = [
+  // Nafkah & kiriman orang tua: kalimat yang jelas di atas semua grup; sebutan umum (istri, ortu) di bawah grup lain,
+  // supaya "obat ortu" tetap Kesehatan dan "kado istri" tetap Sosial.
+  [polaKata('nafkah|uang bulanan|jatah bulanan|bulanan istri|bulanan ortu|bulanan orang tua|bulanan mertua|jatah istri|uang belanja istri|uang dapur istri|transfer istri|kirim istri|kiriman ortu|kirim ortu|transfer ortu|kiriman orang tua|kirim orang tua|transfer orang tua|kirim mertua|transfer mertua'), ['nafkah', 'orang tua', 'ortu']],
   [polaKata('popok|pampers|diaper|mamypoko|merries|sweety|susu anak|susu formula|sufor|mainan|uang saku|uang jajan anak|jajan anak|daycare|penitipan anak|bayi|baby|bubur bayi|mpasi|imunisasi'), ['anak']],
   [polaKata('obat|dokter|apotek|apotik|klinik|rumah sakit|rs|puskesmas|bidan|vitamin|suplemen|periksa|cek darah|cek lab|laboratorium|gigi|kacamata|optik|vaksin|masker|salep|paracetamol|panadol|bodrex|promag|tolak angin|antangin|minyak kayu putih|minyak angin|halodoc|terapi|pijat|urut|kesehatan'), ['kesehatan']],
   [polaKata('sekolah|spp|uang gedung|ukt|buku|kursus|les|bimbel|kuliah|semester|seminar|pelatihan|workshop|alat tulis|atk|pensil|pulpen|fotokopi|fotocopy|print|ngeprint|seragam|wisuda|ujian|study tour|ruangguru|udemy|pendidikan'), ['pendidikan']],
@@ -528,6 +531,7 @@ const KATA_KATEGORI = [
   [polaKata('film|nonton|bioskop|xxi|cgv|netflix|spotify|youtube premium|disney|vidio|viu|game|top up game|diamond|voucher game|liburan|wisata|rekreasi|hotel|villa|staycation|karaoke|konser|renang|gym|fitness|hobi|mancing|main|jalan jalan|hiburan'), ['hiburan']],
   [polaKata('baju|celana|sepatu|sandal|sendal|kaos|kaus|jaket|kemeja|rok|gamis|daster|piyama|jilbab|kerudung|hijab|mukena|sarung|batik|jas|tas|ikat pinggang|pakaian|jahit|permak'), ['pakaian']],
   [polaKata('sedekah|zakat|fitrah|infaq|infak|wakaf|kurban|qurban|kondangan|nikahan|sumbangan|donasi|amal|kado|hadiah|angpao|angpau|takziah|melayat|kolekte|perpuluhan|persembahan|arisan|sosial'), ['sosial']],
+  [polaKata('istri|bini|ortu|orang tua|orangtua|mertua|bapak ibu|ayah ibu|mama papa|papa mama|ayah bunda'), ['nafkah', 'orang tua', 'ortu']],
   [polaKata('gaji|gajian|upah|honor|honorarium|lembur'), ['gaji']],
   [polaKata('bonus|thr|insentif|komisi|tunjangan'), ['bonus']],
   [polaKata('jualan|jual|penjualan|dagangan|omzet|omset|laku|orderan|pesanan|usaha|untung|laba'), ['usaha']],
@@ -548,6 +552,7 @@ const KATA_KATEGORI_EN = [
   [/\b(movies?|cinema|netflix|spotify|games?|holiday|vacation|trip)\b/, ['hiburan']],
   [/\b(clothes|clothing|shirt|pants|shoes|jacket|dress)\b/, ['pakaian']],
   [/\b(charity|donation|donate|zakat|gift|wedding)\b/, ['sosial']],
+  [/\b(allowance|parents?|wife|family support)\b/, ['nafkah', 'orang tua', 'parents', 'family support']],
   [/\b(salary|wages?|paycheck|payroll)\b/, ['gaji']],
   [/\b(bonus)\b/, ['bonus']],
 ];
@@ -2151,19 +2156,31 @@ function bukaDaftarKategori(tipe) {
     ${daftar.map(k => `
       <button class="baris" data-aksi="edit-kategori" data-nama="${esc(k.nama)}" data-tipe="${esc(k.tipe)}">
         <span class="ikon-bulat">${ilus(k.ikon)}</span>
-        <span class="isi"><b>${esc(namaT(k.nama))}</b></span>
+        <span class="isi"><b>${esc(namaT(k.nama))}</b>${k.wajib ? `<small>🔒 ${T('Pengeluaran wajib')}</small>` : ''}</span>
         <span class="panah">${svg('maju')}</span>
       </button>`).join('')}
+    ${tipe === TIPE.KELUAR && !daftar.some(k => k.wajib || k.nama === KATEGORI_NAFKAH) ? `
+      <button type="button" class="tombol-pecah" data-aksi="tambah-kategori-nafkah" style="margin-top:12px">
+        <span class="ikon-pecah">👪</span><span class="isi"><b>${T('Tambah kategori {nama}', { nama: namaT(KATEGORI_NAFKAH) })}</b>
+        <small>${T('Untuk nafkah istri, uang bulanan orang tua, dan pengeluaran wajib lain. Tidak dihitung boros.')}</small></span></button>` : ''}
     <button class="tombol-tambah" data-aksi="tambah-kategori" data-tipe="${tipe}">＋ ${tipe === TIPE.MASUK ? T('Tambah kategori pemasukan') : T('Tambah kategori pengeluaran')}</button>`);
 }
 
-function bukaFormKategori(k, tipe) {
-  F = { namaLama: k ? k.nama : '', tipeLama: k ? k.tipe : tipe, tipe: k ? k.tipe : tipe, ikon: k ? k.ikon : '🏷️' };
+/** Kategori bawaan untuk pengeluaran wajib keluarga (lihat KATEGORI_AWAL di db.js). */
+const KATEGORI_NAFKAH = 'Nafkah & Orang Tua';
+
+/** awal (opsional, kategori baru): isian awal { nama, ikon, wajib }. */
+function bukaFormKategori(k, tipe, awal) {
+  F = { namaLama: k ? k.nama : '', tipeLama: k ? k.tipe : tipe, tipe: k ? k.tipe : tipe, ikon: k ? k.ikon : (awal && awal.ikon) || '🏷️' };
+  const nama = k ? k.nama : (awal && awal.nama) || '';
+  const wajib = k ? k.wajib : !!(awal && awal.wajib);
   bukaSheet(k ? T('Ubah Kategori') : T('Tambah Kategori'), `
     <div class="grup-form">
       <label class="label" for="k-nama">${F.tipe === TIPE.MASUK ? T('Nama kategori pemasukan') : T('Nama kategori pengeluaran')}</label>
-      <input class="field" id="k-nama" maxlength="40" placeholder="${T('mis. Jajan Anak')}" value="${esc(k ? k.nama : '')}">
+      <input class="field" id="k-nama" maxlength="40" placeholder="${T('mis. Jajan Anak')}" value="${esc(nama)}">
     </div>
+    ${F.tipe === TIPE.KELUAR ? `<label class="baris" style="cursor:pointer"><input type="checkbox" id="k-wajib" ${wajib ? 'checked' : ''}>
+      <span class="isi"><b>🔒 ${T('Pengeluaran wajib')}</b><small>${T('Mis. nafkah istri, uang bulanan orang tua, cicilan. Tetap tercatat di laporan, tapi tidak dihitung boros.')}</small></span></label>` : ''}
     <div class="grup-form"><span class="label">${T('Ikon')}</span>${gridIkon(F.ikon)}</div>
     <div class="aksi-form">
       <button type="button" class="btn btn-hapus" data-aksi="daftar-kategori" data-tipe="${esc(F.tipe)}">${T('Kembali')}</button>

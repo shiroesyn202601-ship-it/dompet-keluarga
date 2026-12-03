@@ -1270,8 +1270,11 @@ async function bagikanTahunan(th) {
   const top = Object.keys(per).map(n => ({ n, v: per[n] })).sort((a, b) => b.v - a.v).slice(0, 4);
   const kini = periodeSekarang();
   const selesai = bulan.map((k, i) => ({ k, x: data[i] })).filter(o => o.k < kini && o.x.keluar);
-  const hemat = selesai.slice().sort((a, b) => a.x.keluar - b.x.keluar)[0];
-  const boros = selesai.slice().sort((a, b) => b.x.keluar - a.x.keluar)[0];
+  // Terhemat/terboros dibandingkan tanpa pengeluaran wajib; angka yang ditulis tetap total pengeluaran bulan itu.
+  const wajib = namaKategoriWajib();
+  const bebas = o => o.x.keluar - jumlahWajib(o.x, wajib);
+  const hemat = selesai.slice().sort((a, b) => bebas(a) - bebas(b))[0];
+  const boros = selesai.slice().sort((a, b) => bebas(b) - bebas(a))[0];
   const rata = rataPengeluaran(bulan, data);
 
   // 1080×1920 (9:16, pas untuk Status WhatsApp & Story Instagram), tata letak sejalan dengan gambar Story bulanan.
@@ -1696,22 +1699,31 @@ function kartuSorotan(pilih) {
       rasio >= 20 ? T('Bagus! Di atas 20% yang biasa disarankan') : rasio >= 0 ? T('Coba sisihkan minimal 20% untuk ditabung') : T('Pengeluaran lebih besar dari pemasukan'),
       rasio >= 20 ? 'baik' : rasio < 0 ? 'buruk' : '');
   }
+  // Naik/turun dibanding periode lalu tanpa pengeluaran wajib, supaya kiriman bulanan tidak terbaca boros.
+  const wajib = namaKategoriWajib();
   const pb = bandingPeriode(pilih, 'lalu');
-  if (pb.kini.keluar && pb.lalu.keluar) {
-    const p = Math.round((pb.kini.keluar - pb.lalu.keluar) / pb.lalu.keluar * 100);
-    const ket = pb.sebagian
-      ? T('Dibanding {bulan} di hari ke-{n} yang sama ({jumlah})', { bulan: namaBulan(pb.bulanLalu), n: pb.hariKe, jumlah: rp(pb.lalu.keluar) })
-      : T('Dibanding {bulan} ({jumlah})', { bulan: namaBulan(pb.bulanLalu), jumlah: rp(pb.lalu.keluar) });
+  const kiniBebas = pb.kini.keluar - jumlahWajib(pb.kini, wajib), laluBebas = pb.lalu.keluar - jumlahWajib(pb.lalu, wajib);
+  if (kiniBebas > 0 && laluBebas > 0) {
+    const p = Math.round((kiniBebas - laluBebas) / laluBebas * 100);
+    const tanpaWajib = wajib.size && (kiniBebas !== pb.kini.keluar || laluBebas !== pb.lalu.keluar) ? ' · ' + T('tanpa pengeluaran wajib') : '';
+    const ket = (pb.sebagian
+      ? T('Dibanding {bulan} di hari ke-{n} yang sama ({jumlah})', { bulan: namaBulan(pb.bulanLalu), n: pb.hariKe, jumlah: rp(laluBebas) })
+      : T('Dibanding {bulan} ({jumlah})', { bulan: namaBulan(pb.bulanLalu), jumlah: rp(laluBebas) })) + tanpaWajib;
     if (p) tambah(svg(p > 0 ? 'naik' : 'turun'), p > 0 ? T('Pengeluaran naik {persen}%', { persen: Math.abs(p) }) : T('Pengeluaran turun {persen}%', { persen: Math.abs(p) }), ket, p > 0 ? 'buruk' : 'baik');
   }
   const ramal = perkiraanAkhir(pilih);
   if (ramal) butir.unshift({ ikon: svg('ramal'), judul: T('Perkiraan akhir periode: {jumlah}', { jumlah: rp(ramal.nilai) }), ket: ramal.ket, kelas: ramal.kelas });
   const kat = Object.keys(r.kategori).map(n => ({ n, v: r.kategori[n] })).sort((a, b) => b.v - a.v)[0];
   if (kat && r.keluar) tambah(ilus(ikonKategori(kat.n, TIPE.KELUAR)), T('{nama} paling besar', { nama: esc(namaT(kat.n)) }), T('{jumlah} · {persen}% dari pengeluaran', { jumlah: rp(kat.v), persen: Math.round(kat.v / r.keluar * 100) }));
+  const totalWajib = jumlahWajib(r, wajib);
+  if (totalWajib) {
+    const nama = Object.keys(r.kategori).filter(n => wajib.has(n) && r.kategori[n]).map(n => namaT(n)).join(', ');
+    tambah(svg('gembok'), T('Pengeluaran wajib {jumlah}', { jumlah: rp(totalWajib) }), T('{nama} · {persen}% dari pengeluaran, tidak dihitung boros', { nama: esc(nama), persen: Math.round(totalWajib / r.keluar * 100) }));
+  }
   if (trx) {
     const keluar = trx.filter(t => t.tipe === TIPE.KELUAR);
     const perHari = {};
-    keluar.forEach(t => { perHari[t.tanggal] = (perHari[t.tanggal] || 0) + t.jumlah; });
+    keluar.filter(t => keluarBebas(t, wajib)).forEach(t => { perHari[t.tanggal] = (perHari[t.tanggal] || 0) + t.jumlah; });
     const boros = Object.keys(perHari).sort((a, b) => perHari[b] - perHari[a])[0];
     if (boros) tambah(svg('nyala'), T('Paling boros: {hari}', { hari: esc(labelHariPendek(boros)) }), T('{jumlah} dalam sehari', { jumlah: rp(perHari[boros]) }));
     const tanpa = jumlahHari - Object.keys(perHari).filter(t => t >= rentang.awal && t <= akhir).length;
@@ -1742,8 +1754,10 @@ function perkiraanAkhir(pilih) {
   const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1);
   const totalHari = Math.round((keTanggal(rentang.akhir) - keTanggal(rentang.awal)) / 864e5) + 1;
   if (st.hariKe >= totalHari || !st.ini.keluar) return null;
-  const perHari = st.ini.keluar / st.hariKe;
-  const nilai = Math.round(perHari * totalHari / 1000) * 1000;
+  // Pengeluaran wajib (biasanya sekali sebulan) tidak ikut dilipatgandakan: laju harian hanya dari pengeluaran lain.
+  const wajib = jumlahWajib(st.ini, namaKategoriWajib());
+  const perHari = (st.ini.keluar - wajib) / st.hariKe;
+  const nilai = Math.round((perHari * totalHari + wajib) / 1000) * 1000;
   const anggaran = S.data.kategori.filter(k => k.tipe === TIPE.KELUAR && k.anggaran > 0).reduce((a, k) => a + k.anggaran, 0);
   const masuk = ringkasBulan(pilih).masuk;
   const dasar = T('Kalau laju belanja tetap {jumlah}/hari', { jumlah: rp(Math.round(perHari)) });
@@ -1779,6 +1793,8 @@ function faktaLaporan(pilih) {
     tahunLalu: pt.lalu.keluar ? { periode: namaBulan(pt.bulanLalu), pengeluaran: pt.lalu.keluar, perKategori: atas(pt.lalu.kategori, 5) } : undefined,
     anggaran: S.data.kategori.filter(k => k.tipe === TIPE.KELUAR && k.anggaran > 0).map(k => ({ kategori: k.nama, anggaran: k.anggaran, terpakai: r.kategori[k.nama] || 0 })),
   };
+  const wajib = [...namaKategoriWajib()];
+  if (wajib.length) fakta.kategoriPengeluaranWajib = wajib;
   const ramal = perkiraanAkhir(pilih);
   if (ramal) fakta.perkiraanPengeluaranAkhirPeriode = ramal.nilai;
   if (trx) {

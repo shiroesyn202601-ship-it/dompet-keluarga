@@ -830,12 +830,15 @@ const AKSI = {
   'kelola-kategori': () => bukaDaftarKategori(TIPE.KELUAR),
   'daftar-kategori': el => bukaDaftarKategori(el.dataset.tipe),
   'tambah-kategori': el => bukaFormKategori(null, el.dataset.tipe),
+  'tambah-kategori-nafkah': () => bukaFormKategori(null, TIPE.KELUAR, { nama: namaT(KATEGORI_NAFKAH), ikon: '👪', wajib: true }),
   'edit-kategori': el => bukaFormKategori(S.data.kategori.find(k => k.nama === el.dataset.nama && k.tipe === el.dataset.tipe)),
   'simpan-kategori': async el => {
     const nama = $('#k-nama').value.trim();
     if (!nama) return toast(T('Isi nama kategori dulu.'), true);
     const tipe = F.tipe;
-    const ok = await kirim(el, 'simpanKategori', [{ namaLama: F.namaLama, tipeLama: F.tipeLama, nama, tipe, ikon: F.ikon }], T('Kategori tersimpan ✔'));
+    const isian = { namaLama: F.namaLama, tipeLama: F.tipeLama, nama, tipe, ikon: F.ikon };
+    if ($('#k-wajib')) isian.wajib = $('#k-wajib').checked;
+    const ok = await kirim(el, 'simpanKategori', [isian], T('Kategori tersimpan ✔'));
     if (ok) bukaDaftarKategori(tipe);
   },
   'hapus-kategori': async el => {

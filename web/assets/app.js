@@ -1,4 +1,4 @@
-const PILIHAN_IKON = ['🍜', '🛒', '⛽', '🚗', '🛵', '💡', '🏠', '💊', '📚', '👶', '🍼', '🎬', '👕', '🤲', '📦', '☕',
+const PILIHAN_IKON = ['🍜', '🛒', '⛽', '🚗', '🛵', '💡', '🏠', '💊', '📚', '👶', '🍼', '🎬', '👕', '🤲', '👪', '📦', '☕',
   '🎮', '✈️', '🐱', '📞', '🔧', '🧾', '💼', '🎁', '🏪', '📈', '💰', '💵', '🏦', '📱', '💳', '👛',
   '🐷', '🎯', '🏖️', '🎓', '💍', '🕋', '🏍️', '🛡️'];
 
@@ -902,6 +902,16 @@ function meterAnggaran(ikon, nama, terpakai, batas, catatan) {
       <small class="ket">${s.teks}${catatan ? ' · ' + esc(catatan) : ''}</small>
     </div>`;
 }
+
+/**
+ * Pengeluaran wajib (kategori dengan tanda Wajib, mis. nafkah & kiriman orang tua): tetap dicatat dan dilaporkan,
+ * tapi tidak dihitung "boros": warna kalender, hari paling boros, naik/turun dibanding periode lalu, perkiraan akhir.
+ */
+const namaKategoriWajib = () => new Set(S.data.kategori.filter(k => k.tipe === TIPE.KELUAR && k.wajib).map(k => k.nama));
+/** Transaksi pengeluaran yang bukan pengeluaran wajib (wajib: hasil namaKategoriWajib, supaya tidak dihitung ulang). */
+const keluarBebas = (t, wajib) => t.tipe === TIPE.KELUAR && !wajib.has(t.kategori);
+/** Total pengeluaran wajib dari ringkasan { keluar, kategori: {nama: n} }. */
+const jumlahWajib = (r, wajib) => Object.keys(r.kategori || {}).reduce((a, n) => a + (wajib.has(n) ? r.kategori[n] : 0), 0);
 
 /**
  * Anggaran efektif periode yang dilihat. Kategori "amplop" (bawaSisa) mendapat tambahan sisa periode

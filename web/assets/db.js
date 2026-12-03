@@ -29,7 +29,9 @@ const SERVER = (() => {
       kolom: ['ID', 'Tanggal', 'Tipe', 'Jumlah', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Catatan', 'Dibuat Oleh', 'Dibuat Pada', 'Diubah Pada', 'Lampiran'],
     },
     // Bawa Sisa = 'Ya': anggaran "amplop", sisa/kelebihan periode lalu ikut dihitung (lihat batasAnggaran di app.js).
-    kategori: { nama: 'Kategori', kolom: ['Nama', 'Tipe', 'Ikon', 'Anggaran', 'Bawa Sisa'] },
+    // Wajib = 'Ya': pengeluaran wajib (nafkah, kiriman orang tua, ...), tetap dicatat & dilaporkan, tapi tidak dihitung
+    // "boros" (warna kalender, hari paling boros, perbandingan dengan periode lalu, perkiraan akhir periode).
+    kategori: { nama: 'Kategori', kolom: ['Nama', 'Tipe', 'Ikon', 'Anggaran', 'Bawa Sisa', 'Wajib'] },
     dompet: { nama: 'Dompet', kolom: ['Nama', 'Ikon', 'Saldo Awal', 'Jenis', 'Target', 'Tenggat'] },
     pengaturan: { nama: 'Pengaturan', kolom: ['Kunci', 'Nilai'] },
     // Tagihan & transaksi rutin. Mulai = tanggal patokan (hari ke-berapa), Berikutnya = jatuh tempo berikutnya.
@@ -64,6 +66,7 @@ const SERVER = (() => {
     ['Hiburan', TIPE.KELUAR, '🎬'],
     ['Pakaian', TIPE.KELUAR, '👕'],
     ['Sosial & Donasi', TIPE.KELUAR, '🤲'],
+    ['Nafkah & Orang Tua', TIPE.KELUAR, '👪', '', '', 'Ya'],
     ['Lainnya', TIPE.KELUAR, '📦'],
     ['Gaji', TIPE.MASUK, '💼'],
     ['Bonus', TIPE.MASUK, '🎁'],
@@ -534,6 +537,8 @@ const SERVER = (() => {
     const saldo = {};
     const jenis = {};
     d.dompet.forEach(w => { saldo[w.nama] = w.saldoAwal; jenis[w.nama] = w.jenis; });
+    // Pengeluaran wajib tidak ikut perbandingan "lebih hemat / lebih banyak" dengan periode lalu.
+    const wajib = new Set(d.kategori.filter(k => k.tipe === TIPE.KELUAR && k.wajib).map(k => k.nama));
 
     // Ringkasan per periode untuk laporan:
     // { 'yyyy-mm': { masuk, keluar, ditabung, kategori: {nama: n} (pengeluaran), kategoriMasuk: {nama: n}, oleh: {email: n} } }
@@ -575,7 +580,7 @@ const SERVER = (() => {
       catatan: adaCatatan ? olahCatatan_(cat) : [],
       bisaCatatan: adaCatatan,
       log: lg.filter(r => r[0] !== '' && String(r[2]) !== 'galat').slice(-200).map(r => ({ waktu: dariSerial_(r[0]), oleh: String(r[1]), aksi: String(r[2]), ringkasan: String(r[3]), idTrx: String(r[4] || '') })).reverse(),
-      pembanding: pembanding_(d.transaksi, bulan, mulai),
+      pembanding: pembanding_(d.transaksi.filter(t => !wajib.has(t.kategori)), bulan, mulai),
       setara: setara_(d.transaksi, mulai),
       anggaranLabel: anggaranLabel_(set),
       cadangan: bacaJson_(pengaturan_(set).CADANGAN, {}),
@@ -1610,7 +1615,10 @@ const SERVER = (() => {
     return ((r.values || [])[0] || []).map(String);
   }
 
-  /** input: { namaLama?, tipeLama?, nama, tipe, ikon, anggaran? } — anggaran bulanan, hanya untuk pengeluaran. */
+  /**
+   * input: { namaLama?, tipeLama?, nama, tipe, ikon, anggaran?, wajib? } — anggaran bulanan & wajib hanya untuk pengeluaran.
+   * Field yang tidak dikirim (anggaran / wajib) tetap seperti di sheet.
+   */
   async function simpanKategori(input) {
     const nama = teks_(input.nama);
     const tipe = String(input.tipe);
@@ -1631,7 +1639,8 @@ const SERVER = (() => {
       if (bentrok >= 0 && bentrok !== i) throw new Error(T('Kategori "{nama}" sudah ada.', { nama }));
       // Form yang tidak mengirim anggaran tidak boleh menghapus anggaran yang sudah ada.
       const anggaranTetap = 'anggaran' in input ? anggaran : (tipe === TIPE.KELUAR ? kat[i][3] : '');
-      await tulis_(id, rangeBaris_(TABEL.kategori, i), [[nama, tipe, ikon, anggaranTetap]]);
+      const wajibTetap = tipe !== TIPE.KELUAR ? '' : 'wajib' in input ? (input.wajib ? 'Ya' : '') : (kat[i][5] || '');
+      await tulis_(id, rangeBaris_(TABEL.kategori, i), [[nama, tipe, ikon, anggaranTetap, tipe === TIPE.KELUAR ? kat[i][4] : '', wajibTetap]]);
       if (namaLama !== nama || tipeLama !== tipe) {
         const ganti = r => {
           if (String(r[4]) === namaLama && String(r[2]) === tipeLama) { r[4] = nama; r[2] = tipe; return true; }
@@ -1642,7 +1651,7 @@ const SERVER = (() => {
       }
     } else {
       if (bentrok >= 0) throw new Error(T('Kategori "{nama}" sudah ada.', { nama }));
-      await tambahBaris_(id, TABEL.kategori, [[nama, tipe, ikon, anggaran]]);
+      await tambahBaris_(id, TABEL.kategori, [[nama, tipe, ikon, anggaran, '', tipe === TIPE.KELUAR && input.wajib ? 'Ya' : '']]);
     }
     return true;
   }
@@ -2296,6 +2305,7 @@ const SERVER = (() => {
       'Dari data ringkasan di bawah, tulis 2–4 kalimat pendek: apa yang paling menonjol periode ini, penyebab yang paling mungkin',
       '(sebut kategori, hari, atau transaksi yang relevan beserta nominalnya), lalu satu saran praktis.',
       'Jangan mengarang angka yang tidak ada di data. Kalau periode masih berjalan, jangan menyimpulkan seolah sudah selesai.',
+      'Kategori di kategoriPengeluaranWajib (mis. nafkah istri, kiriman orang tua) adalah kewajiban: jangan disebut boros atau disarankan dikurangi.',
       'Nominal ditulis seperti Rp25.000. Tanpa salam pembuka, tanpa daftar berpoin, tanpa markdown.',
       'Data (JSON): ' + JSON.stringify(fakta).slice(0, 6000),
     ].join('\n');
@@ -2423,6 +2433,7 @@ const SERVER = (() => {
       })),
       kategori: kat.filter(r => r[0] !== '').map(r => ({
         nama: String(r[0]), tipe: String(r[1]), ikon: String(r[2]), anggaran: Number(r[3]) || 0, bawaSisa: String(r[4]) === 'Ya',
+        wajib: String(r[5]) === 'Ya',
       })),
       dompet: dom.filter(r => r[0] !== '').map(r => ({
         nama: String(r[0]),

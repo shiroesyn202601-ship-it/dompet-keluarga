@@ -223,7 +223,7 @@ Setiap masukan baru juga dikabarkan ke `ADMIN_TELEGRAM`. Balas di `admin.html` �
 
 - **Transaksi:** ID, Tanggal, Tipe (Pemasukan/Pengeluaran/Transfer), Jumlah, Kategori, Dompet, Dompet Tujuan, Catatan, Dibuat Oleh, Dibuat Pada, Diubah Pada, Lampiran (ID file foto di Drive)
   - Lampiran disimpan di folder "Dompet Keluarga - Struk" milik pencatat dan dibagikan lihat-saja ke akun yang punya akses spreadsheet. Bot membaca/menulis 11 kolom pertama saja.
-- **Kategori:** Nama, Tipe, Ikon, Anggaran (batas per bulan, khusus pengeluaran), Bawa Sisa (`Ya` = anggaran amplop: sisa/kelebihan periode lalu ikut dihitung)
+- **Kategori:** Nama, Tipe, Ikon, Anggaran (batas per bulan, khusus pengeluaran), Bawa Sisa (`Ya` = anggaran amplop: sisa/kelebihan periode lalu ikut dihitung), Wajib (`Ya` = pengeluaran wajib seperti nafkah & kiriman orang tua: tetap dilaporkan, tapi tidak dihitung boros di kalender, "paling boros", perbandingan periode lalu, perkiraan akhir periode, dan saran AI)
 - **Dompet:** Nama, Ikon, Saldo Awal, Jenis (Dompet/Tabungan/Utang/Aset), Target, Tenggat
   - Jenis **Aset** (emas, reksadana, properti…): nilainya diperbarui manual lewat "Nilai sekarang"; beli dari rekening = Transfer ke aset. Kekayaan bersih = semua dompet + tabungan + aset + piutang − utang.
   - Jenis **Utang** = satu baris per orang. Saldo positif: orang itu berutang ke kita; negatif: kita berutang. Pinjaman & pelunasan dicatat sebagai Transfer antara dompet dan orang itu. Tenggat = jatuh tempo.

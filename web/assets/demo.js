@@ -356,7 +356,7 @@ const DEMO = (() => {
 
   const KOLOM = {
     Transaksi: ['ID', 'Tanggal', 'Tipe', 'Jumlah', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Catatan', 'Dibuat Oleh', 'Dibuat Pada', 'Diubah Pada', 'Lampiran'],
-    Kategori: ['Nama', 'Tipe', 'Ikon', 'Anggaran', 'Bawa Sisa'],
+    Kategori: ['Nama', 'Tipe', 'Ikon', 'Anggaran', 'Bawa Sisa', 'Wajib'],
     Dompet: ['Nama', 'Ikon', 'Saldo Awal', 'Jenis', 'Target', 'Tenggat'],
     Pengaturan: ['Kunci', 'Nilai'],
     Rutin: ['ID', 'Nama', 'Tipe', 'Jumlah', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Catatan', 'Ulang', 'Mulai', 'Berikutnya'],
@@ -409,6 +409,7 @@ const DEMO = (() => {
       { nama: L('Token listrik', 'Electricity'), tipe: KELUAR, jumlah: 480000, kategori: 'Tagihan & Utilitas', dompet: 'BCA', hari: 5, oleh: SAYA, naikTurun: true },
       { nama: L('Internet rumah', 'Home internet'), tipe: KELUAR, jumlah: 385000, kategori: 'Tagihan & Utilitas', dompet: 'BCA', hari: 8, oleh: SAYA },
       { nama: L('SPP sekolah Kakak', 'School fees'), tipe: KELUAR, jumlah: 750000, kategori: 'Pendidikan', dompet: 'BCA', hari: 10, oleh: DIA },
+      { nama: L('Kiriman bulanan orang tua', 'Monthly allowance for parents'), tipe: KELUAR, jumlah: 1000000, kategori: 'Nafkah & Orang Tua', dompet: 'BCA', hari: 2, oleh: SAYA },
       { nama: L('Arisan RT', 'Savings club'), tipe: KELUAR, jumlah: 200000, kategori: 'Sosial & Donasi', dompet: 'Tunai', hari: 14, oleh: DIA },
       { nama: L('Iuran BPJS', 'Health insurance'), tipe: KELUAR, jumlah: 300000, kategori: 'Kesehatan', dompet: 'BCA', hari: hariBpjs, oleh: SAYA },
     ];
@@ -533,6 +534,7 @@ const DEMO = (() => {
       ['Hiburan', KELUAR, '🎬', 500000, ''],
       ['Pakaian', KELUAR, '👕', '', ''],
       ['Sosial & Donasi', KELUAR, '🤲', 300000, ''],
+      ['Nafkah & Orang Tua', KELUAR, '👪', '', '', 'Ya'],
       ['Lainnya', KELUAR, '📦', '', ''],
       ['Gaji', MASUK, '💼', '', ''],
       ['Bonus', MASUK, '🎁', '', ''],

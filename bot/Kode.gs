@@ -547,7 +547,7 @@ function konteksKeuangan_(d) {
 
   const kategoriBulanIni = d.kategori.filter(k => k.tipe === TIPE.KELUAR && (a.per[k.nama] || k.anggaran)).map(k => {
     const pakai = a.per[k.nama] || 0;
-    return '- ' + k.nama + ': ' + rp_(pakai) + (k.anggaran ? ' (anggaran ' + rp_(k.anggaran) + ', terpakai ' + Math.round(pakai / k.anggaran * 100) + '%, sisa ' + rp_(k.anggaran - pakai) + ')' : '');
+    return '- ' + k.nama + (k.wajib ? ' [WAJIB]' : '') + ': ' + rp_(pakai) + (k.anggaran ? ' (anggaran ' + rp_(k.anggaran) + ', terpakai ' + Math.round(pakai / k.anggaran * 100) + '%, sisa ' + rp_(k.anggaran - pakai) + ')' : '');
   });
   return [
     'Hari ini ' + hariIni_() + ' (hari ke-' + hariKe + ' dari ' + jumlahHari + ' hari periode ini).'
@@ -565,7 +565,7 @@ function konteksKeuangan_(d) {
       + ' Kekayaan bersih (semua dompet, tabungan, aset, piutang − utang): ' + rp_(d.dompet.reduce((x, w) => x + (s[w.nama] || 0), 0)) + '.',
     '',
     'BULAN INI (' + namaBulan_(ini) + '): pemasukan ' + rp_(a.masuk) + ', pengeluaran ' + rp_(a.keluar) + ', selisih ' + rp_(a.masuk - a.keluar) + '.',
-    'Pengeluaran per kategori bulan ini:',
+    'Pengeluaran per kategori bulan ini (kategori [WAJIB] = pengeluaran wajib seperti nafkah istri / kiriman orang tua: jangan disebut pemborosan atau disarankan dikurangi):',
     kategoriBulanIni.join('\n') || '- (belum ada)',
     '',
     'BULAN LALU (' + namaBulan_(lalu) + '): pemasukan ' + rp_(b.masuk) + ', pengeluaran ' + rp_(b.keluar) + '.',
@@ -590,13 +590,13 @@ function konteksRingkas_(d) {
   const { hariKe, jumlahHari } = posisiPeriode_();
   const baris = d.kategori.filter(k => k.tipe === TIPE.KELUAR && (a.per[k.nama] || b.per[k.nama] || k.anggaran)).map(k => {
     const pakai = a.per[k.nama] || 0;
-    return '- ' + k.nama + ': ' + rp_(pakai) + ' (' + (a.kali[k.nama] || 0) + 'x)'
+    return '- ' + k.nama + (k.wajib ? ' [WAJIB]' : '') + ': ' + rp_(pakai) + ' (' + (a.kali[k.nama] || 0) + 'x)'
       + (k.anggaran ? ', anggaran ' + rp_(k.anggaran) + ' terpakai ' + Math.round(pakai / k.anggaran * 100) + '%' : '')
       + ', bulan lalu ' + rp_(b.per[k.nama] || 0);
   });
   return [
     'Hari ke-' + hariKe + ' dari ' + jumlahHari + ' hari periode ini. Pengeluaran bulan ini ' + rp_(a.keluar) + ', bulan lalu ' + rp_(b.keluar) + '.',
-    'Pengeluaran per kategori bulan ini:',
+    'Pengeluaran per kategori bulan ini (kategori [WAJIB] = pengeluaran wajib seperti nafkah istri / kiriman orang tua: jangan disebut pemborosan atau disarankan dikurangi):',
     baris.join('\n') || '- (belum ada)',
   ].join('\n');
 }
@@ -1227,7 +1227,7 @@ function range_(r) {
   return encodeURIComponent(r);
 }
 
-const TABEL_BACA = [['Transaksi', KOLOM_TRANSAKSI], ['Kategori', 4], ['Dompet', 6], ['Pengaturan', 2]];
+const TABEL_BACA = [['Transaksi', KOLOM_TRANSAKSI], ['Kategori', 6], ['Dompet', 6], ['Pengaturan', 2]];
 
 /**
  * Semua data dalam satu permintaan Sheets API. `lain` (opsional): permintaan lain (mis. ke Telegram) yang
@@ -1279,6 +1279,7 @@ function olahData_([trx, kat, dom, set]) {
   const transaksi = olahTransaksi_(trx);
   const kategori = kat.filter(r => r[0] !== '').map(r => ({
     nama: String(r[0]), tipe: String(r[1]), ikon: String(r[2]), anggaran: Number(r[3]) || 0,
+    wajib: String(r[5]) === 'Ya', // pengeluaran wajib (nafkah, kiriman orang tua): bukan pemborosan
   }));
   const dompet = dom.filter(r => r[0] !== '').map(r => ({
     nama: String(r[0]), ikon: String(r[1]), saldoAwal: Number(r[2]) || 0,
@@ -1371,6 +1372,9 @@ function polaKata_(kata) {
  * ("susu anak" → Anak sebelum "susu" → Belanja). Grup gaji/bonus/usaha/investasi hanya untuk Pemasukan.
  */
 const KATA_KATEGORI = [
+  // Nafkah & kiriman orang tua: kalimat yang jelas di atas semua grup; sebutan umum (istri, ortu) di bawah grup lain,
+  // supaya "obat ortu" tetap Kesehatan dan "kado istri" tetap Sosial.
+  [polaKata_('nafkah|uang bulanan|jatah bulanan|bulanan istri|bulanan ortu|bulanan orang tua|bulanan mertua|jatah istri|uang belanja istri|uang dapur istri|transfer istri|kirim istri|kiriman ortu|kirim ortu|transfer ortu|kiriman orang tua|kirim orang tua|transfer orang tua|kirim mertua|transfer mertua'), ['nafkah', 'orang tua', 'ortu']],
   [polaKata_('popok|pampers|diaper|mamypoko|merries|sweety|susu anak|susu formula|sufor|mainan|uang saku|uang jajan anak|jajan anak|daycare|penitipan anak|bayi|baby|bubur bayi|mpasi|imunisasi'), ['anak']],
   [polaKata_('obat|dokter|apotek|apotik|klinik|rumah sakit|rs|puskesmas|bidan|vitamin|suplemen|periksa|cek darah|cek lab|laboratorium|gigi|kacamata|optik|vaksin|masker|salep|paracetamol|panadol|bodrex|promag|tolak angin|antangin|minyak kayu putih|minyak angin|halodoc|terapi|pijat|urut|kesehatan'), ['kesehatan']],
   [polaKata_('sekolah|spp|uang gedung|ukt|buku|kursus|les|bimbel|kuliah|semester|seminar|pelatihan|workshop|alat tulis|atk|pensil|pulpen|fotokopi|fotocopy|print|ngeprint|seragam|wisuda|ujian|study tour|ruangguru|udemy|pendidikan'), ['pendidikan']],
@@ -1382,6 +1386,7 @@ const KATA_KATEGORI = [
   [polaKata_('film|nonton|bioskop|xxi|cgv|netflix|spotify|youtube premium|disney|vidio|viu|game|top up game|diamond|voucher game|liburan|wisata|rekreasi|hotel|villa|staycation|karaoke|konser|renang|gym|fitness|hobi|mancing|main|jalan jalan|hiburan'), ['hiburan']],
   [polaKata_('baju|celana|sepatu|sandal|sendal|kaos|kaus|jaket|kemeja|rok|gamis|daster|piyama|jilbab|kerudung|hijab|mukena|sarung|batik|jas|tas|ikat pinggang|pakaian|jahit|permak'), ['pakaian']],
   [polaKata_('sedekah|zakat|fitrah|infaq|infak|wakaf|kurban|qurban|kondangan|nikahan|sumbangan|donasi|amal|kado|hadiah|angpao|angpau|takziah|melayat|kolekte|perpuluhan|persembahan|arisan|sosial'), ['sosial']],
+  [polaKata_('istri|bini|ortu|orang tua|orangtua|mertua|bapak ibu|ayah ibu|mama papa|papa mama|ayah bunda'), ['nafkah', 'orang tua', 'ortu']],
   [polaKata_('gaji|gajian|upah|honor|honorarium|lembur'), ['gaji']],
   [polaKata_('bonus|thr|insentif|komisi|tunjangan'), ['bonus']],
   [polaKata_('jualan|jual|penjualan|dagangan|omzet|omset|laku|orderan|pesanan|usaha|untung|laba'), ['usaha']],

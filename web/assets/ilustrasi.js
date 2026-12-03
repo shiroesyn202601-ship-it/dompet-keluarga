@@ -98,6 +98,14 @@ const ILUSTRASI = (() => {
       <path d="M24 33s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 35 19c0 7.5-11 14-11 14z" fill="#EC4899"/>
       <path d="M17 18a3 3 0 0 1 3-3" fill="none" stroke="#FBCFE8" stroke-width="2" ${R}/>
       <path d="M6 30c3 0 5 1 7 3l4 4h14l4-4c2-2 4-3 7-3" fill="none" stroke="#FDBA74" stroke-width="4.5" ${R}/>`],
+    '👪': ['#14B8A6', `
+      <circle cx="15" cy="13" r="5" fill="#FCD34D"/>
+      <circle cx="33" cy="13" r="5" fill="#FCD34D"/>
+      <path d="M8 38v-9a7 7 0 0 1 14 0v9z" fill="#14B8A6"/>
+      <path d="M26 38v-9a7 7 0 0 1 14 0v9z" fill="#0E7C86"/>
+      <circle cx="24" cy="24" r="4" fill="#FDBA74"/>
+      <path d="M18.5 40v-4.5a5.5 5.5 0 0 1 11 0V40z" fill="#F97316"/>
+      <path d="M24 9.5c-1.2-1.6-3.6-.8-3.3 1.1.3 1.6 3.3 3.4 3.3 3.4s3-1.8 3.3-3.4c.3-1.9-2.1-2.7-3.3-1.1z" fill="#EC4899"/>`],
     '📦': ['#B45309', `
       <path d="M8 16l16-7 16 7v17l-16 7-16-7z" fill="#D97706"/>
       <path d="M8 16l16 7 16-7" fill="none" stroke="#92400E" stroke-width="2" ${R}/>

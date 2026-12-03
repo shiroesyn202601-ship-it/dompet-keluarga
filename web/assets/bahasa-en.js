@@ -24,6 +24,7 @@ Object.assign(KAMUS_NAMA, {
   'Hiburan': 'Entertainment',
   'Pakaian': 'Clothing',
   'Sosial & Donasi': 'Giving & Donations',
+  'Nafkah & Orang Tua': 'Family Support & Parents',
   'Lainnya': 'Other',
   'Gaji': 'Salary',
   'Bonus': 'Bonus',
@@ -1951,4 +1952,15 @@ Object.assign(KAMUS, {
   "Alasan dari admin": "Reason from the admin",
   "Sudah transfer dan mengirim bukti dari HP lain? Statusnya diperiksa otomatis setiap layar ini dibuka.": "Already transferred and sent proof from another phone? The status is checked automatically every time you open this screen.",
   "Memeriksa…": "Checking…",
+});
+
+Object.assign(KAMUS, {
+  // ---------- Pengeluaran wajib (kategori bertanda Wajib) ----------
+  'Pengeluaran wajib': 'Essential spending',
+  'Tambah kategori {nama}': 'Add category {nama}',
+  'Untuk nafkah istri, uang bulanan orang tua, dan pengeluaran wajib lain. Tidak dihitung boros.': 'For supporting your spouse, monthly money for parents, and other obligations. Never counted as overspending.',
+  'Mis. nafkah istri, uang bulanan orang tua, cicilan. Tetap tercatat di laporan, tapi tidak dihitung boros.': 'E.g. supporting your spouse, monthly money for parents, installments. Still shown in reports, but never counted as overspending.',
+  'tanpa pengeluaran wajib': 'excluding essential spending',
+  'Pengeluaran wajib {jumlah}': 'Essential spending {jumlah}',
+  '{nama} · {persen}% dari pengeluaran, tidak dihitung boros': '{nama} · {persen}% of spending, not counted as overspending',
 });
