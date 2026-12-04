@@ -1078,7 +1078,7 @@ async function bukaCekBeli() {
 function rataHarian() {
   const j = S.data.jejak || {};
   let t = 0;
-  for (let i = 1; i <= 30; i++) t += (j[geserHari(hariIni(), -i)] || {}).k || 0;
+  for (let i = 1; i <= 30; i++) { const h = j[geserHari(hariIni(), -i)] || {}; t += (h.k || 0) + (h.w || 0); } // termasuk pengeluaran wajib
   return Math.round(t / 30);
 }
 /** Rata-rata pemasukan & sisa (pemasukan − pengeluaran) per periode, dari ≤ 3 periode selesai terakhir. */
@@ -1224,8 +1224,11 @@ const PERSONA = [
 // berjalan: periode belum selesai → "Si Jago Nabung" belum bisa dinilai (pengeluaran masih akan bertambah).
 function personaBulan(r, berjalan) {
   const rasio = r.masuk ? Math.round((r.masuk - r.keluar) / r.masuk * 100) : null;
-  const top = Object.keys(r.kategori).sort((a, b) => r.kategori[b] - r.kategori[a])[0];
-  const persen = top && r.keluar ? Math.round(r.kategori[top] / r.keluar * 100) : 0;
+  // Julukan dari kategori terbesar di luar pengeluaran wajib (bukan "Si Penggemar Nafkah").
+  const wajib = namaKategoriWajib();
+  const bebas = r.keluar - jumlahWajib(r, wajib);
+  const top = Object.keys(r.kategori).filter(n => !wajib.has(n)).sort((a, b) => r.kategori[b] - r.kategori[a])[0];
+  const persen = top && bebas ? Math.round(r.kategori[top] / bebas * 100) : 0;
   if (!berjalan && rasio !== null && rasio >= 30) return { emoji: '🏆', nama: T('Si Jago Nabung'), ket: T('{persen}% pemasukan berhasil disisihkan', { persen: rasio }) };
   if (top) {
     const p = PERSONA.find(([pola]) => pola.test(top) || pola.test(namaT(top)));
@@ -1253,7 +1256,9 @@ async function gambarStory(k, aman) {
   // Periode berjalan dibanding periode lalu sampai hari ke-N yang sama (bukan dengan periode lalu yang sudah penuh).
   const b = bandingPeriode(k, 'lalu');
   const adil = b.sebagian || k < periodeSekarang();
-  const banding = adil && b.lalu.keluar && b.kini.keluar ? Math.round((b.kini.keluar - b.lalu.keluar) / b.lalu.keluar * 100) : null;
+  const wajibStory = namaKategoriWajib();
+  const kiniB = b.kini.keluar - jumlahWajib(b.kini, wajibStory), laluB = b.lalu.keluar - jumlahWajib(b.lalu, wajibStory);
+  const banding = adil && laluB > 0 && kiniB > 0 ? Math.round((kiniB - laluB) / laluB * 100) : null; // tanpa pengeluaran wajib
   const tanpa = hariTanpaBelanja(k);
   const streak = k >= bulanSebelum(periodeSekarang()) ? hitungStreak().n : 0;
 

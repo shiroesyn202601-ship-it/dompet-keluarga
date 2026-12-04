@@ -1927,7 +1927,9 @@ function kartuBanding(pilih) {
     return `<section class="kartu"><h3>${T('Dibanding {bulan}', { bulan: esc(namaBulan(lalu)) })}</h3>${pilihan}
       ${kosong('🗓️', T('Belum ada catatan di {bulan}.', { bulan: esc(namaBulan(lalu)) }))}</section>`;
   }
-  const baris = Array.from(new Set(Object.keys(a).concat(Object.keys(b))))
+  // Pengeluaran wajib tidak dibandingkan (naik/turunnya bukan soal boros/hemat).
+  const wajib = namaKategoriWajib();
+  const baris = Array.from(new Set(Object.keys(a).concat(Object.keys(b)))).filter(n => !wajib.has(n))
     .map(n => ({ nama: n, kini: a[n] || 0, lalu: b[n] || 0 }))
     .map(x => Object.assign(x, { selisih: x.kini - x.lalu }))
     .filter(x => x.selisih)
@@ -1938,13 +1940,14 @@ function kartuBanding(pilih) {
     const persen = dasar ? ` (${s > 0 ? '+' : '−'}${Math.abs(Math.round(s / dasar * 100))}%)` : ' ' + T('(baru)');
     return `<span class="${s > 0 ? 'naik' : 'turun'}">${s > 0 ? '▲' : '▼'} ${rp(Math.abs(s))}${persen}</span>`;
   };
-  const totKini = pb.kini.keluar;
-  const totLalu = pb.lalu.keluar;
+  const totKini = pb.kini.keluar - jumlahWajib(pb.kini, wajib);
+  const totLalu = pb.lalu.keluar - jumlahWajib(pb.lalu, wajib);
+  const adaWajib = totKini !== pb.kini.keluar || totLalu !== pb.lalu.keluar;
   return `<section class="kartu">
     <h3>${T('Dibanding {bulan}', { bulan: esc(namaBulan(lalu)) })}</h3>
     ${pilihan}
     ${pb.sebagian ? `<p class="info-kecil" style="text-align:left;margin:-6px 0 4px">${T('Periode ini baru berjalan {n} hari, jadi keduanya dihitung sampai hari ke-{n} saja.', { n: pb.hariKe })}</p>` : ''}
-    <div class="banding"><span class="isi"><b>${T('Total pengeluaran')}</b><small>${rp(totLalu)} → ${rp(totKini)}</small></span>${delta(totKini - totLalu, totLalu)}</div>
+    <div class="banding"><span class="isi"><b>${adaWajib ? T('Total di luar pengeluaran wajib') : T('Total pengeluaran')}</b><small>${rp(totLalu)} → ${rp(totKini)}</small></span>${delta(totKini - totLalu, totLalu)}</div>
     ${baris.map(x => `
       <div class="banding">
         <span class="ikon">${ilus(ikonKategori(x.nama, TIPE.KELUAR))}</span>

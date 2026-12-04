@@ -587,7 +587,7 @@ const SERVER = (() => {
       cepat: kebiasaan_(d.transaksi),
       saranRutin: saranRutin_(d.transaksi, olahRutin_(rut)),
       setoranTabungan: setoranTabungan_(d.transaksi, d.dompet),
-      jejak: jejak_(d.transaksi, d.dompet),
+      jejak: jejak_(d.transaksi, d.dompet, wajib),
       tantangan: bacaJson_(pengaturan_(set).TANTANGAN, {}),
       avatar: avatar_(set),
       emas: bacaJson_(pengaturan_(set).EMAS, {}),
@@ -667,12 +667,14 @@ const SERVER = (() => {
   /**
    * Jejak harian 400 hari terakhir untuk streak mencatat & tantangan: { 'yyyy-mm-dd': { n, k, m?, kat?, tab?, tabO? } }
    *   n   : jumlah transaksi yang tanggalnya ATAU waktu dicatatnya jatuh di hari itu (hari "mencatat")
-   *   k   : total pengeluaran bertanggal hari itu; kat: { kategori: jumlah } pengeluarannya
+   *   k   : total pengeluaran bertanggal hari itu DI LUAR pengeluaran wajib (nafkah, kiriman orang tua): dipakai untuk
+   *         "jajan" / boros-hemat (banding mingguan, hari tanpa belanja, tantangan); w: pengeluaran wajib hari itu
+   *   kat : { kategori: jumlah } semua pengeluarannya (termasuk wajib)
    *   m   : total pemasukan bertanggal hari itu (tantangan "sisihkan % pemasukan")
    *   tab : { namaTabungan: setoran − penarikan } bertanggal hari itu; tabO: { namaTabungan: { email: jumlah } } per anggota
    * Hanya hari yang ada isinya yang disimpan, supaya ringan disimpan di HP.
    */
-  function jejak_(semua, dompet) {
+  function jejak_(semua, dompet, wajib) {
     const d = new Date(); d.setDate(d.getDate() - 400);
     const batas = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const tabungan = new Set(dompet.filter(w => w.jenis === JENIS.TABUNGAN).map(w => w.nama));
@@ -683,7 +685,8 @@ const SERVER = (() => {
         const h = hari(t.tanggal);
         h.n++;
         if (t.tipe === TIPE.KELUAR) {
-          h.k += t.jumlah;
+          if (wajib && wajib.has(t.kategori)) h.w = (h.w || 0) + t.jumlah;
+          else h.k += t.jumlah;
           tambah_(h.kat || (h.kat = {}), t.kategori, t.jumlah);
         } else if (t.tipe === TIPE.MASUK) {
           h.m = (h.m || 0) + t.jumlah;

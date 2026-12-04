@@ -855,13 +855,16 @@ function slideKilas(k) {
       <h2>${esc(namaT(top[0].n))}</h2><p><b>${rp(top[0].v)}</b> · ${T('{persen}% dari pengeluaran', { persen: r.keluar ? Math.round(top[0].v / r.keluar * 100) : 0 })}</p>
       ${top.slice(1, 4).map((x, i) => `<div class="kilas-baris"><span>${i + 2}. ${esc(namaT(x.n))}</span><b>${rp(x.v)}</b></div>`).join('')}</div>`);
   }
-  if (sebelum.keluar && r.keluar) {
-    const p = Math.round((r.keluar - sebelum.keluar) / sebelum.keluar * 100);
+  // Naik/turun tanpa pengeluaran wajib (nafkah, kiriman orang tua): itu bukan pemborosan.
+  const wajib = namaKategoriWajib();
+  const kiniB = r.keluar - jumlahWajib(r, wajib), laluB = sebelum.keluar - jumlahWajib(sebelum, wajib);
+  if (laluB > 0 && kiniB > 0) {
+    const p = Math.round((kiniB - laluB) / laluB * 100);
     slide.push(`<div class="kilas-isi tengah" data-suasana="${p > 0 ? 'naik' : p < 0 ? 'hemat' : 'sama'}"><span class="kilas-emoji">${p > 0 ? '📈' : p < 0 ? '📉' : '⚖️'}</span>
-      <small>${T('Dibanding {bulan}', { bulan: esc(namaBulan(bulanSebelum(k))) })}</small>
+      <small>${T('Dibanding {bulan}', { bulan: esc(namaBulan(bulanSebelum(k))) })}${wajib.size && (kiniB !== r.keluar || laluB !== sebelum.keluar) ? ' · ' + T('tanpa pengeluaran wajib') : ''}</small>
       <div class="kilas-angka ${p > 0 ? 'keluar' : 'masuk'}">${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%</div>
-      <p>${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: rp(r.keluar - sebelum.keluar) })
-        : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya. Mantap! 🎉', { jumlah: rp(sebelum.keluar - r.keluar) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>`);
+      <p>${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: rp(kiniB - laluB) })
+        : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya. Mantap! 🎉', { jumlah: rp(laluB - kiniB) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>`);
   }
   const nilai = nilaiRapor(r), rasio = nilai.rasio;
   slide.push(`<div class="kilas-isi tengah" data-suasana="rapor-${nilai.kelas}"><small>${T('Nilai rapor')}</small>
