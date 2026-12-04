@@ -517,59 +517,83 @@ const polaKata = kata => new RegExp('\\b(?:' + kata.split('|').map(w => w.length
  * Grup pemasukan (gaji, bonus, usaha, investasi) hanya terpakai kalau tipenya Pemasukan.
  */
 const KATA_KATEGORI = [
+  // Pengecualian yang harus menang lebih dulu: "nasi kucing" itu makanan (bukan hewan), "obat nyamuk" bukan obat.
+  [polaKata('nasi kucing|sego kucing'), ['makan']],
+  [polaKata('obat nyamuk|obat pel|obat rumput|obat semut|obat tikus|obat kecoa'), ['belanja', 'rumah']],
   // Nafkah & kiriman orang tua: kalimat yang jelas di atas semua grup; sebutan umum (istri, ortu) di bawah grup lain,
   // supaya "obat ortu" tetap Kesehatan dan "kado istri" tetap Sosial.
-  [polaKata('nafkah|uang bulanan|jatah bulanan|bulanan istri|bulanan ortu|bulanan orang tua|bulanan mertua|jatah istri|uang belanja istri|uang dapur istri|transfer istri|kirim istri|kiriman ortu|kirim ortu|transfer ortu|kiriman orang tua|kirim orang tua|transfer orang tua|kirim mertua|transfer mertua'), ['nafkah', 'orang tua', 'ortu']],
-  [polaKata('popok|pampers|diaper|mamypoko|merries|sweety|susu anak|susu formula|sufor|mainan|uang saku|uang jajan anak|jajan anak|daycare|penitipan anak|bayi|baby|bubur bayi|mpasi|imunisasi'), ['anak']],
-  [polaKata('obat|dokter|apotek|apotik|klinik|rumah sakit|rs|puskesmas|bidan|vitamin|suplemen|periksa|cek darah|cek lab|laboratorium|gigi|kacamata|optik|vaksin|masker|salep|paracetamol|panadol|bodrex|promag|tolak angin|antangin|minyak kayu putih|minyak angin|halodoc|terapi|pijat|urut|kesehatan'), ['kesehatan']],
-  [polaKata('sekolah|spp|uang gedung|ukt|buku|kursus|les|bimbel|kuliah|semester|seminar|pelatihan|workshop|alat tulis|atk|pensil|pulpen|fotokopi|fotocopy|print|ngeprint|seragam|wisuda|ujian|study tour|ruangguru|udemy|pendidikan'), ['pendidikan']],
-  [polaKata('makan|minum|sarapan|jajan|cemilan|camilan|snack|ngopi|kopi|teh|es teh|jus|boba|resto|restoran|rumah makan|warung|warteg|kantin|angkringan|lesehan|gofood|grabfood|shopeefood|bakso|nasi|nasgor|mie|mi ayam|indomie|soto|sate|ayam goreng|ayam geprek|ayam bakar|bebek|pecel|lele|gado|ketoprak|lontong|bubur|martabak|gorengan|roti|kue|donat|pizza|burger|kfc|mcd|mekdi|hokben|starbucks|kopi kenangan|janji jiwa|seblak|siomay|batagor|cilok|cimol|cireng|pempek|rendang|padang|dimsum|ramen|sushi|es krim|katering|catering|lauk|pentol|cilor|cimin|cilung|telur gulung|sempol|basreng|makaroni|keripik|kripik|kerupuk|krupuk|tahu bulat|tahu isi|tahu crispy|bakwan|risol|lumpia|pastel|cakwe|onde|klepon|cendol|es campur|es doger|es kelapa|kelapa muda|kebab|sosis bakar|corndog|takoyaki|bakpao|kerak telor|serabi|surabi|kwetiau|bihun|capcay|lalapan|penyetan|geprek|warmindo|burjo|nasi kucing|wedang|jamu|permen|coklat|cokelat|wafer|biskuit|chiki|ciki|air mineral'), ['makan']],
-  [polaKata('bensin|pertalite|pertamax|solar|spbu|isi bensin|parkir|ojek|ojol|grab|gojek|maxim|tol|e-toll|e toll|etoll|flazz|busway|transjakarta|bus|kereta|krl|mrt|lrt|commuter|angkot|taksi|taxi|bluebird|damri|pesawat|tiket pesawat|tiket kereta|tiket bus|kapal|travel|bengkel|servis motor|servis mobil|service motor|service mobil|ganti oli|oli|tambal ban|ban|cuci motor|cuci mobil|stnk|pajak motor|pajak mobil|transport'), ['transport']],
-  [polaKata('listrik|pln|token|pdam|tagihan air|bayar air|internet|wifi|indihome|biznet|first media|myrepublic|telkom|pulsa|kuota|paket data|bpjs|tagihan|cicilan|angsuran|kredit motor|kredit mobil|kpr|iuran|ipl|sewa rumah|kos|kost|kosan|kontrakan|asuransi|pbb|tv kabel|paylater|utilitas'), ['tagihan']],
-  [polaKata('perabot|furnitur|furniture|kasur|lemari|kursi|meja|sapu|alat pel|ember|lampu|servis ac|service ac|kulkas|mesin cuci|tukang|renovasi|cat tembok|semen|keramik|laundry|londri|gaji art|gaji pembantu|art|pembantu|iuran sampah|sampah|satpam|keamanan|gas|elpiji|lpg|rumah tangga'), ['rumah']],
-  [polaKata('belanja|sembako|sayur|sayuran|buah|indomaret|alfamart|alfamidi|superindo|hypermart|transmart|lotte|giant|hero|pasar|supermarket|minimarket|swalayan|sabun|sampo|shampo|odol|pasta gigi|sikat gigi|deterjen|detergen|rinso|pewangi|beras|minyak goreng|minyak|gula|garam|telur|telor|tepung|daging|ikan|tahu|tempe|bumbu|kecap|saus|susu|galon|aqua|tisu|tissue|pembalut|popok dewasa'), ['belanja', 'rumah']],
-  [polaKata('film|nonton|bioskop|xxi|cgv|netflix|spotify|youtube premium|disney|vidio|viu|game|top up game|diamond|voucher game|liburan|wisata|rekreasi|hotel|villa|staycation|karaoke|konser|renang|gym|fitness|hobi|mancing|main|jalan jalan|hiburan'), ['hiburan']],
-  [polaKata('baju|celana|sepatu|sandal|sendal|kaos|kaus|jaket|kemeja|rok|gamis|daster|piyama|jilbab|kerudung|hijab|mukena|sarung|batik|jas|tas|ikat pinggang|pakaian|jahit|permak'), ['pakaian']],
-  [polaKata('sedekah|zakat|fitrah|infaq|infak|wakaf|kurban|qurban|kondangan|nikahan|sumbangan|donasi|amal|kado|hadiah|angpao|angpau|takziah|melayat|kolekte|perpuluhan|persembahan|arisan|sosial'), ['sosial']],
-  [polaKata('istri|bini|ortu|orang tua|orangtua|mertua|bapak ibu|ayah ibu|mama papa|papa mama|ayah bunda'), ['nafkah', 'orang tua', 'ortu']],
-  [polaKata('gaji|gajian|upah|honor|honorarium|lembur'), ['gaji']],
-  [polaKata('bonus|thr|insentif|komisi|tunjangan'), ['bonus']],
-  [polaKata('jualan|jual|penjualan|dagangan|omzet|omset|laku|orderan|pesanan|usaha|untung|laba'), ['usaha']],
-  [polaKata('dividen|deposito|bunga bank|bunga deposito|reksadana|reksa dana|saham|obligasi|kupon|sukuk|investasi|imbal hasil'), ['investasi']],
+  [polaKata('nafkah|uang bulanan|jatah bulanan|bulanan istri|bulanan ortu|bulanan orang tua|bulanan mertua|jatah istri|uang belanja istri|uang dapur istri|transfer istri|kirim istri|kiriman ortu|kirim ortu|transfer ortu|kiriman orang tua|kirim orang tua|transfer orang tua|kirim mertua|transfer mertua|kirim ibu|kirim bapak|kirim mama|kirim mamah|kirim papa|kirim emak|kirim mak|kirim abah|kirim umi|kirim ayah|kirim bunda|kirim nenek|kirim kakek|kirim keluarga|kirim kampung|transfer ibu|transfer bapak|transfer mama|transfer papa|bulanan ibu|bulanan mama|bulanan bapak|jatah ibu|jatah mama|jatah ortu|uang dapur|uang belanja|kirim nyokap|kirim bokap|transfer nyokap|transfer bokap'), ['nafkah', 'orang tua', 'ortu']],
+  // Hewan peliharaan: kategori buatan sendiri ("Hewan Peliharaan", "Kucing"); kalau tidak ada → Rumah Tangga.
+  [polaKata('pakan kucing|makanan kucing|makan kucing|pakan anjing|makanan anjing|pakan burung|pakan ikan|pasir kucing|whiskas|royal canin|cat choize|me-o|pet shop|petshop|dokter hewan|klinik hewan|grooming|steril kucing|vaksin kucing|kucing|anjing|kelinci|hamster|ikan hias|akuarium|aquarium|peliharaan'), ['hewan', 'peliharaan', 'pet', 'kucing']],
+  [polaKata('pakan kucing|makanan kucing|makan kucing|pakan anjing|makanan anjing|pakan burung|pakan ikan|pasir kucing|whiskas|royal canin|cat choize|me-o|pet shop|petshop|dokter hewan|klinik hewan|grooming|steril kucing|vaksin kucing|kucing|anjing|kelinci|hamster|ikan hias|akuarium|aquarium|peliharaan'), ['rumah']],
+  // Rokok: kategori buatan sendiri ("Rokok"); kalau tidak ada → Belanja Harian.
+  [polaKata('rokok|udud|ngudud|sebat|sampoerna|surya 12|surya 16|surya pro|gudang garam|djarum|marlboro|esse|dji sam soe|class mild|lucky strike|camel|tembakau|vape|vapor|liquid vape|pod|cerutu|korek'), ['rokok']],
+  [polaKata('rokok|udud|ngudud|sebat|sampoerna|surya 12|surya 16|surya pro|gudang garam|djarum|marlboro|esse|dji sam soe|class mild|lucky strike|camel|tembakau|vape|vapor|liquid vape|pod|cerutu|korek'), ['belanja']],
+  [polaKata('popok|pampers|diaper|mamypoko|merries|sweety|susu anak|susu formula|susu bayi|susu pertumbuhan|sufor|bebelac|dancow|sgm|lactogen|morinaga|chil kid|pediasure|mainan|lego|boneka|uang saku|uang jajan anak|jajan anak|daycare|penitipan anak|bayi|baby|bubur bayi|mpasi|imunisasi|posyandu|minyak telon|telon|bedak bayi|tisu basah|stroller|gendongan|car seat|baju anak|baju bayi|sepatu anak|pengasuh|babysitter|baby sitter|nanny|suster anak'), ['anak']],
+  [polaKata('obat|dokter|apotek|apotik|klinik|rumah sakit|rs|rsud|rsia|puskesmas|bidan|vitamin|suplemen|periksa|berobat|cek darah|cek lab|laboratorium|lab|rontgen|usg|mcu|medical check|check up|operasi|rawat inap|opname|igd|ugd|kontrol dokter|gigi|tambal gigi|cabut gigi|behel|kacamata|optik|lensa kontak|softlens|vaksin|masker|salep|paracetamol|panadol|bodrex|promag|oskadon|mixagrip|decolgen|komix|sanmol|tempra|neozep|insto|betadine|hansaplast|plester|antibiotik|amoxicillin|sirup obat|obat batuk|obat flu|tolak angin|antangin|minyak kayu putih|minyak angin|freshcare|koyo|halodoc|alodokter|k24|kimia farma|century|guardian|watsons|terapi|fisioterapi|psikolog|psikiater|pijat|urut|bekam|akupuntur|refleksi|kb|pil kb|suntik kb|test pack|kontrol kandungan|lahiran|melahirkan|persalinan|bersalin|sunat|khitan|tensi|cek gula|asam urat|kolesterol|kesehatan'), ['kesehatan']],
+  [polaKata('sekolah|spp|uang gedung|uang pangkal|daftar ulang|ppdb|uang komite|komite|lks|buku paket|ukt|buku|kursus|les|privat|bimbel|bimbingan belajar|kuliah|kampus|semester|skripsi|tesis|wisuda|seminar|webinar|pelatihan|workshop|bootcamp|sertifikasi|toefl|ielts|alat tulis|atk|pensil|pulpen|bolpoin|penghapus|penggaris|crayon|krayon|fotokopi|fotocopy|print|ngeprint|jilid|seragam|tas sekolah|ujian|study tour|karya wisata|ruangguru|zenius|quipper|coursera|udemy|pesantren|pondok|mondok|syahriah|ngaji|mengaji|tpa|tpq|guru ngaji|paud|tk|pendidikan'), ['pendidikan']],
+  [polaKata('makan|minum|sarapan|lunch|dinner|brunch|jajan|ngemil|nyemil|cemilan|camilan|snack|ngopi|kopi|teh|es teh|ngeteh|jus|boba|thai tea|matcha|milo|resto|restoran|rumah makan|warung makan|warung|warteg|warkop|warmindo|burjo|kantin|angkringan|lesehan|kafe|cafe|coffee shop|nongkrong|traktir|traktiran|bukber|buka bersama|buka puasa|takjil|sahur|gofood|go food|grabfood|grab food|shopeefood|shopee food|bakso|nasi|nasgor|mie|mi ayam|bakmi|bakmie|indomie|soto|sate|rawon|gudeg|coto|konro|ayam goreng|ayam geprek|ayam bakar|ayam penyet|ayam taliwang|bebek|pecel|lele|gado|ketoprak|lontong|bubur|martabak|terang bulan|gorengan|roti|kue|donat|pizza|burger|kfc|mcd|mekdi|hokben|richeese|solaria|gacoan|wingstop|starbucks|kopi kenangan|janji jiwa|fore|tomoro|chatime|mixue|haus|seblak|siomay|batagor|cilok|cimol|cireng|pempek|empek|tekwan|rendang|padang|nasi padang|dimsum|ramen|sushi|es krim|katering|catering|nasi box|nasi kotak|tumpeng|prasmanan|lauk|pentol|cilor|cimin|cilung|telur gulung|sempol|basreng|makaroni|keripik|kripik|kerupuk|krupuk|tahu bulat|tahu isi|tahu crispy|tahu tek|bakwan|risol|lumpia|pastel|cakwe|onde|klepon|cendol|dawet|es campur|es doger|es teler|es buah|es kelapa|kelapa muda|kebab|sosis bakar|corndog|takoyaki|bakpao|kerak telor|serabi|surabi|kwetiau|bihun|capcay|lalapan|penyetan|geprek|ikan bakar|ikan goreng|seafood|sop|sup|soup|tongseng|gulai|iga|steak|wedang|bajigur|bandrek|jamu|rujak|asinan|karedok|lotek|permen|coklat|cokelat|wafer|biskuit|chiki|ciki|air mineral|teh botol|teh pucuk|pocari|yakult|coca cola|sprite|fanta|le minerale'), ['makan']],
+  [polaKata('bensin|pertalite|pertamax|dexlite|solar|spbu|pom bensin|isi bensin|isi angin|angin ban|nitrogen|parkir|parkiran|jukir|ojek|ojol|opang|grab|gojek|goride|gocar|grabbike|grabcar|maxim|indrive|indriver|tol|e-toll|e toll|etoll|e-money|emoney|brizzi|tapcash|flazz|kartu tol|busway|transjakarta|bus|bis|kereta|krl|mrt|lrt|commuter|angkot|mikrolet|bajaj|becak|delman|taksi|taxi|bluebird|damri|pesawat|tiket pesawat|tiket kereta|tiket bus|tiket kapal|kapal|ferry|feri|penyeberangan|travel|rental mobil|rental motor|sewa mobil|sewa motor|bengkel|servis motor|servis mobil|service motor|service mobil|ganti oli|oli|tambal ban|ban|aki|busi|kampas rem|sparepart|suku cadang|onderdil|helm|cuci motor|cuci mobil|stnk|sim|perpanjang sim|samsat|uji kir|pajak motor|pajak mobil|pajak kendaraan|tilang|derek|transport'), ['transport']],
+  [polaKata('listrik|pln|token|pdam|pam|tagihan air|bayar air|internet|wifi|indihome|biznet|first media|myrepublic|iconnet|telkom|pulsa|kuota|paket data|telkomsel|indosat|im3|xl|axis|smartfren|by.u|kartu halo|bpjs|tagihan|cicilan|angsuran|kredit motor|kredit mobil|kredit hp|cicilan hp|leasing|adira|fif|kredivo|akulaku|spaylater|paylater|pinjol|tagihan kartu kredit|bayar kartu kredit|kpr|iuran|ipl|sewa rumah|uang kos|kos|kost|kosan|kontrakan|uang kontrakan|apartemen|asuransi|prudential|allianz|manulife|pajak|pbb|tv kabel|icloud|google one|chatgpt|canva|utilitas'), ['tagihan']],
+  // Gawai & elektronik: kategori buatan sendiri ("Gadget", "Elektronik"); kalau tidak ada, pengguna memilih sendiri.
+  [polaKata('hp baru|handphone|smartphone|iphone|samsung|xiaomi|redmi|oppo|realme|infinix|laptop|komputer|charger|casan|kabel data|headset|earphone|tws|powerbank|casing|anti gores|tempered glass|servis hp|service hp|servis laptop|ganti lcd|flashdisk|memory card|printer|tinta printer|gadget|elektronik'), ['gadget', 'elektronik', 'teknologi']],
+  [polaKata('perabot|furnitur|furniture|kasur|lemari|kursi|meja|rak|sapu|alat pel|pel|ember|lampu|bohlam|servis ac|service ac|cuci ac|kulkas|mesin cuci|kompor|rice cooker|magic com|blender|dispenser|kipas|setrika|panci|wajan|piring|gelas|sendok|gorden|sprei|seprai|bantal|guling|handuk|karpet|tikar|tukang|renovasi|cat tembok|semen|pasir|keramik|genteng|plafon|pipa|keran|sedot wc|kuras|paku|gembok|tanaman|pupuk|pot|laundry|londri|dry clean|gaji art|gaji pembantu|art|pembantu|asisten rumah tangga|iuran sampah|sampah|satpam|keamanan|iuran rt|iuran warga|gas|isi gas|tabung gas|elpiji|lpg|bright gas|rumah tangga'), ['rumah']],
+  [polaKata('belanja|belanja bulanan|belanja dapur|bahan masak|sembako|sayur|sayuran|buah|bawang|cabe|cabai|tomat|wortel|kentang|bayam|kangkung|sawi|ayam|daging|ikan|udang|cumi|tongkol|indomaret|indomart|alfamart|alfamidi|lawson|circle k|family mart|yomart|superindo|hypermart|transmart|lotte|giant|hero|ranch market|grosir|toko kelontong|kelontong|warung madura|pasar|supermarket|minimarket|swalayan|sabun|sabun cuci|sunlight|mama lemon|so klin|molto|downy|sampo|shampo|odol|pasta gigi|sikat gigi|pepsodent|deodoran|skincare|kosmetik|bedak|lipstik|makeup|deterjen|detergen|rinso|pewangi|beras|minyak goreng|minyak|gula|garam|telur|telor|tepung|tahu|tempe|bumbu|kecap|saus|sambal|susu|galon|isi galon|aqua|tisu|tissue|pembalut|popok dewasa|kapur barus'), ['belanja', 'rumah']],
+  [polaKata('film|nonton|nobar|bioskop|xxi|cgv|cinepolis|netflix|spotify|joox|youtube premium|disney|vidio|viu|wetv|iqiyi|prime video|hbo|game|top up game|diamond|voucher game|mobile legends|free fire|pubg|genshin|steam|playstation|rental ps|liburan|wisata|rekreasi|piknik|healing|tiket masuk|kebun binatang|dufan|ancol|museum|pantai|camping|kemah|naik gunung|hiking|hotel|villa|penginapan|staycation|karaoke|konser|tiket konser|renang|gym|fitness|futsal|badminton|bulutangkis|sewa lapangan|biliar|billiard|bowling|golf|gowes|timezone|playground|mandi bola|hobi|mancing|main|jalan jalan|hiburan'), ['hiburan']],
+  [polaKata('baju|celana|sepatu|sneakers|sandal|sendal|kaos|kaus|kaos kaki|jaket|hoodie|sweater|kardigan|cardigan|blazer|kemeja|rok|gamis|daster|piyama|jilbab|kerudung|hijab|pashmina|bergo|mukena|sarung|peci|kopiah|topi|batik|jas|jeans|legging|pakaian dalam|celana dalam|tas|ikat pinggang|jam tangan|aksesoris|outfit|uniqlo|zara|pakaian|jahit|permak'), ['pakaian']],
+  // Belanja online tanpa nama barang ("checkout shopee 150rb"); di bawah pakaian dll. supaya "sepatu shopee" tetap Pakaian.
+  [polaKata('shopee|tokopedia|tokped|lazada|blibli|tiktok shop|olshop|online shop|belanja online|checkout|bukalapak'), ['belanja', 'rumah']],
+  // Perawatan diri: kategori buatan sendiri ("Perawatan Diri", "Kecantikan"); kalau tidak ada, pengguna memilih sendiri.
+  [polaKata('potong rambut|cukur|pangkas rambut|barbershop|barber|salon|creambath|smoothing|catok|facial|spa|nail art|lulur|waxing|perawatan wajah|perawatan'), ['perawatan', 'kecantikan', 'salon', 'pribadi', 'diri']],
+  [polaKata('sedekah|zakat|fitrah|infaq|infak|wakaf|kurban|qurban|santunan|yatim|kotak amal|masjid|mushola|gereja|kitabisa|galang dana|kondangan|nikahan|hajatan|resepsi|buwuh|nyumbang|amplop|sumbangan|donasi|amal|kado|hadiah|bingkisan|parsel|hampers|oleh oleh|angpao|angpau|salam tempel|uang lebaran|takziah|melayat|jenguk|besuk|tahlilan|selamatan|syukuran|aqiqah|akikah|kolekte|perpuluhan|persembahan|arisan|patungan|sosial'), ['sosial']],
+  [polaKata('istri|bini|ortu|orang tua|orangtua|mertua|bapak ibu|ayah ibu|mama papa|papa mama|ayah bunda|nyokap|bokap|ibu|bapak|mama|mamah|papa|emak|mak|abah|umi|ayah|bunda|nenek|kakek|eyang'), ['nafkah', 'orang tua', 'ortu']],
+  [polaKata('gaji|gajian|upah|honor|honorarium|lembur|uang lembur|payroll|salary|uang harian'), ['gaji']],
+  [polaKata('bonus|thr|insentif|komisi|tunjangan|jasa produksi|tantiem|cashback|hadiah|kado|angpao|angpau|salam tempel|doorprize|undian|menang'), ['bonus']],
+  [polaKata('jualan|jual|penjualan|dagangan|dagang|omzet|omset|laku|orderan|pesanan|pembeli|pelanggan|customer|klien|client|usaha|untung|laba|freelance|proyek|project|fee|endorse|affiliate|narik|ngojek|ongkos jasa'), ['usaha']],
+  [polaKata('dividen|deposito|bunga bank|bunga deposito|reksadana|reksa dana|saham|obligasi|kupon|sukuk|emas|logam mulia|antam|kripto|crypto|bitcoin|nabung|menabung|tabungan|celengan|investasi|imbal hasil|bagi hasil|hasil sewa|hasil kos'), ['investasi', 'tabungan', 'emas']],
 ];
 /**
  * Kata kunci bahasa Inggris (hanya dipakai saat BAHASA === 'en'), menunjuk ke nama kategori bawaan yang sama.
  * Terpisah dari daftar Indonesia supaya kata seperti "gas" (elpiji) tidak salah terbaca untuk pengguna Indonesia.
  */
 const KATA_KATEGORI_EN = [
-  [/\b(food|eat|meal|lunch|dinner|breakfast|brunch|coffee|tea|drinks?|snacks?|restaurant|cafe|takeaway|takeout)\b/, ['makan']],
-  [/\b(fuel|gas|petrol|gasoline|parking|taxi|cab|uber|bus|train|toll|fare|ride|transport)\b/, ['transport']],
-  [/\b(electricity|electric|water bill|internet|wifi|phone|credit|data plan|bills?|installment|rent)\b/, ['tagihan']],
-  [/\b(groceries|grocery|supermarket|market|vegetables|rice|soap|detergent|shopping)\b/, ['belanja', 'rumah']],
-  [/\b(medicine|doctor|pharmacy|clinic|hospital|vitamins?|medical)\b/, ['kesehatan']],
-  [/\b(school|tuition|books?|course|lessons?|college|university)\b/, ['pendidikan']],
-  [/\b(diapers?|baby|toys?|kids?)\b/, ['anak']],
-  [/\b(movies?|cinema|netflix|spotify|games?|holiday|vacation|trip)\b/, ['hiburan']],
-  [/\b(clothes|clothing|shirt|pants|shoes|jacket|dress)\b/, ['pakaian']],
-  [/\b(charity|donation|donate|zakat|gift|wedding)\b/, ['sosial']],
-  [/\b(allowance|parents?|wife|family support)\b/, ['nafkah', 'orang tua', 'parents', 'family support']],
-  [/\b(salary|wages?|paycheck|payroll)\b/, ['gaji']],
-  [/\b(bonus)\b/, ['bonus']],
+  [/\b(cat food|dog food|pet food|pet shop|vet|veterinary|grooming|cat litter)\b/, ['hewan', 'peliharaan', 'pet', 'rumah']],
+  [/\b(cigarettes?|smokes?|tobacco|vape)\b/, ['rokok', 'belanja']],
+  [/\b(diapers?|baby|toys?|kids?|daycare|babysitter|nanny|formula milk)\b/, ['anak']],
+  [/\b(medicine|meds|doctor|dentist|pharmacy|drugstore|clinic|hospital|vitamins?|supplements?|medical|check ?up|lab test|therapy|physio|glasses|contact lens)\b/, ['kesehatan']],
+  [/\b(school|tuition|books?|textbooks?|course|lessons?|tutor|college|university|campus|stationery|seminar|workshop|training|exam|printing)\b/, ['pendidikan']],
+  [/\b(food|eat|ate|meal|lunch|dinner|breakfast|brunch|coffee|latte|tea|drinks?|snacks?|restaurant|cafe|takeaway|takeout|delivery|pizza|burger|bakery|cake|juice|boba|starbucks|mcdonalds|kfc|gofood|grabfood|treat(?:ed)?)\b/, ['makan']],
+  [/\b(fuel|gas|petrol|gasoline|parking|taxi|cab|uber|grab|gojek|bus|train|subway|metro|mrt|flight|airfare|plane tickets?|ferry|toll|tolls|fare|ride|car wash|oil change|mechanic|car service|bike service|tyres?|tires?|transport)\b/, ['transport']],
+  [/\b(electricity|electric|water bill|internet|wifi|phone bill|mobile data|phone credit|credit top ?up|data plan|bills?|installment|loan|mortgage|rent|insurance|tax|taxes|subscription)\b/, ['tagihan']],
+  [/\b(phone|laptop|charger|earphones?|headphones?|power ?bank|phone case|gadget|electronics)\b/, ['gadget', 'elektronik']],
+  [/\b(furniture|appliance|repair|plumber|laundry|cleaning|cleaner|maid|housekeeper|lpg|gas refill|light bulb)\b/, ['rumah']],
+  [/\b(groceries|grocery|supermarket|minimarket|market|vegetables|fruits?|rice|eggs|milk|bread|meat|chicken|fish|cooking oil|sugar|soap|shampoo|toothpaste|detergent|toiletries|tissues?|shopping|online shopping)\b/, ['belanja', 'rumah']],
+  [/\b(movies?|cinema|netflix|spotify|disney|youtube premium|games?|gaming|steam|playstation|concert|museum|zoo|gym|swimming|karaoke|hotel|holiday|vacation|trip|staycation|hobby)\b/, ['hiburan']],
+  [/\b(clothes|clothing|shirt|t-shirt|tee|pants|jeans|shoes|sneakers|sandals|jacket|hoodie|dress|skirt|socks|underwear|bag|watch|uniqlo|zara)\b/, ['pakaian']],
+  [/\b(haircut|barber|salon|spa|facial|manicure|skincare|makeup|cosmetics)\b/, ['perawatan', 'kecantikan', 'salon']],
+  [/\b(charity|donation|donate|zakat|tithe|offering|church|mosque|gift|present|wedding|birthday|condolence)\b/, ['sosial']],
+  [/\b(allowance|parents?|mom|mum|dad|mother|father|wife|family support)\b/, ['nafkah', 'orang tua', 'parents', 'family support']],
+  [/\b(salary|wages?|paycheck|payroll|overtime)\b/, ['gaji']],
+  [/\b(bonus|cashback|prize|reward)\b/, ['bonus']],
+  [/\b(sales?|sold|client|customer|invoice|freelance|commission|business|profit)\b/, ['usaha']],
+  [/\b(dividends?|interest|stocks?|shares|crypto|bitcoin|gold|savings|investment)\b/, ['investasi', 'tabungan']],
 ];
 /** Nominal gaul (dipakai kalau tidak ada angka di kalimat). */
 const NOMINAL_SLANG = {
-  gopek: 500, seceng: 1000, noceng: 2000, goceng: 5000, ceban: 10000, noban: 20000, jiban: 20000, goban: 50000, gocap: 50000,
-  cepek: 100000, cetiau: 1000000,
+  gopek: 500, seceng: 1000, ceceng: 1000, noceng: 2000, goceng: 5000, ceban: 10000, noban: 20000, jiban: 20000, goban: 50000, gocap: 50000,
+  cepek: 100000, cepe: 100000, nopek: 200000, cetiau: 1000000, sejeti: 1000000, sejuta: 1000000,
+  // Bahasa Jawa / Sunda yang sering dipakai untuk harga ("bakso selawe" = 25 ribu).
+  sewu: 1000, sarebu: 1000, selawe: 25000, seket: 50000, satus: 100000,
 };
 /**
  * Sebutan umum → kata di nama dompet, dipakai kalau nama dompetnya sendiri tidak disebut
  * ("bakso 25rb pakai gopay" → dompet "E-Wallet" kalau tidak ada dompet bernama GoPay).
  */
 const SEBUTAN_DOMPET = [
-  [polaKata('tunai|cash|kontan|uang tunai|uang cash'), ['tunai', 'cash', 'kas']],
-  [polaKata('gopay|ovo|shopeepay|spay|linkaja|e-wallet|ewallet|e wallet|dompet digital|(?:pakai|pake|via|lewat) dana'), ['e-wallet', 'ewallet', 'e wallet', 'gopay', 'ovo', 'dana', 'shopeepay', 'digital']],
-  [polaKata('kartu kredit|cc|credit card'), ['kredit', 'credit']],
-  [polaKata('bca|bri|bni|mandiri|btn|bsi|cimb|permata|danamon|jago|seabank|blu|jenius|debit|kartu debit|atm|rekening|bank|transfer bank|tf|m-banking|mbanking|m banking'), ['bank', 'rekening', 'bca', 'bri', 'bni', 'mandiri', 'jago', 'debit']],
+  [polaKata('tunai|cash|kontan|uang tunai|uang cash|uang kes|receh|recehan|uang kecil|duit tunai'), ['tunai', 'cash', 'kas']],
+  [polaKata('gopay|ovo|shopeepay|spay|linkaja|astrapay|isaku|i.saku|doku|sakuku|flip|e-wallet|ewallet|e wallet|dompet digital|dompet elektronik|saldo digital|qris|(?:pakai|pake|via|lewat) dana'), ['e-wallet', 'ewallet', 'e wallet', 'gopay', 'ovo', 'dana', 'shopeepay', 'digital']],
+  [polaKata('kartu kredit|cc|credit card|kk|paylater'), ['kredit', 'credit', 'paylater']],
+  [polaKata('bca|bri|bni|mandiri|btn|bsi|cimb|niaga|permata|danamon|ocbc|maybank|uob|panin|mega|btpn|jenius|jago|seabank|blu|allo|superbank|krom|neo|bank raya|line bank|bjb|bank jatim|bank dki|bpd|livin|brimo|wondr|mybca|klikbca|octo|debit|kartu debit|atm|rekening|norek|bank|transfer bank|tf|m-banking|mbanking|m banking|mobile banking'), ['bank', 'rekening', 'bca', 'bri', 'bni', 'mandiri', 'jago', 'debit']],
 ];
 
 /**
@@ -580,7 +604,9 @@ const SEBUTAN_DOMPET = [
  * Kata bilangan → angka, untuk hasil suara / ketikan: "dua puluh lima ribu" → "25000", "satu setengah juta" → "1500000",
  * "seratus dua puluh ribu" → "120000". Kata lain dibiarkan apa adanya.
  */
-const KATA_ANGKA = { nol: 0, satu: 1, se: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11 };
+const KATA_ANGKA = { nol: 0, satu: 1, se: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11,
+  // Bahasa Jawa & Sunda (hanya kata yang tidak bentrok dengan kata Indonesia): "telu ewu" = 3.000, "genep rebu" = 6.000.
+  siji: 1, telu: 3, papat: 4, limo: 5, enem: 6, pitu: 7, wolu: 8, songo: 9, hiji: 1, tilu: 3, opat: 4, genep: 6, dalapan: 8, salapan: 9, sapuluh: 10 };
 /** Bilangan bahasa Inggris (hanya saat BAHASA === 'en'): "twenty five thousand" → "25000". */
 const KATA_ANGKA_EN = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -609,8 +635,8 @@ function angkaDariKata(teks) {
     else if (w === 'belas' && aktif) { satuan += 10; }
     else if (w === 'puluh' && aktif) { kelompok += (satuan || 1) * 10; satuan = 0; }
     else if ((m = w.match(/^(se)?ratus$/)) && (aktif || m[1])) { kelompok += (m[1] ? 1 : (satuan || 1)) * 100; satuan = 0; aktif = true; }
-    else if ((m = w.match(/^(se)?(ribu|rebu|juta|miliar)$/)) && (aktif || m[1])) {
-      const kali = { ribu: 1e3, rebu: 1e3, juta: 1e6, miliar: 1e9 }[m[2]];
+    else if ((m = w.match(/^(se|sa)?(ribu|rebu|ewu|juta|jeti|yuta|miliar)$/)) && (aktif || m[1])) {
+      const kali = { ribu: 1e3, rebu: 1e3, ewu: 1e3, juta: 1e6, jeti: 1e6, yuta: 1e6, miliar: 1e9 }[m[2]];
       total += ((m[1] ? 1 : (kelompok + satuan)) || 1) * kali; kelompok = satuan = 0; aktif = true;
     }
     else if (w === 'setengah' && aktif === false) { satuan = 0.5; aktif = true; }
@@ -671,7 +697,7 @@ function bacaTanggalLisan(teks) {
     if (d > kini) d = new Date(kini.getFullYear(), kini.getMonth() - 1, n);
     return d.getDate() === n ? iso(d) : '';
   });
-  coba(/\b(kemarin|kemaren)\s+lusa\b|\blusa\s+(kemarin|kemaren)\b/i, () => geser(-2));
+  coba(/\b(kemarin|kemaren)\s+(lusa|dulu)\b|\blusa\s+(kemarin|kemaren)\b/i, () => geser(-2));
   coba(/\b(\d{1,2})\s+hari\s+(yang\s+)?(lalu|kemarin|sebelumnya)\b/i, m => (Number(m[1]) <= 60 ? geser(-Number(m[1])) : ''));
   // "hari Minggu lalu" (dengan kata "hari") = hari Minggu terakhir sebelum hari ini.
   coba(/\bhari\s+minggu\s+(lalu|kemarin|kemaren)\b/i, () => geser(-(idxHari + 1)));
@@ -693,8 +719,8 @@ function bacaTanggalLisan(teks) {
     const target = NAMA_HARI_LISAN.indexOf(m[2].toLowerCase().replace("'", ''));
     return geser(-(((idxHari - target + 7) % 7) || 7));
   });
-  coba(/\b(kemarin|kemaren|kmrn|kmarin)\b/i, () => geser(-1));
-  coba(/\b(hari ini|tadi pagi|tadi siang|tadi sore|tadi malam|barusan)\b/i, () => hariIni());
+  coba(/\b(kemarin|kemaren|kmrn|kmarin|kmren|kemrin)(\s+(pagi|siang|sore|malam|malem|subuh))?\b|\bsemalam\b|\bsemalem\b/i, () => geser(-1));
+  coba(/\b(hari ini|pagi ini|siang ini|sore ini|malam ini|tadi pagi|tadi siang|tadi sore|tadi malam|tadi malem|tadi subuh|td pagi|td siang|td sore|td malam|barusan|baru saja|barusan aja)\b/i, () => hariIni());
   if (BAHASA === 'en') bacaTanggalInggris(coba, { kini, iso, geser, idxHari });
   return { tanggal, sisa: sisa.replace(/\s+/g, ' ').trim() };
 }
@@ -762,12 +788,12 @@ function bacaKetikCepat(teks) {
   // Akhiran k = ribuan ("bensin 45K" → 45.000), boleh diikuti tanda baca ("bensin 45k, parkir 2k").
   // Bahasa lisan: "25 rebu", "lima ribu perak", "1 koma 5 juta" (lihat angkaDariKata).
   const re = en ? /(?:\b(?:rp|idr)\.?\s*)?(\d+(?:[.,]\d+)*)\s*(rb|ribu|rebu|k|jt|juta|thousand|m|mn|mil|million)?(?:\s*(?:rupiah|rp|idr|perak))?(?=[\s,;!?]|\.(?!\d)|$)/g
-    : /(?:\b(?:rp|idr)\.?\s*)?(\d+(?:[.,]\d+)*)\s*(rb|ribu|rebu|k|jt|juta)?(?:\s*(?:rupiah|rp|idr|perak))?(?=[\s,;!?]|\.(?!\d)|$)/g;
+    : /(?:\b(?:rp|idr)\.?\s*)?(\d+(?:[.,]\d+)*)\s*(rb|rbu|ribu|rebu|ewu|ribuan|rebuan|rban|k|jt|jeti|juta|jutaan)?(?:\s*(?:rupiah|rp|idr|perak))?(?=[\s,;!?]|\.(?!\d)|$)/g;
   let m = null;
   for (let x; (x = re.exec(sisa));) {
     let n = Number(x[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'));
-    if (/^(rb|ribu|rebu|k|thousand)$/.test(x[2] || '')) n *= 1000;
-    if (/^(jt|juta|m|mn|mil|million)$/.test(x[2] || '')) n *= 1e6;
+    if (/^(rb|rbu|ribu|rebu|ewu|ribuan|rebuan|rban|k|thousand)$/.test(x[2] || '')) n *= 1000;
+    if (/^(jt|jeti|juta|jutaan|m|mn|mil|million)$/.test(x[2] || '')) n *= 1e6;
     if (x[2] || n >= 100) { m = x; jumlah = n; break; }
   }
   if (m) {
@@ -800,21 +826,24 @@ function bacaKetikCepat(teks) {
     }
   }
   // Pemasukan atau pengeluaran, dibaca sebelum kata seperti "bayar"/"beli" dibuang dari catatan.
-  const kataMasuk = /\b(gaji|gajian|terima|diterima|nerima|dapat|dapet|bonus|thr|masuk|pemasukan|transferan|upah|honor|honorarium|komisi|insentif|tunjangan|lembur|jual|jualan|penjualan|omzet|omset|laku|dividen|cashback|refund|untung|laba|bunga (?:deposito|bank|tabungan))\b/;
-  const bukanMasuk = /\b(bayar|bayarin|beli|beliin|belanja|pengeluaran|terima kasih|masuk angin)\b|\b(gaji|upah|thr|bonus)\s+(art|pembantu|asisten|sopir|supir|tukang|karyawan|pegawai|satpam|babysitter|pengasuh)\b/;
+  const kataMasuk = /\b(gaji|gajian|terima|diterima|nerima|dapat|dapet|bonus|thr|masuk|pemasukan|pendapatan|penghasilan|transferan|ditransfer|dikirimin|dikasih|dikasi|dikasih uang|dibayar|bayaran|dana cair|uang cair|sudah cair|udah cair|gaji cair|thr cair|pencairan|upah|honor|honorarium|komisi|insentif|tunjangan|lembur|jual|jualan|penjualan|terjual|omzet|omset|laku|dividen|cashback|refund|uang kembali|untung|laba|menang|bunga (?:deposito|bank|tabungan))\b/;
+  const bukanMasuk = /\b(bayar|bayarin|beli|beliin|belanja|pengeluaran|ngasih|kasih ke|kirim ke|transfer ke|terima kasih|masuk angin|tiket masuk|biaya masuk|masuk tol|masuk rumah sakit|masuk rs|uang masuk sekolah|masuk sekolah)\b|\b(gaji|upah|thr|bonus)\s+(art|pembantu|asisten|sopir|supir|tukang|karyawan|pegawai|satpam|babysitter|pengasuh|ob|kurir)\b/;
   const tipe = (kataMasuk.test(sisa) && !bukanMasuk.test(sisa))
-    || (en && /\b(salary|wages?|paycheck|payroll|income|received|refund)\b/.test(sisa)) ? TIPE.MASUK : TIPE.KELUAR;
+    || (en && /\b(salary|wages?|paycheck|payroll|income|received|refund|sold|earned|got paid|dividends?|commission|cashback)\b/.test(sisa) && !/\b(paid for|bought|pay for)\b/.test(sisa)) ? TIPE.MASUK : TIPE.KELUAR;
   // Kata pengisi yang tidak perlu masuk catatan ("tadi beli bakso dong 25rb" → "Bakso").
   sisa = sisa.replace(/(^|\s)(rp\.?|rupiah|idr|perak)(?=\s|$)/g, ' ') // sisa mata uang yang tidak menempel ke angka
     .replace(/\b(pakai|pake|pk|dari|via|lewat)\s+(uang|duit|saldo)\b/g, ' ') // "pakai uang (dari) BCA": "uang" bukan catatan
-    .replace(/\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|beli|beliin|buat|untuk|utk|habis|abis|sebesar|seharga|harganya|totalnya|total|catat|catet|tolong|dong|ya|sih|deh|nih|aja|saja|tadi|sekitar|kira kira|kurang lebih|aku|saya|gue|gw|pengeluaran|pemasukan)\b/g, ' ')
+    .replace(/\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|membayar|ngebayar|beli|beliin|membeli|buat|untuk|utk|habis|abis|ngabisin|sebesar|seharga|harganya|totalnya|total|kena|catat|catet|catatin|tolong|dong|ya|yah|sih|deh|nih|tuh|kok|lho|loh|kan|nah|banget|aja|saja|doang|cuma|cuman|tadi|td|barusan|udah|udh|sudah|sekitar|sekitaran|kira kira|kurleb|kurang lebih|aku|saya|sy|gue|gua|gw|ane|kita|kami|pengeluaran|pemasukan)\b/g, ' ')
     .replace(/\s+/g, ' ').trim();
   if (en) sisa = sisa.replace(/\b(with|using|paid|pay|by)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const catatan = sisa ? sisa.charAt(0).toUpperCase() + sisa.slice(1) : '';
   return { tipe, jumlah: Math.round(jumlah), kategori: tebakKategori(tipe, catatan), dompet: dompet ? dompet.nama : '', catatan, tanggal: waktu.tanggal };
 }
 
-/** Kategori dari riwayat catatan yang sama, lalu dari nama kategori, lalu dari kata kunci. */
+/** Nama kategori bawaan buku baru (KATEGORI_AWAL di db.js). */
+const KATEGORI_BAWAAN = ['Makan & Minum', 'Belanja Harian', 'Transportasi', 'Tagihan & Utilitas', 'Rumah Tangga', 'Kesehatan', 'Pendidikan',
+  'Anak', 'Hiburan', 'Pakaian', 'Sosial & Donasi', 'Nafkah & Orang Tua', 'Gaji', 'Bonus', 'Usaha', 'Investasi'];
+/** Kategori dari riwayat catatan yang sama, lalu dari nama kategori buatan sendiri, lalu dari kata kunci, lalu nama kategori bawaan. */
 function tebakKategori(tipe, catatan) {
   const c = String(catatan || '').trim().toLowerCase();
   if (!c) return '';
@@ -830,13 +859,15 @@ function tebakKategori(tipe, catatan) {
   const kataNama = k => (k.nama + ' ' + namaT(k.nama)).toLowerCase().split(/[^a-z0-9À-ɏ]+/).filter(x => x.length > 3);
   const namaCocok = daftar.find(k => k.nama !== 'Lainnya'
     && kata.some(w => kataNama(k).some(n => n.startsWith(w) || w.startsWith(n))));
-  if (namaCocok) return namaCocok.nama;
+  // Kategori buatan sendiri yang namanya disebut selalu menang. Nama kategori bawaan kalah dari kamus kata kunci,
+  // supaya "spp sekolah anak" → Pendidikan (bukan Anak) dan "makan siang anak" → Makan & Minum.
+  if (namaCocok && !KATEGORI_BAWAAN.includes(namaCocok.nama)) return namaCocok.nama;
   for (const [pola, petunjuk] of BAHASA === 'en' ? KATA_KATEGORI.concat(KATA_KATEGORI_EN) : KATA_KATEGORI) {
     if (!pola.test(c)) continue;
     const k = daftar.find(k => petunjuk.some(p => k.nama.toLowerCase().includes(p)));
     if (k) return k.nama;
   }
-  return '';
+  return namaCocok ? namaCocok.nama : '';
 }
 
 /** Tombol "⚡ Sering dicatat" + kolom ketik cepat; hanya untuk transaksi baru biasa. */
