@@ -1031,6 +1031,15 @@ body.tanpa-nav #view:has(.bilah-catatan) { padding-bottom: calc(165px + env(safe
 .aksi-ringkas .btn { flex: 1 !important; padding: 14px; }
 .aksi-ringkas .btn-utama { flex: 1.4 !important; }
 .kartu-ringkas > .tombol-teks { align-self: center; }
+/* Hasil suara: baris status AI yang bekerja di belakang + dialog "Pakai hasil AI?" di atas kartu. */
+.status-ai-suara { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: -6px 0 0 !important; font-size: 12.5px !important; color: var(--muted); }
+.status-ai-suara[hidden] { display: none; }
+.status-ai-suara .tombol-teks { padding: 4px 0; min-height: 32px; font-size: 12.5px; }
+.titik-ai { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: kedip-ai 1s ease-in-out infinite alternate; }
+@keyframes kedip-ai { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .titik-ai { animation: none; } }
+.tawaran-ai { z-index: 61; }
+.kartu-tawaran-ai mark { background: color-mix(in srgb, var(--primary) 22%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
 /* Kartu konfirmasi foto struk: nominal + gambar kecil struknya, pilihan total kalau hasil baca berbeda. */
 .kepala-ringkas-struk { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .thumb-ringkas { flex: none; width: 56px; height: 56px; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line);
@@ -1055,6 +1064,12 @@ body.tanpa-nav #view:has(.bilah-catatan) { padding-bottom: calc(165px + env(safe
 .contoh-suara li em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 .contoh-suara p { margin: 8px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 .contoh-suara p b { color: var(--text); }
+/* Susunan kalimat anjuran: Kapan → Untuk apa → Berapa → Uang dari mana. */
+.susunan-suara { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; counter-reset: susun; }
+.susunan-suara li { counter-increment: susun; display: flex; flex-direction: column; padding: 5px 9px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.susunan-suara li b { font-size: 13px; font-weight: 800; color: var(--text); }
+.susunan-suara li b::before { content: counter(susun) ". "; color: var(--keluar); }
+.susunan-suara li em { font-style: normal; font-size: 10.5px; color: var(--muted); }
 
 /* ---------- Ilustrasi ikon kategori & dompet (ilustrasi.js) ---------- */
 .ilus { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -.3em; flex: none; }

@@ -806,6 +806,7 @@ function bacaKetikCepat(teks) {
     || (en && /\b(salary|wages?|paycheck|payroll|income|received|refund)\b/.test(sisa)) ? TIPE.MASUK : TIPE.KELUAR;
   // Kata pengisi yang tidak perlu masuk catatan ("tadi beli bakso dong 25rb" → "Bakso").
   sisa = sisa.replace(/(^|\s)(rp\.?|rupiah|idr|perak)(?=\s|$)/g, ' ') // sisa mata uang yang tidak menempel ke angka
+    .replace(/\b(pakai|pake|pk|dari|via|lewat)\s+(uang|duit|saldo)\b/g, ' ') // "pakai uang (dari) BCA": "uang" bukan catatan
     .replace(/\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|beli|beliin|buat|untuk|utk|habis|abis|sebesar|seharga|harganya|totalnya|total|catat|catet|tolong|dong|ya|sih|deh|nih|aja|saja|tadi|sekitar|kira kira|kurang lebih|aku|saya|gue|gw|pengeluaran|pemasukan)\b/g, ' ')
     .replace(/\s+/g, ' ').trim();
   if (en) sisa = sisa.replace(/\b(with|using|paid|pay|by)\b/g, ' ').replace(/\s+/g, ' ').trim();

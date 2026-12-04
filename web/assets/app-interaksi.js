@@ -412,6 +412,7 @@ function tutupLapisanAtas() {
   if (tutupFoto()) return true;
   if (tutupTur()) return true;
   if (S.pilih && $('#sheet').hidden) { S.pilih = null; render(); return true; }
+  if ($('#tawaran-ai') && !$('#tawaran-ai').hidden) { AKSI['tawaran-ai-tidak'](); return true; }
   if ($('#ringkas-suara') && !$('#ringkas-suara').hidden) { tutupRingkasanSuara(); hasilSuara = null; return true; }
   if ($('#ingat') && !$('#ingat').hidden) {
     // Pengingat ditutup dengan tombol kembali: muncul lagi saat aplikasi dibuka besok / sesi berikutnya.
@@ -531,7 +532,7 @@ function pasangTombolSuara() {
   const kotak = document.querySelector('.ketik-cepat');
   if (!PengenalSuara || !kotak || kotak.querySelector('.tombol-suara')) return;
   kotak.classList.add('ada-suara');
-  setTimeout(() => petunjukSekali('mic', kotak.querySelector('.tombol-suara'), T('🎤 Ketuk lalu ucapkan, mis. <i>"bakso 25 ribu pakai gopay kemarin"</i>')), 700);
+  setTimeout(() => petunjukSekali('mic', kotak.querySelector('.tombol-suara'), T('🎤 Ketuk lalu ucapkan, mis. <i>"kemarin bakso 25 ribu pakai gopay"</i>')), 700);
   kotak.insertAdjacentHTML('beforeend', '<button type="button" class="tombol-suara" data-aksi="suara" aria-label="' + T('Catat dengan suara') + '">'
     + '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>');
 }
@@ -561,10 +562,16 @@ function panelSuara(tahap, teks) {
           <button type="button" class="tombol-teks" data-aksi="suara">${T('Selesai')}</button>
         </div>
         <div class="contoh-suara">
+          <small>${T('Susunan kalimat <i>(anjuran, tidak wajib)</i>')}</small>
+          <ol class="susunan-suara">
+            <li><b>${T('Kapan')}</b><em>${T('boleh dilewati · hari ini')}</em></li>
+            <li><b>${T('Untuk apa')}</b></li>
+            <li><b>${T('Berapa')}</b></li>
+            <li><b>${T('Uang dari mana')}</b><em>${T('boleh dilewati · dompet terpilih')}</em></li>
+          </ol>
           <small>${T('Contoh yang bisa diucapkan <i>(ketuk untuk mencoba)</i>')}</small>
           <ul>${contohSuara().map(([kal, ket]) =>
             `<li><button type="button" data-aksi="contoh-suara" data-teks="${esc(kal)}"><span>“${esc(kal)}”</span><em>${esc(ket)}</em></button></li>`).join('')}</ul>
-          <p>${T('Sebut <b>untuk apa</b>, <b>berapa</b>, dan <b>pakai dompet apa</b>. Tanggal & transfer diatur di form.')}</p>
         </div>
       </div>`);
     panel = document.getElementById('panel-suara');
@@ -588,29 +595,30 @@ function contohSuara() {
     // Contoh bahasa Inggris (dibaca bacaKetikCepat yang juga mengenali kata kunci Inggris).
     const cash = dompet.find(n => /tunai|cash/i.test(n)) ? namaT(tunai) : 'cash';
     return [
-      [`Coffee 25k ${cash}`, 'Expense · Food & Drinks'],
-      [`Lunch 50 thousand yesterday`, 'Expense · dated yesterday'],
-      [`Gas 30k via ${d1}`, 'Expense · Transport'],
-      [`Groceries 75k`, 'Expense · wallet selected in the form'],
-      [`Electricity bill 350k via ${d2}`, 'Expense · Bills'],
+      [`Yesterday lunch 50k via ${d1}`, 'When · what for · how much · which wallet'],
+      [`Gas 30k`, 'No date or wallet → today, wallet selected in the form'],
+      [`This morning breakfast 15k ${cash}`, 'Expense · Food & Drinks'],
+      [`Last Saturday groceries 75k ${cash}`, 'When: yesterday, last Saturday, on the 3rd, 3 days ago'],
+      [`On the 5th electricity bill 350k via ${d2}`, 'Expense · Bills'],
       [`Medicine 45k via ${d1}`, 'Expense · Health'],
-      [`Coffee 25k, parking 5k, gas 30k via ${d1}`, 'Several transactions at once'],
+      [`Yesterday coffee 25k, parking 5k, gas 30k via ${d1}`, 'Several transactions at once'],
       [`Salary 5 million ${d2}`, 'Income · Salary'],
       [`Bonus 1.5 million`, 'Income · Bonus'],
       [`Fried rice 2 plates 40k`, 'Small numbers (2 plates) are not read as the amount'],
     ];
   }
+  // Disusun: kapan → untuk apa → berapa → uang dari mana (kapan & dompet boleh dilewati).
   return [
-    [`Bakso dua puluh lima ribu pakai ${d1}`, 'Pengeluaran · Makan & Minum'],
-    [`Bensin motor 30 ribu ${tunai}`, 'Pengeluaran · Transportasi'],
-    [`Belanja sayur di pasar 75rb`, 'Pengeluaran · dompet yang terpilih di form'],
-    [`Bayar listrik tiga ratus lima puluh ribu ${d2}`, 'Pengeluaran · Tagihan'],
+    [`Kemarin beli bakso 25 ribu pakai ${d1}`, 'Kapan · untuk apa · berapa · uang dari mana'],
+    [`Bensin motor 30 ribu`, 'Tanpa kapan & dompet → hari ini, dompet yang terpilih'],
+    [`Tadi pagi sarapan nasi uduk 15 ribu ${tunai}`, 'Pengeluaran · Makan & Minum'],
+    [`Sabtu lalu belanja sayur 75 ribu pakai uang ${tunai}`, 'Kapan: kemarin, Sabtu lalu, 3 hari lalu, tanggal 1'],
+    [`Tanggal 5 bayar listrik 350 ribu dari ${d2}`, 'Pengeluaran · Tagihan'],
     [`Beli obat 45 ribu pakai ${d1}`, 'Pengeluaran · Kesehatan'],
-    [`Parkir goceng`, 'Bahasa gaul: gopek, seceng, goceng, ceban, gocap, cepek'],
-    [`Bakso 25 ribu, parkir goceng, bensin 30 ribu pakai ${d1}`, 'Beberapa transaksi sekaligus'],
-    [`Belanja sayur 50 ribu Sabtu minggu lalu`, 'Tanggal: kemarin, Sabtu lalu, tanggal 1 bulan kemarin'],
-    [`Gaji lima juta masuk ${d2}`, 'Pemasukan · Gaji'],
+    [`Kemarin bakso 25 ribu, parkir goceng, bensin 30 ribu pakai ${d1}`, 'Beberapa transaksi sekaligus'],
+    [`Tanggal 25 gaji lima juta masuk ${d2}`, 'Pemasukan · Gaji'],
     [`Dapat bonus satu setengah juta`, 'Pemasukan · Bonus'],
+    [`Parkir goceng`, 'Bahasa gaul: gopek, seceng, goceng, ceban, gocap, cepek'],
     [`Nasi padang 2 bungkus 40 ribu`, 'Angka kecil (2 bungkus) tidak dianggap nominal'],
   ];
 }
@@ -979,10 +987,13 @@ Object.assign(AKSI, {
 });
 
 // ---------- Ringkasan hasil suara ----------
-// Setelah bicara, data yang terbaca ditampilkan dulu di kartu: Simpan langsung, Koreksi di form, atau Ulangi.
+// Setelah bicara, hasil aturan biasa (tanpa AI, instan) langsung tampil di kartu: Simpan, Koreksi, atau Ulangi.
+// Kalau ada kunci Gemini, AI ikut membaca kalimatnya di belakang layar. Begitu selesai dan hasilnya berbeda,
+// muncul dialog "Pakai versi AI?": Ya = isian diganti versi AI (bisa dikembalikan), Tidak = versi AI diabaikan.
 
-let hasilSuara = null; // { teks, h }
-let urutanSuara = 0;   // hasil AI yang datang terlambat (sudah bicara lagi) diabaikan
+let hasilSuara = null; // { teks, h, sebelum, urutan, banyak, ai, versiAturan, daftarAi, cadangan }
+let urutanSuara = 0;   // hasil AI yang datang terlambat (sudah bicara lagi / kartu ditutup) diabaikan
+const BATAS_AI_SUARA = 20000;
 
 /** Wadah kartu ringkasan (dibuat sekali). */
 function kartuRingkasSuara() {
@@ -999,66 +1010,202 @@ function kartuRingkasSuara() {
   return el;
 }
 
+/** Isian form yang diubah oleh hasil suara (untuk dikembalikan saat Ulangi / ganti versi). */
+function ambilIsianSuara() {
+  return { tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan,
+    tanggal: F.tanggal, catatan: F.catatan, dompetDipilih: F.dompetDipilih };
+}
+
+/** Hasil suara yang sedang tampil masih sama dengan sesi bicara `urutan` (belum ditutup / bicara lagi)? */
+function sesiSuaraMasih(urutan) {
+  return !!(F && hasilSuara && hasilSuara.urutan === urutan && urutan === urutanSuara && jenisRingkas === 'suara'
+    && $('#ringkas-suara') && !$('#ringkas-suara').hidden);
+}
+
 /**
- * Hasil suara final → kartu ringkasan. Kalau ada kunci Gemini, kalimat dipahami AI dulu (bisa tanggal, transfer,
- * kalimat bebas); gagal / offline / tanpa kunci → aturan biasa (bacaKetikCepat).
+ * Hasil suara final → kartu ringkasan dari aturan biasa (bacaKetikCepat), tanpa menunggu apa pun.
+ * Ada kunci Gemini & online → AI membaca kalimat yang sama di belakang (lihat pahamiSuaraDiBelakang).
  */
-async function tampilRingkasanSuara(teks) {
+function tampilRingkasanSuara(teks) {
   if (!F) return;
   const urutan = ++urutanSuara;
-  let h = null;
-  let daftarAi = null;
-  if ((S.data.kunciGemini || []).length && navigator.onLine) {
-    const el = kartuRingkasSuara();
-    el.innerHTML = `
-      <div class="sesi-kartu kartu-ringkas memahami">
-        <span class="label-ringkas" id="ringkas-judul">${T('🤖 Memahami kalimat…')}</span>
-        <p class="kutipan-suara">“${esc(teks)}”</p>
-        <div class="bilah-memahami"><i></i></div>
-        <button type="button" class="tombol-teks" data-aksi="ringkas-tanpa-ai">${T('Lewati, baca tanpa AI')}</button>
-      </div>`;
-    el.hidden = false;
-    lewatiAi = false;
-    const t0 = performance.now();
-    try {
-      const konteks = {
-        hariIni: hariIni(),
-        kategori: S.data.kategori.map(k => ({ nama: k.nama, tipe: k.tipe })),
-        dompet: dompetBiasa().map(w => w.nama),
-        tabungan: S.data.dompet.filter(w => !dompetBiasa().includes(w) && w.jenis !== JENIS.UTANG).map(w => w.nama),
-      };
-      const r = await Promise.race([
-        api('pahamiKalimat', teks, konteks),
-        new Promise((_, gagal) => setTimeout(() => gagal(new Error('lama')), 12000)),
-        new Promise((_, gagal) => { tungguLewati = () => gagal(new Error('dilewati')); }),
-      ]);
-      if (r) {
-        const t = bacaTanggalLisan(angkaDariKata(teks)).tanggal;
-        daftarAi = (Array.isArray(r.transaksi) ? r.transaksi : [r]).slice(0, 8).map(x => {
-          const y = rapikanHasilAi(x);
-          if (t) y.tanggal = t;
-          return y;
-        }).filter(y => y.jumlah || y.catatan);
-        h = daftarAi[0] || null;
-      }
-      console.log('suara: AI menjawab dalam ' + Math.round(performance.now() - t0) + ' ms');
-    } catch (e) {
-      if (e.message !== 'dilewati') console.warn('AI suara gagal setelah ' + Math.round(performance.now() - t0) + ' ms, pakai aturan biasa:', e.message);
-    }
-    if (urutan !== urutanSuara || !F || $('#ringkas-suara').hidden) return; // sudah ditutup / bicara lagi
-  }
-  const daftar = daftarAi && daftarAi.length ? daftarAi : pecahKalimat(teks.slice(0, 300));
-  if (daftar.length > 1) return tampilBanyakSuara(teks, daftar);
-  if (!h) h = daftar[0] || Object.assign(bacaKetikCepat(teks.slice(0, 300)), { sumber: 'aturan' });
+  tutupTawaranAi();
   bacaFieldTrx();
-  // Hasil langsung diterapkan ke form di belakang kartu; kartu menampilkan & bisa mengubah isian F.
-  // Isian sebelumnya disimpan, supaya "Ulangi bicara" mengembalikan form seperti semula.
-  const sebelum = { tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan, tanggal: F.tanggal, catatan: F.catatan };
-  isiFormCepat(h);
-  hasilSuara = { teks, h, sebelum };
+  const pakaiAi = (S.data.kunciGemini || []).length && navigator.onLine;
+  hasilSuara = { teks, urutan, sebelum: ambilIsianSuara(), ai: pakaiAi ? 'proses' : '' };
   ringkasEdit = '';
-  gambarRingkasSuara(true);
+  terapkanVersiSuara(pecahKalimat(teks.slice(0, 300)), true);
+  hasilSuara.versiAturan = isiVersiSuara();
   getar();
+  if (pakaiAi) pahamiSuaraDiBelakang(teks, urutan);
+}
+
+/** Pasang satu versi hasil (aturan / AI) ke kartu & form; form dimulai lagi dari isian sebelum bicara. */
+function terapkanVersiSuara(daftar, pertama) {
+  const st = hasilSuara;
+  Object.assign(F, st.sebelum);
+  renderFormTrx();
+  jenisRingkas = 'suara';
+  if (daftar.length > 1) { banyakSuara = null; return tampilBanyakSuara(st.teks, daftar, st); }
+  banyakSuara = null;
+  st.banyak = false;
+  st.h = daftar[0] || Object.assign(bacaKetikCepat(st.teks.slice(0, 300)), { sumber: 'aturan' });
+  isiFormCepat(st.h);
+  gambarRingkasSuara(pertama);
+}
+
+/** Isi versi yang sedang tampil, sebagai daftar transaksi (untuk dibandingkan dengan versi AI). */
+function isiVersiSuara() {
+  if (hasilSuara.banyak) return (banyakSuara || []).map(x => Object.assign({}, x));
+  return [Object.assign({}, ambilIsianSuara())];
+}
+
+/** Salinan keadaan kartu sekarang, supaya versi yang lain bisa dikembalikan. */
+function cadanganSuara() {
+  return hasilSuara.banyak
+    ? { banyak: (banyakSuara || []).map(x => Object.assign({}, x)) }
+    : { isian: ambilIsianSuara(), h: hasilSuara.h };
+}
+function pulihkanSuara(c) {
+  const st = hasilSuara;
+  Object.assign(F, st.sebelum);
+  renderFormTrx();
+  if (c.banyak) {
+    st.banyak = true;
+    banyakSuara = c.banyak.map(x => Object.assign({}, x));
+    gambarBanyakSuara(st.teks);
+  } else {
+    st.banyak = false;
+    banyakSuara = null;
+    st.h = c.h;
+    Object.assign(F, c.isian);
+    renderFormTrx();
+    gambarRingkasSuara(false);
+  }
+}
+
+/** AI membaca kalimat di belakang layar; kartu tidak ditahan. Gagal / lama → diam-diam tetap memakai versi tanpa AI. */
+async function pahamiSuaraDiBelakang(teks, urutan) {
+  const t0 = performance.now();
+  let daftarAi = null;
+  try {
+    const konteks = {
+      hariIni: hariIni(),
+      kategori: S.data.kategori.map(k => ({ nama: k.nama, tipe: k.tipe })),
+      dompet: dompetBiasa().map(w => w.nama),
+      tabungan: S.data.dompet.filter(w => !dompetBiasa().includes(w) && w.jenis !== JENIS.UTANG).map(w => w.nama),
+    };
+    const r = await Promise.race([
+      api('pahamiKalimat', teks, konteks),
+      new Promise((_, gagal) => setTimeout(() => gagal(new Error('lama')), BATAS_AI_SUARA)),
+    ]);
+    if (r) {
+      const t = bacaTanggalLisan(angkaDariKata(teks)).tanggal;
+      daftarAi = (Array.isArray(r.transaksi) ? r.transaksi : [r]).slice(0, 8).map(x => {
+        const y = rapikanHasilAi(x);
+        if (t) y.tanggal = t;
+        return y;
+      }).filter(y => y.jumlah || y.catatan);
+    }
+    console.log('suara: AI menjawab di belakang dalam ' + Math.round(performance.now() - t0) + ' ms');
+  } catch (e) {
+    console.warn('AI suara gagal setelah ' + Math.round(performance.now() - t0) + ' ms, tetap versi tanpa AI:', e.message);
+  }
+  if (!sesiSuaraMasih(urutan)) return; // sudah disimpan / ditutup / bicara lagi
+  if (!daftarAi || !daftarAi.length) { hasilSuara.ai = ''; return perbaruiStatusAi(); }
+  hasilSuara.daftarAi = daftarAi;
+  if (!versiAiBeda(hasilSuara.versiAturan, daftarAi)) { hasilSuara.ai = 'sama'; return perbaruiStatusAi(); }
+  hasilSuara.ai = 'tawar';
+  perbaruiStatusAi();
+  tampilTawaranAi();
+}
+
+/** Versi AI berbeda dari versi tanpa AI? Isian yang tidak disebut AI (kosong) dianggap sama; catatan tidak dibandingkan. */
+function bedaIsian(a, b) {
+  const beda = [];
+  if ((b.tipe || TIPE.KELUAR) !== (a.tipe || TIPE.KELUAR)) beda.push('tipe');
+  const nilai = (o, k) => (k === 'tanggal' ? o.tanggal || hariIni() : o[k]); // tanggal kosong = hari ini
+  ['jumlah', 'kategori', 'dompet', 'dompetTujuan', 'tanggal'].forEach(k => { if (b[k] && nilai(b, k) !== nilai(a, k)) beda.push(k); });
+  return beda;
+}
+function versiAiBeda(aturan, ai) {
+  if (!aturan || aturan.length !== ai.length) return true;
+  return ai.some((x, i) => bedaIsian(aturan[i], x).length);
+}
+
+/** Baris kecil di kartu tentang AI: sedang memeriksa / hasil sama / sedang memakai versi AI (bisa dikembalikan). */
+function statusAiSuara() {
+  const st = hasilSuara;
+  const isi = !st ? '' : st.ai === 'proses' ? `<span class="titik-ai" aria-hidden="true"></span>${T('AI ikut memeriksa di belakang…')}`
+    : st.ai === 'sama' ? T('🤖 AI membaca hal yang sama ✔')
+    : st.ai === 'dipakai' ? `${T('🤖 Memakai versi AI')} <button type="button" class="tombol-teks" data-aksi="suara-versi-aturan">${T('↩ Kembali ke versi tanpa AI')}</button>`
+    : st.ai === 'aturan' ? `${T('🎤 Versi tanpa AI')} <button type="button" class="tombol-teks" data-aksi="suara-versi-ai">${T('🤖 Pakai versi AI')}</button>`
+    : st.ai === 'tawar' ? T('🤖 Versi AI sudah siap')
+    : '';
+  return `<p class="status-ai-suara" id="status-ai-suara" aria-live="polite" ${isi ? '' : 'hidden'}>${isi}</p>`;
+}
+/** Ganti baris status saja (kartu tidak digambar ulang, isian yang sedang diketik tidak hilang). */
+function perbaruiStatusAi() {
+  const el = $('#status-ai-suara');
+  if (el) el.outerHTML = statusAiSuara();
+}
+
+/** Dialog di atas kartu: isi versi AI (yang berbeda ditandai), Ya / Tidak. */
+function tampilTawaranAi() {
+  const st = hasilSuara;
+  let el = $('#tawaran-ai');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tawaran-ai';
+    el.className = 'sesi tawaran-ai';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'tawaran-ai-judul');
+    document.body.appendChild(el);
+  }
+  const aturan = st.versiAturan || [];
+  const sejajar = aturan.length === st.daftarAi.length; // jumlah transaksi sama → bandingkan baris per baris
+  el.innerHTML = `
+    <div class="sesi-kartu kartu-ringkas kartu-tawaran-ai">
+      <span class="label-ringkas" id="tawaran-ai-judul">${T('🤖 Pakai hasil AI?')}</span>
+      <p class="status-ringkas">${aturan.length !== st.daftarAi.length
+        ? T('AI membacanya sebagai {n} transaksi:', { n: st.daftarAi.length })
+        : T('AI membaca kalimatmu sedikit berbeda (yang berbeda ditandai):')}</p>
+      <div class="daftar-banyak">${st.daftarAi.map((x, i) => {
+        const lama = sejajar ? aturan[i] : null;
+        const beda = lama ? bedaIsian(lama, x) : [];
+        const tanda = (k, teks) => ([].concat(k).some(x => beda.includes(x)) ? `<mark>${teks}</mark>` : teks);
+        const transfer = x.tipe === TIPE.TRANSFER;
+        const ikon = transfer ? '🔁' : x.kategori ? ikonKategori(x.kategori, x.tipe) : '🏷️';
+        const dompet = x.dompet || (lama && lama.dompet) || st.sebelum.dompet || '';
+        const rinci = [
+          transfer ? tanda('dompet', esc(namaT(dompet))) + ' → ' + tanda('dompetTujuan', esc(namaT(x.dompetTujuan || '?')))
+            : tanda('kategori', esc(x.kategori ? namaT(x.kategori) : T('Tanpa kategori'))),
+          transfer ? '' : tanda('dompet', esc(namaT(dompet))),
+          tanda('tanggal', esc(labelHariPendek(x.tanggal || (lama && lama.tanggal) || st.sebelum.tanggal || hariIni()))),
+        ].filter(Boolean).join(' · ');
+        return `<div class="baris-banyak">
+          <span class="ikon-ringkas">${ilus(ikon)}</span>
+          <span class="isi"><b>${esc(x.catatan || namaT(x.kategori || x.tipe))}</b><small>${rinci}</small></span>
+          <b class="nominal ${x.tipe === TIPE.MASUK ? 'masuk' : transfer ? '' : 'keluar'}">${tanda(['jumlah', 'tipe'],
+            x.jumlah ? (x.tipe === TIPE.MASUK ? '+' : transfer ? '' : '−') + rp(x.jumlah) : '—')}</b>
+        </div>`;
+      }).join('')}</div>
+      <p class="status-ringkas">${T('Ya = isian diganti versi AI (masih bisa dikembalikan). Tidak = tetap memakai versi sekarang.')}</p>
+      <div class="aksi-ringkas">
+        <button type="button" class="btn btn-hapus" data-aksi="tawaran-ai-tidak">${T('Tidak')}</button>
+        <button type="button" class="btn btn-utama" data-aksi="tawaran-ai-ya">${T('Ya, pakai AI')}</button>
+      </div>
+    </div>`;
+  el.hidden = false;
+  getar();
+  setTimeout(() => { const b = el.querySelector('[data-aksi="tawaran-ai-ya"]'); if (b) b.focus(); }, 50);
+}
+function tutupTawaranAi() {
+  const el = $('#tawaran-ai');
+  if (!el || el.hidden) return false;
+  el.hidden = true;
+  return true;
 }
 
 function gambarRingkasSuara(pertama) {
@@ -1068,8 +1215,9 @@ function gambarRingkasSuara(pertama) {
   const el = kartuRingkasSuara();
   el.innerHTML = `
     <div class="sesi-kartu kartu-ringkas ${pertama ? '' : 'diam'}">
-      <span class="label-ringkas" id="ringkas-judul">${hasilSuara.h.sumber === 'ai' ? T('🤖 Dipahami AI · yang akan dicatat') : T('🎤 Yang akan dicatat')}</span>
+      <span class="label-ringkas" id="ringkas-judul">${hasilSuara.h && hasilSuara.h.sumber === 'ai' ? T('🤖 Dipahami AI · yang akan dicatat') : T('🎤 Yang akan dicatat')}</span>
       <p class="kutipan-suara">“${esc(hasilSuara.teks)}”</p>
+      ${statusAiSuara()}
       ${nominalRingkas()}
       ${isianRingkas()}
       <p class="peringatan-ringkas" id="kurang-ringkas" ${kurang.length ? '' : 'hidden'}>⚠️ ${kurang.join(' · ')}</p>
@@ -1255,8 +1403,11 @@ function pecahKalimat(teks) {
 
 let banyakSuara = null; // [{ ...transaksi siap simpan, kurang: [] }]
 
-/** Kartu ringkasan untuk beberapa transaksi sekaligus: tiap baris bisa dibuang (✕), lalu Simpan semua. */
-function tampilBanyakSuara(teks, daftar) {
+/**
+ * Kartu ringkasan untuk beberapa transaksi sekaligus: tiap baris bisa dibuang (✕), lalu Simpan semua.
+ * st = keadaan sesi suara yang dipertahankan (versi aturan/AI); kosong untuk struk yang dipecah.
+ */
+function tampilBanyakSuara(teks, daftar, st) {
   bacaFieldTrx();
   banyakSuara = daftar.map(h => {
     const x = { tipe: h.tipe || TIPE.KELUAR, jumlah: h.jumlah, kategori: h.kategori || '', dompet: h.dompet || F.dompet,
@@ -1268,7 +1419,7 @@ function tampilBanyakSuara(teks, daftar) {
     if (x.tipe === TIPE.TRANSFER && (!x.dompetTujuan || x.dompetTujuan === x.dompet)) x.kurang.push(T('dompet tujuan'));
     return x;
   });
-  hasilSuara = { teks, banyak: true };
+  hasilSuara = Object.assign(st || {}, { teks, banyak: true });
   gambarBanyakSuara(teks);
   getar();
 }
@@ -1283,6 +1434,7 @@ function gambarBanyakSuara(teks) {
     <div class="sesi-kartu kartu-ringkas">
       <span class="label-ringkas" id="ringkas-judul">${ai ? T('🤖 Dipahami AI · {n} transaksi', { n: daftar.length }) : T('🎤 Terbaca · {n} transaksi', { n: daftar.length })}</span>
       <p class="kutipan-suara">“${esc(teks || hasilSuara.teks)}”</p>
+      ${statusAiSuara()}
       <div class="daftar-banyak">${daftar.map((x, i) => {
         const ikon = x.tipe === TIPE.TRANSFER ? '🔁' : x.kategori ? ikonKategori(x.kategori, x.tipe) : '🏷️';
         return `<div class="baris-banyak ${x.kurang.length ? 'belum' : ''}">
@@ -1305,6 +1457,7 @@ function gambarBanyakSuara(teks) {
 }
 
 function tutupRingkasanSuara() {
+  tutupTawaranAi();
   const el = $('#ringkas-suara');
   if (el) el.hidden = true;
 }
@@ -1471,9 +1624,6 @@ Object.assign(AKSI, {
   },
 });
 
-let lewatiAi = false;
-let tungguLewati = () => {};
-
 /** Hasil Gemini dicek ulang terhadap data buku: nama harus persis ada, tanggal wajar, nominal bulat positif. */
 function rapikanHasilAi(r) {
   const tipe = [TIPE.KELUAR, TIPE.MASUK, TIPE.TRANSFER].includes(r.tipe) ? r.tipe : TIPE.KELUAR;
@@ -1502,7 +1652,38 @@ Object.assign(AKSI, {
     if (input) input.value = el.dataset.teks;
     tampilRingkasanSuara(el.dataset.teks);
   },
-  'ringkas-tanpa-ai': () => { lewatiAi = true; tungguLewati(); },
+  // Dialog versi AI: Ya = isian diganti versi AI (keadaan sekarang dicadangkan), Tidak = versi AI diabaikan.
+  'tawaran-ai-ya': () => {
+    tutupTawaranAi();
+    if (!hasilSuara || !hasilSuara.daftarAi || !F) return;
+    hasilSuara.cadangan = cadanganSuara();
+    hasilSuara.ai = 'dipakai';
+    ringkasEdit = '';
+    terapkanVersiSuara(hasilSuara.daftarAi, false);
+  },
+  'tawaran-ai-tidak': () => {
+    tutupTawaranAi();
+    if (!hasilSuara) return;
+    hasilSuara.ai = '';
+    perbaruiStatusAi();
+  },
+  // Sesudah memilih versi AI: bolak-balik ke versi tanpa AI (isian yang sudah diubah di versi itu ikut kembali).
+  'suara-versi-aturan': () => {
+    if (!hasilSuara || !hasilSuara.cadangan || !F) return;
+    const c = hasilSuara.cadangan;
+    hasilSuara.cadangan = cadanganSuara();
+    hasilSuara.ai = 'aturan';
+    ringkasEdit = '';
+    pulihkanSuara(c);
+  },
+  'suara-versi-ai': () => {
+    if (!hasilSuara || !hasilSuara.cadangan || !F) return;
+    const c = hasilSuara.cadangan;
+    hasilSuara.cadangan = cadanganSuara();
+    hasilSuara.ai = 'dipakai';
+    ringkasEdit = '';
+    pulihkanSuara(c);
+  },
   // Struk berisi beberapa kategori → kartu "Simpan semua" (sama dengan suara banyak transaksi).
   'pecah-struk': () => {
     if (!F || !F.struk || !(F.struk.rincian || []).length) return;
