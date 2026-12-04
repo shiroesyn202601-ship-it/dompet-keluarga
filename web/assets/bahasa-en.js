@@ -1750,10 +1750,8 @@ Object.assign(KAMUS, {
   "⬇️ Simpan gambar": "⬇️ Save image",
   "Gambar disimpan ke folder unduhan ✔": "Image saved to your downloads ✔",
   // Fitur AI (Gemini): ⚙️ → Fitur AI & ajakan setelah masuk
-  "Catat & tulis catatan dengan suara": "Record & write notes by voice",
-  "\"Kemarin bensin 30 ribu sama parkir 5 ribu\" langsung jadi dua transaksi bertanggal benar. Juga untuk menulis catatan.": "\"Yesterday fuel 30k and parking 5k\" becomes two transactions with the right date. Also for writing notes.",
-  "Fitur suara butuh AI": "Voice features need AI",
-  "Catat dan tulis dengan suara memakai <b>AI Gemini</b> untuk memahami ucapan Anda. Aktifkan dulu: gratis, sekitar 2 menit, lalu ketuk 🎤 lagi.": "Recording and writing by voice use <b>Gemini AI</b> to understand what you say. Turn it on first: free, about 2 minutes, then tap 🎤 again.",
+  "Catat dengan suara lebih tepat": "More accurate voice input",
+  "Tanpa AI suara tetap jalan dan hasilnya langsung tampil. Dengan AI, kalimat bebas ikut diperiksa di belakang dan versi AI ditawarkan kalau berbeda.": "Voice input works without AI and shows the result right away. With AI, free-form sentences are double-checked in the background and the AI version is offered if it differs.",
   "Fitur AI (Gemini)": "AI features (Gemini)",
   "Baca foto struk dengan akurat": "Read receipt photos accurately",
   "Toko, kategori, tanggal, dan tiap barang terbaca. Tanpa AI hanya nominal & tanggal yang ditebak.": "Store, category, date and every item are read. Without AI only the amount and date are guessed.",

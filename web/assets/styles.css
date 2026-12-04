@@ -682,8 +682,6 @@ select.field, select.field:focus { appearance: none; -webkit-appearance: none; c
 .status-ai.aktif { color: var(--masuk); background: color-mix(in srgb, var(--masuk) 14%, transparent); }
 .status-ai.mati { color: var(--keluar); background: color-mix(in srgb, var(--keluar) 12%, transparent); }
 .status-ai.terbatas { color: var(--waspada); background: color-mix(in srgb, var(--waspada) 14%, transparent); }
-.kotak-wajib-ai { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5;
-  background: color-mix(in srgb, var(--waspada) 11%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--waspada) 35%, transparent); }
 .btn.btn-coba { background: var(--primary-soft); color: var(--primary); font-weight: 800; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
 
 /* ---------- Aplikasi terpasang ---------- */
