@@ -1433,7 +1433,7 @@ const renderAsli = render;
 render = function (...args) { // eslint-disable-line no-func-assign
   const hasil = renderAsli.apply(this, args);
   gulirkanAngka();
-  if (S.tab === 'beranda' && S.data && !S.data.perluSetup && S.data.jejak) {
+  if (S.tab === 'beranda' && !bukuUsaha() && S.data && !S.data.perluSetup && S.data.jejak) {
     setTimeout(() => { cekPencapaianStreak(); cekTantanganSelesai(); }, 1200);
   }
   return hasil;

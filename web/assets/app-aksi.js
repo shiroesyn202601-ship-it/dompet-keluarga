@@ -700,7 +700,7 @@ const AKSI = {
     sumberStruk = 'cepat';
     $('#input-struk-kamera').click();
   },
-  'cepat-transfer': () => bukaFormTrx(null, { tipe: TIPE.TRANSFER }, T('Transfer')),
+  'cepat-transfer': () => bukaFormTrx(null, { tipe: TIPE.TRANSFER }, bukuUsaha() ? T('Pindah uang') : T('Transfer')),
   'cepat-suara': () => {
     // Buka form lalu langsung nyalakan mic (masih dalam ketukan pengguna, syarat izin mikrofon).
     AKSI['tambah-trx']();
@@ -883,6 +883,7 @@ const AKSI = {
     const tipe = F.tipe;
     const isian = { namaLama: F.namaLama, tipeLama: F.tipeLama, nama, tipe, ikon: F.ikon };
     if ($('#k-wajib')) isian.wajib = $('#k-wajib').checked;
+    if ($('#k-stok')) { isian.stok = $('#k-stok').checked; isian.wajib = true; } // biaya usaha tidak pernah dinilai boros
     const ok = await kirim(el, 'simpanKategori', [isian], T('Kategori tersimpan ✔'));
     if (ok) bukaDaftarKategori(tipe);
   },

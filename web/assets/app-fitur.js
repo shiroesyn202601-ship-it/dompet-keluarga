@@ -14,7 +14,8 @@ async function jalankanLuncur() {
   luncurTertunda = '';
   if (p.has('aksi') || p.has('dibagikan')) history.replaceState(history.state, '', location.pathname);
   const aksi = p.get('aksi');
-  if (aksi === 'keluar') bukaFormTrx(null, { tipe: TIPE.KELUAR });
+  if (bukuUsaha() && ['keluar', 'masuk'].includes(aksi)) aksi === 'masuk' ? bukaJual() : bukaCatatUsaha();
+  else if (aksi === 'keluar') bukaFormTrx(null, { tipe: TIPE.KELUAR });
   else if (aksi === 'masuk') bukaFormTrx(null, { tipe: TIPE.MASUK }, T('Catat Pemasukan'));
   else if (aksi === 'transfer') bukaFormTrx(null, { tipe: TIPE.TRANSFER }, T('Transfer'));
   else if (aksi === 'struk') {
@@ -185,6 +186,7 @@ function bukaDetailTrx(t) {
               <small>${esc(x.ringkasan)}</small></span>
             <small class="waktu">${esc(waktuRelatif(x.waktu))}</small>
           </div>`).join('')}</div>` : ''}
+      ${bukuUsaha() && jenisTrxUsaha(t) === 'jual' ? `<button type="button" class="btn btn-kedua penuh-u" data-aksi="u-nota-trx">${T('Kirim nota')}</button>` : ''}
       <div class="aksi-detail">
         <button type="button" class="btn btn-hapus" data-aksi="hapus-trx-detail">${T('Hapus')}</button>
         <button type="button" class="btn btn-kedua" data-aksi="duplikat-trx">${T('Duplikat')}</button>

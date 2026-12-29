@@ -74,6 +74,30 @@ async function uji(browser, alamat, bahasa) {
     if (!(await p.evaluate(() => !!document.querySelector('#me-gram')))) gagal.push('form tambah gram tidak terbuka');
   } else gagal.push('emas contoh tidak tampil');
 
+  // Buku Usaha: dibuat untuk tiap jenis usaha (bahasa kedua cukup satu), lalu semua halaman & formnya dibuka.
+  for (const jenis of bahasa === 'id' ? ['kue', 'bengkel', 'warung', 'online', 'jasa', 'lain'] : ['bengkel']) {
+    await p.evaluate(j => { tutupSheet(); BB = Object.assign(bbAwal(false), { jenis: 'Usaha', usaha: j, nama: 'Uji ' + j }); buatUsahaBaru(); }, jenis);
+    if (!(await tunggu(j => bukuUsaha() && U().jenis === j && document.getElementById('loading').hidden, jenis))) { gagal.push('buku usaha ' + jenis + ' tidak terbuat'); continue; }
+    const hitung = await p.evaluate(async () => {
+      const id = await SERVER.simpanPesanan({ idBaru: 'po-' + crypto.randomUUID(), pelanggan: 'Budi', wa: '', tanggal: hariIni(), jam: '', isian: {}, rincian: [{ n: 'Uji', h: 50000, j: 0 }], dp: 20000, dompet: U().cara.tunai });
+      await muat();
+      const dp = [uangUsaha(), total(S.data.transaksi, TIPE.MASUK)];
+      await SERVER.tahapPesanan(id, TAHAP_AKHIR, { dompet: U().cara.tunai });
+      await muat();
+      S.pesananId = id;
+      return dp.concat(uangUsaha(), total(S.data.transaksi, TIPE.MASUK)).join();
+    });
+    if (hitung !== '20000,0,50000,50000') gagal.push('usaha ' + jenis + ': hitungan DP & pelunasan salah (' + hitung + ')');
+    for (const tab of await p.evaluate(() => Object.keys(VIEW_USAHA))) {
+      const isi = await p.evaluate(t => { S.pelangganNama = 'Budi'; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
+      if (isi < 20) gagal.push('usaha ' + jenis + ': halaman ' + tab + ' kosong');
+    }
+    for (const fn of ['bukaCatatUsaha', 'bukaJual', 'bukaBelanja', 'bukaBiaya', 'bukaAmbil', 'bukaFormPesanan', 'bukaTutupKas', 'bukaDaftarBuku', 'bukaBukuBaru']) {
+      const buka = await p.evaluate(f => { tutupSheet(); window[f](); return !document.getElementById('sheet').hidden; }, fn);
+      if (!buka) gagal.push('usaha ' + jenis + ': ' + fn + ' tidak terbuka');
+    }
+  }
+
   await p.close();
   return gagal.concat(galat.map(g => 'error JS: ' + g));
 }
@@ -99,5 +123,5 @@ setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungk
     console.log('❌ Uji asap gagal:\n' + Array.from(new Set(semua)).map(x => '  - ' + x).join('\n'));
     process.exit(1);
   }
-  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, 2 bahasa)');
+  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, buku usaha 6 jenis, 2 bahasa)');
 })().catch(e => { console.error('❌ Uji asap tidak bisa dijalankan:', e.message); process.exit(1); });

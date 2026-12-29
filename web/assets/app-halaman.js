@@ -277,6 +277,7 @@ function sumberRiwayat() {
 }
 
 function viewRiwayat() {
+  if (bukuUsaha()) return viewRiwayatUsaha();
   const f = S.filter;
   const sumber = sumberRiwayat();
   const q = S.cari.toLowerCase();
@@ -618,19 +619,19 @@ function bacaFormUtang() {
 
 // ---------- Beberapa buku keuangan ----------
 
-const TEMPLAT_BUKU = [T('Pribadi'), T('Usaha||buku'), T('Orang Tua'), T('Arisan||buku'), T('Kos / Kontrakan')];
+const TEMPLAT_BUKU = [T('Pribadi'), T('Orang Tua'), T('Arisan||buku'), T('Kos / Kontrakan')];
 
 function bukaDaftarBuku() {
   const daftar = S.data.buku || [];
   bukaSheet(T('Buku Keuangan'), `
     ${tombolCekUndangan()}
-    <p class="info-kecil" style="text-align:left;margin:0 0 8px">${T('Tiap buku punya dompet, kategori, dan catatan sendiri (spreadsheet terpisah), dan bisa dibagikan ke orang yang berbeda. Mis. Keluarga dengan pasangan, Usaha dengan rekan.')}</p>
+    <p class="info-kecil" style="text-align:left;margin:0 0 8px">${T('Tiap buku punya dompet, kategori, dan catatan sendiri (spreadsheet terpisah), dan bisa dibagikan ke orang yang berbeda. Mis. buku Keluarga dengan pasangan, buku Usaha dengan karyawan.')}</p>
     ${daftar.map(b => `
       <div class="kartu-buku ${b.aktif ? 'aktif' : ''}">
         <div class="baris">
           <button type="button" class="isi tombol-buku" data-aksi="pindah-buku" data-id="${esc(b.id)}" ${b.aktif ? 'disabled' : ''}>
-            <span class="ikon-bulat">${/(^| - )deleted$/i.test(b.nama) ? '🗑️' : '📒'}</span>
-            <span><b>${esc(namaT(b.nama))}</b><small>${b.aktif ? T('✅ Sedang dibuka') : /(^| - )deleted$/i.test(b.nama) ? T('Sudah dihapus pemiliknya') : T('Ketuk untuk membuka')}</small></span>
+            <span class="ikon-bulat">${/(^| - )deleted$/i.test(b.nama) ? '🗑️' : b.jenis === JENIS_BUKU.USAHA ? '🏪' : '📒'}</span>
+            <span><b>${esc(namaT(b.nama))} ${b.jenis ? `<span class="lencana-jenis ${b.jenis === JENIS_BUKU.USAHA ? 'usaha' : ''}">${b.jenis === JENIS_BUKU.USAHA ? T('Usaha||judul') : T('Keluarga||jenis buku')}</span>` : ''}</b><small>${b.aktif ? T('✅ Sedang dibuka') : /(^| - )deleted$/i.test(b.nama) ? T('Sudah dihapus pemiliknya') : T('Ketuk untuk membuka')}</small></span>
           </button>
           <span class="slot-hapus" data-buku-hapus="${esc(b.id)}"></span>
         </div>
@@ -639,14 +640,7 @@ function bukaDaftarBuku() {
           <span class="undang-buku">${T('＋ Undang')}</span>
         </button>
       </div>`).join('')}
-    <div class="grup-form" style="margin-top:16px">
-      <label class="label" for="b-nama">${T('Buku baru')}</label>
-      ${chipTemplat(TEMPLAT_BUKU.map(n => ['📒', n]), 'templat-buku')}
-      <div class="salin">
-        <input class="field" id="b-nama" maxlength="40" placeholder="${T('Nama buku, mis. Usaha')}">
-        <button type="button" class="btn btn-utama" style="flex:none" data-aksi="buat-buku">${T('Buat')}</button>
-      </div>
-    </div>
+    <button type="button" class="tombol-tambah" style="margin:16px 0 4px" data-aksi="buku-baru">${T('＋ Buat buku baru')}</button>
     <p class="info-kecil" style="text-align:left">${T('🗑️ Hapus buku hanya bisa oleh pemiliknya: buku hilang dari daftar, dan spreadsheet-nya di Google Drive diberi nama "… - deleted" (datanya tidak hilang). ✕ pada buku milik orang lain hanya menghapusnya dari daftar Anda. Buku yang sedang dibuka tidak bisa dihapus, pindah ke buku lain dulu.')}</p>`);
   muatRingkasAnggota(daftar);
 }
@@ -2165,13 +2159,14 @@ const semuaDompetSetup = () => DOMPET_UMUM.concat(S.setup.lain.map(n => [n, (typ
 
 /** Wizard satu layar: pilih dompet → isi saldo sekarang → (opsional) undang anggota keluarga. */
 function viewSetup() {
+  if (!S.setup.keluarga) return viewSetupJenis(); // pertanyaan pertama: Keuangan keluarga atau Catatan usaha
   const st = S.setup;
   const semua = semuaDompetSetup();
   const dipilih = semua.filter(([n]) => st.pilih.includes(n));
   return `
     <div class="kepala"><div><small>${T('Selamat datang,')}</small><h1>${esc(namaPendek(S.data.user))} 👋</h1></div></div>
-    ${tombolCekUndangan()}
-    <p class="setup-intro">${T('Atau buat buku sendiri: tiga langkah singkat, lalu langsung bisa mencatat.')}</p>
+    <button type="button" class="tombol-teks" style="padding-left:0" data-aksi="setup-ganti-jenis">‹ ${T('Kembali')}</button>
+    <p class="setup-intro">${T('Keuangan keluarga: tiga langkah singkat, lalu langsung bisa mencatat.')}</p>
 
     <section class="kartu">
       <h3>${T('1. Dompet apa saja yang dipakai?')}</h3>
@@ -2240,7 +2235,7 @@ function viewLainnya() {
         <span class="isi"><b>${judul}</b><small>${sub}</small></span>
         <span class="panah">${svg('maju')}</span>
       </a>`;
-  const rutin = daftarRutin();
+  const rutin = daftarRutin(), usaha = bukuUsaha();
   return `
     <div class="kepala kepala-kembali">
       <button class="tombol-ikon" data-aksi="tab" data-tab="beranda" aria-label="${T('Kembali')}">${svg('kembali')}</button>
@@ -2253,6 +2248,7 @@ function viewLainnya() {
       ${tampilVersiPenuh(d.lisensi) && !DEMO.aktif() ? baris('versi-penuh', d.lisensi.aktif ? '⭐' : '🔓', T('Versi penuh'), ketVersiPenuh(d.lisensi)) : ''}
     </section>
 
+    ${usaha ? bagianPengaturanUsaha(baris) : `
     <h2 class="judul-bagian">${T('Keuangan')}</h2>
     <section class="kartu" style="padding:4px 16px">
       ${baris('atur-anggaran', '🎯', T('Anggaran bulanan'), T('Batas belanja per kategori'))}
@@ -2261,12 +2257,12 @@ function viewLainnya() {
       ${baris('kelola-kategori', '🏷️', T('Kelola kategori'), T('Tambah, ubah nama, atau hapus kategori'))}
       ${baris('atur-periode', '📅', T('Periode gajian'), (d.mulaiPeriode || 1) > 1 ? T('Mulai tanggal {tanggal} tiap bulan', { tanggal: d.mulaiPeriode }) : T('Bulan kalender (tanggal 1)'))}
       ${baris('buku', '📒', T('Buku keuangan'), esc(namaT(d.namaBuku || 'Keluarga')) + ((d.buku || []).length > 1 ? ' · ' + T('{n} buku', { n: d.buku.length }) : ' · ' + T('pisahkan pribadi, keluarga, usaha')))}
-    </section>
+    </section>`}
 
-    <h2 class="judul-bagian">${T('Keluarga & berbagi')}</h2>
+    <h2 class="judul-bagian">${usaha ? T('Orang & berbagi') : T('Keluarga & berbagi')}</h2>
     <section class="kartu" style="padding:4px 16px">
-      ${baris('undang', '👨‍👩‍👧', T('Anggota keluarga'), T('Undang atau keluarkan akun Google lain'))}
-      ${baris('aktivitas', '👥', T('Aktivitas keluarga'), T('Siapa mencatat, mengubah, atau menghapus apa'))}
+      ${baris('undang', usaha ? '👥' : '👨‍👩‍👧', usaha ? T('Karyawan & rekan') : T('Anggota keluarga'), T('Undang atau keluarkan akun Google lain'))}
+      ${baris('aktivitas', usaha ? '🕘' : '👥', usaha ? T('Aktivitas') : T('Aktivitas keluarga'), T('Siapa mencatat, mengubah, atau menghapus apa'))}
       ${d.telegram.bot || d.telegram.pengguna.length ? baris('telegram', '💬', T('Bot Telegram'), (d.telegram.bot ? '@' + esc(d.telegram.bot) + ' · ' : '') + T('{n} akun terhubung', { n: d.telegram.pengguna.length })) : ''}
     </section>
 
@@ -2314,8 +2310,8 @@ function viewLainnya() {
             `<option value="${u}" ${ukuranDipilih() === u ? 'selected' : ''}>${l}</option>`).join('')}</select>
         </span>
       </label>
-      ${baris('atur-pintasan', '⚡', T('Pintasan di Beranda'), pintasanDipilih().map(k => PINTASAN[k][1]).join(' · ') || T('Belum ada pintasan'))}
-      ${baris('atur-menu', '🧭', T('Urutan & isi menu'), tombolMenu().slice(0, 4).map(b => esc(b.textContent.trim())).join(' · '))}
+      ${usaha ? '' : baris('atur-pintasan', '⚡', T('Pintasan di Beranda'), pintasanDipilih().map(k => PINTASAN[k][1]).join(' · ') || T('Belum ada pintasan'))}
+      ${usaha ? '' : baris('atur-menu', '🧭', T('Urutan & isi menu'), tombolMenu().slice(0, 4).map(b => esc(b.textContent.trim())).join(' · '))}
       <button class="baris" data-aksi="samar" role="switch" aria-checked="${modeSamar()}">
         <span class="ikon-bulat">👁</span>
         <span class="isi"><b>${T('Sembunyikan nominal')}</b><small>${modeSamar() ? T('Angka disamarkan') : T('Samarkan angka saat HP dilihat orang lain')}</small></span>
@@ -2326,8 +2322,8 @@ function viewLainnya() {
 
     <h2 class="judul-bagian">${T('Bantuan')}</h2>
     <section class="kartu" style="padding:4px 16px">
-      ${baris('tips', '💡', T('Tips & trik'), T('Fitur tersembunyi: ketik cepat, geser, tekan lama, label, bot'))}
-      ${baris('tur', '🧭', T('Tur singkat aplikasi'), T('Cara cepat mencatat, suara, foto struk, dan gestur'))}
+      ${usaha ? '' : baris('tips', '💡', T('Tips & trik'), T('Fitur tersembunyi: ketik cepat, geser, tekan lama, label, bot'))}
+      ${usaha ? '' : baris('tur', '🧭', T('Tur singkat aplikasi'), T('Cara cepat mencatat, suara, foto struk, dan gestur'))}
       ${baris('log-update', '🆕', T('Apa yang baru'), labelVersi() ? T('Riwayat pembaruan aplikasi · sekarang {versi}', { versi: labelVersi() }) : T('Riwayat pembaruan aplikasi'))}
       ${tautan('privasi.html', '🔐', T('Kebijakan privasi'), T('Data apa yang dipakai aplikasi ini'))}
     </section>
@@ -2389,7 +2385,7 @@ async function bukaAnggota(idBuku) {
 /** Link undangan + nama pengundang (untuk sambutan "Sari mengajak Anda…" di layar masuk). */
 const linkUndanganDari = link => link + (/[&#]dari=/.test(link) ? '' : '&dari=' + encodeURIComponent(namaPendek(S.data.user)));
 /** Pesan WhatsApp siap kirim: ajakan + tagline + link undangan. */
-const pesanUndangan = link => T('Yuk catat keuangan keluarga bareng di Dompet Keluarga, biar angka kita selalu sama. Uang keluarga akur, sampai gajian berikutnya. Buka link ini lalu masuk dengan akun Google yang aku undang: {link}', { link });
+const pesanUndangan = link => bukuUsaha() ? T('Yuk catat penjualan dan belanja {nama} bareng di Dompet Keluarga, supaya catatannya selalu sama. Buka link ini lalu masuk dengan akun Google yang aku undang: {link}', { nama: S.data.usaha.nama, link }) : T('Yuk catat keuangan keluarga bareng di Dompet Keluarga, biar angka kita selalu sama. Uang keluarga akur, sampai gajian berikutnya. Buka link ini lalu masuk dengan akun Google yang aku undang: {link}', { link });
 
 function formUndangan(idBuku, link) {
   link = linkUndanganDari(link);

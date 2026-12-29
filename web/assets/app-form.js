@@ -2161,7 +2161,8 @@ function bukaFormDompet(w, jenis) {
   }
   const tab = jenis === JENIS.TABUNGAN;
   const aset = jenis === JENIS.ASET;
-  const labelNama = tab ? T('Nama tabungan') : aset ? T('Nama aset') : T('Nama dompet');
+  const usaha = bukuUsaha();
+  const labelNama = tab ? T('Nama tabungan') : aset ? T('Nama aset') : usaha ? T('Nama tempat uang') : T('Nama dompet');
   const saldoTampil = formatAngka(w ? Math.max(0, w.saldo) : 0);
   const emas = aset && w ? infoEmas(w) : null;
   F = {
@@ -2178,8 +2179,8 @@ function bukaFormDompet(w, jenis) {
       : tab ? T('Tidak sama dengan jumlah sebenarnya? Ganti dengan angka sebenarnya, saldo akan disesuaikan tanpa mengubah riwayat transaksi.')
         : T('Tidak sama dengan saldo di rekening/dompet asli? Ganti dengan angka sebenarnya, saldo akan disesuaikan tanpa mengubah riwayat transaksi.');
   const judul = w
-    ? (tab ? T('Ubah Tabungan') : aset ? T('Ubah Aset') : T('Ubah Dompet'))
-    : (tab ? T('Tambah Tabungan') : aset ? T('Tambah Aset') : T('Tambah Dompet'));
+    ? (tab ? T('Ubah Tabungan') : aset ? T('Ubah Aset') : usaha ? T('Ubah tempat uang') : T('Ubah Dompet'))
+    : (tab ? T('Tambah Tabungan') : aset ? T('Tambah Aset') : usaha ? T('Tambah tempat uang') : T('Tambah Dompet'));
   bukaSheet(judul, `
     ${tab && !w ? chipTemplat(TEMPLAT_TABUNGAN, 'templat-tabungan') : ''}
     <div class="grup-form">
@@ -2308,7 +2309,9 @@ function hitungTotalAnggaran() {
 
 function bukaDaftarKategori(tipe) {
   tipe = tipe || TIPE.KELUAR;
-  const daftar = S.data.kategori.filter(k => k.tipe === tipe);
+  const usaha = bukuUsaha();
+  // Penjualan & Selisih kas dipakai perhitungan buku Usaha, jadi tidak bisa diubah.
+  const daftar = S.data.kategori.filter(k => k.tipe === tipe && !(usaha && Object.values(KATEGORI_USAHA).includes(k.nama)));
   bukaSheet(T('Kelola Kategori'), `
     <div class="segmen">
       ${[TIPE.KELUAR, TIPE.MASUK].map(t =>
@@ -2317,10 +2320,10 @@ function bukaDaftarKategori(tipe) {
     ${daftar.map(k => `
       <button class="baris" data-aksi="edit-kategori" data-nama="${esc(k.nama)}" data-tipe="${esc(k.tipe)}">
         <span class="ikon-bulat">${ilus(k.ikon)}</span>
-        <span class="isi"><b>${esc(namaT(k.nama))}</b>${k.wajib ? `<small>🔒 ${T('Pengeluaran wajib')}</small>` : ''}</span>
+        <span class="isi"><b>${esc(namaT(k.nama))}</b>${usaha ? (tipe === TIPE.KELUAR ? `<small>${U().stok.includes(k.nama) ? '📦 ' + T('Belanja stok') : T('Biaya||usaha')}</small>` : '') : k.wajib ? `<small>🔒 ${T('Pengeluaran wajib')}</small>` : ''}</span>
         <span class="panah">${svg('maju')}</span>
       </button>`).join('')}
-    ${tipe === TIPE.KELUAR && !daftar.some(k => k.wajib || k.nama === KATEGORI_NAFKAH) ? `
+    ${tipe === TIPE.KELUAR && !usaha && !daftar.some(k => k.wajib || k.nama === KATEGORI_NAFKAH) ? `
       <button type="button" class="tombol-pecah" data-aksi="tambah-kategori-nafkah" style="margin-top:12px">
         <span class="ikon-pecah">👪</span><span class="isi"><b>${T('Tambah kategori {nama}', { nama: namaT(KATEGORI_NAFKAH) })}</b>
         <small>${T('Untuk nafkah istri, uang bulanan orang tua, dan pengeluaran wajib lain. Tidak dihitung boros.')}</small></span></button>` : ''}
@@ -2340,7 +2343,9 @@ function bukaFormKategori(k, tipe, awal) {
       <label class="label" for="k-nama">${F.tipe === TIPE.MASUK ? T('Nama kategori pemasukan') : T('Nama kategori pengeluaran')}</label>
       <input class="field" id="k-nama" maxlength="40" placeholder="${T('mis. Jajan Anak')}" value="${esc(nama)}">
     </div>
-    ${F.tipe === TIPE.KELUAR ? `<label class="baris" style="cursor:pointer"><input type="checkbox" id="k-wajib" ${wajib ? 'checked' : ''}>
+    ${F.tipe === TIPE.KELUAR && bukuUsaha() ? `<label class="baris" style="cursor:pointer"><input type="checkbox" id="k-stok" ${k && U().stok.includes(k.nama) ? 'checked' : ''}>
+      <span class="isi"><b>📦 ${T('Dihitung sebagai belanja stok')}</b><small>${T('Untuk barang atau bahan yang dijual lagi. Kalau tidak dicentang, dihitung sebagai biaya usaha.')}</small></span></label>`
+    : F.tipe === TIPE.KELUAR ? `<label class="baris" style="cursor:pointer"><input type="checkbox" id="k-wajib" ${wajib ? 'checked' : ''}>
       <span class="isi"><b>🔒 ${T('Pengeluaran wajib')}</b><small>${T('Mis. nafkah istri, uang bulanan orang tua, cicilan. Tetap tercatat di laporan, tapi tidak dihitung boros.')}</small></span></label>` : ''}
     <div class="grup-form"><span class="label">${T('Ikon')}</span>${gridIkon(F.ikon)}</div>
     <div class="aksi-form">

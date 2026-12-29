@@ -16,6 +16,18 @@ const TIPE = { MASUK: 'Pemasukan', KELUAR: 'Pengeluaran', TRANSFER: 'Transfer' }
  */
 const JENIS = { DOMPET: 'Dompet', TABUNGAN: 'Tabungan', UTANG: 'Utang', ASET: 'Aset' };
 const JENIS_KHUSUS = [JENIS.TABUNGAN, JENIS.UTANG, JENIS.ASET];
+/**
+ * Buku Usaha (sheet Pengaturan: JENIS_BUKU = 'Usaha', dipilih sekali saat buku dibuat dan TIDAK bisa diubah) memakai
+ * tabel transaksi yang sama: penjualan = Pemasukan "Penjualan", belanja stok & biaya = Pengeluaran, jadi untung =
+ * pemasukan − pengeluaran. Kasbon pelanggan & utang ke pemasok = dompet jenis Utang atas nama orangnya.
+ * Dua dompet Utang khusus (tidak ditampilkan sebagai kasbon):
+ *   DP      : uang muka pesanan yang belum selesai (saldonya minus sebesar DP yang dipegang)
+ *   PRIBADI : ambil untuk pribadi (+) dan tambah modal (−); keduanya bukan untung/rugi
+ */
+const JENIS_BUKU = { KELUARGA: 'Keluarga', USAHA: 'Usaha' };
+const DOMPET_USAHA = { DP: 'DP Pesanan', PRIBADI: 'Modal & Pribadi' };
+const KATEGORI_USAHA = { JUAL: 'Penjualan', SELISIH: 'Selisih kas' };
+const TAHAP_AKHIR = 'selesai'; // id tahap terakhir pesanan (namanya bebas diganti)
 
 const SERVER = (() => {
   const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -51,7 +63,19 @@ const SERVER = (() => {
     // Riwayat harga barang dari struk (aplikasi & bot Telegram). Harga = per satuan; Jumlah = banyaknya (atau kg).
     // Baris yang transaksinya sudah dihapus diabaikan saat dibaca (lihat riwayatHarga).
     harga: { nama: 'Harga', kolom: ['Tanggal', 'Toko', 'Barang', 'Harga', 'Jumlah', 'ID Transaksi', 'Dibuat Oleh'] },
+    // Tiga sheet berikut hanya ada di buku Usaha.
+    // Jenis: '' = pesanan bertahap, 'Nota' = penjualan langsung dengan rincian. Isian: JSON { idIsian: teks }.
+    // Rincian: JSON [{ n: nama, h: harga, j: 1 kalau jasa }]. Tahap: id tahap (lihat USAHA di Pengaturan).
+    // Uang yang sudah masuk TIDAK disimpan di sini: dihitung dari transaksi ber-ID "<ID pesanan>-dp1 / -jual / -sisa".
+    pesanan: {
+      nama: 'Pesanan',
+      kolom: ['ID', 'Jenis', 'Pelanggan', 'Tanggal', 'Jam', 'Isian', 'Rincian', 'Total', 'Tahap', 'Dibuat Oleh', 'Dibuat Pada', 'Selesai Pada'],
+    },
+    pelanggan: { nama: 'Pelanggan', kolom: ['Nama', 'WhatsApp', 'Dibuat Pada'] },
+    // Seharusnya = saldo laci menurut catatan saat dihitung; Selisih = Dihitung − Seharusnya.
+    tutupKas: { nama: 'Tutup Kas', kolom: ['ID', 'Tanggal', 'Seharusnya', 'Dihitung', 'Selisih', 'Alasan', 'Dibuat Oleh', 'Dibuat Pada'] },
   };
+  const TABEL_USAHA = [TABEL.pesanan, TABEL.pelanggan, TABEL.tutupKas];
   const ULANG = ['Bulanan', 'Mingguan', 'Tahunan'];
 
   const KATEGORI_AWAL = [
@@ -85,6 +109,7 @@ const SERVER = (() => {
 
   let dbId = null;      // ID spreadsheet yang sedang dipakai (= buku aktif)
   let judulDb = '';     // judul spreadsheet itu, mis. "Dompet Keluarga - Usaha"
+  let jenisDb = JENIS_BUKU.KELUARGA; // jenis buku aktif
   let idSheet = null;   // { "Transaksi": sheetId, ... } untuk hapus baris
   let terlindungi = new Set(); // nama sheet yang sudah diberi proteksi peringatan
   const PROTEKSI = 'Dompet Keluarga: dikelola aplikasi';
@@ -168,10 +193,14 @@ const SERVER = (() => {
     await pastikanStruktur_(id);
     dbId = id;
     simpanLokal_(id);
+    jenisDb = jenisDariSheet_(idSheet);
     // Jadikan buku aktif & masukkan ke daftar buku (buku sebelumnya tetap ada di daftar). Folder struk dll. tetap.
     const c = await bacaConfig_();
     await tulisConfig_(Object.assign(c, { spreadsheetId: id, buku: daftarBukuDengan_(c, id) }));
   }
+
+  /** Perkiraan jenis buku dari nama sheet-nya; dipastikan dari JENIS_BUKU di getData. */
+  const jenisDariSheet_ = peta => (TABEL_USAHA.every(t => t.nama in peta) ? JENIS_BUKU.USAHA : JENIS_BUKU.KELUARGA);
 
   async function bacaIdSheet_(id) {
     try {
@@ -331,6 +360,7 @@ const SERVER = (() => {
     if (!id) throw new Error(T('Spreadsheet belum dipilih. Muat ulang aplikasi.'));
     if (!idSheet) {
       idSheet = await bacaIdSheet_(id);
+      jenisDb = jenisDariSheet_(idSheet);
       await pastikanStruktur_(id);
     }
     if (!sudahRapi[id]) { sudahRapi[id] = true; rapikanFolder_(id); }
@@ -345,8 +375,9 @@ const SERVER = (() => {
   /**
    * Membuat spreadsheet database baru di Drive akun yang sedang login.
    * dompet: [{ nama, ikon, saldoAwal }] pilihan pengguna saat setup; kosong → dompet bawaan.
+   * usaha (opsional, dari buatBukuUsaha): { kategori: baris[], cfg } → buku Usaha. Jenis buku hanya ditentukan di sini.
    */
-  async function buatDatabase(emailAnggota, dompet, namaBuku) {
+  async function buatDatabase(emailAnggota, dompet, namaBuku, usaha) {
     const anggota = teks_(emailAnggota);
     if (anggota && !POLA_EMAIL.test(anggota)) throw new Error(T('Format email anggota keluarga tidak valid.'));
     const barisDompet = [];
@@ -357,7 +388,11 @@ const SERVER = (() => {
       barisDompet.push([nama, teks_(w.ikon) || '👛', Math.round(Number(w.saldoAwal) || 0), JENIS.DOMPET]);
     });
 
-    const urutan = [TABEL.transaksi, TABEL.kategori, TABEL.dompet, TABEL.pengaturan];
+    if (usaha) {
+      barisDompet.push([DOMPET_USAHA.DP, '📋', 0, JENIS.UTANG], [DOMPET_USAHA.PRIBADI, '👛', 0, JENIS.UTANG]);
+    }
+
+    const urutan = [TABEL.transaksi, TABEL.kategori, TABEL.dompet, TABEL.pengaturan].concat(usaha ? TABEL_USAHA : []);
     const ss = await GOOGLE.api(SHEETS, {
       method: 'POST',
       json: {
@@ -374,10 +409,11 @@ const SERVER = (() => {
         valueInputOption: 'RAW',
         data: [
           { range: "'" + TABEL.transaksi.nama + "'!A1", values: [TABEL.transaksi.kolom] },
-          { range: "'" + TABEL.kategori.nama + "'!A1", values: [TABEL.kategori.kolom].concat(KATEGORI_AWAL) },
+          { range: "'" + TABEL.kategori.nama + "'!A1", values: [TABEL.kategori.kolom].concat(usaha ? usaha.kategori : KATEGORI_AWAL) },
           { range: "'" + TABEL.dompet.nama + "'!A1", values: [TABEL.dompet.kolom].concat(barisDompet.length ? barisDompet : DOMPET_AWAL) },
-          { range: "'" + TABEL.pengaturan.nama + "'!A1", values: [TABEL.pengaturan.kolom] },
-        ],
+          { range: "'" + TABEL.pengaturan.nama + "'!A1", values: [TABEL.pengaturan.kolom]
+            .concat(usaha ? [['JENIS_BUKU', JENIS_BUKU.USAHA], ['USAHA', JSON.stringify(usaha.cfg)]] : []) },
+        ].concat(usaha ? TABEL_USAHA.map(t => ({ range: "'" + t.nama + "'!A1", values: [t.kolom] })) : []),
       },
     });
 
@@ -399,7 +435,11 @@ const SERVER = (() => {
           format(2, 2, 3, 'NUMBER', '#,##0'),
           format(2, 4, 5, 'NUMBER', '#,##0'),
           format(2, 5, 6, 'DATE', 'yyyy-mm-dd'),
-        ]),
+        ], usaha ? [
+          format(4, 3, 4, 'DATE', 'yyyy-mm-dd'), format(4, 7, 8, 'NUMBER', '#,##0'), format(4, 10, 11, 'DATE_TIME', 'yyyy-mm-dd hh:mm'), format(4, 11, 12, 'DATE', 'yyyy-mm-dd'),
+          format(5, 2, 3, 'DATE_TIME', 'yyyy-mm-dd hh:mm'),
+          format(6, 1, 2, 'DATE', 'yyyy-mm-dd'), format(6, 2, 5, 'NUMBER', '#,##0'), format(6, 7, 8, 'DATE_TIME', 'yyyy-mm-dd hh:mm'),
+        ] : []),
       },
     });
 
@@ -447,7 +487,11 @@ const SERVER = (() => {
 
   async function bagikan_(id, email) {
     const dari = typeof namaPendek === 'function' && GOOGLE.email() ? '&dari=' + encodeURIComponent(namaPendek(GOOGLE.email())) : '';
-    const pesan = T('Ayo catat keuangan keluarga bareng di Dompet Keluarga. Buka link ini dan masuk dengan akun Google ini: {link}', { link: linkUndangan_(id) + dari });
+    const c = await bacaConfig_();
+    const usaha = ((c && c.buku) || []).some(b => b.id === id && b.jenis === JENIS_BUKU.USAHA);
+    const isi = { link: linkUndangan_(id) + dari };
+    const pesan = usaha ? T('Ayo catat keuangan usaha bareng di Dompet Keluarga. Buka link ini dan masuk dengan akun Google ini: {link}', isi)
+      : T('Ayo catat keuangan keluarga bareng di Dompet Keluarga. Buka link ini dan masuk dengan akun Google ini: {link}', isi);
     try {
       await GOOGLE.api(DRIVE + '/files/' + id + '/permissions?sendNotificationEmail=true&emailMessage=' + encodeURIComponent(pesan), {
         method: 'POST',
@@ -525,11 +569,15 @@ const SERVER = (() => {
     const id = await db_();
     const adaCatatan = TABEL.catatan.nama in idSheet;
     const adaLog = TABEL.log.nama in idSheet;
-    const tabel = ['transaksi', 'kategori', 'dompet', 'pengaturan', 'rutin'].concat(adaCatatan ? ['catatan'] : [], adaLog ? ['log'] : []);
+    const sheetUsaha = Object.keys(TABEL).filter(k => TABEL_USAHA.includes(TABEL[k]) && TABEL[k].nama in idSheet);
+    const tabel = ['transaksi', 'kategori', 'dompet', 'pengaturan', 'rutin'].concat(adaCatatan ? ['catatan'] : [], adaLog ? ['log'] : [], sheetUsaha);
     const isi = await bacaTabel_(id, tabel);
     const [trx, kat, dom, set, rut] = isi;
     const cat = adaCatatan ? isi[tabel.indexOf('catatan')] : [];
     const lg = adaLog ? isi[tabel.indexOf('log')] : [];
+    const usaha = bukuUsaha_(set);
+    jenisDb = usaha ? JENIS_BUKU.USAHA : JENIS_BUKU.KELUARGA;
+    if (usaha && sheetUsaha.length < TABEL_USAHA.length) await pulihkanSheetUsaha_(id);
     const d = olahData_(trx, kat, dom);
     const mulai = mulaiPeriode_(set);
     if (!/^\d{4}-\d{2}$/.test(bulan || '')) bulan = periodeDari_(tanggalLokal_(), mulai);
@@ -570,6 +618,8 @@ const SERVER = (() => {
       kunciGemini: (kunciAi = kunciGemini_(set), modelAi = pengaturan_(set).GEMINI_MODEL, kunciAi.map(samarkanKunci_)),
       namaBuku: namaBuku_(judulDb),
       buku: await daftarBuku_(id),
+      jenisBuku: jenisDb,
+      usaha: usaha ? olahUsaha_(d, set, mulai, k => (tabel.includes(k) ? isi[tabel.indexOf(k)] : [])) : null,
       spreadsheetId: id,
       telegram: infoTelegram_(set),
       bulan,
@@ -975,6 +1025,12 @@ const SERVER = (() => {
     const id = await db_();
     const sekarang = serialSekarang_();
     const tbl = TABEL.transaksi;
+    if (t.id) tolakPesanan_([t.id]);
+    // Buku Usaha: penjualan kasbon / belanja belum dibayar → dompetnya orang itu, dibuatkan kalau belum ada.
+    if (!t.id && input.orang) {
+      await pastikanKuota_(id);
+      t.dompet = await pastikanOrang_(id, t.dompet, input.orang);
+    }
     const aturan = await cekJenisDompet_(id, t, { izinEmas: !t.id && input.izinEmas === true });
     if (t.id) {
       // Baris dicari lewat ID sesaat sebelum menulis, dan hanya kolom yang berubah yang ditulis
@@ -1096,7 +1152,7 @@ const SERVER = (() => {
       buku.push({ id: c.spreadsheetId, nama: 'Keluarga' });
     }
     const lama = (c.buku || []).findIndex(b => b.id === id);
-    const ini = { id, nama: namaBuku_(judulDb) };
+    const ini = { id, nama: namaBuku_(judulDb), jenis: jenisDb };
     if (lama >= 0) buku.splice(Math.min(lama, buku.length), 0, ini); // urutan tetap
     else buku.push(ini);
     return buku;
@@ -1106,11 +1162,11 @@ const SERVER = (() => {
   async function daftarBuku_(id) {
     const c = await bacaConfig_();
     const ada = (c.buku || []).find(b => b.id === id);
-    if (!ada || ada.nama !== namaBuku_(judulDb)) {
+    if (!ada || ada.nama !== namaBuku_(judulDb) || (ada.jenis || JENIS_BUKU.KELUARGA) !== jenisDb) {
       c.buku = daftarBukuDengan_(c, id);
       try { await tulisConfig_(c); } catch (e) { console.warn('Daftar buku tidak tersimpan:', e); }
     }
-    return (c.buku || []).map(b => ({ id: b.id, nama: b.nama, aktif: b.id === id, linkUndangan: linkUndangan_(b.id) }));
+    return (c.buku || []).map(b => ({ id: b.id, nama: b.nama, jenis: b.jenis || JENIS_BUKU.KELUARGA, aktif: b.id === id, linkUndangan: linkUndangan_(b.id) }));
   }
 
   /** Buku baru (spreadsheet baru) dengan satu dompet Tunai, langsung jadi buku aktif. */
@@ -1165,7 +1221,8 @@ const SERVER = (() => {
         if (!['transaksi', 'kategori', 'dompet'].every(k => ada.has(TABEL[k].nama))) throw new Error(T('"{judul}" bukan buku Dompet Keluarga', { judul }));
         if (sudahDihapus_(judul)) throw new Error(T('"{judul}" sudah dihapus pemiliknya', { judul }));
         const nama = namaBuku_(judul);
-        if (!c.buku.some(b => b.id === id)) c.buku.push({ id, nama });
+        const jenis = TABEL_USAHA.every(t => ada.has(t.nama)) ? JENIS_BUKU.USAHA : JENIS_BUKU.KELUARGA;
+        if (!c.buku.some(b => b.id === id)) c.buku.push({ id, nama, jenis });
         hasil.push({ id, nama });
       } catch (e) {
         hasil.push({ id, pesan: e.message });
@@ -1319,6 +1376,7 @@ const SERVER = (() => {
 
   /** Mengembalikan isi baris yang dihapus, untuk "Urungkan" (kembalikanTransaksi). Fotonya ikut ke Sampah Drive. */
   async function hapusTransaksi(idTrx) {
+    tolakPesanan_([idTrx]);
     const id = await db_();
     const i = cariBaris_(await daftarId_(id), x => x === String(idTrx));
     const baris = await bacaBarisTransaksi_(id, i + 2);
@@ -1461,6 +1519,7 @@ const SERVER = (() => {
 
   /** ubah: { kategori } atau { dompet }. Hanya kolom itu (+ Diubah Pada) yang ditulis; posisi baris dicari lewat ID. */
   async function ubahBanyak(ids, ubah) {
+    tolakPesanan_(ids);
     const id = await db_();
     const daftar = await daftarId_(id);
     const tbl = TABEL.transaksi;
@@ -1494,6 +1553,7 @@ const SERVER = (() => {
 
   /** Menghapus beberapa transaksi sekaligus. Hasil: baris-baris aslinya, untuk "Urungkan" (kembalikanBanyak). */
   async function hapusBanyak(ids) {
+    tolakPesanan_(ids);
     const id = await db_();
     const daftar = await daftarId_(id);
     const indeks = ids.map(x => daftar.indexOf(String(x))).filter(i => i >= 0).sort((a, b) => b - a);
@@ -1655,6 +1715,7 @@ const SERVER = (() => {
     const sama = (n, tp) => r => String(r[0]) === n && String(r[1]) === tp;
     const bentrok = kat.findIndex(sama(nama, tipe));
 
+    if (namaLama && (namaLama !== nama || tipeLama !== tipe)) await tolakBawaanUsaha_(id, namaLama, Object.values(KATEGORI_USAHA));
     if (namaLama) {
       const i = cariBaris_(kat, sama(namaLama, tipeLama));
       if (bentrok >= 0 && bentrok !== i) throw new Error(T('Kategori "{nama}" sudah ada.', { nama }));
@@ -1673,6 +1734,9 @@ const SERVER = (() => {
     } else {
       if (bentrok >= 0) throw new Error(T('Kategori "{nama}" sudah ada.', { nama }));
       await tambahBaris_(id, TABEL.kategori, [[nama, tipe, ikon, anggaran, '', tipe === TIPE.KELUAR && input.wajib ? 'Ya' : '']]);
+    }
+    if (tipe === TIPE.KELUAR && 'stok' in input) {
+      await ubahUsaha_(id, c => { c.stok = c.stok.filter(n => n !== namaLama && n !== nama).concat(input.stok ? [nama] : []); });
     }
     return true;
   }
@@ -1697,6 +1761,7 @@ const SERVER = (() => {
 
   async function hapusKategori(nama, tipe) {
     const id = await db_();
+    await tolakBawaanUsaha_(id, nama, Object.values(KATEGORI_USAHA));
     const [kat, trx, rut] = await bacaTabel_(id, ['kategori', 'transaksi', 'rutin']);
     const dipakai = trx.filter(r => String(r[4]) === nama && String(r[2]) === tipe).length;
     if (dipakai) throw new Error(T('Kategori ini dipakai di {n} transaksi. Ubah dulu kategori transaksinya, atau ganti nama kategorinya saja.', { n: dipakai }));
@@ -1728,6 +1793,7 @@ const SERVER = (() => {
     const id = await db_();
     const [dom, trx] = await bacaTabel_(id, ['dompet', 'transaksi']);
     const bentrok = dom.findIndex(r => String(r[0]) === nama);
+    if (namaLama) await tolakBawaanUsaha_(id, namaLama, Object.values(DOMPET_USAHA));
 
     if (namaLama) {
       const i = cariBaris_(dom, r => String(r[0]) === namaLama);
@@ -1742,6 +1808,9 @@ const SERVER = (() => {
         };
         await gantiDiTransaksi_(id, trx, ganti);
         await gantiDiRutin_(id, ganti);
+        if (jenisDb === JENIS_BUKU.USAHA) {
+          await ubahUsaha_(id, c => { Object.keys(c.cara).forEach(k => { if (c.cara[k] === namaLama) c.cara[k] = nama; }); });
+        }
       }
     } else {
       if (bentrok >= 0) throw new Error(T('Dompet "{nama}" sudah ada.', { nama }));
@@ -1777,6 +1846,7 @@ const SERVER = (() => {
 
   async function hapusDompet(nama) {
     const id = await db_();
+    await tolakBawaanUsaha_(id, nama, Object.values(DOMPET_USAHA));
     const [dom, trx, rut] = await bacaTabel_(id, ['dompet', 'transaksi', 'rutin']);
     const dipakai = trx.filter(r => String(r[5]) === nama || String(r[6]) === nama).length;
     if (dipakai) throw new Error(T('Dompet ini dipakai di {n} transaksi, jadi tidak bisa dihapus.', { n: dipakai }));
@@ -1858,6 +1928,534 @@ const SERVER = (() => {
       await simpanDompet({ namaLama: orang, nama: orang, jenis: JENIS.UTANG, ikon: String(ada[1]), saldoAwal: Number(ada[2]) || 0, tenggat: input.tenggat });
     }
     return simpanTransaksi(trx);
+  }
+
+  // ---------- Buku Usaha ----------
+
+  const bukuUsaha_ = set => pengaturan_(set).JENIS_BUKU === JENIS_BUKU.USAHA;
+
+  /** Isian USAHA di sheet Pengaturan, selalu lengkap & wajar walaupun sheet-nya diedit manual. */
+  function cfgUsaha_(isi) {
+    const x = isi && typeof isi === 'object' ? isi : {};
+    const pes = x.pesanan || {};
+    const daftar = (a, maks) => (Array.isArray(a) ? a : []).map(v => ({ id: teks_(v && v.id).slice(0, 20), nama: teks_(v && v.nama).slice(0, 30) }))
+      .filter((v, i, semua) => v.id && v.nama && semua.findIndex(y => y.id === v.id) === i).slice(0, maks);
+    let tahap = daftar(pes.tahap, 6).filter(t => t.id !== TAHAP_AKHIR).slice(0, 4);
+    if (!tahap.length) tahap = [{ id: 't1', nama: 'Masuk' }];
+    const akhir = daftar(pes.tahap, 6).find(t => t.id === TAHAP_AKHIR) || { id: TAHAP_AKHIR, nama: 'Selesai' };
+    const cara = x.cara || {}, fitur = x.fitur || {};
+    return {
+      nama: teks_(x.nama).slice(0, 40), jenis: /^[a-z]{1,12}$/.test(x.jenis) ? x.jenis : 'lain',
+      pesanan: { nama: teks_(pes.nama).slice(0, 20) || 'Pesanan', waktu: teks_(pes.waktu).slice(0, 20) || 'Selesai', isian: daftar(pes.isian, 5), tahap: tahap.concat([akhir]) },
+      cara: { tunai: teks_(cara.tunai), qris: teks_(cara.qris), transfer: teks_(cara.transfer) },
+      stok: (Array.isArray(x.stok) ? x.stok : []).map(teks_).filter(Boolean),
+      fitur: { kasbon: fitur.kasbon !== false, pesanan: fitur.pesanan !== false },
+      sertakanQris: x.sertakanQris !== false, ingatKas: x.ingatKas !== false,
+    };
+  }
+
+  /** Mengubah isian USAHA dari isi terbaru di spreadsheet (supaya perubahan anggota lain tidak tertimpa). */
+  async function ubahUsaha_(id, ubah) {
+    const [set] = await bacaTabel_(id, ['pengaturan']);
+    if (!bukuUsaha_(set)) throw new Error(T('Fitur ini hanya ada di buku Usaha.'));
+    const lama = pengaturan_(set).USAHA;
+    const cfg = cfgUsaha_(bacaJson_(lama, {}));
+    ubah(cfg);
+    const baru = JSON.stringify(cfgUsaha_(cfg));
+    if (baru !== lama) await simpanPengaturan_(id, set, 'USAHA', baru);
+    return cfg;
+  }
+
+  async function dbUsaha_() {
+    const id = await db_();
+    if (jenisDb !== JENIS_BUKU.USAHA) throw new Error(T('Fitur ini hanya ada di buku Usaha.'));
+    return id;
+  }
+
+  /** Penjualan, Selisih kas, dan dua dompet khusus dipakai aplikasi: tidak boleh diganti nama atau dihapus. */
+  async function tolakBawaanUsaha_(id, nama, bawaan) {
+    if (!bawaan.includes(nama)) return;
+    const [set] = await bacaTabel_(id, ['pengaturan']);
+    if (bukuUsaha_(set)) throw new Error(T('"{nama}" dipakai aplikasi untuk menghitung untung, jadi tidak bisa diganti atau dihapus.', { nama }));
+  }
+
+  /**
+   * Membuat buku Usaha baru. Jenis buku hanya ditentukan di sini: tidak ada fungsi untuk mengubah buku Keluarga
+   * menjadi Usaha atau sebaliknya.
+   * input: { nama, jenis, dompet: [{ nama, ikon, saldoAwal }], cara, pesanan, stok: [[nama, ikon]], biaya: [[nama, ikon]], email }
+   */
+  async function buatBukuUsaha(input) {
+    const nama = teks_(input.nama).slice(0, 40);
+    if (!nama) throw new Error(T('Isi nama usahanya dulu.'));
+    (input.dompet || []).forEach(w => tolakNamaKhusus_(w.nama));
+    // Semua biaya usaha ditandai Wajib: gaji, sewa, listrik, dan belanja stok tidak pernah dinilai boros.
+    const keluar = (input.stok || []).concat(input.biaya || [], [['Lainnya', '📦'], [KATEGORI_USAHA.SELISIH, '🧮']])
+      .map(([n, ikon]) => [teks_(n).slice(0, 40), TIPE.KELUAR, ikon, '', '', 'Ya']);
+    const kategori = keluar.concat([[KATEGORI_USAHA.JUAL, TIPE.MASUK, '🛍️'], ['Lainnya', TIPE.MASUK, '💰'], [KATEGORI_USAHA.SELISIH, TIPE.MASUK, '🧮']]);
+    const cfg = cfgUsaha_({ nama, jenis: input.jenis, pesanan: input.pesanan, cara: input.cara, stok: (input.stok || []).map(x => x[0]) });
+    await buatDatabase(input.email, input.dompet, nama, { kategori, cfg });
+    return true;
+  }
+
+  /** patch: { nama?, pesanan?, fitur?, sertakanQris?, ingatKas? }. Jenis buku sengaja tidak bisa diubah. */
+  async function aturUsaha(patch) {
+    const id = await dbUsaha_();
+    if (patch.pesanan) {
+      // Tahap yang masih berisi pesanan tidak boleh dihapus, supaya pesanannya tidak hilang dari daftar.
+      const [pes] = await bacaTabel_(id, ['pesanan']);
+      const sisa = cfgUsaha_({ pesanan: patch.pesanan }).pesanan.tahap.map(t => t.id);
+      const n = pes.filter(r => r[0] !== '' && !sisa.includes(String(r[8])) && !r[1]).length;
+      if (n) throw new Error(T('Masih ada {n} pesanan di tahap yang dihapus. Pindahkan dulu ke tahap lain.', { n }));
+    }
+    await ubahUsaha_(id, c => {
+      if ('nama' in patch) {
+        if (!teks_(patch.nama)) throw new Error(T('Isi nama usahanya dulu.'));
+        c.nama = patch.nama;
+      }
+      if (patch.pesanan) c.pesanan = patch.pesanan;
+      if (patch.fitur) Object.assign(c.fitur, patch.fitur);
+      if ('sertakanQris' in patch) c.sertakanQris = !!patch.sertakanQris;
+      if ('ingatKas' in patch) c.ingatKas = !!patch.ingatKas;
+    });
+    return true;
+  }
+
+  // Gambar QRIS disimpan di sheet Pengaturan supaya semua anggota buku melihatnya, juga saat offline.
+  // Satu sel paling banyak 50.000 karakter, jadi dipotong menjadi beberapa baris: QRIS_USAHA_1, _2, _3.
+  const POTONG_QRIS = 45000, MAKS_POTONG_QRIS = 3;
+
+  /** gambar: data URL JPEG/PNG/WebP, atau '' untuk menghapus. */
+  async function simpanQris(gambar) {
+    gambar = teks_(gambar);
+    if (gambar && (gambar.length > POTONG_QRIS * MAKS_POTONG_QRIS || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(gambar))) {
+      throw new Error(T('Gambar QRIS tidak valid atau terlalu besar.'));
+    }
+    const id = await dbUsaha_();
+    const [set] = await bacaTabel_(id, ['pengaturan']);
+    const data = [], baru = [];
+    for (let k = 0; k < MAKS_POTONG_QRIS; k++) {
+      const kunci = 'QRIS_USAHA_' + (k + 1), isi = gambar.slice(k * POTONG_QRIS, (k + 1) * POTONG_QRIS);
+      const i = set.findIndex(r => String(r[0]) === kunci);
+      if (i >= 0) data.push({ range: rangeBaris_(TABEL.pengaturan, i), values: [[kunci, isi]] });
+      else if (isi) baru.push([kunci, isi]);
+    }
+    if (data.length) await GOOGLE.api(SHEETS + '/' + id + '/values:batchUpdate', { method: 'POST', json: { valueInputOption: 'RAW', data } });
+    if (baru.length) await tambahBaris_(id, TABEL.pengaturan, baru);
+    return true;
+  }
+
+  // ---------- Buku Usaha: pesanan & nota ----------
+
+  const POLA_TRX_PESANAN = /^(po-[0-9a-f-]{36})-(dp\d+|jual|sisa)$/;
+
+  /** Transaksi milik pesanan hanya berubah lewat pesanannya, supaya uang & tahapnya selalu cocok. */
+  function tolakPesanan_(ids) {
+    if (ids.some(x => POLA_TRX_PESANAN.test(String(x)))) {
+      throw new Error(T('Transaksi ini bagian dari pesanan atau nota. Buka pesanannya untuk mengubah atau menghapus.'));
+    }
+  }
+
+  function tolakNamaKhusus_(nama) {
+    const n = teks_(nama).toLowerCase();
+    if (Object.values(DOMPET_USAHA).some(x => x.toLowerCase() === n)) throw new Error(T('Nama "{nama}" dipakai aplikasi. Pakai nama lain.', { nama }));
+  }
+
+  /** Baris dompet Utang untuk pelanggan / pemasok; dibuat kalau belum ada. Hasil: nama persis seperti di sheet. */
+  async function pastikanOrang_(id, nama, info) {
+    nama = teks_(nama).slice(0, 40);
+    if (!nama) throw new Error(T('Isi nama orangnya.'));
+    tolakNamaKhusus_(nama);
+    const [dom, set] = await bacaTabel_(id, ['dompet', 'pengaturan']);
+    if (!bukuUsaha_(set)) throw new Error(T('Fitur ini hanya ada di buku Usaha.'));
+    const ada = dom.find(r => String(r[0]).toLowerCase() === nama.toLowerCase());
+    if (ada && String(ada[3]) !== JENIS.UTANG) throw new Error(T('Nama "{nama}" sudah dipakai tempat uang. Pakai nama lain.', { nama: ada[0] }));
+    const tenggat = teks_(info && info.tenggat);
+    if (!ada) await simpanDompet({ nama, jenis: JENIS.UTANG, saldoAwal: 0, tenggat, ikon: info && info.pemasok ? '🚚' : '🤝' });
+    else if (tenggat) await simpanDompet({ namaLama: ada[0], nama: ada[0], jenis: JENIS.UTANG, ikon: String(ada[1]), saldoAwal: Number(ada[2]) || 0, tenggat });
+    const orang = ada ? String(ada[0]) : nama;
+    if (!(info && info.pemasok)) await catatPelanggan_(id, orang, info && info.wa);
+    return orang;
+  }
+
+  /** Pelanggan baru masuk daftar otomatis; nomor WhatsApp diperbarui kalau diisi. */
+  async function catatPelanggan_(id, nama, wa) {
+    nama = teks_(nama).slice(0, 40);
+    wa = teks_(wa).slice(0, 20);
+    if (!nama) return;
+    const [plg] = await bacaTabel_(id, ['pelanggan']);
+    const i = plg.findIndex(r => String(r[0]).toLowerCase() === nama.toLowerCase());
+    if (i < 0) await tambahBaris_(id, TABEL.pelanggan, [[nama, wa, serialSekarang_()]]);
+    else if (wa && wa !== String(plg[i][1])) await tulis_(id, "'" + TABEL.pelanggan.nama + "'!B" + (i + 2), [[wa]]);
+  }
+
+  function serialDariIso_(s) {
+    const m = teks_(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) throw new Error(T('Tanggal tidak valid.'));
+    return keSerial_(Number(m[1]), Number(m[2]), Number(m[3]));
+  }
+
+  const ringkasRincian_ = rincian => rincian[0].n + (rincian.length > 1 ? ' +' + (rincian.length - 1) : '');
+
+  /** Satu pesanan beserta transaksinya. masuk = uang yang sudah diterima, kasbon = dicatat sebagai kasbon. */
+  function olahPesanan_(r, trx) {
+    const rincian = bacaJson_(r[6], []);
+    const p = {
+      id: String(r[0]), jenis: String(r[1]), pelanggan: String(r[2]), tanggal: r[3] === '' ? '' : dariSerial_(r[3]).slice(0, 10), jam: String(r[4]),
+      isian: bacaJson_(r[5], {}), rincian: (Array.isArray(rincian) ? rincian : []).map(x => ({ n: String(x.n || ''), h: Number(x.h) || 0, j: x.j ? 1 : 0 })),
+      total: Number(r[7]) || 0, tahap: String(r[8]), oleh: String(r[9]), dibuat: dariSerial_(r[10]), selesai: r[11] === '' ? '' : dariSerial_(r[11]).slice(0, 10),
+      masuk: 0, kasbon: 0, dompetBayar: '',
+    };
+    (trx || []).forEach(t => {
+      if (t.bagian === 'jual') return; // DP yang diakui sebagai penjualan: uangnya sudah dihitung dari -dp
+      if (t.orang) p.kasbon += t.jumlah; else { p.masuk += t.jumlah; p.dompetBayar = t.dompet; }
+    });
+    return p;
+  }
+
+  /** Transaksi milik pesanan, dikelompokkan per ID pesanan. transaksi: hasil olahData_. */
+  function trxPesanan_(transaksi, dompet) {
+    const orang = new Set(dompet.filter(w => w.jenis === JENIS.UTANG).map(w => w.nama));
+    const peta = {};
+    transaksi.forEach(t => {
+      const m = POLA_TRX_PESANAN.exec(t.id);
+      if (!m) return;
+      const tujuan = t.tipe === TIPE.TRANSFER ? t.dompetTujuan : t.dompet;
+      (peta[m[1]] = peta[m[1]] || []).push({ id: t.id, bagian: m[2], jumlah: t.jumlah, dompet: tujuan, orang: orang.has(tujuan) });
+    });
+    return peta;
+  }
+
+  async function bacaPesanan_(idPesanan) {
+    const id = await dbUsaha_();
+    const [pes, trx, dom, set] = await bacaTabel_(id, ['pesanan', 'transaksi', 'dompet', 'pengaturan']);
+    const i = cariBaris_(pes, r => String(r[0]) === String(idPesanan));
+    const d = olahData_(trx, [], dom);
+    const milik = trxPesanan_(d.transaksi, d.dompet)[String(idPesanan)] || [];
+    return { id, i, baris: pes[i], milik, p: olahPesanan_(pes[i], milik), dompet: d.dompet, cfg: cfgUsaha_(bacaJson_(pengaturan_(set).USAHA, {})) };
+  }
+
+  function cekTempatUang_(dompet, nama) {
+    const w = dompet.find(x => x.nama === teks_(nama));
+    if (!w || w.jenis === JENIS.UTANG || w.jenis === JENIS.ASET) throw new Error(T('Pilih uangnya masuk ke mana.'));
+    return w.nama;
+  }
+
+  const barisTrx_ = (idTrx, tanggal, tipe, jumlah, kategori, dompet, tujuan, catatan) =>
+    [idTrx, tanggal, tipe, jumlah, kategori, dompet, tujuan, teks_(catatan).slice(0, 500), GOOGLE.email(), serialSekarang_(), serialSekarang_(), ''];
+
+  /** Menambah baris transaksi yang ID-nya belum ada, jadi kiriman ulang setelah sinyal putus tidak dobel. */
+  async function tambahTrxSekali_(id, baris) {
+    const ada = new Set(await daftarId_(id));
+    const baru = baris.filter(b => !ada.has(b[0]));
+    if (baru.length) await tambahBaris_(id, TABEL.transaksi, baru);
+  }
+
+  /**
+   * Pesanan baru / diubah, atau nota penjualan langsung (jenis: 'Nota').
+   * input: { id?, idBaru, jenis?, pelanggan, wa, tanggal, jam, isian, rincian, dp, dompet, kasbon?, tenggat? }
+   * dp & dompet hanya untuk pesanan baru; nota: dompet penerima uang, atau kasbon: true.
+   */
+  async function simpanPesanan(input) {
+    const nota = input.jenis === 'Nota';
+    const pelanggan = teks_(input.pelanggan).slice(0, 40);
+    if (!pelanggan && (!nota || input.kasbon)) throw new Error(T('Isi nama pelanggannya dulu.'));
+    if (pelanggan) tolakNamaKhusus_(pelanggan);
+    const rincian = (input.rincian || []).map(x => ({ n: teks_(x.n).slice(0, 60), h: Math.round(Number(x.h) || 0), j: x.j ? 1 : 0 })).filter(x => x.n || x.h);
+    if (!rincian.length || rincian.some(x => !x.n || !(x.h > 0))) throw new Error(T('Lengkapi nama dan harga tiap rincian.'));
+    if (rincian.length > 60) throw new Error(T('Rinciannya terlalu banyak (maksimal 60 baris).'));
+    const totalRinci = rincian.reduce((a, x) => a + x.h, 0);
+    const tanggal = serialDariIso_(input.tanggal);
+    const jam = /^\d{2}:\d{2}$/.test(input.jam) ? input.jam : '';
+    const isian = {};
+    Object.keys(input.isian || {}).slice(0, 20).forEach(k => { const v = teks_(input.isian[k]).slice(0, 120); if (v) isian[k] = v; });
+
+    if (input.id) {
+      const x = await bacaPesanan_(input.id);
+      if (x.p.jenis === 'Nota' || x.p.tahap === TAHAP_AKHIR) throw new Error(T('Pesanan yang sudah selesai tidak bisa diubah. Batalkan selesainya dulu.'));
+      if (totalRinci < x.p.masuk) throw new Error(T('Totalnya lebih kecil dari uang yang sudah masuk ({jumlah}).', { jumlah: rpLog_(x.p.masuk) }));
+      const b = x.baris.slice();
+      b[2] = pelanggan; b[3] = tanggal; b[4] = jam; b[5] = JSON.stringify(isian); b[6] = JSON.stringify(rincian); b[7] = totalRinci;
+      await tulis_(x.id, rangeBaris_(TABEL.pesanan, x.i), [b]);
+      await catatPelanggan_(x.id, pelanggan, input.wa);
+      return input.id;
+    }
+
+    const idBaru = teks_(input.idBaru);
+    if (!/^po-[0-9a-f-]{36}$/.test(idBaru)) throw new Error(T('Data tidak ditemukan. Mungkin sudah diubah atau dihapus orang lain — coba muat ulang.'));
+    const id = await dbUsaha_();
+    const [pes, dom, set] = await bacaTabel_(id, ['pesanan', 'dompet', 'pengaturan']);
+    await pastikanKuota_(id, null, set);
+    const dompet = olahData_([], [], dom).dompet;
+    const kini = serialDariIso_(tanggalLokal_());
+    const catatan = [pelanggan, ringkasRincian_(rincian)].filter(Boolean).join(' · ');
+    const trx = [];
+    if (nota) {
+      const tujuan = input.kasbon ? await pastikanOrang_(id, pelanggan, { tenggat: input.tenggat, wa: input.wa }) : cekTempatUang_(dompet, input.dompet);
+      trx.push(barisTrx_(idBaru + '-sisa', tanggal, TIPE.MASUK, totalRinci, KATEGORI_USAHA.JUAL, tujuan, '', catatan));
+    } else {
+      const dp = Math.round(Number(input.dp) || 0);
+      if (dp > totalRinci) throw new Error(T('DP melebihi total.'));
+      if (dp > 0) trx.push(barisTrx_(idBaru + '-dp1', kini, TIPE.TRANSFER, dp, '', DOMPET_USAHA.DP, cekTempatUang_(dompet, input.dompet), 'DP ' + catatan));
+    }
+    if (!pes.some(r => String(r[0]) === idBaru)) {
+      const tahap = nota ? TAHAP_AKHIR : cfgUsaha_(bacaJson_(pengaturan_(set).USAHA, {})).pesanan.tahap[0].id;
+      await tambahBaris_(id, TABEL.pesanan, [[idBaru, nota ? 'Nota' : '', pelanggan, tanggal, jam, JSON.stringify(isian), JSON.stringify(rincian), totalRinci, tahap,
+        GOOGLE.email(), serialSekarang_(), nota ? tanggal : '']]);
+    }
+    if (trx.length) await tambahTrxSekali_(id, trx);
+    await catatPelanggan_(id, pelanggan, input.wa);
+    return idBaru;
+  }
+
+  /** Uang masuk sebelum pesanan selesai (DP tambahan atau pelunasan awal). */
+  async function bayarPesanan(idPesanan, bayar) {
+    const x = await bacaPesanan_(idPesanan);
+    if (x.p.tahap === TAHAP_AKHIR) throw new Error(T('Pesanan ini sudah selesai.'));
+    const jumlah = Math.round(Number(bayar.jumlah) || 0);
+    if (!(jumlah > 0)) throw new Error(T('Jumlah harus lebih dari 0.'));
+    if (jumlah > x.p.total - x.p.masuk) throw new Error(T('Melebihi sisa bayar ({jumlah}).', { jumlah: rpLog_(x.p.total - x.p.masuk) }));
+    const dompet = cekTempatUang_(x.dompet, bayar.dompet);
+    await pastikanKuota_(x.id);
+    const n = x.milik.reduce((a, t) => Math.max(a, Number((t.bagian.match(/^dp(\d+)$/) || [])[1]) || 0), 0) + 1;
+    await tambahBaris_(x.id, TABEL.transaksi, [barisTrx_(idPesanan + '-dp' + n, serialDariIso_(bayar.tanggal || tanggalLokal_()), TIPE.TRANSFER, jumlah, '',
+      DOMPET_USAHA.DP, dompet, 'DP ' + x.p.pelanggan + ' · ' + ringkasRincian_(x.p.rincian))]);
+    return true;
+  }
+
+  /**
+   * Memindahkan pesanan ke tahap lain. Tahap terakhir = penjualan: DP diakui sebagai penjualan, sisanya diterima
+   * ke bayar.dompet atau jadi kasbon. bayar: { dompet } | { kasbon: true, tenggat }, hanya perlu kalau masih ada sisa.
+   */
+  async function tahapPesanan(idPesanan, tahap, bayar) {
+    const x = await bacaPesanan_(idPesanan);
+    if (!x.cfg.pesanan.tahap.some(t => t.id === tahap)) throw new Error(T('Data tidak ditemukan. Mungkin sudah diubah atau dihapus orang lain — coba muat ulang.'));
+    if (x.p.tahap === TAHAP_AKHIR) throw new Error(T('Pesanan ini sudah selesai.'));
+    const b = x.baris.slice();
+    b[8] = tahap;
+    if (tahap === TAHAP_AKHIR) {
+      const kini = serialDariIso_(tanggalLokal_()), sisa = x.p.total - x.p.masuk;
+      const catatan = x.p.pelanggan + ' · ' + ringkasRincian_(x.p.rincian);
+      await pastikanKuota_(x.id);
+      const trx = [];
+      if (x.p.masuk > 0) trx.push(barisTrx_(idPesanan + '-jual', kini, TIPE.MASUK, x.p.masuk, KATEGORI_USAHA.JUAL, DOMPET_USAHA.DP, '', catatan));
+      if (sisa > 0) {
+        const tujuan = bayar && bayar.kasbon ? await pastikanOrang_(x.id, x.p.pelanggan, { tenggat: bayar.tenggat }) : cekTempatUang_(x.dompet, bayar && bayar.dompet);
+        trx.push(barisTrx_(idPesanan + '-sisa', kini, TIPE.MASUK, sisa, KATEGORI_USAHA.JUAL, tujuan, '', catatan));
+      }
+      await tambahTrxSekali_(x.id, trx);
+      b[11] = kini;
+    }
+    await tulis_(x.id, rangeBaris_(TABEL.pesanan, x.i), [b]);
+    return true;
+  }
+
+  async function hapusTrxPesanan_(id, idTrx) {
+    if (!idTrx.length) return;
+    const daftar = await daftarId_(id);
+    const indeks = idTrx.map(t => daftar.indexOf(t)).filter(i => i >= 0).sort((a, b) => b - a);
+    if (!indeks.length) return;
+    await GOOGLE.api(SHEETS + '/' + id + ':batchUpdate', {
+      method: 'POST',
+      json: { requests: indeks.map(i => ({ deleteDimension: { range: { sheetId: idSheet[TABEL.transaksi.nama], dimension: 'ROWS', startIndex: i + 1, endIndex: i + 2 } } })) },
+    });
+  }
+
+  /** Batal selesai: penjualan & pelunasannya dihapus, DP tetap; pesanan kembali ke tahap sebelum terakhir. */
+  async function bukaLagiPesanan(idPesanan) {
+    const x = await bacaPesanan_(idPesanan);
+    if (x.p.jenis === 'Nota' || x.p.tahap !== TAHAP_AKHIR) return true;
+    const b = x.baris.slice(), tahap = x.cfg.pesanan.tahap;
+    b[8] = tahap[tahap.length - 2].id;
+    b[11] = '';
+    await tulis_(x.id, rangeBaris_(TABEL.pesanan, x.i), [b]);
+    await hapusTrxPesanan_(x.id, x.milik.filter(t => t.bagian === 'jual' || t.bagian === 'sisa').map(t => t.id));
+    await catatLog_(x.id, 'ubah', 'Batal selesai: ' + x.p.pelanggan + ' ' + rpLog_(x.p.total), idPesanan);
+    return true;
+  }
+
+  /** Menghapus pesanan / nota beserta semua uang yang tercatat darinya. */
+  async function hapusPesanan(idPesanan) {
+    const x = await bacaPesanan_(idPesanan);
+    await hapusTrxPesanan_(x.id, x.milik.map(t => t.id));
+    await hapusBaris_(x.id, TABEL.pesanan, x.i);
+    await catatLog_(x.id, 'hapus', (x.p.jenis === 'Nota' ? 'Nota ' : 'Pesanan ') + x.p.pelanggan + ' ' + rpLog_(x.p.total), idPesanan);
+    return true;
+  }
+
+  // ---------- Buku Usaha: pelanggan, tutup kas, uang pribadi ----------
+
+  /** input: { namaLama?, nama, wa }. Ganti nama ikut mengganti pesanan & kasbonnya. */
+  async function simpanPelanggan(input) {
+    const nama = teks_(input.nama).slice(0, 40), wa = teks_(input.wa).slice(0, 20), lama = teks_(input.namaLama);
+    if (!nama) throw new Error(T('Isi nama pelanggannya dulu.'));
+    tolakNamaKhusus_(nama);
+    const id = await dbUsaha_();
+    const [plg, pes, dom] = await bacaTabel_(id, ['pelanggan', 'pesanan', 'dompet']);
+    const bentrok = plg.findIndex(r => String(r[0]).toLowerCase() === nama.toLowerCase());
+    if (!lama) {
+      if (bentrok >= 0) throw new Error(T('Pelanggan "{nama}" sudah ada.', { nama }));
+      await tambahBaris_(id, TABEL.pelanggan, [[nama, wa, serialSekarang_()]]);
+      return true;
+    }
+    const i = cariBaris_(plg, r => String(r[0]) === lama);
+    if (bentrok >= 0 && bentrok !== i) throw new Error(T('Pelanggan "{nama}" sudah ada.', { nama }));
+    if (lama !== nama) {
+      const w = dom.find(r => String(r[0]) === lama && String(r[3]) === JENIS.UTANG);
+      if (dom.some(r => r !== w && String(r[0]).toLowerCase() === nama.toLowerCase())) throw new Error(T('Nama "{nama}" sudah dipakai tempat uang atau orang lain. Pakai nama lain.', { nama }));
+      if (w) await simpanDompet({ namaLama: lama, nama, jenis: JENIS.UTANG, ikon: String(w[1]), saldoAwal: Number(w[2]) || 0, tenggat: w[5] === '' ? '' : dariSerial_(w[5]).slice(0, 10) });
+      const data = [];
+      pes.forEach((r, k) => { if (String(r[2]).toLowerCase() === lama.toLowerCase()) data.push({ range: "'" + TABEL.pesanan.nama + "'!C" + (k + 2), values: [[nama]] }); });
+      if (data.length) await GOOGLE.api(SHEETS + '/' + id + '/values:batchUpdate', { method: 'POST', json: { valueInputOption: 'RAW', data } });
+    }
+    await tulis_(id, "'" + TABEL.pelanggan.nama + "'!A" + (i + 2) + ':B' + (i + 2), [[nama, wa]]);
+    return true;
+  }
+
+  /** Hanya menghapus dari daftar pelanggan; pesanan & transaksinya tetap. */
+  async function hapusPelanggan(nama) {
+    const id = await dbUsaha_();
+    const [plg] = await bacaTabel_(id, ['pelanggan']);
+    await hapusBaris_(id, TABEL.pelanggan, cariBaris_(plg, r => String(r[0]) === nama));
+    return true;
+  }
+
+  /**
+   * Tutup kas: uang yang dihitung dibandingkan dengan saldo laci menurut catatan terbaru; selisihnya dicatat sebagai
+   * "Selisih kas" supaya saldo laci sama dengan uang aslinya. input: { idBaru, tanggal, hitung, alasan }
+   * Hasil: selisihnya. `seharusnya` dari layar dibandingkan dulu: kalau anggota lain baru mencatat, minta dihitung ulang.
+   */
+  async function tutupKas(input) {
+    const id = await dbUsaha_();
+    const [trx, dom, set, kas] = await bacaTabel_(id, ['transaksi', 'dompet', 'pengaturan', 'tutupKas']);
+    const idKas = 'kas-' + teks_(input.idBaru);
+    const sudah = kas.find(r => String(r[0]) === idKas);
+    if (sudah) return Number(sudah[4]) || 0;
+    const d = olahData_(trx, [], dom);
+    const laci = cfgUsaha_(bacaJson_(pengaturan_(set).USAHA, {})).cara.tunai;
+    const w = d.dompet.find(x => x.nama === laci);
+    if (!w) throw new Error(T('Tempat uang tunai tidak ditemukan.'));
+    const seharusnya = d.transaksi.reduce((a, t) => a + (t.dompet === laci ? (t.tipe === TIPE.MASUK ? t.jumlah : -t.jumlah) : 0) + (t.tipe === TIPE.TRANSFER && t.dompetTujuan === laci ? t.jumlah : 0), w.saldoAwal);
+    if (Number(input.seharusnya) !== seharusnya) {
+      const e = new Error(T('Catatan laci baru saja berubah. Angkanya sudah diperbarui, periksa lagi lalu tutup kas.'));
+      e.kasBerubah = true;
+      throw e;
+    }
+    const hitung = Math.max(0, Math.round(Number(input.hitung) || 0));
+    const selisih = hitung - seharusnya;
+    const tanggal = serialDariIso_(input.tanggal), alasan = selisih ? teks_(input.alasan).slice(0, 60) : '';
+    if (selisih) {
+      await pastikanKuota_(id, null, set);
+      await tambahTrxSekali_(id, [barisTrx_(idKas, tanggal, selisih > 0 ? TIPE.MASUK : TIPE.KELUAR, Math.abs(selisih), KATEGORI_USAHA.SELISIH, laci, '', alasan || 'Tutup kas')]);
+    }
+    await tambahBaris_(id, TABEL.tutupKas, [[idKas, tanggal, seharusnya, hitung, selisih, alasan, GOOGLE.email(), serialSekarang_()]]);
+    return selisih;
+  }
+
+  /** Buku lain di daftar akun ini (untuk "Ambil untuk pribadi"): jenis dan tempat uangnya. */
+  async function isiBukuLain(idBuku) {
+    const id = await idBuku_(idBuku);
+    const [dom, set] = await bacaTabel_(id, ['dompet', 'pengaturan']);
+    return { usaha: bukuUsaha_(set), dompet: olahData_([], [], dom).dompet.filter(w => w.jenis === JENIS.DOMPET).map(w => ({ nama: w.nama, ikon: w.ikon })) };
+  }
+
+  /**
+   * Uang usaha diambil untuk pribadi, sekalian dicatat sebagai pemasukan di buku Keluarga (ke: { buku, dompet }).
+   * Dua buku = dua spreadsheet: kalau yang kedua gagal, kiriman ulang dengan idBaru yang sama tidak mencatat dobel.
+   */
+  async function catatPribadi(input) {
+    const id = await dbUsaha_();
+    const jumlah = Math.round(Number(input.jumlah) || 0);
+    if (!(jumlah > 0)) throw new Error(T('Jumlah harus lebih dari 0.'));
+    const tanggal = serialDariIso_(input.tanggal), idBaru = teks_(input.idBaru) || crypto.randomUUID();
+    const lain = await idBuku_(input.ke.buku);
+    const [dom] = await bacaTabel_(id, ['dompet']);
+    const asal = cekTempatUang_(olahData_([], [], dom).dompet, input.dompet);
+    const [kat2, dom2, set2] = await bacaTabel_(lain, ['kategori', 'dompet', 'pengaturan']);
+    if (lain === id || bukuUsaha_(set2)) throw new Error(T('Pilih buku Keluarga.'));
+    const tujuan = cekTempatUang_(olahData_([], [], dom2).dompet, input.ke.dompet);
+    const masuk = kat2.filter(r => String(r[1]) === TIPE.MASUK).map(r => String(r[0]));
+    const kategori = ['Usaha', 'Lainnya'].find(n => masuk.includes(n)) || masuk[0] || 'Lainnya';
+    await pastikanKuota_(id);
+    await pastikanKuota_(lain);
+    await tambahTrxSekali_(id, [barisTrx_(idBaru, tanggal, TIPE.TRANSFER, jumlah, '', asal, DOMPET_USAHA.PRIBADI, input.catatan)]);
+    await tambahTrxSekali_(lain, [barisTrx_(idBaru + '-usaha', tanggal, TIPE.MASUK, jumlah, kategori, tujuan, '', T('Dari {nama}', { nama: namaBuku_(judulDb) }))]);
+    return true;
+  }
+
+  // ---------- Buku Usaha: ringkasan untuk getData ----------
+
+  /** Sheet usaha yang terhapus manual dibuat lagi (kosong), supaya buku tetap bisa dibuka. */
+  async function pulihkanSheetUsaha_(id) {
+    for (const t of TABEL_USAHA) {
+      if (t.nama in idSheet) continue;
+      const r = await GOOGLE.api(SHEETS + '/' + id + ':batchUpdate', {
+        method: 'POST', json: { requests: [{ addSheet: { properties: { title: t.nama, gridProperties: { frozenRowCount: 1 } } } }] },
+      });
+      idSheet[t.nama] = r.replies[0].addSheet.properties.sheetId;
+      await tulis_(id, "'" + t.nama + "'!A1", [t.kolom]);
+    }
+  }
+
+  const MAKS_PESANAN_SELESAI = 1000; // yang lebih lama tetap di spreadsheet, tidak ikut dimuat ke HP
+
+  function olahUsaha_(d, set, mulai, tabel) {
+    const p = pengaturan_(set);
+    const cfg = cfgUsaha_(bacaJson_(p.USAHA, {}));
+    const milik = trxPesanan_(d.transaksi, d.dompet);
+    const pesanan = tabel('pesanan').filter(r => r[0] !== '').map(r => olahPesanan_(r, milik[String(r[0])]))
+      .filter(x => x.rincian.length);
+    // Tahap yang tidak dikenal (sheet diedit manual) ditampilkan di tahap pertama, tidak hilang.
+    pesanan.forEach(x => { if (!cfg.pesanan.tahap.some(t => t.id === x.tahap)) x.tahap = cfg.pesanan.tahap[0].id; });
+    const buka = pesanan.filter(x => x.tahap !== TAHAP_AKHIR);
+    const selesai = pesanan.filter(x => x.tahap === TAHAP_AKHIR).sort((a, b) => b.selesai.localeCompare(a.selesai) || b.dibuat.localeCompare(a.dibuat)).slice(0, MAKS_PESANAN_SELESAI);
+    const kemarin = new Date(); kemarin.setDate(kemarin.getDate() - 1);
+    const tglKemarin = kemarin.getFullYear() + '-' + String(kemarin.getMonth() + 1).padStart(2, '0') + '-' + String(kemarin.getDate()).padStart(2, '0');
+    return Object.assign(cfg, {
+      nama: cfg.nama || namaBuku_(judulDb),
+      qris: Array.from({ length: MAKS_POTONG_QRIS }, (_, k) => p['QRIS_USAHA_' + (k + 1)] || '').join(''),
+      pesananDaftar: buka.concat(selesai),
+      pelanggan: tabel('pelanggan').filter(r => r[0] !== '').map(r => ({ nama: String(r[0]), wa: String(r[1]) })),
+      tutupKas: tabel('tutupKas').filter(r => r[0] !== '').map(r => ({
+        id: String(r[0]), tanggal: dariSerial_(r[1]).slice(0, 10), seharusnya: Number(r[2]) || 0, hitung: Number(r[3]) || 0, selisih: Number(r[4]) || 0,
+        alasan: String(r[5]), oleh: String(r[6]), waktu: dariSerial_(r[7]),
+      })).slice(-120).reverse(),
+      jualKemarin: d.transaksi.reduce((a, t) => a + (t.tanggal === tglKemarin && t.tipe === TIPE.MASUK && t.kategori === KATEGORI_USAHA.JUAL ? t.jumlah : 0), 0),
+      posisi: posisiUsaha_(d, mulai),
+    });
+  }
+
+  /**
+   * Posisi uang usaha di awal & akhir tiap periode yang ada transaksinya, untuk menjelaskan kenapa uang di kas beda
+   * dengan untung: { 'yyyy-mm': { awal: { kas, piutang, utang, dp }, akhir: {…}, ambil, modal } }
+   * Selalu berlaku: kas akhir = kas awal + untung − ambil + modal − Δpiutang + Δutang + Δdp.
+   */
+  function posisiUsaha_(d, mulai) {
+    const saldo = {}, khusus = Object.values(DOMPET_USAHA);
+    d.dompet.forEach(w => { saldo[w.nama] = w.saldoAwal; });
+    const orang = d.dompet.filter(w => w.jenis === JENIS.UTANG && !khusus.includes(w.nama)).map(w => w.nama);
+    const uang = d.dompet.filter(w => w.jenis !== JENIS.UTANG).map(w => w.nama);
+    const potret = () => ({
+      kas: uang.reduce((a, n) => a + saldo[n], 0),
+      piutang: orang.reduce((a, n) => a + Math.max(0, saldo[n]), 0),
+      utang: orang.reduce((a, n) => a + Math.max(0, -saldo[n]), 0),
+      dp: -(saldo[DOMPET_USAHA.DP] || 0),
+    });
+    const per = {};
+    d.transaksi.forEach(t => { const b = periodeDari_(t.tanggal, mulai); (per[b] = per[b] || []).push(t); });
+    const hasil = {};
+    Object.keys(per).sort().forEach(b => {
+      const r = hasil[b] = { awal: potret(), ambil: 0, modal: 0 };
+      per[b].forEach(t => {
+        if (t.tipe === TIPE.MASUK) return tambah_(saldo, t.dompet, t.jumlah);
+        tambah_(saldo, t.dompet, -t.jumlah);
+        if (t.tipe !== TIPE.TRANSFER) return;
+        tambah_(saldo, t.dompetTujuan, t.jumlah);
+        if (t.dompetTujuan === DOMPET_USAHA.PRIBADI) r.ambil += t.jumlah;
+        if (t.dompet === DOMPET_USAHA.PRIBADI) r.modal += t.jumlah;
+      });
+      r.akhir = potret();
+    });
+    return hasil;
   }
 
   // ---------- Kunci API Gemini (sheet Pengaturan) ----------
@@ -2512,7 +3110,7 @@ const SERVER = (() => {
       if ((adalahEmas(t.dompet) || adalahEmas(t.dompetTujuan)) && !opsi.izinEmas) throw new Error(pesanEmas);
     } else {
       const j = jenis[t.dompet];
-      if (j === JENIS.ASET || j === JENIS.UTANG) {
+      if (j === JENIS.ASET || (j === JENIS.UTANG && !bukuUsaha_(set))) {
         throw new Error(j === JENIS.ASET ? T('Pemasukan/pengeluaran tidak bisa dicatat di aset. Pakai dompet atau tabungan.')
           : T('Pemasukan/pengeluaran tidak bisa dicatat di orang utang-piutang. Pakai dompet atau tabungan.'));
       }
@@ -2566,6 +3164,7 @@ const SERVER = (() => {
     simpanTransaksi, hapusTransaksi, kembalikanTransaksi, ubahBanyak, hapusBanyak, kembalikanBanyak, simpanAnggaranLabel, simpanKategori, hapusKategori, simpanAnggaran, simpanDompet, hapusDompet,
     simpanRutin, hapusRutin, majukanRutin, simpanCatatan, aturCatatan, hapusCatatan, kembalikanCatatan, tanggalBerikut: tanggalBerikut_, catatUtang, catatPatungan,
     simpanMulaiPeriode, simpanAvatar, mintaAktivasi, segarkanLisensi, lupakanStatusLisensi, ambilQris, mutasiEmas, simpanHargaEmas, catatGalat, riwayatHarga, cadangkan, aturPengingatTelegram, aturRekapTelegram, periodeDari: periodeDari_, rentangPeriode: rentangPeriode_, cariTransaksi,
+    buatBukuUsaha, aturUsaha, simpanQris, simpanPesanan, tahapPesanan, bayarPesanan, bukaLagiPesanan, hapusPesanan, simpanPelanggan, hapusPelanggan, tutupKas, catatPribadi, isiBukuLain,
     tambahKunciGemini, hapusKunciGemini, bacaStruk, pahamiKalimat, ringkasLaporan, saranBeli, ubahTantangan, ambilLampiran, buatKodeTelegram, putuskanTelegram,
     uji: { keSerial_, dariSerial_, validasiTransaksi_, olahData_, jejak_ },
   };

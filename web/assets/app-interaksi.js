@@ -475,6 +475,7 @@ window.addEventListener('popstate', e => {
   if (tutupLapisanAtas()) return pasangPenjaga();
   if (S.tab === 'catatan-edit') { tinggalkanFormCatatan(); bukaKalender(S.formCatatan && S.formCatatan.tanggal); return pasangPenjaga(); }
   if (S.tab === 'bandingkan' && KOMP.asal !== 'beranda' && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(KOMP.asal); return pasangPenjaga(); }
+  if (bukuUsaha() && INDUK_USAHA[S.tab] && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(S.tab === 'pesanan-rinci' && S.asalPesanan ? S.asalPesanan : INDUK_USAHA[S.tab]); return pasangPenjaga(); }
   const bisaKeBeranda = S.data && !S.data.perluSetup && $('#kunci').hidden && $('#sesi').hidden && S.tab !== 'beranda';
   if (bisaKeBeranda) {
     S.tab = 'beranda';
@@ -752,6 +753,7 @@ function selesaiGeser() {
   const tombol = g.kotak.querySelector('.trx');
   const t = S.data.transaksi.concat((S.cariData && S.cariData.transaksi) || []).find(x => x.id === tombol.dataset.id);
   if (!t) return;
+  if (bukuUsaha() && pesananDariTrx(t.id)) return toast(T('Transaksi ini milik pesanan. Buka pesanannya untuk mengubah atau menghapus.'), true);
   if (g.dx < 0) {
     g.kotak.classList.add('terhapus');
     kirim(tombol, 'hapusTransaksi', [t.id], baris => {

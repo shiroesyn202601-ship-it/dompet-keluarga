@@ -172,7 +172,9 @@ const IKON = {
 const svg = nama => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${IKON[nama]}</svg>`;
 
 const dompetBiasa = () => S.data.dompet.filter(w => w.jenis === JENIS.DOMPET);
-const daftarUtang = () => S.data.dompet.filter(w => w.jenis === JENIS.UTANG);
+const daftarUtang = () => S.data.dompet.filter(w => w.jenis === JENIS.UTANG && !(bukuUsaha() && Object.values(DOMPET_USAHA).includes(w.nama)));
+/** Buku yang sedang dibuka adalah buku Usaha (layarnya di app-usaha.js). */
+const bukuUsaha = () => !!(S.data && S.data.jenisBuku === JENIS_BUKU.USAHA && S.data.usaha);
 const adalahUtang = nama => S.data.dompet.some(w => w.nama === nama && w.jenis === JENIS.UTANG);
 const daftarAset = () => S.data.dompet.filter(w => w.jenis === JENIS.ASET);
 const adalahAset = nama => S.data.dompet.some(w => w.nama === nama && w.jenis === JENIS.ASET);
@@ -348,7 +350,7 @@ async function muat() {
     S.offline = false;
     S.sesiHabis = false;
     $('#nav').hidden = !!S.data.perluSetup;
-    if (S.data.perluSetup) $('#view').innerHTML = viewSetup();
+    if (S.data.perluSetup) { document.body.classList.remove('buku-usaha'); $('#view').innerHTML = viewSetup(); }
     else {
       S.bulan = S.data.bulan; // kosong = periode berjalan, ditentukan server dari tanggal gajian
       S.cariData = null;      // hasil cari lintas bulan dibaca ulang (mungkin baru ada yang diubah)
@@ -357,8 +359,8 @@ async function muat() {
       kirimTertunda();
       kirimCatatanTertunda();
       cadangkanNanti();
-      cekTur();
-      if (typeof bersihkanTabunganTantangan === 'function') setTimeout(bersihkanTabunganTantangan, 3000);
+      if (!bukuUsaha()) cekTur();
+      if (!bukuUsaha() && typeof bersihkanTabunganTantangan === 'function') setTimeout(bersihkanTabunganTantangan, 3000);
     }
   } catch (e) {
     if (S.menyegarkan) { S.menyegarkan = false; if (S.data) render(); }
@@ -421,7 +423,7 @@ function simpanTertunda(t, diLatar) {
     idBaru: t.idBaru || crypto.randomUUID(), tipe: t.tipe, jumlah: t.jumlah, kategori: t.kategori,
     dompet: t.dompet, dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan,
     biayaAdmin: t.tipe === TIPE.TRANSFER ? t.biayaAdmin || 0 : 0,
-    dariRutin: t.dariRutin || '', ulang: t.ulang || '', buku: S.data.spreadsheetId,
+    dariRutin: t.dariRutin || '', ulang: t.ulang || '', buku: S.data.spreadsheetId, orang: t.orang, // orang: kasbon di buku Usaha
   }]));
   if (!diLatar) tutupSheet();
   if ($('#sheet').hidden) render();
@@ -532,6 +534,7 @@ function pilihBahasa() {
 }
 
 function tampilMasuk() {
+  document.body.classList.remove('buku-usaha');
   tutupSheet();
   loading(false);
   $('#sesi').hidden = true;
@@ -760,7 +763,9 @@ function render() {
   perkayaIkonDompet(S.data);
   if (S.tab !== 'riwayat') S.pilih = null;
   document.body.classList.toggle('mode-pilih', !!S.pilih);
-  const view = { beranda: viewBeranda, riwayat: viewRiwayat, dompet: viewDompet, laporan: viewLaporan, lainnya: viewLainnya, catatan: viewCatatan, sholat: viewSholat, bandingkan: viewBandingkan, 'catatan-edit': viewFormCatatan,
+  siapkanModeBuku();
+  const usaha = bukuUsaha();
+  const view = usaha ? VIEW_USAHA[S.tab] : { beranda: viewBeranda, riwayat: viewRiwayat, dompet: viewDompet, laporan: viewLaporan, lainnya: viewLainnya, catatan: viewCatatan, sholat: viewSholat, bandingkan: viewBandingkan, 'catatan-edit': viewFormCatatan,
     kebiasaan: typeof viewKebiasaan === 'function' ? viewKebiasaan : viewBeranda }[S.tab] || viewBeranda;
   if (S.tab === 'catatan-edit') simpanDraftCatatan();
   $('#view').innerHTML = bannerStatus() + view();
@@ -771,13 +776,13 @@ function render() {
   document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('aktif', b.dataset.tab === S.tab));
   aturGeserNav();
   simpanPosisi();
-  setTimeout(cekPengingat, 500); // overlay pengingat catatan yang jatuh tempo hari ini
-  setTimeout(() => { if (typeof cekKilasBalik === 'function') cekKilasBalik(); }, 900); // kilas balik awal periode
-  setTimeout(() => { if (typeof cekPetunjuk === 'function' && !kilas) cekPetunjuk(); }, 1400);
+  if (!usaha) setTimeout(cekPengingat, 500); // overlay pengingat catatan yang jatuh tempo hari ini
+  if (!usaha) setTimeout(() => { if (typeof cekKilasBalik === 'function') cekKilasBalik(); }, 900); // kilas balik awal periode
+  if (!usaha) setTimeout(() => { if (typeof cekPetunjuk === 'function' && !kilas) cekPetunjuk(); }, 1400);
   if (S.tab !== 'laporan') kunciAnimasiGrafik = ''; // kembali ke Laporan nanti: animasi diputar lagi
   pasangGeserGrafik();
   if (S.tab === 'catatan') pasangGeserKalender();
-  if (S.tab === 'riwayat') setTimeout(() => petunjukSekali('seret-kal', document.querySelector('.daftar-hari-kal .trx-geser'),
+  if (S.tab === 'riwayat' && !usaha) setTimeout(() => petunjukSekali('seret-kal', document.querySelector('.daftar-hari-kal .trx-geser'),
     T('✋ Tekan lama transaksi lalu seret ke tanggal lain di kalender untuk memindahkan tanggalnya.')), 1500);
   document.body.classList.toggle('tanpa-nav', S.tab === 'catatan-edit'); // fokus menulis
   if (window.dikte && dikte.aktif) { if (S.tab !== 'catatan-edit') hentikanDikte(); else tampilDikte(); } // dikte dideklarasikan di bawah
@@ -831,7 +836,7 @@ function pulihkanPosisi() {
   try {
     const p = JSON.parse(localStorage.getItem('dk_posisi'));
     if (!p || !(Date.now() - p.waktu < POSISI_BERLAKU_MS)) return;
-    if (!['beranda', 'riwayat', 'dompet', 'laporan', 'lainnya', 'catatan', 'sholat', 'catatan-edit', 'kebiasaan', 'bandingkan'].includes(p.tab)) return;
+    if (!['beranda', 'riwayat', 'dompet', 'laporan', 'lainnya', 'catatan', 'sholat', 'catatan-edit', 'kebiasaan', 'bandingkan', 'pesanan', 'pelanggan', 'kasbon', 'qris', 'kas'].includes(p.tab)) return; // tab yang bukan milik jenis bukunya kembali ke Beranda (siapkanModeBuku)
     S.tab = p.tab === 'catatan-edit' ? 'catatan' : p.tab;
     // Periode sengaja TIDAK dipulihkan: refresh selalu membuka periode berjalan. Dulu periode lama (mis. Juli)
     // terbawa terus karena waktunya diperbarui tiap render, jadi Beranda tampak kosong (Rp0) walau di-refresh.
@@ -856,6 +861,7 @@ function pemilihBulan(ringkas) {
 
 /** Judul, ikon, warna, tanda, dan keterangan satu transaksi (dipakai daftar & detail). */
 function infoTrx(t) {
+  if (bukuUsaha()) return infoTrxUsaha(t);
   let judul = namaT(t.kategori), ikon = ikonKategori(t.kategori, t.tipe), kelas = 'keluar', tanda = '−';
   let sub = [t.catatan, namaT(t.dompet)].filter(Boolean).join(' · ');
   if (t.tipe === TIPE.MASUK) { kelas = 'masuk'; tanda = '+'; }
@@ -878,7 +884,7 @@ function itemTrx(t) {
   let { judul, sub } = info;
   // Catatan lebih menonjol daripada kategori: kalau ada catatan, catatan jadi judul tebal dan kategori pindah ke baris kecil.
   const catatan = String(t.catatan || '').trim();
-  if (catatan) {
+  if (catatan && !bukuUsaha()) {
     judul = catatan;
     sub = t.tipe === TIPE.TRANSFER
       ? [info.judul, `${namaT(t.dompet)} → ${namaT(t.dompetTujuan)}`].join(' · ')
