@@ -1144,6 +1144,7 @@ Object.assign(KAMUS, {
   'Terlalu banyak permintaan ke Google dalam waktu singkat. Tunggu sebentar, lalu coba lagi.': 'Too many requests to Google in a short time. Wait a moment, then try again.',
   'Layanan Google sedang gangguan. Coba lagi beberapa saat lagi.': 'Google services are having problems. Try again in a little while.',
   'Anda tidak punya akses untuk tindakan ini. Minta pemilik spreadsheet memberi akses Editor.': 'You don\'t have access to do this. Ask the spreadsheet owner to give you Editor access.',
+  'Google menolak membuat file di Drive akun {email}. Coba lagi sebentar lagi. Kalau tetap gagal, keluar lalu masuk dengan akun Gmail pribadi lain (akun sekolah, kantor, atau anak bisa dibatasi). Keterangan Google: {pesan}': 'Google refused to create a file in the Drive of {email}. Try again in a moment. If it still fails, sign out and sign in with another personal Gmail account (school, work, or child accounts may be restricted). Google says: {pesan}',
   'File tidak ditemukan di Google Drive. Mungkin sudah dihapus atau dipindahkan.': 'File not found in Google Drive. It may have been deleted or moved.',
   'Terjadi kesalahan di Google (kode {kode}). Coba lagi.': 'Something went wrong at Google (code {kode}). Try again.',
   'Pemilih file Google tidak bisa dimuat. Periksa koneksi internet.': 'The Google file picker couldn\'t load. Check your internet connection.',

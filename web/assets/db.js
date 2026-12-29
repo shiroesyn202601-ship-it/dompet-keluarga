@@ -373,6 +373,35 @@ const SERVER = (() => {
   // ---------- Setup ----------
 
   /**
+   * Membuat file spreadsheet baru di Drive akun ini. Google kadang menolaknya (403) dengan alasan umum
+   * "The caller does not have permission", padahal filenya milik sendiri: tidak ada pemilik lain yang bisa dimintai akses.
+   * Jadi dicoba sekali lagi, lalu penyebabnya diperiksa supaya pesannya bisa ditindaklanjuti.
+   */
+  async function buatFileSpreadsheet_(json) {
+    const buat = () => GOOGLE.api(SHEETS, { method: 'POST', json });
+    // Izin kurang, penyimpanan penuh, dan terlalu sering sudah punya pesan sendiri di google.js.
+    const ditolak = e => e.status === 403 && !/insufficient|quota|rate ?limit/i.test(e.asli || '');
+    try {
+      return await buat();
+    } catch (e) {
+      if (!ditolak(e)) throw e;
+    }
+    await new Promise(ok => setTimeout(ok, 2000));
+    try {
+      return await buat();
+    } catch (e) {
+      if (!ditolak(e)) throw e;
+      let kuota = {};
+      try { kuota = (await GOOGLE.api(DRIVE + '/about?fields=storageQuota')).storageQuota || {}; } catch (e2) { /* tidak terbaca: pakai pesan umum */ }
+      if (Number(kuota.limit) > 0 && Number(kuota.usage) >= Number(kuota.limit)) {
+        throw new Error(T('Penyimpanan Google Drive Anda penuh. Kosongkan sebagian di drive.google.com lalu coba lagi.'));
+      }
+      throw new Error(T('Google menolak membuat file di Drive akun {email}. Coba lagi sebentar lagi. Kalau tetap gagal, keluar lalu masuk dengan akun Gmail pribadi lain (akun sekolah, kantor, atau anak bisa dibatasi). Keterangan Google: {pesan}',
+        { email: GOOGLE.email(), pesan: e.asli || e.status }));
+    }
+  }
+
+  /**
    * Membuat spreadsheet database baru di Drive akun yang sedang login.
    * dompet: [{ nama, ikon, saldoAwal }] pilihan pengguna saat setup; kosong → dompet bawaan.
    * usaha (opsional, dari buatBukuUsaha): { kategori: baris[], cfg } → buku Usaha. Jenis buku hanya ditentukan di sini.
@@ -393,12 +422,9 @@ const SERVER = (() => {
     }
 
     const urutan = [TABEL.transaksi, TABEL.kategori, TABEL.dompet, TABEL.pengaturan].concat(usaha ? TABEL_USAHA : []);
-    const ss = await GOOGLE.api(SHEETS, {
-      method: 'POST',
-      json: {
-        properties: { title: 'Dompet Keluarga' + (teks_(namaBuku) ? ' - ' + teks_(namaBuku).slice(0, 40) : ''), timeZone: 'Asia/Jakarta' },
-        sheets: urutan.map((t, i) => ({ properties: { sheetId: i, title: t.nama, gridProperties: { frozenRowCount: 1 } } })),
-      },
+    const ss = await buatFileSpreadsheet_({
+      properties: { title: 'Dompet Keluarga' + (teks_(namaBuku) ? ' - ' + teks_(namaBuku).slice(0, 40) : ''), timeZone: 'Asia/Jakarta' },
+      sheets: urutan.map((t, i) => ({ properties: { sheetId: i, title: t.nama, gridProperties: { frozenRowCount: 1 } } })),
     });
     const id = ss.spreadsheetId;
     await masukkanKeInduk_(id);
