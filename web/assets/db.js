@@ -967,6 +967,7 @@ const SERVER = (() => {
    * input.idBaru (opsional): ID yang sudah dibuat di HP untuk transaksi antrean offline.
    * Kalau ID itu sudah ada di sheet (kiriman sebelumnya sampai tapi jawabannya hilang), tidak ditambah lagi.
    * input.dariRutin (opsional): ID rutin yang dibayar dengan transaksi ini → jatuh temponya dimajukan.
+   * input.biayaAdmin (opsional, transfer baru): dicatat sebagai pengeluaran tersendiri, satu kiriman dengan transfernya.
    * input.ulang (opsional, transaksi baru): 'Bulanan' | 'Mingguan' | 'Tahunan' → sekalian dibuatkan rutin.
    */
   async function simpanTransaksi(input) {
@@ -1009,10 +1010,11 @@ const SERVER = (() => {
       const ids = input.idBaru || pakaiBatas_() ? await daftarId_(id) : [];
       if (input.idBaru && ids.includes(t.id)) return t.id;
       await pastikanKuota_(id, ids, aturan.set);
+      const biaya = await barisBiayaAdmin_(id, t, input.biayaAdmin, aturan.jenis, sekarang);
       const lampiran = input.lampiranData ? await unggahStruk_(input.lampiranData, input.tanggal, input.kabarUnggah) : '';
       await tambahBaris_(id, tbl, [[
         t.id, t.tanggal, t.tipe, t.jumlah, t.kategori, t.dompet, t.dompetTujuan, t.catatan, GOOGLE.email(), sekarang, sekarang, lampiran,
-      ]]);
+      ]].concat(biaya));
       if (lampiran) await bagikanStruk_(lampiran);
       if (input.struk) await catatHarga_(id, t, input.struk);
       if (input.dariRutin) await majukanRutin(input.dariRutin);
@@ -1022,6 +1024,22 @@ const SERVER = (() => {
       }
     }
     return t.id;
+  }
+
+  /**
+   * Baris pengeluaran untuk biaya admin transfer: [] kalau tanpa biaya. Dibayar dompet asal (tujuan, kalau asalnya aset/orang).
+   * Kategori: yang namanya memuat "admin" kalau ada, selain itu Lainnya.
+   */
+  async function barisBiayaAdmin_(id, t, biayaAdmin, jenis, sekarang) {
+    const biaya = Math.round(Number(biayaAdmin) || 0);
+    if (t.tipe !== TIPE.TRANSFER || biaya <= 0) return [];
+    const dompet = [t.dompet, t.dompetTujuan].find(n => jenis[n] === JENIS.DOMPET || jenis[n] === JENIS.TABUNGAN);
+    if (!dompet) throw new Error(T('Biaya admin hanya bisa dibayar dari dompet atau tabungan.'));
+    const [kat] = await bacaTabel_(id, ['kategori']);
+    const keluar = kat.filter(r => r[0] !== '' && String(r[1]) === TIPE.KELUAR).map(r => String(r[0]));
+    const kategori = keluar.find(n => /\badmin/i.test(n)) || keluar.find(n => n === 'Lainnya') || keluar[0] || 'Lainnya';
+    return [[t.id + '-admin', t.tanggal, TIPE.KELUAR, biaya, kategori, dompet, '', T('Biaya admin transfer {dari} → {ke}', { dari: t.dompet, ke: t.dompetTujuan }),
+      GOOGLE.email(), sekarang, sekarang, '']];
   }
 
   // ---------- Riwayat harga barang ----------
@@ -2258,6 +2276,7 @@ const SERVER = (() => {
       '- kategori: salin persis salah satu dari daftar sesuai tipe. Kosongkan untuk Transfer atau kalau tidak cocok.',
       '- dompet: salin persis dari daftar dompet. Pengeluaran = dompet pembayar, Pemasukan = dompet penerima, Transfer = dompet asal. Kosongkan kalau tidak disebut.',
       '- dompetTujuan: hanya untuk Transfer, salin persis dari daftar dompet atau tabungan. Selain itu kosong.',
+      '- biayaAdmin: hanya untuk Transfer, biaya admin/ongkos transfer dalam rupiah ("biaya admin 2500"=2500, "admin seribu"=1000). 0 kalau tidak disebut. Jangan dijadikan transaksi tersendiri dan jangan ditambahkan ke jumlah.',
       '- tanggal: yyyy-mm-dd, hitung dari hari ini. "kemarin" = 1 hari lalu; "5 hari yang lalu" = mundur 5 hari; "minggu lalu" (tanpa nama hari) = mundur 7 hari;',
       '  "hari Minggu lalu" = hari Minggu terakhir; "2 minggu lalu" = mundur 14 hari;',
       '  "1 bulan yang lalu"/"sebulan lalu" = tanggal yang sama bulan sebelumnya (kalau tidak ada, hari terakhir bulan itu);',
@@ -2279,10 +2298,11 @@ const SERVER = (() => {
         kategori: { type: 'STRING' },
         dompet: { type: 'STRING' },
         dompetTujuan: { type: 'STRING' },
+        biayaAdmin: { type: 'INTEGER' },
         tanggal: { type: 'STRING' },
         catatan: { type: 'STRING' },
       },
-      required: ['tipe', 'jumlah', 'kategori', 'dompet', 'dompetTujuan', 'tanggal', 'catatan'],
+      required: ['tipe', 'jumlah', 'kategori', 'dompet', 'dompetTujuan', 'biayaAdmin', 'tanggal', 'catatan'],
     };
     const skema = { type: 'OBJECT', properties: { transaksi: { type: 'ARRAY', items: item } }, required: ['transaksi'] };
     // Tanpa thinking: kalimat pendek tidak butuh penalaran panjang, jadi jawaban lebih cepat (sama seperti bot).
@@ -2497,7 +2517,7 @@ const SERVER = (() => {
           : T('Pemasukan/pengeluaran tidak bisa dicatat di orang utang-piutang. Pakai dompet atau tabungan.'));
       }
     }
-    return { adalahEmas, emas, set };
+    return { adalahEmas, emas, set, jenis };
   }
 
   function validasiTransaksi_(x) {

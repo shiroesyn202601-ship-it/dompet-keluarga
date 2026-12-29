@@ -257,6 +257,13 @@ const AKSI = {
     renderFormTrx();
   },
   'f-tujuan': el => { bacaFieldTrx(); F.dompetTujuan = el.dataset.nama; renderFormTrx(); },
+  'f-admin': el => {
+    bacaFieldTrx();
+    F.biayaLain = el.dataset.v === 'lain';
+    if (!F.biayaLain) F.biayaAdmin = Number(el.dataset.v);
+    renderFormTrx();
+    if (F.biayaLain && $('#f-admin')) { $('#f-admin').focus(); $('#f-admin').select(); }
+  },
   'simpan-trx': el => {
     bacaFieldTrx();
     if (!F.jumlah) return toast(T('Isi jumlahnya dulu.'), true);
@@ -279,7 +286,8 @@ const AKSI = {
     t._menyimpan = true; // lembar ditutup karena tersimpan → bukan draf
     catatPemakaian(t);
     tulisHp(kunciDrafTrx(), null);
-    const dasar = F.id ? T('Transaksi diperbarui ✔') : T('Transaksi tersimpan ✔');
+    const dasar = F.id ? T('Transaksi diperbarui ✔')
+      : t.tipe === TIPE.TRANSFER && t.biayaAdmin ? T('Transfer & biaya admin {jumlah} tersimpan ✔', { jumlah: rp(t.biayaAdmin) }) : T('Transaksi tersimpan ✔');
     const pesan = () => { const a = pesanAnggaran(t); toast(a ? dasar + ' · ' + a.teks : dasar, a && a.lewat); };
     const dariJob = t.dariJob;
     // ID transaksi baru dibuat di HP, supaya kiriman ulang (setelah sinyal putus) tidak membuat data dobel.
@@ -413,7 +421,7 @@ const AKSI = {
     render();
     if (t) {
       bukaFormTrx(null, { tipe: t.tipe, jumlah: t.jumlah, kategori: t.kategori, dompet: t.dompet,
-        dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan }, T('Catat Ulang'));
+        dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan, biayaAdmin: t.biayaAdmin || 0 }, T('Catat Ulang'));
     }
   },
   // Tanpa konfirmasi: kesalahan cukup diurungkan dari toast.
@@ -1172,7 +1180,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'f-cepat' && e.target.value.trim()) {
     const h = bacaKetikCepat(e.target.value.trim());
     isiFormCepat(h);
-    if (!h.jumlah) toast(T('Nominalnya belum terbaca. Contoh: bakso 25rb'), true);
+    if (!h.jumlah && !h.biayaAdmin) toast(h.tipe === TIPE.TRANSFER ? T('Nominalnya belum terbaca. Contoh: 500rb dari BCA ke GoPay') : T('Nominalnya belum terbaca. Contoh: bakso 25rb'), true);
   }
   // Catatan yang pernah dipakai → kategori terisi sendiri (tanpa render ulang, supaya ketukan berikutnya tidak hilang).
   if (e.target.id === 'f-catatan' && !F.kategori && F.tipe !== TIPE.TRANSFER) {

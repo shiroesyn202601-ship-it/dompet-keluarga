@@ -420,6 +420,7 @@ function simpanTertunda(t, diLatar) {
   tulisTertunda(tertunda().concat([{
     idBaru: t.idBaru || crypto.randomUUID(), tipe: t.tipe, jumlah: t.jumlah, kategori: t.kategori,
     dompet: t.dompet, dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan,
+    biayaAdmin: t.tipe === TIPE.TRANSFER ? t.biayaAdmin || 0 : 0,
     dariRutin: t.dariRutin || '', ulang: t.ulang || '', buku: S.data.spreadsheetId,
   }]));
   if (!diLatar) tutupSheet();

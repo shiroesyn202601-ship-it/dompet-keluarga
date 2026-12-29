@@ -602,10 +602,15 @@ function panelSuara(tahap, teks) {
         <div class="contoh-suara">
           <small>${T('Susunan kalimat <i>(anjuran, tidak wajib)</i>')}</small>
           <ol class="susunan-suara">
+            ${F && F.tipe === TIPE.TRANSFER ? `
+            <li><b>${T('Berapa')}</b></li>
+            <li><b>${T('Dari dompet')}</b><em>${T('boleh dilewati · dompet terpilih')}</em></li>
+            <li><b>${T('Ke dompet')}</b></li>
+            <li><b>${T('Biaya admin')}</b><em>${T('boleh dilewati · tanpa biaya')}</em></li>` : `
             <li><b>${T('Kapan')}</b><em>${T('boleh dilewati · hari ini')}</em></li>
             <li><b>${T('Untuk apa')}</b></li>
             <li><b>${T('Berapa')}</b></li>
-            <li><b>${T('Uang dari mana')}</b><em>${T('boleh dilewati · dompet terpilih')}</em></li>
+            <li><b>${T('Uang dari mana')}</b><em>${T('boleh dilewati · dompet terpilih')}</em></li>`}
           </ol>
           <small>${T('Contoh yang bisa diucapkan <i>(ketuk untuk mencoba)</i>')}</small>
           <ul>${contohSuara().map(([kal, ket]) =>
@@ -629,6 +634,18 @@ function contohSuara() {
   const d1 = nonTunai[0] || dompet[0] || 'GoPay';
   const d2 = nonTunai[1] || dompet[1] || d1;
   const tunai = dompet.find(n => /tunai|cash/i.test(n)) || dompet[0] || 'tunai';
+  if (F && F.tipe === TIPE.TRANSFER) {
+    const ke = nonTunai.find(n => n !== d1 && /pay|ovo|dana|wallet/i.test(n)) || dompet.find(n => n !== d1) || (dompetTransfer().find(w => w.nama !== d1 && w.jenis === JENIS.TABUNGAN) || {}).nama || 'GoPay';
+    return BAHASA === 'en' ? [
+      [`Transfer 500k from ${d1} to ${ke} admin fee 2500`, 'How much · from · to · admin fee'],
+      [`Yesterday transfer 1 million from ${d1} to ${ke}`, 'Without an admin fee'],
+      [`200k to ${ke}`, 'From the wallet selected in the form'],
+    ] : [
+      [`Transfer 500 ribu dari ${d1} ke ${ke} biaya admin 2500`, 'Berapa · dari · ke · biaya admin'],
+      [`Kemarin pindahkan 1 juta dari ${d1} ke ${ke}`, 'Tanpa biaya admin'],
+      [`200 ribu ke ${ke} admin seribu`, 'Dari dompet yang terpilih di form'],
+    ];
+  }
   if (BAHASA === 'en') {
     // Contoh bahasa Inggris (dibaca bacaKetikCepat yang juga mengenali kata kunci Inggris).
     const cash = dompet.find(n => /tunai|cash/i.test(n)) ? namaT(tunai) : 'cash';
@@ -1054,7 +1071,7 @@ function kartuRingkasSuara() {
 /** Isian form yang diubah oleh hasil suara (untuk dikembalikan saat Ulangi / ganti versi). */
 function ambilIsianSuara() {
   return { tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan,
-    tanggal: F.tanggal, catatan: F.catatan, dompetDipilih: F.dompetDipilih };
+    tanggal: F.tanggal, catatan: F.catatan, biayaAdmin: F.biayaAdmin || 0, biayaLain: F.biayaLain, dompetDipilih: F.dompetDipilih };
 }
 
 /** Hasil suara yang sedang tampil masih sama dengan sesi bicara `urutan` (belum ditutup / bicara lagi)? */
@@ -1166,7 +1183,7 @@ function bedaIsian(a, b) {
   const beda = [];
   if ((b.tipe || TIPE.KELUAR) !== (a.tipe || TIPE.KELUAR)) beda.push('tipe');
   const nilai = (o, k) => (k === 'tanggal' ? o.tanggal || hariIni() : o[k]); // tanggal kosong = hari ini
-  ['jumlah', 'kategori', 'dompet', 'dompetTujuan', 'tanggal'].forEach(k => { if (b[k] && nilai(b, k) !== nilai(a, k)) beda.push(k); });
+  ['jumlah', 'kategori', 'dompet', 'dompetTujuan', 'tanggal', 'biayaAdmin'].forEach(k => { if (b[k] && nilai(b, k) !== nilai(a, k)) beda.push(k); });
   return beda;
 }
 function versiAiBeda(aturan, ai) {
@@ -1222,7 +1239,7 @@ function tampilTawaranAi() {
         const rinci = [
           transfer ? tanda('dompet', esc(namaT(dompet))) + ' → ' + tanda('dompetTujuan', esc(namaT(x.dompetTujuan || '?')))
             : tanda('kategori', esc(x.kategori ? namaT(x.kategori) : T('Tanpa kategori'))),
-          transfer ? '' : tanda('dompet', esc(namaT(dompet))),
+          transfer ? (x.biayaAdmin ? tanda('biayaAdmin', T('admin {jumlah}', { jumlah: rp(x.biayaAdmin) })) : '') : tanda('dompet', esc(namaT(dompet))),
           tanda('tanggal', esc(labelHariPendek(x.tanggal || (lama && lama.tanggal) || st.sebelum.tanggal || hariIni()))),
         ].filter(Boolean).join(' · ');
         return `<div class="baris-banyak">
@@ -1324,6 +1341,13 @@ function isianRingkas() {
   if (transfer) {
     h += baris('tujuan', ilus(tujuan ? tujuan.ikon : '👛'), T('Ke dompet'), F.dompetTujuan ? esc(namaT(F.dompetTujuan)) : T('Belum dipilih'), tujuanSalah);
     if (ringkasEdit === 'tujuan' || tujuanSalah) h += pilihan('tujuan', daftarDompet.filter(([n]) => n !== F.dompet), F.dompetTujuan);
+    if (!F.id) {
+      const biaya = F.biayaAdmin || 0;
+      h += baris('admin', '🧾', T('Biaya admin'), biaya ? T('{jumlah} · jadi pengeluaran', { jumlah: rp(biaya) }) : T('Tanpa biaya'), false);
+      if (ringkasEdit === 'admin') h += `<div class="pilih-ringkas">${[0].concat(BIAYA_ADMIN).map(n =>
+        `<button type="button" class="chip ${n === biaya ? 'aktif' : ''}" data-aksi="ringkas-isi" data-k="admin" data-v="${n}">${n ? formatAngka(n) : T('Tanpa biaya')}</button>`).join('')}
+        <input class="field input-rp" id="r-admin" inputmode="numeric" autocomplete="off" style="background:var(--card)" placeholder="${T('Isi sendiri')}" aria-label="${T('Biaya admin')}" value="${biaya && !BIAYA_ADMIN.includes(biaya) ? formatAngka(biaya) : ''}"></div>`;
+    }
   }
   if (F.catatan) h += `<div class="baris-ringkas"><span class="ikon-ringkas">📝</span><span class="isi"><small>${T('Catatan')}</small><b>${esc(F.catatan)}</b></span></div>`;
   h += baris('tanggal', '📅', T('Tanggal'), esc(labelHariPendek(tgl)), false);
@@ -1371,6 +1395,13 @@ document.addEventListener('change', e => {
     ringkasEdit = '';
     segarkanRingkas();
   }
+  if (e.target.id === 'r-admin') {
+    bacaFieldTrx();
+    F.biayaAdmin = angka(e.target.value);
+    F.biayaLain = false;
+    ringkasEdit = '';
+    segarkanRingkas();
+  }
   if (e.target.id === 'r-label') {
     if (e.target.value === '__baru') {
       ringkasEdit = 'label-baru';
@@ -1411,6 +1442,7 @@ Object.assign(AKSI, {
     if (el.dataset.k === 'kategori') F.kategori = v;
     if (el.dataset.k === 'dompet') { F.dompet = v; if (F.dompetTujuan === v) F.dompetTujuan = ''; }
     if (el.dataset.k === 'tujuan') F.dompetTujuan = v;
+    if (el.dataset.k === 'admin') { F.biayaAdmin = Number(v); F.biayaLain = false; }
     ringkasEdit = '';
     segarkanRingkas();
   },
@@ -1432,7 +1464,13 @@ Object.assign(AKSI, {
 function pecahKalimat(teks) {
   const utuh = Object.assign(bacaKetikCepat(teks), { sumber: 'aturan' });
   // Penyambung lisan: "bakso 25rb sama es teh 5rb", "bensin 30rb trus parkir 5rb", "abis itu".
-  const bagian = angkaDariKata(teks).split(/\s*(?:,|;|\+|\bdan\b|\bterus\b|\btrus\b|\btrs\b|\bsama\b|\bsm\b|\bplus\b|\bditambah\b|\bkemudian\b|\bserta\b|\b(?:abis|habis|setelah|sesudah|udah|lalu) itu\b)\s*/i).map(x => x.trim()).filter(Boolean);
+  const bagian = angkaDariKata(teks).split(/\s*(?:,|;|\+|\bdan\b|\bterus\b|\btrus\b|\btrs\b|\bsama\b|\bsm\b|\bplus\b|\bditambah\b|\bkemudian\b|\bserta\b|\b(?:abis|habis|setelah|sesudah|udah|lalu) itu\b)\s*/i).map(x => x.trim()).filter(Boolean)
+    // "transfer 500rb dari BCA ke GoPay, biaya admin 2500": biaya adminnya bagian dari transfer itu, bukan transaksi sendiri.
+    .reduce((a, b) => {
+      if (a.length && /^(?:(?:kena|ada|dengan)\s+)?(?:(?:biaya|ongkos|potongan|fee)\b|admin|adm\b)/i.test(b) && bacaKetikCepat(a[a.length - 1]).tipe === TIPE.TRANSFER) a[a.length - 1] += ' ' + b;
+      else a.push(b);
+      return a;
+    }, []);
   if (bagian.length < 2) return [utuh];
   const hasil = bagian.map(b => Object.assign(bacaKetikCepat(b), { sumber: 'aturan' }));
   if (hasil.filter(x => x.jumlah).length < 2) return [utuh]; // bukan daftar transaksi, mis. "nasi dan teh 20rb"
@@ -1452,7 +1490,7 @@ function tampilBanyakSuara(teks, daftar, st) {
   bacaFieldTrx();
   banyakSuara = daftar.map(h => {
     const x = { tipe: h.tipe || TIPE.KELUAR, jumlah: h.jumlah, kategori: h.kategori || '', dompet: h.dompet || F.dompet,
-      dompetTujuan: h.dompetTujuan || '', tanggal: h.tanggal || F.tanggal || hariIni(), catatan: h.catatan || '', sumber: h.sumber };
+      dompetTujuan: h.dompetTujuan || '', tanggal: h.tanggal || F.tanggal || hariIni(), catatan: h.catatan || '', biayaAdmin: h.biayaAdmin || 0, sumber: h.sumber };
     if (x.tipe !== TIPE.TRANSFER && !(x.tipe === TIPE.KELUAR ? dompetBiasa() : dompetBiasa()).some(w => w.nama === x.dompet)) x.dompet = F.dompet;
     x.kurang = [];
     if (!x.jumlah) x.kurang.push(T('nominal'));
@@ -1469,7 +1507,7 @@ function gambarBanyakSuara(teks) {
   const el = kartuRingkasSuara();
   const daftar = banyakSuara;
   const lengkap = daftar.filter(x => !x.kurang.length);
-  const total = lengkap.filter(x => x.tipe === TIPE.KELUAR).reduce((a, x) => a + x.jumlah, 0);
+  const total = lengkap.reduce((a, x) => a + (x.tipe === TIPE.KELUAR ? x.jumlah : x.tipe === TIPE.TRANSFER ? x.biayaAdmin || 0 : 0), 0);
   const ai = daftar.some(x => x.sumber === 'ai');
   el.innerHTML = `
     <div class="sesi-kartu kartu-ringkas">
@@ -1482,7 +1520,7 @@ function gambarBanyakSuara(teks) {
           <span class="ikon-ringkas">${ilus(ikon)}</span>
           <span class="isi"><b>${esc(x.catatan || namaT(x.kategori || x.tipe))}</b>
             <small>${x.kurang.length ? T('⚠️ {daftar} belum terbaca', { daftar: x.kurang.join(', ') })
-              : esc([x.tipe === TIPE.TRANSFER ? namaT(x.dompet) + ' → ' + namaT(x.dompetTujuan) : namaT(x.kategori), x.tipe === TIPE.TRANSFER ? '' : namaT(x.dompet), labelHariPendek(x.tanggal)].filter(Boolean).join(' · '))}</small></span>
+              : esc([x.tipe === TIPE.TRANSFER ? namaT(x.dompet) + ' → ' + namaT(x.dompetTujuan) : namaT(x.kategori), x.tipe !== TIPE.TRANSFER ? namaT(x.dompet) : x.biayaAdmin ? T('admin {jumlah}', { jumlah: rp(x.biayaAdmin) }) : '', labelHariPendek(x.tanggal)].filter(Boolean).join(' · '))}</small></span>
           <b class="nominal ${x.tipe === TIPE.MASUK ? 'masuk' : x.tipe === TIPE.TRANSFER ? '' : 'keluar'}">${x.jumlah ? (x.tipe === TIPE.MASUK ? '+' : x.tipe === TIPE.TRANSFER ? '' : '−') + rp(x.jumlah) : '—'}</b>
           <button type="button" class="buang-banyak" data-aksi="buang-banyak" data-i="${i}" aria-label="${T('Buang transaksi ini')}">✕</button>
         </div>`;
@@ -1678,6 +1716,7 @@ function rapikanHasilAi(r) {
     kategori: tipe === TIPE.TRANSFER ? '' : ada(S.data.kategori.filter(k => k.tipe === tipe), r.kategori),
     dompet: ada(tipe === TIPE.TRANSFER ? dompetTransfer() : dompetBiasa(), r.dompet),
     dompetTujuan: tipe === TIPE.TRANSFER ? ada(dompetTransfer(), r.dompetTujuan) : '',
+    biayaAdmin: tipe === TIPE.TRANSFER ? Math.max(0, Math.round(Number(r.biayaAdmin) || 0)) : 0,
     tanggal: tanggalOk ? r.tanggal : '',
     // Pengaman: nominal yang ikut masuk catatan ("Bakso Rp25.000" / "Bakso Rp") dibuang, jumlah sudah terisi sendiri.
     catatan: String(r.catatan || '').replace(/(^|\s)(?:rp\.?|idr)\s*[\d.,]*(?=\s|$)|(^|\s)rupiah(?=\s|$)/gi, ' ')
@@ -1755,7 +1794,7 @@ Object.assign(AKSI, {
     try {
       for (const x of daftar) {
         await api('simpanTransaksi', { idBaru: crypto.randomUUID(), tipe: x.tipe, jumlah: x.jumlah, kategori: x.kategori, dompet: x.dompet,
-          dompetTujuan: x.dompetTujuan, tanggal: x.tanggal, catatan: x.catatan, struk: x.struk });
+          dompetTujuan: x.dompetTujuan, tanggal: x.tanggal, catatan: x.catatan, biayaAdmin: x.biayaAdmin || 0, struk: x.struk });
         tersimpan++;
       }
     } catch (e) {

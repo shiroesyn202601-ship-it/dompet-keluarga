@@ -25,6 +25,7 @@ function simpanDrafTrx() {
   if (!F.jumlah && !String(F.catatan || '').trim()) return;
   tulisHp(kunciDrafTrx(), JSON.stringify({ waktu: Date.now(), isian: {
     tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan, tanggal: F.tanggal, catatan: F.catatan,
+    biayaAdmin: F.biayaAdmin || 0,
   } }));
 }
 function bacaDrafTrx() {
@@ -136,7 +137,7 @@ function renderFormTrx() {
     </label>
     ${F.struk ? infoStruk(F.struk) : ''}
 
-    ${!rutin && !F.id && !F.dariRutin && !F.strukJob && !F.struk && F.tipe !== TIPE.TRANSFER ? bagianCepat() : ''}
+    ${!rutin && !F.id && !F.dariRutin && !F.strukJob && !F.struk ? bagianCepat() : ''}
 
     ${F.strukJob ? `
       <div class="struk-proses" role="status"><span class="spinner kecil"></span>
@@ -167,6 +168,7 @@ function renderFormTrx() {
         <span class="label">${T('Ke dompet')}</span>
         ${pilihDompet('f-tujuan', F.dompetTujuan, true)}
       </div>` : ''}
+    ${F.tipe === TIPE.TRANSFER && !F.id && !rutin ? bagianBiayaAdmin() : ''}
 
     <div class="grup-form">
       <label class="label" for="f-tanggal">${rutin ? T('Jatuh tempo berikutnya') : T('Tanggal')}</label>
@@ -192,6 +194,27 @@ function renderFormTrx() {
            <button type="button" class="btn btn-utama" data-aksi="simpan-rutin">${T('Simpan')}</button>`
         : `${F.id ? `<button type="button" class="btn btn-hapus" data-aksi="hapus-trx">${T('Hapus')}</button>` : ''}
            <button type="button" class="btn btn-utama" data-aksi="simpan-trx">${F.mirip && !F.id ? T('Tetap simpan') : T('Simpan')}</button>`}
+    </div>`;
+}
+
+/** Pilihan cepat biaya admin transfer (rupiah). */
+const BIAYA_ADMIN = [1000, 2500, 6500];
+/** Dompet yang membayar biaya admin: dompet asal, atau tujuan kalau asalnya aset / orang (sama dengan aturan di db.js). */
+function dompetBiayaAdmin(t) {
+  return [t.dompet, t.dompetTujuan].find(n => S.data.dompet.some(w => w.nama === n && (w.jenis === JENIS.DOMPET || w.jenis === JENIS.TABUNGAN))) || '';
+}
+/** Biaya admin transfer baru: ketuk pilihan atau isi sendiri; dicatat otomatis sebagai pengeluaran terpisah. */
+function bagianBiayaAdmin() {
+  const biaya = F.biayaAdmin || 0;
+  const lain = F.biayaLain || (biaya > 0 && !BIAYA_ADMIN.includes(biaya));
+  const chip = (v, label, aktif) => `<button type="button" class="chip ${aktif ? 'aktif' : ''}" data-aksi="f-admin" data-v="${v}" aria-pressed="${!!aktif}">${label}</button>`;
+  const bayar = dompetBiayaAdmin(F);
+  return `
+    <div class="grup-form" id="grup-admin">
+      <span class="label">${T('Biaya admin')}</span>
+      <div class="chips" style="flex-wrap:wrap">${chip(0, T('Tanpa biaya'), !lain && !biaya)}${BIAYA_ADMIN.map(n => chip(n, formatAngka(n), !lain && biaya === n)).join('')}${chip('lain', T('Isi sendiri'), lain)}</div>
+      ${lain ? `<input class="field input-rp" id="f-admin" inputmode="numeric" autocomplete="off" style="margin-top:8px" placeholder="${T('mis. 4.000')}" aria-label="${T('Biaya admin')}" value="${biaya ? formatAngka(biaya) : ''}">` : ''}
+      ${(biaya || lain) && bayar ? `<p class="info-kecil" style="text-align:left">${T('Otomatis dicatat sebagai pengeluaran dari {dompet}.', { dompet: esc(namaT(bayar)) })}</p>` : ''}
     </div>`;
 }
 
@@ -292,6 +315,7 @@ function bacaFieldTrx() {
   F.tanggal = $('#f-tanggal').value;
   F.catatan = $('#f-catatan').value;
   if ($('#f-nama')) F.nama = $('#f-nama').value;
+  if ($('#f-admin')) F.biayaAdmin = angka($('#f-admin').value);
 }
 
 // ---------- Tampilan & keamanan (disimpan per perangkat) ----------
@@ -762,13 +786,10 @@ function bacaTanggalInggris(coba, { kini, iso, geser, idxHari }) {
   coba(/\b(today|this morning|this afternoon|this evening|tonight|just now)\b/i, () => hariIni());
 }
 
-function bacaKetikCepat(teks) {
-  teks = angkaDariKata(teks);
-  const waktu = bacaTanggalLisan(teks);
-  teks = waktu.sisa;
-  let sisa = ' ' + teks.toLowerCase() + ' ';
-  let jumlah = 0;
+/** Nominal pertama di teks → { jumlah, sisa } (jumlah 0 kalau tidak ada). */
+function ambilNominal(sisa) {
   const en = BAHASA === 'en';
+  let jumlah = 0, kata = '';
   // Angka pertama yang bersatuan (rb/jt) atau ≥ 100; "nasi 2 bungkus 30rb" → 30.000, bukan 2.
   // Bahasa Inggris menambah: 10m / 10 million (juta), 25 thousand (ribu). "M" tidak dipakai di bahasa Indonesia (= miliar).
   // Pengenal suara sering menulis nominal sebagai "Rp25.000" / "25.000 rupiah": awalan & akhiran mata uang ikut diambil.
@@ -784,11 +805,131 @@ function bacaKetikCepat(teks) {
     if (x[2] || n >= 100) { m = x; jumlah = n; break; }
   }
   if (m) {
+    kata = m[0].trim();
     sisa = sisa.replace(m[0], ' ');
   } else {
     const slang = Object.keys(NOMINAL_SLANG).find(s => sisa.includes(' ' + s + ' '));
-    if (slang) { jumlah = NOMINAL_SLANG[slang]; sisa = sisa.replace(' ' + slang + ' ', ' '); }
+    if (slang) { kata = slang; jumlah = NOMINAL_SLANG[slang]; sisa = sisa.replace(' ' + slang + ' ', ' '); }
   }
+  return { jumlah: Math.round(jumlah), sisa, kata };
+}
+
+// Kata kerja memindahkan uang antar dompet sendiri.
+const KATA_TRANSFER = /\b(transfer|transferin|tranfer|trf|tf|pindah|pindahin|pindahkan|mindahin|top ?up|isi (?:saldo|ulang)|tarik|setor|nabung|menabung|move|withdraw|deposit)\b/;
+/** Sebutan tanpa merek; hanya dipakai kalau tidak langsung diikuti nama dompetnya ("ke rekening mandiri"). */
+const SEBUTAN_UMUM = /^(rekening|norek|bank|atm|debit|kartu debit|e-wallet|ewallet|e wallet|dompet digital|dompet elektronik|saldo digital|m-banking|mbanking|m banking|mobile banking)$/;
+
+/** Dompet & tabungan yang disebut di kalimat transfer, urut posisi: [{ nama, awal, akhir }]. */
+function dompetDisebut(s) {
+  const daftar = dompetTransfer().filter(w => w.jenis !== JENIS.UTANG);
+  const hasil = [];
+  const tutup = (awal, panjang, nama) => {
+    hasil.push({ nama, awal, akhir: awal + panjang });
+    s = s.slice(0, awal) + '\u0001'.repeat(panjang) + s.slice(awal + panjang);
+  };
+  const batas = c => !c || !/[\p{L}\p{N}]/u.test(c);
+  const cari = (sebut, nama) => {
+    for (let i = s.indexOf(sebut); i >= 0; i = s.indexOf(sebut, i + 1)) {
+      if (batas(s[i - 1]) && batas(s[i + sebut.length])) return tutup(i, sebut.length, nama);
+    }
+  };
+  // Nama lengkap, yang terpanjang dulu ("BCA Syariah" sebelum "BCA").
+  daftar.flatMap(w => [[w.nama.toLowerCase(), w.nama], [namaT(w.nama).toLowerCase(), w.nama]])
+    .sort((a, b) => b[0].length - a[0].length).forEach(([sebut, nama]) => cari(sebut, nama));
+  // Merek / sebutan umum → dompet yang namanya memuat kata itu, lalu dompet berjenis sama ("gopay" → E-Wallet).
+  // Bank yang tidak punya dompet sendiri tidak ditebak ke bank lain.
+  for (const [pola, petunjuk] of SEBUTAN_DOMPET.concat([[/\bdana\b/, ['e-wallet', 'ewallet', 'e wallet', 'digital']]])) {
+    for (const x of Array.from(s.matchAll(new RegExp(pola.source, 'g')))) {
+      if (s.slice(x.index, x.index + x[0].length) !== x[0]) continue;
+      const ucap = x[0].replace(/^(pakai|pake|via|lewat)\s+/, '');
+      const umum = SEBUTAN_UMUM.test(ucap);
+      if (umum && /^\s*\u0001/.test(s.slice(x.index + x[0].length))) continue;
+      const memuat = p => daftar.find(w => w.nama.toLowerCase().includes(p));
+      const w = memuat(ucap) || petunjuk.filter(p => umum || !/^(gopay|ovo|dana|shopeepay|bca|bri|bni|mandiri|jago)$/.test(p)).map(memuat).find(Boolean);
+      if (w) tutup(x.index + x[0].length - ucap.length, ucap.length, w.nama);
+    }
+  }
+  // Sebagian nama: "ke umroh" → "Tabungan Umroh".
+  daftar.filter(w => !hasil.some(h => h.nama === w.nama)).forEach(w => {
+    w.nama.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(k => k.length > 3 && !/^(tabungan|rekening|bank|dana|dompet|uang|saldo|wallet)$/.test(k))
+      .some(k => { const n = hasil.length; cari(k, w.nama); return hasil.length > n; });
+  });
+  return { daftar: hasil.sort((a, b) => a.awal - b.awal), sisa: s };
+}
+
+/**
+ * "transfer 500 ribu dari BCA ke GoPay biaya admin 2500" → isian transfer; null kalau bukan transfer antar dompet sendiri.
+ * Di form Transfer kalimatnya boleh pendek ("500rb ke gopay"); di form lain harus ada kata kerja transfer dan dua dompet,
+ * supaya "transfer ke Budi 100rb" tetap pengeluaran.
+ */
+function bacaTransfer(teks, tanggal) {
+  let s = ' ' + teks.toLowerCase().replace(/[,;!?](?!\d)|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const diForm = !!(F && F.tipe === TIPE.TRANSFER && $('#form-trx'));
+  const kerja = KATA_TRANSFER.test(s);
+  if (!kerja && (!diForm || /\b(beli|bayar|belanja|jajan|makan|gaji|gajian)\b/.test(s.replace(/\bbayar (biaya|admin)/g, ' ')))) return null;
+  // Biaya admin diambil dulu supaya tidak tertukar dengan jumlah transfernya.
+  let biayaAdmin = 0;
+  const SEBUT = '(?:(?:biaya|ongkos|potongan|fee)\\s+(?:admin(?:istrasi)?|adm|transfer|tf)|admin(?:istrasi)?\\s+fee|transfer\\s+fee|admin(?:istrasi)?|adm|biaya|ongkos|potongan|fee)(?:nya)?';
+  s = s.replace(new RegExp('\\b(?:tanpa|gratis|bebas|no|free)\\s+' + SEBUT + '\\b|\\b' + SEBUT + '\\s+(?:gratis|nol|0|free)(?=\\s)'), ' ');
+  const x = s.match(new RegExp('\\b(?:(?:dan|sama|plus|dengan|kena|ada|with|and)\\s+)*' + SEBUT + '\\b'));
+  if (x) {
+    const depan = s.slice(0, x.index), ekor = s.slice(x.index + x[0].length);
+    const n = ambilNominal(ekor);
+    // Angka biaya harus langsung sesudah sebutannya; "admin 2500", "admin sebesar rp2.500".
+    const langsung = n.jumlah && /^\s*(?:(?:sebesar|sekitar|cuma|kena|rp\.?|transfer|bank|of|is)\s*)*(?:\d|[a-z]+\s)/.test(ekor)
+      && ambilNominal(' ' + ekor.trim().replace(/^(?:(?:sebesar|sekitar|cuma|kena|transfer|bank|of|is)\s+)+/, '').split(' ').slice(0, 3).join(' ') + ' ').jumlah === n.jumlah;
+    if (langsung) {
+      biayaAdmin = n.jumlah;
+      s = depan + ' ' + n.sisa.replace(/^\s*(?:(?:sebesar|sekitar|cuma|kena|transfer|bank|of|is)\s+)+/, ' ');
+    } else {
+      // "…, 2500 adminnya": nominal terakhir sebelum sebutan, asalkan ada nominal lain untuk transfernya.
+      const satu = ambilNominal(depan), dua = ambilNominal(satu.sisa);
+      if (satu.jumlah && dua.jumlah) { biayaAdmin = dua.jumlah; s = depan.replace(depan.slice(depan.lastIndexOf(' ' + dua.kata)), ' ') + ekor; }
+      else s = depan + ' ' + ekor;
+    }
+  }
+  const nominal = ambilNominal(s);
+  s = nominal.sisa.replace(/\b(transfer bank|transferin|transfer|tranfer|trf|tf)\b/g, ' ').replace(/\s+/g, ' ');
+  const sebut = dompetDisebut(s);
+  let asal = '', tujuan = '';
+  const bebas = [];
+  const ANTARA = '\\s+(?:(?:rekening|bank|saldo|dompet|tabungan|akun|uang|the|my)\\s+)*$';
+  sebut.daftar.forEach(d => {
+    const depan = s.slice(0, d.awal);
+    if (!tujuan && new RegExp('\\b(?:ke|kepada|menuju|masuk|jadi|to|into)' + ANTARA).test(depan)) tujuan = d.nama;
+    else if (!asal && new RegExp('\\b(?:dari|dr|pakai|pake|via|lewat|from|using)' + ANTARA).test(depan)) asal = d.nama;
+    else bebas.push(d.nama);
+  });
+  // Tanpa "dari"/"ke": "top up gopay", "tarik tunai" = tujuan; selain itu yang disebut dulu = asal.
+  const keDulu = /\b(top ?up|isi (?:saldo|ulang)|tarik|nabung|menabung|withdraw)\b/.test(s);
+  bebas.forEach(n => {
+    if (n === asal || n === tujuan) return;
+    if (keDulu ? !tujuan : asal && !tujuan) tujuan = n;
+    else if (!asal) asal = n;
+  });
+  if (asal === tujuan) asal = '';
+  if (!diForm && !(asal && tujuan)) return null;
+  const catatan = sebut.sisa.replace(/\u0001+/g, ' ')
+    .replace(/\b(top ?up|isi (?:saldo|ulang)|pindah|pindahin|pindahkan|mindahin|tarik|setor|nabung|menabung|move|withdraw|deposit|rekening|norek|bank|saldo|dompet|tabungan|uang|duit|from|to|into|my|the|using)\b/g, ' ')
+    .replace(KATA_PENGISI, ' ').replace(/(^|\s)(rp\.?|rupiah|idr|perak|dan|sama|plus|dr|jadi)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  return { tipe: TIPE.TRANSFER, jumlah: nominal.jumlah, kategori: '', dompet: asal, dompetTujuan: tujuan, biayaAdmin,
+    catatan: catatan ? catatan.charAt(0).toUpperCase() + catatan.slice(1) : '', tanggal };
+}
+
+/** Kata pengisi lisan yang tidak perlu masuk catatan. */
+const KATA_PENGISI = /\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|membayar|ngebayar|beli|beliin|membeli|buat|untuk|utk|habis|abis|ngabisin|sebesar|seharga|harganya|totalnya|total|kena|catat|catet|catatin|tolong|dong|ya|yah|sih|deh|nih|tuh|kok|lho|loh|kan|nah|banget|aja|saja|doang|cuma|cuman|tadi|td|barusan|udah|udh|sudah|sekitar|sekitaran|kira kira|kurleb|kurang lebih|aku|saya|sy|gue|gua|gw|ane|kita|kami|pengeluaran|pemasukan)\b/g;
+
+function bacaKetikCepat(teks) {
+  teks = angkaDariKata(teks);
+  const waktu = bacaTanggalLisan(teks);
+  teks = waktu.sisa;
+  const transfer = bacaTransfer(teks, waktu.tanggal);
+  if (transfer) return transfer;
+  let sisa = ' ' + teks.toLowerCase() + ' ';
+  const en = BAHASA === 'en';
+  const nominal = ambilNominal(sisa);
+  const jumlah = nominal.jumlah;
+  sisa = nominal.sisa;
   // Dompet: nama terpanjang dulu, supaya "BCA Syariah" tidak terbaca "BCA".
   // Bahasa Inggris: nama tampilannya juga dikenali ("cash" → Tunai, "bank account" → Rekening Bank).
   const sebutan = [];
@@ -820,7 +961,7 @@ function bacaKetikCepat(teks) {
   // Kata pengisi yang tidak perlu masuk catatan ("tadi beli bakso dong 25rb" → "Bakso").
   sisa = sisa.replace(/(^|\s)(rp\.?|rupiah|idr|perak)(?=\s|$)/g, ' ') // sisa mata uang yang tidak menempel ke angka
     .replace(/\b(pakai|pake|pk|dari|via|lewat)\s+(uang|duit|saldo)\b/g, ' ') // "pakai uang (dari) BCA": "uang" bukan catatan
-    .replace(/\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|membayar|ngebayar|beli|beliin|membeli|buat|untuk|utk|habis|abis|ngabisin|sebesar|seharga|harganya|totalnya|total|kena|catat|catet|catatin|tolong|dong|ya|yah|sih|deh|nih|tuh|kok|lho|loh|kan|nah|banget|aja|saja|doang|cuma|cuman|tadi|td|barusan|udah|udh|sudah|sekitar|sekitaran|kira kira|kurleb|kurang lebih|aku|saya|sy|gue|gua|gw|ane|kita|kami|pengeluaran|pemasukan)\b/g, ' ')
+    .replace(KATA_PENGISI, ' ')
     .replace(/\s+/g, ' ').trim();
   if (en) sisa = sisa.replace(/\b(with|using|paid|pay|by)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const catatan = sisa ? sisa.charAt(0).toUpperCase() + sisa.slice(1) : '';
@@ -859,10 +1000,11 @@ function tebakKategori(tipe, catatan) {
 
 /** Tombol "⚡ Sering dicatat" + kolom ketik cepat; hanya untuk transaksi baru biasa. */
 function bagianCepat() {
-  const fav = kebiasaan().favorit;
+  const transfer = F.tipe === TIPE.TRANSFER;
+  const fav = transfer ? [] : kebiasaan().favorit;
   return `
     <div class="ketik-cepat">
-      <input class="field" id="f-cepat" enterkeyhint="done" autocomplete="off" placeholder="${T('⚡ Ketik cepat, mis. bakso 25rb gopay')}">
+      <input class="field" id="f-cepat" enterkeyhint="done" autocomplete="off" placeholder="${transfer ? T('⚡ Mis. 500rb dari BCA ke GoPay admin 2500') : T('⚡ Ketik cepat, mis. bakso 25rb gopay')}">
       <div class="chips saran-tagar" data-untuk="f-cepat" hidden></div>
     </div>
     ${fav.length ? `<div class="chips chips-geser" aria-label="${T('Sering dicatat')}">${fav.map((f, i) =>
@@ -872,13 +1014,14 @@ function bagianCepat() {
 /** Mengisi form dari hasil ketik cepat / favorit; field yang tidak dikenali tidak menimpa isian yang ada. */
 function isiFormCepat(h) {
   bacaFieldTrx();
-  const lama = { tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan, tanggal: F.tanggal, catatan: F.catatan };
+  const lama = { tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan, tanggal: F.tanggal, catatan: F.catatan, biayaAdmin: F.biayaAdmin };
   if (h.tipe && h.tipe !== F.tipe) { F.tipe = h.tipe; F.kategori = ''; }
   if (h.jumlah) F.jumlah = h.jumlah;
   if (h.kategori) F.kategori = h.kategori;
   if (h.dompet && (F.tipe === TIPE.TRANSFER ? dompetTransfer() : dompetBiasa()).some(w => w.nama === h.dompet)) { F.dompet = h.dompet; F.dompetDipilih = true; }
   else if (h.kategori && !F.dompetDipilih && F.tipe !== TIPE.TRANSFER) F.dompet = dompetIngatan(F.tipe, F.kategori) || F.dompet;
   if (h.dompetTujuan && F.tipe === TIPE.TRANSFER && dompetTransfer().some(w => w.nama === h.dompetTujuan)) F.dompetTujuan = h.dompetTujuan;
+  if (h.biayaAdmin && F.tipe === TIPE.TRANSFER) { F.biayaAdmin = h.biayaAdmin; F.biayaLain = false; }
   if (h.tanggal) F.tanggal = h.tanggal;
   if (h.catatan) F.catatan = h.catatan;
   renderFormTrx();
@@ -896,6 +1039,7 @@ function sorotTerisi(lama) {
   if (F.kategori && F.kategori !== lama.kategori) daftar.push(document.querySelector('#form-trx [data-aksi="f-kategori"].aktif'));
   if (F.dompet && F.dompet !== lama.dompet) daftar.push(document.querySelector('#form-trx [data-aksi="f-dompet"].aktif'));
   if (F.dompetTujuan && F.dompetTujuan !== lama.dompetTujuan) daftar.push(document.querySelector('#form-trx [data-aksi="f-tujuan"].aktif'));
+  if (F.biayaAdmin && F.biayaAdmin !== lama.biayaAdmin) daftar.push(document.querySelector('#grup-admin .chip.aktif'));
   if (F.tanggal && F.tanggal !== lama.tanggal) daftar.push(document.querySelector('#form-trx .input-tanggal, #f-tanggal'));
   if (F.catatan && F.catatan !== lama.catatan) daftar.push($('#f-catatan'));
   const ada = daftar.filter(Boolean);
