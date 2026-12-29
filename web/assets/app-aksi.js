@@ -801,8 +801,12 @@ const AKSI = {
   },
   'bandingkan': () => bukaBandingkan(),
   'komp-angka': el => { tulisHp('dk_komp_angka', el.dataset.v || null); gambarBandingkan(); },
-  'komp-tambah': () => tambahKolomKomp(),
-  'komp-hapus': el => { if (KOMP[KOMP.mode].length > 2) { KOMP[KOMP.mode].splice(Number(el.dataset.i), 1); gambarBandingkan(); } },
+  'komp-tambah': () => bukaPilihKomp(-1),
+  'komp-ganti': el => bukaPilihKomp(Number(el.dataset.i)),
+  'komp-th': el => { pilihKomp.th = String(Number(pilihKomp.th) + Number(el.dataset.geser)); gambarPilihKomp(); },
+  'komp-pakai': el => pakaiPeriodeKomp(el.dataset.k),
+  'komp-hapus': () => hapusKolomKomp(),
+  'komp-reset': () => { aturBandingkan(periodeSekarang()); render(); },
   'komp-mode': el => { KOMP.mode = el.dataset.mode; render(); },
   'tren-kategori': el => bukaTrenKategori(el.dataset.nama, el.dataset.tipe),
   // Dari lembar tren kategori: buka Riwayat dengan filter kategori + periode itu (atau setahun).
@@ -1163,7 +1167,6 @@ document.addEventListener('input', e => {
 // Input cepat: "change" = Enter/selesai mengetik, atau memilih saran dari daftar.
 document.addEventListener('change', e => {
   if (e.target.type === 'date') perbaruiHari(e.target); // sebagian pemilih tanggal hanya memicu "change"
-  if (e.target.classList.contains('komp-pilih')) { pilihBandingkan(e.target); return; }
   if (!F) return;
   if (F.patungan && e.target.id === 'p-total') { bacaFormPatungan(); renderFormPatungan(); return; }
   if (e.target.id === 'f-cepat' && e.target.value.trim()) {

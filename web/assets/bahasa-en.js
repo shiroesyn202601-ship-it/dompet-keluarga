@@ -2002,7 +2002,9 @@ Object.assign(KAMUS, {
   '{periode} masih berjalan, jadi angkanya belum penuh.': '{periode} is still in progress, so its numbers are not complete yet.',
   'Sampai 6 bulan atau tahun dalam satu tabel': 'Up to 6 months or years in one table',
   'Di luar wajib': 'Excl. essential', 'Tulisan angka': 'Number format', 'Ringkas': 'Short', 'Lengkap': 'Full',
-  'Tambah kolom': 'Add column', 'Kolom {n}': 'Column {n}', 'Hapus kolom {nama}': 'Remove column {nama}',
+  'Tambah kolom': 'Add column', 'Kolom': 'Column', 'Ganti {nama}': 'Change {nama}', 'Hapus kolom ini': 'Remove this column',
+  'sudah di tabel': 'already in the table', '● sudah ada di tabel.': '● already in the table.',
+  '● sudah ada di tabel. Kalau dipilih, kedua kolom bertukar tempat.': '● already in the table. Choosing it swaps the two columns.',
   'Warna = angka terbesar di baris itu.': 'Color = the largest number in that row.',
   '🔒 = pengeluaran wajib.': '🔒 = essential spending.',
 });

@@ -1995,10 +1995,12 @@ function bukaBandingkan() {
 
 /** Kolom awal: 4 bulan dan 3 tahun sampai periode `akhir`, tidak lebih lama dari catatan pertama (minimal 2 kolom). */
 function aturBandingkan(akhir) {
+  Object.assign(KOMP, kolomAwalKomp(akhir));
+}
+function kolomAwalKomp(akhir) {
   const pertama = Object.keys(S.data.bulanan || {}).sort()[0] || akhir;
   const ambil = (n, kunci, batas) => Array.from({ length: n }, (_, i) => kunci(i)).filter((k, i) => i < 2 || k >= batas).reverse();
-  KOMP.bulan = ambil(4, i => geserPeriode(akhir, -i), pertama);
-  KOMP.tahun = ambil(3, i => String(akhir.slice(0, 4) - i), pertama.slice(0, 4));
+  return { bulan: ambil(4, i => geserPeriode(akhir, -i), pertama), tahun: ambil(3, i => String(akhir.slice(0, 4) - i), pertama.slice(0, 4)) };
 }
 
 /** Periode yang bisa dipilih, terbaru dulu: dari tahun catatan pertama (minimal tahun lalu) sampai periode berjalan. */
@@ -2024,26 +2026,67 @@ function viewBandingkan() {
 }
 
 /** Kolom diganti/ditambah/dihapus: tabel digambar ulang tanpa menggeser posisi gulirnya. */
-function gambarBandingkan(keKiri) {
+function gambarBandingkan() {
   const g = $('#komp-isi .komp-gulir');
-  const x = g && !keKiri ? g.scrollLeft : 0, y = g ? g.scrollTop : 0;
+  const x = g ? g.scrollLeft : 0, y = g ? g.scrollTop : 0;
   $('#komp-isi').innerHTML = htmlBandingkan();
   $('#komp-isi .komp-gulir').scrollTo(x, y);
 }
-function pilihBandingkan(el) {
-  const kolom = KOMP[KOMP.mode], i = Number(el.dataset.i), ada = kolom.indexOf(el.value);
-  if (ada >= 0) kolom[ada] = kolom[i]; // periode itu sudah ada di kolom lain: bertukar tempat
-  kolom[i] = el.value;
-  gambarBandingkan();
-  const baru = $(`.komp-pilih[data-i="${i}"]`);
-  if (baru) baru.focus({ preventScroll: true });
+/**
+ * Lembar pemilih periode. i: kolom yang diganti, -1 = menambah kolom. Mode bulan: ‹ tahun › dan 12 kotak bulan;
+ * mode tahun: kotak-kotak tahun. Periode yang sudah ada di tabel diberi titik.
+ */
+let pilihKomp = { i: -1, th: '' };
+function bukaPilihKomp(i) {
+  const kolom = KOMP[KOMP.mode];
+  pilihKomp = { i, th: (i >= 0 ? kolom[i] : periodeSekarang()).slice(0, 4) };
+  bukaSheet(i < 0 ? T('Tambah kolom') : T('Ganti {nama}', { nama: namaKolomKomp(kolom[i]) }), '<div id="komp-periode"></div>');
+  $('.sheet-panel').scrollTop = 0;
+  gambarPilihKomp();
 }
-/** Kolom baru di paling kiri: periode sebelum kolom pertama, atau periode terbaru yang belum dipakai. */
-function tambahKolomKomp() {
-  const kolom = KOMP[KOMP.mode], bebas = pilihanBandingkan().filter(k => !kolom.includes(k));
-  if (kolom.length >= MAKS_KOLOM_KOMP || !bebas.length) return;
-  kolom.unshift(bebas.find(k => k < kolom[0]) || bebas[0]);
-  gambarBandingkan(true);
+function gambarPilihKomp() {
+  const { i, th } = pilihKomp, kolom = KOMP[KOMP.mode], bisa = pilihanBandingkan(), setahun = KOMP.mode === 'tahun';
+  const tahun = Array.from(new Set(bisa.map(k => k.slice(0, 4))));
+  const kotak = (k, label) => {
+    const ini = k === kolom[i], ada = kolom.includes(k);
+    return `<button type="button" class="${ini ? 'aktif' : ''} ${ada ? 'ada' : ''}" data-aksi="komp-pakai" data-k="${k}" aria-pressed="${ini}"
+      aria-label="${esc(namaKolomKomp(k))}${ada && !ini ? ', ' + T('sudah di tabel') : ''}" ${!bisa.includes(k) || (i < 0 && ada) ? 'disabled' : ''}>${label}</button>`;
+  };
+  $('#komp-periode').innerHTML = `
+    ${setahun ? '' : `<div class="komp-tahun">
+      <button type="button" class="tombol-ikon" data-aksi="komp-th" data-geser="-1" aria-label="${T('Tahun sebelumnya')}" ${tahun.includes(String(th - 1)) ? '' : 'disabled'}>${svg('kembali')}</button>
+      <b aria-live="polite">${th}</b>
+      <button type="button" class="tombol-ikon" data-aksi="komp-th" data-geser="1" aria-label="${T('Tahun berikutnya')}" ${tahun.includes(String(+th + 1)) ? '' : 'disabled'}>${svg('maju')}</button></div>`}
+    <div class="komp-kotak">${setahun ? tahun.slice().reverse().map(k => kotak(k, k)).join('')
+      : NAMA_BULAN_PENDEK.map((n, b) => kotak(th + '-' + String(b + 1).padStart(2, '0'), n)).join('')}</div>
+    <p class="info-kecil komp-ket">${i < 0 ? T('● sudah ada di tabel.') : T('● sudah ada di tabel. Kalau dipilih, kedua kolom bertukar tempat.')}</p>
+    ${i >= 0 && kolom.length > 2 ? `<div class="aksi-form"><button type="button" class="btn btn-hapus" data-aksi="komp-hapus">${T('Hapus kolom ini')}</button></div>` : ''}`;
+}
+/** Periode dipilih di lembar: mengganti kolom, atau menambah kolom di urutan waktunya. */
+function pakaiPeriodeKomp(k) {
+  const { i } = pilihKomp, kolom = KOMP[KOMP.mode], ada = kolom.indexOf(k);
+  if (i >= 0) {
+    if (ada >= 0) kolom[ada] = kolom[i]; // sudah ada di kolom lain: bertukar tempat
+    kolom[i] = k;
+  } else if (ada < 0 && kolom.length < MAKS_KOLOM_KOMP) {
+    const sesudah = kolom.findIndex(x => x > k);
+    kolom.splice(sesudah < 0 ? kolom.length : sesudah, 0, k);
+  }
+  tutupSheet();
+  gambarBandingkan();
+  // Kolom yang baru dipilih digulir sampai terlihat (tidak tertutup kolom kategori yang diam).
+  const g = $('#komp-isi .komp-gulir'), th = g.querySelectorAll('thead th'), sel = th[kolom.indexOf(k) + 1];
+  if (sel) {
+    const kiri = sel.offsetLeft - th[0].offsetWidth, kanan = sel.offsetLeft + sel.offsetWidth - g.clientWidth;
+    if (g.scrollLeft > kiri) g.scrollLeft = kiri; else if (g.scrollLeft < kanan) g.scrollLeft = kanan;
+    sel.querySelector('button').focus({ preventScroll: true });
+  }
+}
+function hapusKolomKomp() {
+  const kolom = KOMP[KOMP.mode];
+  if (pilihKomp.i >= 0 && kolom.length > 2) kolom.splice(pilihKomp.i, 1);
+  tutupSheet();
+  gambarBandingkan();
 }
 
 /** Ringkasan satu kolom: satu periode, atau jumlah 12 periode dalam setahun. */
@@ -2080,22 +2123,18 @@ function htmlBandingkan() {
     return `<tr class="bagian"><th scope="row"><span>${judul}</span></th><td colspan="${kolom.length}"></td></tr>` + nama.map(n =>
       baris(`${ilus(ikonKategori(n, tipe))} ${tipe === TIPE.KELUAR && wajib.has(n) ? '🔒 ' : ''}${esc(namaT(n))}`, x => kategoriRingkas(x, tipe)[n] || 0)).join('');
   };
-  const opsi = k => {
-    const satu = p => `<option value="${p}" ${p === k ? 'selected' : ''}>${namaKolomKomp(p)}</option>`;
-    if (KOMP.mode === 'tahun') return pilihan.map(satu).join('');
-    return Array.from(new Set(pilihan.map(p => p.slice(0, 4)))).map(t => `<optgroup label="${t}">${pilihan.filter(p => p.startsWith(t)).map(satu).join('')}</optgroup>`).join('');
-  };
+  const awal = kolomAwalKomp(periodeSekarang())[KOMP.mode].join() === kolom.join();
   const kini = periodeSekarang(), berjalan = kolom.find(k => kini.startsWith(k));
   return `
     <div class="komp-alat">
       <div class="segmen segmen-kecil" role="group" aria-label="${T('Tulisan angka')}">${[['', T('Ringkas')], ['lengkap', T('Lengkap')]].map(([v, l]) =>
         `<button type="button" class="${lengkap === !!v ? 'aktif' : ''}" data-aksi="komp-angka" data-v="${v}" aria-pressed="${lengkap === !!v}">${l}</button>`).join('')}</div>
-      <button type="button" class="chip" data-aksi="komp-tambah" ${kolom.length >= MAKS_KOLOM_KOMP || kolom.length >= pilihan.length ? 'disabled' : ''}>＋ ${T('Tambah kolom')}</button>
+      <button type="button" class="chip" data-aksi="komp-reset" ${awal ? 'disabled' : ''}>↺ ${T('Reset')}</button>
+      <button type="button" class="chip" data-aksi="komp-tambah" aria-label="${T('Tambah kolom')}" ${kolom.length >= MAKS_KOLOM_KOMP || kolom.length >= pilihan.length ? 'disabled' : ''}>＋ ${T('Kolom')}</button>
     </div>
     <div class="komp-gulir"><table class="komp-tabel">
-      <thead><tr><th scope="col">${T('Kategori')}</th>${kolom.map((k, i) => `<th scope="col"><div>
-        <select class="komp-pilih" data-i="${i}" aria-label="${T('Kolom {n}', { n: i + 1 })}">${opsi(k)}</select>${kolom.length > 2
-          ? `<button type="button" data-aksi="komp-hapus" data-i="${i}" aria-label="${T('Hapus kolom {nama}', { nama: namaKolomKomp(k) })}">✕</button>` : ''}</div></th>`).join('')}</tr></thead>
+      <thead><tr><th scope="col"><span>${T('Kategori')}</span></th>${kolom.map((k, i) =>
+        `<th scope="col"><button type="button" class="komp-judul" data-aksi="komp-ganti" data-i="${i}" aria-label="${T('Ganti {nama}', { nama: namaKolomKomp(k) })}">${namaKolomKomp(k)}<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></th>`).join('')}</tr></thead>
       <tbody>
         ${baris(T('Pemasukan'), x => x.masuk, true)}
         ${baris(T('Pengeluaran'), x => x.keluar, true)}

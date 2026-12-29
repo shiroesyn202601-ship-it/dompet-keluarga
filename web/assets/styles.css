@@ -1669,7 +1669,8 @@ button.ringkas:active > div { background: rgba(255, 255, 255, .15); }
 
 /* Halaman Bandingkan: tabel ringkas; nama kategori & judul kolom diam saat tabel digulir ke samping / bawah */
 .segmen.komp-mode { margin-left: auto; }
-.komp-alat { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.komp-alat { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.komp-alat .segmen { margin-right: auto; }
 .komp-alat .chip { min-height: 36px; padding: 6px 12px; }
 .komp-alat .chip:disabled { opacity: .4; cursor: default; }
 .komp-gulir { overflow: auto; max-height: calc(100dvh - var(--nav-h) - 190px); min-height: 260px; overscroll-behavior-x: contain;
@@ -1677,20 +1678,33 @@ button.ringkas:active > div { background: rgba(255, 255, 255, .15); }
 .komp-tabel { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .komp-tabel :is(th, td) { padding: 5px 6px; text-align: right; white-space: nowrap; font-weight: 500; border-bottom: 1px solid var(--line); }
 .komp-tabel tbody tr:last-child > * { border-bottom: 0; }
+/* Kolom kategori mengambil semua sisa lebar; nama baru dipotong kalau kolom periodenya memang memenuhi layar (lebar minimal dari judulnya). */
+.komp-tabel tr > :first-child { width: 100%; max-width: 0; }
+.komp-tabel thead tr > :first-child { max-width: none; }
+.komp-tabel thead tr > :first-child span { display: block; min-width: 100px; }
 .komp-tabel tr > :first-child { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 10px; background: var(--card); border-right: 1px solid var(--line); }
 .komp-tabel thead th { position: sticky; top: 0; z-index: 2; background: var(--card-2); font-size: 11.5px; font-weight: 700; }
 .komp-tabel thead tr > :first-child { z-index: 3; background: var(--card-2); }
-.komp-tabel thead div { display: flex; justify-content: flex-end; align-items: center; }
-.komp-tabel thead select { appearance: none; -webkit-appearance: none; padding: 5px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text);
-  font: inherit; text-align: center; text-align-last: center; cursor: pointer; }
-.komp-tabel thead button { padding: 8px 0 8px 5px; font-size: 10.5px; color: var(--muted); }
-.komp-tabel tbody th > span { display: block; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+.komp-judul { display: inline-flex; align-items: center; gap: 1px; min-height: 32px; padding: 4px 3px 4px 6px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.komp-judul svg.ik { width: 12px; height: 12px; color: var(--primary); stroke-width: 2.6; }
+.komp-judul:active { background: var(--primary-soft); }
+.komp-tahun { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.komp-tahun b { font-size: 18px; font-weight: 800; }
+.komp-tahun .tombol-ikon:disabled { opacity: .3; }
+.komp-kotak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.komp-kotak button { position: relative; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14.5px; font-weight: 700; }
+.komp-kotak button.ada::after { content: ''; position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.komp-kotak button.aktif { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.komp-kotak button.aktif::after { background: var(--on-primary); }
+.komp-kotak button:disabled { opacity: .35; cursor: default; }
+.komp-tabel tbody th > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .komp-tabel .utama > * { font-weight: 700; }
 .komp-tabel .bagian > * { padding: 4px 10px; background: var(--card-2); color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .komp-tabel .maks { background: var(--primary-soft); font-weight: 700; }
 .komp-ket { text-align: left; margin: 8px 2px 0; }
 body.samar .komp-tabel tbody td { filter: blur(7px); user-select: none; }
-@media (min-width: 960px) { .komp-tabel tbody th > span { max-width: 240px; } }
+@media (min-width: 960px) { .komp-tabel td { min-width: 96px; } }
 
 /* Pemilih ikon dompet berkelompok */
 .sub-ikon { display: block; margin: 12px 0 -2px; font-size: 12px; font-weight: 700; color: var(--muted); }
