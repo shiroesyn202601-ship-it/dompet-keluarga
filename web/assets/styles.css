@@ -253,6 +253,12 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
 .baris-menu .ikon-bulat svg.ik { width: 20px; height: 20px; }
 .baris-menu .tombol-ikon { width: 36px; height: 36px; box-shadow: none; }
 .baris-menu .tombol-ikon:disabled { opacity: .3; }
+.baris-menu .celah-tombol { flex: none; width: 36px; }
+.kepala-hal-menu { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.kepala-hal-menu .sub-laporan { margin: 0; }
+.pilih-menu { flex-wrap: wrap; margin: 10px 0 0; }
+.pilih-menu .chip { display: inline-flex; align-items: center; gap: 6px; }
+.pilih-menu .chip svg.ik { width: 17px; height: 17px; }
 .baris:last-child { border-bottom: 0; }
 .baris .isi { flex: 1; min-width: 0; }
 .baris .isi b { font-weight: 700; }
@@ -361,6 +367,9 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
   flex: 0 0 100%; box-sizing: border-box; height: 100%; padding: 0 4px; scroll-snap-align: start; scroll-snap-stop: always;
   display: grid; grid-template-columns: 1fr 1fr 70px 1fr 1fr; align-items: center;
 }
+/* Halaman berisi kurang dari 4 menu: ＋ tetap di tengah, menu mengisi ruang di sisinya. */
+.nav-hal:is(.isi-1, .isi-2) { grid-template-columns: 1fr 70px 1fr; }
+.nav-hal.isi-3 { grid-template-columns: 1fr 1fr 70px 2fr; }
 /* Tombol catat: tidak ikut tergeser, bulat di tengah bar (tidak menonjol keluar); gradasi + cincin lembut
    supaya tetap jadi aksi utama tanpa terlihat menempel. */
 .bottomnav .fab {

@@ -701,15 +701,45 @@ const AKSI = {
   },
   'ringkas-periode': () => bukaRingkasPeriode(),
   'atur-menu': () => bukaAturMenu(),
+  // Naik/turun satu tempat. Di ujung halaman: pindah ke halaman sebelah, atau bertukar tempat kalau halaman itu penuh.
   'geser-menu': el => {
-    const u = urutanMenu(), i = Number(el.dataset.i), j = i + Number(el.dataset.arah);
-    if (j < 0 || j >= u.length) return;
-    [u[i], u[j]] = [u[j], u[i]];
-    simpanUrutanMenu(u);
-    const fokus = document.querySelector(`#atur-menu [data-aksi="geser-menu"][data-i="${j}"][data-arah="${el.dataset.arah}"]`);
+    const { k, arah } = el.dataset, naik = arah === '-1';
+    const hal = halamanMenu(), h = hal.findIndex(x => x.includes(k)), isi = hal[h];
+    const i = isi.indexOf(k), j = i + Number(arah), sebelah = hal[h + Number(arah)];
+    if (j >= 0 && j < isi.length) [isi[i], isi[j]] = [isi[j], isi[i]];
+    else if (!sebelah) return;
+    else {
+      isi.splice(i, 1);
+      if (sebelah.length >= ISI_HALAMAN_MENU) {
+        const tukar = naik ? sebelah.pop() : sebelah.shift();
+        if (naik) isi.unshift(tukar); else isi.push(tukar);
+      }
+      if (naik) sebelah.push(k); else sebelah.unshift(k);
+    }
+    simpanUrutanMenu(hal);
+    const fokus = document.querySelector(`#atur-menu [data-aksi="geser-menu"][data-k="${k}"][data-arah="${arah}"]`);
     if (fokus && !fokus.disabled) fokus.focus({ preventScroll: true }); // tekan berulang = terus naik/turun
   },
-  'reset-menu': () => simpanUrutanMenu(null),
+  'buang-menu': el => simpanUrutanMenu(halamanMenu().map(h => h.filter(k => k !== el.dataset.k))),
+  'tambah-menu': el => { halTambahMenu = Number(el.dataset.h); $('#atur-menu').innerHTML = isiAturMenu(); },
+  'pasang-menu': el => {
+    const hal = halamanMenu(), isi = hal[Number(el.dataset.h)];
+    if (!isi || isi.length >= ISI_HALAMAN_MENU) return;
+    isi.push(el.dataset.k);
+    simpanUrutanMenu(hal);
+  },
+  'tambah-hal-menu': () => {
+    const hal = halamanMenu();
+    if (hal.length >= MAKS_HALAMAN_MENU) return;
+    hal.push([]);
+    halTambahMenu = hal.length - 1; // langsung pilih isinya
+    simpanUrutanMenu(hal);
+  },
+  'hapus-hal-menu': el => {
+    halTambahMenu = -1;
+    simpanUrutanMenu(halamanMenu().filter((h, i) => i !== Number(el.dataset.h)));
+  },
+  'reset-menu': () => { halTambahMenu = -1; simpanUrutanMenu(null); },
   'atur-pintasan': () => bukaAturPintasan(),
   'pilih-pintasan': el => {
     const p = pintasanDipilih();

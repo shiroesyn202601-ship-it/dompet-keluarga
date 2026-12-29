@@ -30,7 +30,7 @@ function server() {
 // Dialog yang dibuka langsung (tanpa argumen). Yang butuh izin perangkat (PIN, lokasi) tidak ikut.
 const DIALOG = ['bukaFormTrx', 'bukaRincianAnggaran', 'bukaRingkasPeriode', 'bukaAturPintasan', 'bukaFilter', 'bukaZakat', 'bukaDaftarBuku',
   'bukaCadangan', 'bukaRincianAman', 'bukaFormPeriode', 'bukaAktivitas', 'bukaTips', 'bukaCariGlobal', 'bukaDaftarRutin', 'bukaFormGemini',
-  'bukaFormAnggaran', 'bukaGantiAvatar', 'bukaKebiasaan', 'bukaKalender', 'bukaBandingkan'];
+  'bukaFormAnggaran', 'bukaGantiAvatar', 'bukaKebiasaan', 'bukaKalender', 'bukaBandingkan', 'bukaAturMenu'];
 const TAB = ['beranda', 'riwayat', 'dompet', 'laporan', 'catatan', 'kebiasaan', 'lainnya', 'beranda'];
 
 async function uji(browser, alamat, bahasa) {

@@ -173,28 +173,37 @@ function isiAturPintasan() {
 function bukaAturPintasan() {
   bukaSheet(T('Atur Pintasan'), `<div id="atur-pintasan">${isiAturPintasan()}</div>`);
 }
-/** Lembar Urutan menu: daftar menu per halaman menu bawah, tiap baris dengan tombol naik/turun. */
+/** Halaman yang sedang memilih menu untuk ditambahkan (lembar Urutan & isi menu), -1 = tidak ada. */
+let halTambahMenu = -1;
+/** Lembar Urutan & isi menu: menu per halaman, bisa dinaikkan/diturunkan, dibuang, ditambah; halaman bisa ditambah/dihapus. */
 function isiAturMenu() {
-  const peta = {};
-  tombolMenu().forEach(b => { peta[kunciMenu(b)] = b; });
-  const urut = urutanMenu();
-  const panah = (i, arah, mati, label) => `<button type="button" class="tombol-ikon" data-aksi="geser-menu" data-i="${i}" data-arah="${arah}" ${mati ? 'disabled' : ''} aria-label="${label}">
-    <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${arah < 0 ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>`;
-  let html = `<p style="margin-top:0">${T('Atur urutan menu di bagian bawah layar. Tiap halaman berisi 4 menu (2 di kiri dan 2 di kanan tombol ＋); geser menu ke kiri/kanan untuk pindah halaman.')}</p>`;
-  for (let h = 0; h * 4 < urut.length; h++) {
-    html += `<h4 class="sub-laporan">${T('Halaman {n}', { n: h + 1 })}</h4>` + urut.slice(h * 4, h * 4 + 4).map((k, j) => {
-      const i = h * 4 + j, b = peta[k];
-      return `<div class="baris baris-menu">
-        <span class="ikon-bulat">${b.querySelector('svg').outerHTML}</span>
-        <span class="isi"><b>${esc(b.textContent.trim())}</b></span>
-        ${panah(i, -1, i === 0, T('Naikkan'))}${panah(i, 1, i === urut.length - 1, T('Turunkan'))}
-      </div>`;
-    }).join('');
-  }
-  return html + `<div class="aksi-form"><button type="button" class="btn btn-kedua" data-aksi="reset-menu">${T('Kembalikan urutan awal')}</button></div>`;
+  const ada = daftarMenu(), hal = halamanMenu();
+  const nama = k => esc(ada[k].textContent.trim()), ikon = k => ada[k].querySelector('svg').outerHTML;
+  const dipakai = hal.flat();
+  const sisa = Object.keys(ada).filter(k => !dipakai.includes(k));
+  const tombol = (aksi, data, label, gambar, mati) => `<button type="button" class="tombol-ikon" data-aksi="${aksi}" ${data} ${mati ? 'disabled' : ''} aria-label="${label}">
+    <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${gambar}"/></svg></button>`;
+  return `<p style="margin-top:0">${T('Pilih menu yang tampil di bagian bawah layar. Tiap halaman berisi 1 sampai 4 menu; geser menu ke kiri/kanan untuk pindah halaman.')}</p>`
+    + hal.map((isi, h) => `
+      <div class="kepala-hal-menu"><h4 class="sub-laporan">${T('Halaman {n}', { n: h + 1 })}</h4>
+        ${hal.length > 1 && !isi.includes(MENU_TETAP) ? `<button type="button" class="tombol-teks" data-aksi="hapus-hal-menu" data-h="${h}">${T('Hapus halaman')}</button>` : ''}</div>
+      ${isi.map((k, i) => `<div class="baris baris-menu">
+        <span class="ikon-bulat">${ikon(k)}</span>
+        <span class="isi"><b>${nama(k)}</b></span>
+        ${tombol('geser-menu', `data-k="${k}" data-arah="-1"`, T('Naikkan') + ': ' + nama(k), 'm6 15 6-6 6 6', !h && !i)}
+        ${tombol('geser-menu', `data-k="${k}" data-arah="1"`, T('Turunkan') + ': ' + nama(k), 'm6 9 6 6 6-6', h === hal.length - 1 && i === isi.length - 1)}
+        ${k === MENU_TETAP ? '<span class="celah-tombol"></span>' : tombol('buang-menu', `data-k="${k}"`, T('Buang||menu') + ': ' + nama(k), 'M6 6l12 12M18 6 6 18')}
+      </div>`).join('') || `<p class="info-kecil" style="text-align:left">${T('Halaman kosong tidak ditampilkan. Tambahkan menu dulu.')}</p>`}
+      ${isi.length >= ISI_HALAMAN_MENU || !sisa.length ? '' : halTambahMenu === h
+        ? `<div class="chips pilih-menu">${sisa.map(k => `<button type="button" class="chip" data-aksi="pasang-menu" data-k="${k}" data-h="${h}">${ikon(k)} ${nama(k)}</button>`).join('')}</div>`
+        : `<button type="button" class="tombol-teks" data-aksi="tambah-menu" data-h="${h}">＋ ${T('Tambah menu')}</button>`}`).join('')
+    + (hal.length < MAKS_HALAMAN_MENU ? `<button type="button" class="tombol-tambah" style="margin:18px 0 14px" data-aksi="tambah-hal-menu">＋ ${T('Tambah halaman')}</button>` : '')
+    + `<div class="aksi-form"><button type="button" class="btn btn-kedua" data-aksi="reset-menu">${T('Kembalikan urutan awal')}</button>
+      <button type="button" class="btn btn-utama" data-aksi="tutup-sheet">${T('Selesai')}</button></div>`;
 }
 function bukaAturMenu() {
-  bukaSheet(T('Urutan menu'), `<div id="atur-menu">${isiAturMenu()}</div>`);
+  halTambahMenu = -1;
+  bukaSheet(T('Urutan & isi menu'), `<div id="atur-menu">${isiAturMenu()}</div>`);
 }
 function simpanUrutanMenu(daftar) {
   tulisHp('dk_menu', daftar ? JSON.stringify(daftar) : null);
@@ -2249,7 +2258,7 @@ function viewLainnya() {
         </span>
       </label>
       ${baris('atur-pintasan', '⚡', T('Pintasan di Beranda'), pintasanDipilih().map(k => PINTASAN[k][1]).join(' · ') || T('Belum ada pintasan'))}
-      ${baris('atur-menu', '🧭', T('Urutan menu'), tombolMenu().slice(0, 4).map(b => esc(b.textContent.trim())).join(' · '))}
+      ${baris('atur-menu', '🧭', T('Urutan & isi menu'), tombolMenu().slice(0, 4).map(b => esc(b.textContent.trim())).join(' · '))}
       <button class="baris" data-aksi="samar" role="switch" aria-checked="${modeSamar()}">
         <span class="ikon-bulat">👁</span>
         <span class="isi"><b>${T('Sembunyikan nominal')}</b><small>${modeSamar() ? T('Angka disamarkan') : T('Samarkan angka saat HP dilihat orang lain')}</small></span>

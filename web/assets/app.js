@@ -692,31 +692,64 @@ function aturGeserNav() {
   }
 }
 
-// Urutan menu bawah bisa diatur sendiri (Pengaturan → Urutan menu), disimpan di HP ini. Tombol di index.html
-// ditata ulang ke halaman-halaman .nav-hal: 4 menu per halaman, 2 di kiri ＋ dan 2 di kanan. Di layar lebar
-// urutan yang sama dipakai sidebar.
+// Menu bawah bisa diatur sendiri (Pengaturan → Urutan & isi menu), disimpan di HP ini (dk_menu) sebagai daftar halaman:
+// [[kunci, …], …], tiap halaman 1–4 menu di kiri & kanan ＋. Menu yang tidak ada di daftar disembunyikan.
+// Di layar lebar isi & urutan yang sama dipakai sidebar.
 const kunciMenu = b => b.dataset.tab || b.dataset.aksi;
 const tombolMenu = () => [...document.querySelectorAll('#nav-geser .nav-hal > button:not(.hanya-lebar)')];
-let URUTAN_MENU_AWAL = null;
-function urutanMenu() {
-  if (!URUTAN_MENU_AWAL) URUTAN_MENU_AWAL = tombolMenu().map(kunciMenu);
+const ISI_HALAMAN_MENU = 4, MAKS_HALAMAN_MENU = 8;
+const MENU_TETAP = 'beranda'; // tidak bisa dibuang: Pengaturan (⚙️) selalu bisa dicapai dari sini
+let MENU_ADA = null;   // { kunci: tombol } semua menu yang bisa dipasang, termasuk yang sedang disembunyikan
+let MENU_AWAL = null;  // susunan bawaan
+function daftarMenu() {
+  if (MENU_ADA) return MENU_ADA;
+  MENU_ADA = {};
+  tombolMenu().forEach(b => { MENU_ADA[kunciMenu(b)] = b; });
+  const bawaan = Object.keys(MENU_ADA);
+  // Pintasan Beranda juga bisa dijadikan menu, kecuali yang sudah punya menu sendiri atau sama dengan tombol ＋.
+  const sudah = bawaan.concat('kalender', 'buka-kebiasaan', 'tambah-trx');
+  Object.keys(PINTASAN).filter(pintasanAda).forEach(k => {
+    const [ikon, label, aksi] = PINTASAN[k];
+    if (sudah.includes(aksi)) return;
+    const b = document.createElement('button');
+    b.dataset.aksi = aksi;
+    b.innerHTML = svg(ikon) + label;
+    MENU_ADA[aksi] = b;
+  });
+  MENU_AWAL = bagiMenu(bawaan).concat([['bandingkan']]);
+  return MENU_ADA;
+}
+const bagiMenu = daftar => Array.from({ length: Math.ceil(daftar.length / ISI_HALAMAN_MENU) }, (_, i) => daftar.slice(i * ISI_HALAMAN_MENU, (i + 1) * ISI_HALAMAN_MENU));
+/** Susunan menu yang dipakai (salinan, boleh diubah). Bisa memuat halaman kosong yang baru ditambah. */
+function halamanMenu() {
+  const ada = daftarMenu();
   let p = null;
   try { p = JSON.parse(bacaHp('dk_menu')); } catch (e) { /* abaikan */ }
-  const pakai = (Array.isArray(p) ? p : []).filter((k, i, a) => URUTAN_MENU_AWAL.includes(k) && a.indexOf(k) === i);
-  return pakai.concat(URUTAN_MENU_AWAL.filter(k => !pakai.includes(k))); // menu baru (belum ada di simpanan) di belakang
+  if (!Array.isArray(p) || !p.length) return MENU_AWAL.map(h => h.slice());
+  // Simpanan lama: satu daftar urutan tanpa halaman, semua menu selalu tampil.
+  if (!Array.isArray(p[0])) p = bagiMenu(p.concat(MENU_AWAL.flat().filter(k => !p.includes(k))));
+  const terpakai = new Set();
+  const hasil = p.filter(Array.isArray).slice(0, MAKS_HALAMAN_MENU).map(h =>
+    h.filter(k => Object.prototype.hasOwnProperty.call(ada, k) && !terpakai.has(k) && terpakai.add(k)).slice(0, ISI_HALAMAN_MENU));
+  if (!hasil.some(h => h.includes(MENU_TETAP))) hasil.unshift([MENU_TETAP]);
+  return hasil;
 }
 function terapkanUrutanMenu() {
   const geser = $('#nav-geser');
   if (!geser) return;
-  const urut = urutanMenu();
-  const peta = {};
-  tombolMenu().forEach(b => { peta[kunciMenu(b)] = b; });
+  const ada = daftarMenu();
   const tambahan = [...geser.querySelectorAll('.nav-hal > .hanya-lebar')];
-  const hal = [...geser.querySelectorAll('.nav-hal')];
-  hal.forEach((h, i) => {
-    const isi = urut.slice(i * 4, i * 4 + 4).map(k => peta[k]);
-    h.replaceChildren(...isi.slice(0, 2), h.querySelector('.nav-celah') || document.createElement('span'), ...isi.slice(2));
+  const hal = halamanMenu().filter(h => h.length).map(isi => {
+    const el = document.createElement('div');
+    el.className = 'nav-hal isi-' + isi.length;
+    const celah = document.createElement('span');
+    celah.className = 'nav-celah';
+    celah.setAttribute('aria-hidden', 'true');
+    const tombol = isi.map(k => ada[k]), kiri = Math.ceil(isi.length / 2);
+    el.append(...tombol.slice(0, kiri), celah, ...tombol.slice(kiri));
+    return el;
   });
+  geser.replaceChildren(...hal);
   hal[hal.length - 1].append(...tambahan);
   delete geser.dataset.tab; // render berikutnya menampilkan halaman menu yang memuat tab aktif
 }
