@@ -1,5 +1,6 @@
 /**
- * Mode coba: aplikasi bisa dipakai tanpa akun Google, berisi data contoh satu keluarga.
+ * Mode coba: aplikasi bisa dipakai tanpa akun Google, berisi dua buku contoh: keuangan satu keluarga dan catatan
+ * usaha kue mereka. Pindah bukunya lewat tombol di atas halaman (app.js → pindahDemo).
  *
  * Cara kerjanya: fungsi GOOGLE.api diganti "Google tiruan" yang menyimpan spreadsheet & file Drive di memori
  * (disalin ke localStorage supaya bertahan saat aplikasi dimuat ulang). db.js dan app.js tidak tahu bedanya,
@@ -7,7 +8,7 @@
  * Fitur yang benar-benar butuh Google (foto struk, undang anggota, bot Telegram, Google Picker, kunci aplikasi)
  * ditahan di app.js (lihat AKSI_BUTUH_AKUN).
  *
- * Masuk: ketuk "Coba dulu tanpa akun" di layar masuk, atau buka alamat aplikasi dengan ?coba (dipakai tentang.html).
+ * Masuk: ketuk "Coba dulu tanpa akun" di layar masuk, atau buka alamat aplikasi dengan ?coba atau ?coba=usaha (dipakai tentang.html).
  * Keluar: "Pakai sungguhan" di bilah atas, atau ⚙️ → Akhiri mode coba. Semua data contoh dihapus dari HP.
  */
 const DEMO = (() => {
@@ -21,7 +22,7 @@ const DEMO = (() => {
   const EMAIL_PASANGAN = 'andi@coba.invalid';
 
   let nyala = false;
-  const VERSI_CONTOH = 3; // naikkan kalau data contoh ditambah fitur baru
+  const VERSI_CONTOH = 4; // naikkan kalau data contoh ditambah fitur baru
   let st = null;          // { email, n, ss: { id: { sheets: [{ sheetId, title, rows, lindung }] } }, files: { id: {...} }, izin: { id: [...] } }
   const isiFoto = new Map(); // foto lampiran (Blob) hanya di memori; tidak muat di localStorage
   let asli = null;        // fungsi GOOGLE yang asli, dipasang lagi saat mode coba berakhir
@@ -362,7 +363,172 @@ const DEMO = (() => {
     Rutin: ['ID', 'Nama', 'Tipe', 'Jumlah', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Catatan', 'Ulang', 'Mulai', 'Berikutnya'],
     Catatan: ['ID', 'Tanggal', 'Judul', 'Isi', 'Pengingat', 'Ulang', 'Warna', 'Dibuat Oleh', 'Dibuat Pada', 'Sematkan', 'Arsip', 'Diubah Pada'],
     Log: ['Waktu', 'Oleh', 'Aksi', 'Ringkasan', 'ID Transaksi'],
+    Pesanan: ['ID', 'Jenis', 'Pelanggan', 'Tanggal', 'Jam', 'Isian', 'Rincian', 'Total', 'Tahap', 'Dibuat Oleh', 'Dibuat Pada', 'Selesai Pada'],
+    Pelanggan: ['Nama', 'WhatsApp', 'Dibuat Pada'],
+    'Tutup Kas': ['ID', 'Tanggal', 'Seharusnya', 'Dihitung', 'Selisih', 'Alasan', 'Dibuat Oleh', 'Dibuat Pada'],
   };
+
+  /**
+   * Buku usaha contoh (toko kue milik keluarga yang sama), 3 bulan terakhir. Susunannya sama dengan buku buatan
+   * SERVER.buatBukuUsaha; nama bawaan ditulis di sini karena demo.js dimuat sebelum db.js & app-usaha.js.
+   * diambil: [[tanggal, jumlah, jam]] = "Hasil jualan kue" di buku Keluarga, supaya angka kedua buku cocok.
+   */
+  function contohUsaha(L, awal, hariIni, jamSekarang, diambil) {
+    const acak = pembangkit(20261229);
+    const antara = (a, b, bulat = 1000) => Math.round((a + acak() * (b - a)) / bulat) * bulat;
+    const pilih = daftar => daftar[Math.floor(acak() * daftar.length)];
+    const uuid = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(acak() * 16).toString(16));
+    const MASUK = 'Pemasukan', KELUAR = 'Pengeluaran', TRANSFER = 'Transfer';
+    const LACI = 'Laci kas', BANK = 'Rekening usaha', QRIS = 'Saldo QRIS', DP = 'DP Pesanan', PRIBADI = 'Modal & Pribadi';
+    const JUAL = 'Penjualan', SELISIH = 'Selisih kas', BAHAN = 'Bahan kue';
+    const WARUNG = L('Warung Bu Tini', "Tini's Shop"), PEMASOK = L('Toko Bahan Makmur', 'Makmur Supplies');
+    const nama = L('Dapur Kue Sari', "Sari's Kitchen");
+
+    const trx = [], pesanan = [], tutupKas = [], saldo = { [LACI]: 300000 };
+    const catat = (id, d, tipe, jumlah, kategori, dompet, tujuan, catatan, jam, oleh = EMAIL) => {
+      const j = +d === +hariIni ? Math.max(0, Math.min(jam, jamSekarang - 0.1)) : jam;
+      const dibuat = serial(d, j);
+      trx.push([id || uuid(), serial(d), tipe, jumlah, kategori, dompet, tujuan || '', catatan, oleh, dibuat, dibuat, '']);
+      if (tipe === TRANSFER) saldo[tujuan] = (saldo[tujuan] || 0) + jumlah;
+      saldo[dompet] = (saldo[dompet] || 0) + (tipe === MASUK ? jumlah : -jumlah);
+    };
+
+    // Kejadian bertanggal tertentu, dijalankan saat harinya tiba supaya saldo laci untuk tutup kas selalu benar.
+    const acara = {};
+    const pada = (d, f) => { (acara[+d] = acara[+d] || []).push(f); };
+
+    const KUE = [
+      [L('Brownies panggang', 'Baked brownies'), 65000], [L('Bolu pandan', 'Pandan sponge cake'), 45000], [L('Roti sobek', 'Pull-apart bread'), 25000],
+      [L('Donat isi 6', 'Box of 6 donuts'), 40000], [L('Cupcake isi 6', 'Box of 6 cupcakes'), 60000], [L('Kue kering 1 toples', 'Jar of cookies'), 85000],
+    ];
+    const ringkas = rincian => rincian[0].n + (rincian.length > 1 ? ' +' + (rincian.length - 1) : '');
+
+    // Pesanan kue: tahap 'selesai' kalau d1 sudah lewat. dp / sisa: tempat uangnya, dp 0 = belum bayar.
+    const pesan = (siapa, d0, d1, jam, isian, rincian, dp, dompetDp, tahap, dompetSisa) => {
+      const id = 'po-' + uuid(), total = rincian.reduce((a, x) => a + x.h, 0), ket = siapa + ' · ' + ringkas(rincian);
+      const beres = tahap === 'selesai';
+      pesanan.push([id, '', siapa, serial(d1), jam, JSON.stringify(isian), JSON.stringify(rincian), total, tahap, EMAIL, serial(d0, 10), beres ? serial(d1) : '']);
+      if (dp) pada(d0, () => catat(id + '-dp1', d0, TRANSFER, dp, '', DP, dompetDp, 'DP ' + ket, 10));
+      if (!beres) return;
+      pada(d1, () => {
+        if (dp) catat(id + '-jual', d1, MASUK, dp, JUAL, DP, '', ket, 15);
+        catat(id + '-sisa', d1, MASUK, total - dp, JUAL, dompetSisa, '', ket, 15);
+      });
+    };
+    const barang = (n, h) => ({ n, h, j: 0 }), jasa = (n, h) => ({ n, h, j: 1 });
+    const RASA = [L('Cokelat', 'Chocolate'), L('Vanila', 'Vanilla'), 'Red velvet', 'Mocha'];
+    const ORANG = ['Dewi', 'Budi', 'Maya', 'Hendra', 'Putri', 'Rina'];
+    const KUE_PESANAN = [[L('Kue ulang tahun', 'Birthday cake'), 280000, 420000], [L('Kue tart mini', 'Mini tart cake'), 150000, 220000], [L('Snack box 20 kotak', '20 snack boxes'), 300000, 400000]];
+    for (let i = 1; ; i += 4) {
+      const d0 = geser(awal, i), d1 = geser(d0, 2 + Math.floor(acak() * 3));
+      if (d1 >= hariIni) break;
+      const [kue, a, b] = pilih(KUE_PESANAN), siapa = pilih(ORANG);
+      const rincian = [barang(kue, antara(a, b, 5000))].concat(acak() < 0.4 ? [jasa(L('Ongkir', 'Delivery'), 20000)] : []);
+      pesan(siapa, d0, d1, pilih(['10:00', '13:00', '16:00']), { i1: pilih(RASA), i2: pilih(['16 cm', '20 cm', '22 cm']) }, rincian, antara(80000, 140000, 10000), pilih([QRIS, BANK]), 'selesai', pilih([LACI, QRIS, BANK]));
+    }
+    pesan('Maya', geser(hariIni, -4), hariIni, '16:00', { i1: RASA[0], i2: '20 cm', i3: L('Selamat ulang tahun, Dinda', 'Happy birthday, Dinda') },
+      [barang(KUE_PESANAN[0][0], 350000), barang(L('Lilin angka', 'Number candles'), 15000)], 150000, QRIS, 't2');
+    pesan('Hendra', geser(hariIni, -2), geser(hariIni, 1), '10:00', { i1: RASA[2], i2: '22 cm', i3: L('Selamat wisuda', 'Congrats, graduate') },
+      [barang(KUE_PESANAN[0][0], 400000), jasa(L('Ongkir', 'Delivery'), 20000)], 200000, BANK, 't1');
+    pesan('Putri', geser(hariIni, -1), geser(hariIni, 3), '09:00', { i1: RASA[1] }, [barang(KUE_PESANAN[2][0], 360000), barang(KUE[3][0], 40000)], 0, '', 't1');
+    pesan('Budi', geser(hariIni, -1), geser(hariIni, 6), '13:00', { i1: RASA[3], i2: '16 cm' }, [barang(KUE_PESANAN[1][0], 185000)], 50000, QRIS, 't1');
+
+    // Nota penjualan langsung: satu lunas, satu kasbon (titip jual di warung).
+    const nota = (siapa, d, rincian, dompet) => {
+      const id = 'po-' + uuid(), total = rincian.reduce((a, x) => a + x.h, 0);
+      pesanan.push([id, 'Nota', siapa, serial(d), '', '{}', JSON.stringify(rincian), total, 'selesai', EMAIL, serial(d, 11), serial(d)]);
+      pada(d, () => catat(id + '-sisa', d, MASUK, total, JUAL, dompet, '', siapa + ' · ' + ringkas(rincian), 11));
+    };
+    nota('Dewi', geser(hariIni, -2), [barang(KUE[0][0], 65000), barang(KUE[5][0], 85000)], QRIS);
+    nota(WARUNG, geser(hariIni, -5), [barang(L('Roti sobek 8 pcs', '8 pull-apart breads'), 200000), barang(L('Donat isi 6, 3 kotak', '3 boxes of 6 donuts'), 120000)], WARUNG);
+
+    // Kasbon pelanggan & belanja yang belum dibayar ke pemasok.
+    const utang = (d, n, dompet, tujuan, tipe, kategori, ket) => pada(d, () => catat('', d, tipe, n, kategori, dompet, tujuan, ket, 12));
+    utang(geser(hariIni, -9), 250000, 'Rina', '', MASUK, JUAL, L('Kue arisan', 'Cakes for a gathering'));
+    utang(geser(hariIni, -3), 100000, 'Rina', LACI, TRANSFER, '', '');
+    utang(geser(hariIni, -40), 600000, PEMASOK, '', KELUAR, BAHAN, L('Tepung & mentega', 'Flour & butter'));
+    utang(geser(hariIni, -30), 600000, BANK, PEMASOK, TRANSFER, '', '');
+    utang(geser(hariIni, -6), 750000, PEMASOK, '', KELUAR, BAHAN, L('Cokelat, keju & mentega', 'Chocolate, cheese & butter'));
+
+    utang(geser(awal, 36), 1500000, PRIBADI, BANK, TRANSFER, '', L('Beli mixer baru', 'For a new mixer'));
+    diambil.forEach(([d, jumlah, jam]) => pada(d, () => catat('', d, TRANSFER, jumlah, '', BANK, PRIBADI, L('Untuk belanja rumah', 'For the household'), jam)));
+
+    // Biaya tetap; catatannya = nama rutin (lihat RUTIN di buatContoh).
+    const RUTIN = [
+      { nama: L('Gaji Mbak Yuni', "Yuni's salary"), jumlah: 1200000, kategori: 'Gaji karyawan', hari: 28 },
+      { nama: L('Sewa kios', 'Stall rent'), jumlah: 750000, kategori: 'Sewa tempat', hari: 25 },
+      { nama: L('Listrik & air dapur', 'Kitchen electricity & water'), jumlah: 300000, kategori: 'Listrik & air', hari: 20 },
+    ];
+    const BEDA = { 8: [-5000, 'Salah kembalian'], 19: [10000, 'Tidak tahu'], 31: [-12000, 'Lupa dicatat'] }; // hari ke belakang → selisih kas
+
+    for (let d = new Date(awal), sisaHari = Math.round((hariIni - awal) / 864e5); sisaHari >= 0; d = geser(d, 1), sisaHari--) {
+      const hari = d.getDay(), akhirPekan = hari === 0 || hari === 6, lalu = sisaHari > 0;
+      const banyak = (akhirPekan ? 4 : 2) + Math.floor(acak() * 3);
+      for (let i = 0; i < banyak; i++) {
+        const [kue, harga] = pilih(KUE), n = acak() < 0.3 ? 2 : 1, r = acak();
+        catat('', d, MASUK, harga * n, JUAL, r < 0.45 ? LACI : r < 0.85 ? QRIS : BANK, '', kue + (n > 1 ? ' x' + n : ''), 8 + acak() * 10, acak() < 0.8 ? EMAIL : EMAIL_PASANGAN);
+      }
+      (acara[+d] || []).forEach(f => f());
+      if (!lalu) continue;
+      if (hari === 2 || hari === 5) catat('', d, KELUAR, antara(280000, 420000), BAHAN, BANK, '', pilih([L('Telur, tepung & gula', 'Eggs, flour & sugar'), L('Mentega & cokelat', 'Butter & chocolate'), L('Keju & susu', 'Cheese & milk')]), 7);
+      if (d.getDate() === 10) catat('', d, KELUAR, antara(150000, 250000), 'Kemasan', BANK, '', L('Dus & plastik kue', 'Cake boxes & bags'), 9);
+      if (acak() < 0.25) catat('', d, KELUAR, antara(15000, 25000), 'Ongkir & bensin', LACI, '', L('Antar pesanan', 'Order delivery'), 17, EMAIL_PASANGAN);
+      RUTIN.forEach(r => { if (r.hari === d.getDate()) catat('', d, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 9); });
+      if (hari === 0 || hari === 3) { // setor uang laci & cairkan QRIS ke rekening
+        const setor = Math.floor((saldo[LACI] - 300000) / 50000) * 50000;
+        if (setor > 0) catat('', d, TRANSFER, setor, '', LACI, BANK, L('Setor uang laci', 'Cash deposit'), 19);
+        if (saldo[QRIS] > 0) catat('', d, TRANSFER, saldo[QRIS], '', QRIS, BANK, L('Pencairan QRIS', 'QRIS payout'), 19.2);
+      }
+      if (sisaHari <= 45) {
+        const id = 'kas-' + uuid(), seharusnya = saldo[LACI], [selisih, alasan] = BEDA[sisaHari] || [0, ''];
+        if (selisih) catat(id, d, selisih > 0 ? MASUK : KELUAR, Math.abs(selisih), SELISIH, LACI, '', alasan, 20.5);
+        tutupKas.push([id, serial(d), seharusnya, seharusnya + selisih, selisih, alasan, EMAIL, serial(d, 20.5)]);
+      }
+    }
+    trx.sort((a, b) => a[9] - b[9]);
+
+    // Saldo awal rekening dibuat cukup supaya tidak pernah minus.
+    let jalan = 0, terendah = 0;
+    trx.forEach(r => {
+      if (r[5] === BANK) jalan += r[2] === MASUK ? r[3] : -r[3];
+      if (r[6] === BANK) jalan += r[3];
+      terendah = Math.min(terendah, jalan);
+    });
+    const DOMPET = [
+      [LACI, '💵', 300000, 'Dompet', '', ''],
+      [BANK, '🏦', 1500000 + Math.ceil(-terendah / 100000) * 100000, 'Dompet', '', ''],
+      [QRIS, '📱', 0, 'Dompet', '', ''],
+      [DP, '📋', 0, 'Utang', '', ''],
+      [PRIBADI, '👛', 0, 'Utang', '', ''],
+      ['Rina', '🤝', 0, 'Utang', '', serial(geser(hariIni, 4))],
+      [WARUNG, '🤝', 0, 'Utang', '', serial(geser(hariIni, 6))],
+      [PEMASOK, '🚚', 0, 'Utang', '', serial(geser(hariIni, 5))],
+    ];
+    // Semua biaya usaha ditandai Wajib, sama seperti buku usaha sungguhan: tidak pernah dinilai boros.
+    const KATEGORI = [[BAHAN, '🥚'], ['Kemasan', '🛍️'], ['Gaji karyawan', '👷'], ['Listrik & air', '💡'], ['Sewa tempat', '🏠'], ['Ongkir & bensin', '🛵'], ['Lainnya', '📦'], [SELISIH, '🧮']]
+      .map(([n, ikon]) => [n, KELUAR, ikon, '', '', 'Ya']).concat([[JUAL, MASUK, '🛍️'], ['Lainnya', MASUK, '💰'], [SELISIH, MASUK, '🧮']]);
+    const cfg = {
+      nama, jenis: 'kue', stok: [BAHAN], cara: { tunai: LACI, qris: QRIS, transfer: BANK },
+      pesanan: { nama: 'Pre-order', waktu: 'Diambil', isian: [{ id: 'i1', nama: 'Rasa' }, { id: 'i2', nama: 'Ukuran' }, { id: 'i3', nama: 'Tulisan di kue' }],
+        tahap: [{ id: 't1', nama: 'Dibuat' }, { id: 't2', nama: 'Siap diambil' }, { id: 'selesai', nama: 'Selesai' }] },
+    };
+    const rutin = RUTIN.map(r => {
+      const bulanIni = new Date(hariIni.getFullYear(), hariIni.getMonth(), r.hari);
+      const berikut = bulanIni >= hariIni ? bulanIni : new Date(hariIni.getFullYear(), hariIni.getMonth() + 1, r.hari);
+      return [uuid(), r.nama, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 'Bulanan', serial(new Date(awal.getFullYear(), awal.getMonth(), r.hari)), serial(berikut)];
+    });
+    return {
+      nama,
+      isi: {
+        Transaksi: trx, Kategori: KATEGORI, Dompet: DOMPET,
+        Pengaturan: [['JENIS_BUKU', 'Usaha'], ['USAHA', JSON.stringify(cfg)], ['AVATAR:' + EMAIL_PASANGAN, JSON.stringify({ p: 'pria' })]],
+        Pesanan: pesanan,
+        // Nomor WhatsApp sengaja kosong: nomor karangan bisa saja milik orang sungguhan.
+        Pelanggan: ORANG.concat([WARUNG]).map(n => [n, '', serial(awal, 9)]),
+        'Tutup Kas': tutupKas, Rutin: rutin, Catatan: [], Log: [],
+      },
+    };
+  }
 
   function buatContoh() {
     const en = typeof BAHASA !== 'undefined' && BAHASA === 'en';
@@ -600,7 +766,10 @@ const DEMO = (() => {
       ['AVATAR:' + DIA, JSON.stringify({ p: 'pria' })],
     ];
 
+    const hasilKue = trx.filter(r => r[2] === MASUK && r[4] === 'Usaha').map(r => [geser(new Date(1899, 11, 30), r[1]), r[3], (r[9] - r[1]) * 24]);
+    const usaha = contohUsaha(L, awal, hariIni, jamSekarang, hasilKue);
     const idDb = 'coba-' + acakId(28);
+    const idUsaha = 'coba-' + acakId(28);
     const lembar = (title, sheetId, rows) => ({ sheetId, title, rows: [KOLOM[title]].concat(rows), lindung: 'Dompet Keluarga: dikelola aplikasi' });
     const s = {
       versi: VERSI_CONTOH,
@@ -617,17 +786,17 @@ const DEMO = (() => {
             lembar('Log', 6, log),
           ],
         },
+        [idUsaha]: { sheets: Object.keys(usaha.isi).map((k, i) => lembar(k, i, usaha.isi[k])) },
       },
       files: {
         [idDb]: { name: 'Dompet Keluarga', mimeType: MIME_SHEET, parents: [] },
-        'coba-config': { name: 'config.json', appData: true, isi: JSON.stringify({ spreadsheetId: idDb, buku: [{ id: idDb, nama: 'Keluarga' }] }) },
+        [idUsaha]: { name: 'Dompet Keluarga - ' + usaha.nama, mimeType: MIME_SHEET, parents: [] },
+        'coba-config': { name: 'config.json', appData: true, isi: JSON.stringify({ spreadsheetId: idDb, buku: [{ id: idDb, nama: 'Keluarga', jenis: 'Keluarga' }, { id: idUsaha, nama: usaha.nama, jenis: 'Usaha' }] }) },
       },
-      izin: {
-        [idDb]: [
-          { id: 'izin-saya', type: 'user', role: 'owner', emailAddress: SAYA, displayName: namaDari(SAYA) },
-          { id: 'izin-pasangan', type: 'user', role: 'writer', emailAddress: DIA, displayName: namaDari(DIA) },
-        ],
-      },
+      izin: Object.fromEntries([idDb, idUsaha].map(id => [id, [
+        { id: 'izin-saya', type: 'user', role: 'owner', emailAddress: SAYA, displayName: namaDari(SAYA) },
+        { id: 'izin-pasangan', type: 'user', role: 'writer', emailAddress: DIA, displayName: namaDari(DIA) },
+      ]])),
     };
     return s;
   }
@@ -660,6 +829,20 @@ const DEMO = (() => {
     pasang();
   }
 
+  /** Buku contoh yang dibuka saat data dimuat berikutnya: 'Keluarga' | 'Usaha' (untuk ?coba=usaha). */
+  function buka(jenis) {
+    const f = st.files['coba-config'], c = JSON.parse(f.isi), b = c.buku.find(x => x.jenis === jenis);
+    if (!b) return;
+    f.isi = JSON.stringify(Object.assign(c, { spreadsheetId: b.id }));
+    simpan();
+    try { localStorage.removeItem('dk_db_' + st.email); } catch (e) { /* mode privat */ }
+  }
+
+  /** Yang disimpan aplikasi di HP untuk akun contoh (buku aktif, data terakhir, ...). */
+  function hapusLokal(email) {
+    Object.keys(localStorage).filter(k => k.includes(email)).forEach(k => localStorage.removeItem(k));
+  }
+
   /** Akhiri mode coba: data contoh & salinannya di HP dihapus, login Google yang asli dipasang lagi. */
   function selesai() {
     const email = st && st.email;
@@ -669,7 +852,7 @@ const DEMO = (() => {
     try {
       localStorage.removeItem(KUNCI);
       localStorage.removeItem(KUNCI_DB);
-      if (email) Object.keys(localStorage).filter(k => k.includes(email)).forEach(k => localStorage.removeItem(k));
+      if (email) hapusLokal(email);
     } catch (e) { /* abaikan */ }
     if (asli) Object.assign(GOOGLE, asli);
   }
@@ -677,12 +860,15 @@ const DEMO = (() => {
   if (nyala) {
     const lama = bacaSimpanan();
     st = lama && lama.versi === VERSI_CONTOH ? lama : buatContoh();
-    if (st !== lama) simpan();
+    if (st !== lama) {
+      try { hapusLokal(EMAIL); } catch (e) { /* mode privat */ } // buku aktif yang tercatat di HP menunjuk ke data contoh lama
+      simpan();
+    }
     pasang();
   }
 
   /**
-   * Data contoh mode coba sebagai baris per sheet ({ Transaksi: [[…], …], Kategori, Dompet, Pengaturan, Rutin, Catatan, Log },
+   * Data contoh mode coba (buku Keluarga) sebagai baris per sheet ({ Transaksi: [[…], …], Kategori, Dompet, Pengaturan, Rutin, Catatan, Log },
    * tanpa baris judul). Dipakai untuk mengisi buku sungguhan dengan data demo (lihat docs/PEMILIK.md → Mengisi buku dengan data demo).
    */
   function contoh() {
@@ -690,5 +876,5 @@ const DEMO = (() => {
     return Object.fromEntries(ss.sheets.map(s => [s.title, s.rows.slice(1)]));
   }
 
-  return { aktif: () => nyala, mulai, selesai, contoh, EMAIL, EMAIL_PASANGAN };
+  return { aktif: () => nyala, mulai, buka, selesai, contoh, EMAIL, EMAIL_PASANGAN };
 })();

@@ -74,6 +74,33 @@ async function uji(browser, alamat, bahasa) {
     if (!(await p.evaluate(() => !!document.querySelector('#me-gram')))) gagal.push('form tambah gram tidak terbuka');
   } else gagal.push('emas contoh tidak tampil');
 
+  // Buku usaha contoh: pindah lewat tombol di atas halaman, semua halamannya terisi & angkanya wajar, lalu kembali lagi.
+  const pindah = async (jenis) => {
+    await p.evaluate(() => { tutupSheet(); const b = document.querySelector('[data-aksi="demo-pindah"]'); if (b) b.click(); });
+    return tunggu(j => !!S.data && S.data.jenisBuku === j && document.getElementById('loading').hidden && !!document.querySelector('.pindah-demo'), jenis);
+  };
+  if (await pindah('Usaha')) {
+    const salah = await p.evaluate(() => {
+      const d = S.data, laci = laciKas(), kas = U().tutupKas[0], ket = [];
+      if (dompetBiasa().some(w => w.saldo < 0)) ket.push('saldo minus');
+      if (pesananTerbuka().length !== 4) ket.push('pesanan terbuka ' + pesananTerbuka().length);
+      if (U().pesananDaftar.some(x => x.tahap === TAHAP_AKHIR && sisaPesanan(x) !== 0)) ket.push('pesanan selesai belum lunas');
+      const buka = pesananTerbuka().reduce((a, x) => a + x.masuk, 0), dp = -d.dompet.find(w => w.nama === DOMPET_USAHA.DP).saldo;
+      if (buka !== dp) ket.push('DP ' + dp + ' ≠ ' + buka);
+      const sejak = d.transaksi.filter(t => t.tanggal === hariIni()).reduce((a, t) => a + (t.dompet === laci.nama ? (t.tipe === TIPE.MASUK ? t.jumlah : -t.jumlah) : 0) + (t.dompetTujuan === laci.nama ? t.jumlah : 0), 0);
+      if (kas.hitung + sejak !== laci.saldo) ket.push('laci ' + laci.saldo + ' ≠ tutup kas ' + kas.hitung + ' + ' + sejak);
+      if (daftarUtang().filter(w => w.saldo && w.tenggat).length !== 3) ket.push('kasbon contoh');
+      if (!Object.keys(d.bulanan).every(b => b === d.bulan || d.bulanan[b].masuk > d.bulanan[b].keluar)) ket.push('ada bulan rugi');
+      return ket.join(', ');
+    });
+    if (salah) gagal.push('usaha contoh: ' + salah);
+    for (const tab of await p.evaluate(() => Object.keys(VIEW_USAHA))) {
+      const isi = await p.evaluate(t => { S.pelangganNama = 'Rina'; S.pesananId = pesananTerbuka()[0].id; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
+      if (isi < 20) gagal.push('usaha contoh: halaman ' + tab + ' kosong');
+    }
+    if (!(await pindah('Keluarga'))) gagal.push('tidak bisa kembali ke buku keluarga contoh');
+  } else gagal.push('buku usaha contoh tidak terbuka');
+
   // Buku Usaha: dibuat untuk tiap jenis usaha (bahasa kedua cukup satu), lalu semua halaman & formnya dibuka.
   for (const jenis of bahasa === 'id' ? ['kue', 'bengkel', 'warung', 'online', 'jasa', 'lain'] : ['bengkel']) {
     await p.evaluate(j => { tutupSheet(); BB = Object.assign(bbAwal(false), { jenis: 'Usaha', usaha: j, nama: 'Uji ' + j }); buatUsahaBaru(); }, jenis);
@@ -111,10 +138,8 @@ setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungk
   const browser = await pw.chromium.launch(process.env.UJI_CHANNEL ? { channel: process.env.UJI_CHANNEL } : {});
   let semua = [];
   try {
-    for (const b of ['id', 'en']) {
-      const g = await uji(browser, alamat, b);
-      semua = semua.concat(g.map(x => '[' + b + '] ' + x));
-    }
+    // Tiap bahasa punya konteks browser sendiri (localStorage terpisah), jadi aman dijalankan bersamaan.
+    semua = (await Promise.all(['id', 'en'].map(async b => (await uji(browser, alamat, b)).map(x => '[' + b + '] ' + x)))).flat();
   } finally {
     await browser.close();
     s.close();

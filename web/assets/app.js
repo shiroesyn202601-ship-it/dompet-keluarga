@@ -311,9 +311,12 @@ async function mulai() {
     history.replaceState(null, '', location.pathname + location.search);
   }
   // ?coba (tautan "Coba sekarang" di tentang.html): langsung masuk mode coba, kecuali sudah login sungguhan.
+  // ?coba=usaha: yang dibuka pertama buku usaha contoh.
   if (/[?&#]coba\b/.test(location.search + location.hash)) {
+    const keUsaha = /[?&#]coba=usaha\b/.test(location.search + location.hash);
     history.replaceState(null, '', location.pathname);
     if (!GOOGLE.sudahMasuk() && !S.gabung) mulaiDemo();
+    if (DEMO.aktif() && keUsaha) DEMO.buka(JENIS_BUKU.USAHA);
   }
   pulihkanPosisi();
   if (GOOGLE.sudahMasuk()) {
@@ -471,7 +474,20 @@ async function kirimTertunda() {
  * kalau ada beberapa, tombol "1/3 ›" di ujungnya menggilir ke baris berikutnya.
  */
 let statusKe = 0;
-function bannerStatus() {
+const bannerStatus = () => pindahDemo() + barisStatus();
+
+/** Mode coba: tombol pindah antara buku contoh keluarga dan usaha, selalu tampil di atas halaman. */
+function pindahDemo() {
+  if (!DEMO.aktif() || !S.data || S.data.perluSetup || S.tab === 'catatan-edit') return '';
+  const ada = (S.data.buku || []).filter(b => !/(^| - )deleted$/i.test(b.nama)), kini = bukuUsaha() ? JENIS_BUKU.USAHA : JENIS_BUKU.KELUARGA;
+  const pilihan = [[JENIS_BUKU.KELUARGA, '👨‍👩‍👧 ' + T('Keuangan keluarga')], [JENIS_BUKU.USAHA, '🏪 ' + T('Catatan usaha')]]
+    .map(([jenis, label]) => ({ jenis, label, buku: ada.find(b => b.jenis === jenis) }));
+  if (pilihan.some(p => !p.buku)) return ''; // salah satu buku contoh sudah dihapus pengguna
+  return `<div class="segmen pindah-demo" role="group" aria-label="${T('Pilih data contoh')}">${pilihan.map(p =>
+    `<button type="button" class="${p.jenis === kini ? 'aktif' : ''}" aria-pressed="${p.jenis === kini}" ${p.jenis === kini ? 'disabled' : `data-aksi="demo-pindah" data-id="${esc(p.buku.id)}"`}>${p.label}</button>`).join('')}</div>`;
+}
+
+function barisStatus() {
   const daftar = tertunda();
   const gagal = daftar.filter(t => t.gagal);
   const menunggu = daftar.length - gagal.length;
@@ -559,7 +575,7 @@ function tampilMasuk() {
         <button type="button" class="tombol-teks" data-aksi="masuk" data-akun-lain="1">${T('Pakai akun Google lain')}</button>`
       : `<button type="button" class="btn btn-utama" data-aksi="masuk">${T('Masuk dengan Google')}</button>`}
       ${S.gabung ? '' : `<button type="button" class="btn btn-coba" data-aksi="demo-mulai">${T('Coba dulu tanpa akun')}</button>
-      <p class="info-kecil" style="margin-top:4px">${T('Berisi data contoh satu keluarga. Tidak perlu login, dan tidak ada yang tersimpan ke Google.')}</p>`}
+      <p class="info-kecil" style="margin-top:4px">${T('Berisi data contoh keuangan keluarga dan catatan usaha. Tidak perlu login, dan tidak ada yang tersimpan ke Google.')}</p>`}
       <a class="tombol-teks" href="tentang.html">${T('Kenalan dengan fitur-fiturnya')}</a>
       <a class="tombol-teks" href="privasi.html">${T('Kebijakan privasi')}</a>
       <span class="pilih-kecil pilih-bahasa-masuk">${pilihBahasa()}</span>

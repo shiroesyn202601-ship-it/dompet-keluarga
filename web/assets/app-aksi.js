@@ -1143,6 +1143,7 @@ Object.assign(AKSI, {
     await muatDariAwal();
     toast(T('Selamat mencoba! Semua angka di sini contoh, bebas diubah atau dihapus.'));
   },
+  'demo-pindah': el => gantiBuku('hubungkanDatabase', [el.dataset.id], bukuUsaha() ? T('Data contoh keuangan keluarga dibuka ✔') : T('Data contoh catatan usaha dibuka ✔')),
   'demo-masuk': async () => {
     if (await tanya(T('Data contoh akan dihapus dan tidak ikut dipindahkan. Masuk dengan Google sekarang?'), T('Masuk dengan Google'))) masukDariDemo();
   },

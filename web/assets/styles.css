@@ -514,6 +514,9 @@ body.samar #view :is(.besar, .nominal, .ringkas b, .selisih b, .tile b, .bento b
 }
 .status-bar.gagal { background: color-mix(in srgb, #c4183c 14%, var(--card)); }
 .status-bar.demo { background: color-mix(in srgb, #f5a524 16%, var(--card)); }
+.segmen.pindah-demo { margin-bottom: 10px; }
+.segmen.pindah-demo button { padding: 9px 4px; font-size: 13px; }
+.segmen.pindah-demo button.aktif { opacity: 1; color: var(--primary); }
 .status-bar.demo .isi-status button { padding: 6px 12px; border-radius: 999px; background: var(--primary); color: #fff; }
 .status-bar button { font-size: 13px; font-weight: 800; color: var(--primary); }
 .status-bar:has(.isi-status) { flex-wrap: nowrap; align-items: flex-start; }
@@ -2222,7 +2225,7 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
   :root:not([data-tampilan="hp"]) #view > * { break-inside: avoid; }
   :root:not([data-tampilan="hp"]) .grup-bagian { display: block; break-inside: avoid; padding-bottom: 14px; }
   :root:not([data-tampilan="hp"]) .grup-bagian > .judul-bagian { margin-top: 0; }
-  :root:not([data-tampilan="hp"]) #view > :is(.status-bar, .bilah-segar, .kepala, .insight, .pemilih-periode-lap, .aksi-laporan, .catatan-versi) { column-span: all; }
+  :root:not([data-tampilan="hp"]) #view > :is(.pindah-demo, .status-bar, .bilah-segar, .kepala, .insight, .pemilih-periode-lap, .aksi-laporan, .catatan-versi) { column-span: all; }
   :root:not([data-tampilan="hp"]) body[data-tab="laporan"] #view > .kpi { column-span: all; }
   :root:not([data-tampilan="hp"]) body[data-tab="dompet"] #view > .kartu-saldo { column-span: all; }
   :root:not([data-tampilan="hp"]) #view > .judul-bagian:first-of-type, :root:not([data-tampilan="hp"]) #view > .kepala + * { margin-top: 0; }
@@ -2501,4 +2504,4 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .kisi-usaha { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
 body.samar .angka-besar, body.samar .tabel-u td, body.samar .dua-sisi b, body.samar .pil-saldo button:first-child, body.samar .grafik-u text { filter: blur(6px); }
 body.samar .sheet-panel .tabel-u td, body.samar .sheet-panel .dua-sisi b { filter: none; }
-@media print { .pil-saldo, body.buku-usaha .segmen { display: none !important; } }
+@media print { .pil-saldo, .pindah-demo, body.buku-usaha .segmen { display: none !important; } }
