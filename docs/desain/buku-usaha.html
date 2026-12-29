@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desain: Buku Usaha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Token & komponen mengikuti web/assets/styles.css. Yang baru hanya warna buku usaha (biru tua). */
+:root{--bg:#f4f5f8;--card:#fff;--card-2:#f1f2f6;--text:#0c111d;--muted:#667085;--line:#e8eaef;--masuk:#079455;--keluar:#d63c2f;--waspada:#c2480a;
+--luar:#dfe3e8;--seri-1:#2a78d6;--seri-2:#eb6834;--shadow:0 1px 2px #1018280a,0 4px 16px #1018280d;
+--kel-p:#0e7c86;--kel-s:#e2f4f5;--ush-p:#24509f;--ush-s:#e6edfa;--on:#fff;color-scheme:light}
+[data-tema=gelap]{--bg:#0b0c10;--card:#15171d;--card-2:#1d2028;--text:#f2f4f7;--muted:#98a2b3;--line:#252833;--masuk:#3ccb8b;--keluar:#ff8a7a;--waspada:#ff9a5c;
+--luar:#030405;--seri-1:#3987e5;--seri-2:#d95926;--shadow:none;--kel-p:#4cc9d1;--kel-s:#0f2e31;--ush-p:#8db4ff;--ush-s:#17264a;--on:#071225;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--luar);color:var(--text);font:15px/1.45 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--p,var(--ush-p));outline-offset:2px}
+.ik{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Bingkai halaman desain */
+.atas{position:sticky;top:0;z-index:50;background:var(--luar);border-bottom:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.atas>div{max-width:1720px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.atas h1{font-size:18px;font-weight:800;flex:1 1 160px}
+.seg{display:inline-flex;background:var(--card-2);border-radius:99px;padding:3px}
+.seg button{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px #0002}
+main{max-width:1720px;margin:auto;padding:8px 20px 60px}
+.bab>h2{font-size:22px;font-weight:800;margin:32px 0 16px}
+.jajar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:36px 28px}
+.layar{scroll-margin-top:90px;width:100%;max-width:390px;margin:0 auto}
+.judul-layar{min-height:76px;margin-bottom:10px}
+.judul-layar h3{font-size:16px;font-weight:800}.judul-layar p{font-size:13px;color:var(--muted);margin-top:3px}
+.tahap{font-size:11px;font-weight:700;color:var(--muted);border:1px solid color-mix(in srgb,var(--text) 22%,transparent);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.layar.sorot .hp{outline:3px solid var(--ush-p);outline-offset:4px}
+.pindah{display:none}
+[data-mode=satu] .bab>h2,[data-mode=satu] .layar:not(.kini){display:none}
+[data-mode=satu] .jajar{display:block}[data-mode=satu] .bab:not(:has(.kini)){display:none}
+[data-mode=satu] .pindah{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 6px}
+.pindah button,.pindah select{background:var(--card);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;border:0;min-width:0}
+.pesan{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.pesan.ada{opacity:1}
+
+/* HP */
+.hp{--p:var(--ush-p);--s:var(--ush-s);--h1:#0a1733;--h2:#1c3f86;--cahaya:rgba(96,150,255,.42);position:relative;height:800px;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 12px 40px #10182824}
+.hp.kel{--p:var(--kel-p);--s:var(--kel-s);--h1:#062a2e;--h2:#0b4f55;--cahaya:rgba(45,212,191,.38)}
+.isi-hp{height:100%;overflow-y:auto;padding:18px 14px 24px;scrollbar-width:none}.isi-hp::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.ber-nav .isi-hp{padding-bottom:104px}
+.kepala{display:flex;align-items:center;gap:10px;margin:2px 0 16px}.kepala h1{font-size:23px;font-weight:800;flex:1;min-width:0}
+.kepala small{display:block;color:var(--muted);font-size:13px;font-weight:500}.kepala .kecil{font-size:18px}
+.bulat{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}.bulat .ik{width:19px;height:19px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--p);color:var(--on);font-weight:800;flex:none}
+.kartu{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.kartu h3,.sub{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sub{font-size:17px;margin:22px 2px 10px}.link{color:var(--p);font-size:13px;font-weight:700;padding:6px 0}
+.rapat{padding-top:4px;padding-bottom:4px}
+.baris{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border-bottom:1px solid var(--line)}.baris:last-child{border-bottom:0}
+.baris .t{flex:1;min-width:0}.baris b{font-weight:700;font-size:14px}.baris .t b{display:block}.baris small{display:block;color:var(--muted);font-size:12px}
+.kn{text-align:right;white-space:nowrap;flex:none}.kn b{font-weight:800!important}
+.ikon{width:44px;height:44px;border-radius:15px;background:var(--card-2);display:grid;place-items:center;font-size:21px;flex:none}
+.ikon.w{background:var(--s);color:var(--p)}.panah{color:var(--muted);flex:none}.panah .ik{width:18px;height:18px;display:block}
+.hijau{color:var(--masuk)}.merah{color:var(--keluar)}.oranye{color:var(--waspada)!important}.redup{color:var(--muted)}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:800;text-align:center;background:var(--p);color:var(--on)}
+.btn.dua{background:var(--card-2);color:var(--text)}.pasang{display:flex;gap:10px}.isi-hp>div>.btn.dua{background:var(--card);border:1px solid var(--line)}
+.putus{display:block;width:100%;padding:13px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--muted) 45%,transparent);color:var(--p);font-weight:700;text-align:center}
+.ket{font-size:12.5px;color:var(--muted)}
+.label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 8px}
+.field{display:block;width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid transparent;background:var(--card-2)}
+.isi-hp>.field,.isi-hp>.jumlah{background:var(--card);border-color:var(--line)}
+.jumlah{display:flex;align-items:baseline;gap:8px;background:var(--card-2);border-radius:20px;padding:12px 18px;border:1.5px solid transparent}
+.jumlah span{font-weight:700;color:var(--muted);font-size:19px}.jumlah input{border:0;background:none;outline:0;width:100%;min-width:0;font-size:33px;font-weight:800;letter-spacing:-.02em}
+.jumlah:focus-within{border-color:var(--p)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chips.lipat{flex-wrap:wrap}
+.chip{padding:8px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.segmen{display:flex;background:var(--card-2);border-radius:16px;padding:4px;margin-bottom:16px}.segmen button{flex:1;padding:10px 4px;border-radius:12px;font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+.segmen button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px #1018281f}
+.isi-hp>.segmen{background:color-mix(in srgb,var(--text) 7%,var(--bg))}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--s);color:var(--p);vertical-align:1px}
+.badge.kel{background:var(--kel-s);color:var(--kel-p)}.badge.ush{background:var(--ush-s);color:var(--ush-p)}
+/* Kartu utama */
+.hero{color:#fff;border-radius:22px;padding:20px 18px 16px;margin-bottom:16px;background:radial-gradient(90% 75% at 100% 0,var(--cahaya),transparent 62%),linear-gradient(150deg,var(--h1) 10%,var(--h2));box-shadow:0 14px 30px color-mix(in srgb,var(--h1) 30%,transparent)}
+.hero .atasnya{display:flex;justify-content:space-between;align-items:center;font-size:13px}.hero .besar{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+.kaca{background:#ffffff1a;border:1px solid #ffffff1f;border-radius:16px;padding:10px 12px;min-width:0}.kaca small{display:block;font-size:11.5px;opacity:.82}.kaca b{font-size:15px}
+.dua-kol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pil{display:inline-flex;gap:6px;align-items:center;background:#ffffff1f;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;color:#fff}.pil .ik{width:15px;height:15px}
+.pintas{display:grid;align-items:start;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:18px}.pintas button{font-size:11.5px;font-weight:600;text-align:center;line-height:1.2}
+.pintas span{width:48px;height:48px;border-radius:16px;margin:0 auto 6px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--p);box-shadow:var(--shadow)}
+/* Pilih jenis */
+.pilih{display:block;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.pilih .kep{display:flex;gap:12px;align-items:center}.pilih .kep b{font-size:16px;font-weight:800;display:block}.pilih .kep small{color:var(--muted);font-size:12.5px;display:block}
+.pilih ul{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:13px;display:grid;gap:6px}.pilih li::before{content:'✓';font-weight:800;margin-right:8px;color:var(--w)}
+.pilih .radio{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex:none;opacity:.6}
+.pilih[data-jenis=kel]{--w:var(--kel-p);--ws:var(--kel-s)}.pilih[data-jenis=ush]{--w:var(--ush-p);--ws:var(--ush-s)}.pilih .ikon{background:var(--ws)}
+.pilih[aria-pressed=true]{border-color:var(--w)}.pilih[aria-pressed=true] .radio{border:7px solid var(--w);opacity:1}
+.kisi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kisi button{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;font-weight:700;font-size:14px}.kisi button span{font-size:24px;display:block}
+.kisi button[aria-pressed=true]{border-color:var(--p);background:var(--s)}
+/* Navigasi */
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:68px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 10px 30px #10182824;display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center}
+.nav button{font-size:11px;font-weight:600;color:var(--muted);text-align:center}.nav .ik{display:block;margin:0 auto 2px;box-sizing:content-box;padding:4px 14px;border-radius:99px}
+.nav [aria-current]{color:var(--p);font-weight:700}.nav [aria-current] .ik{background:var(--s)}
+.nav .fab{width:50px;height:50px;border-radius:50%;background:var(--p);color:var(--on);display:grid;place-items:center;margin:auto;box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 14%,transparent)}.nav .fab .ik{padding:0;margin:0;width:24px;height:24px}
+/* Lembar */
+.gelap{position:absolute;inset:0;background:#080a1299}
+.lembar{position:absolute;inset:auto 0 0;max-height:94%;background:var(--card);border-radius:28px 28px 0 0;display:flex;flex-direction:column}
+.lembar::before{content:'';width:40px;height:5px;border-radius:9px;background:var(--line);margin:9px auto 0;flex:none}
+.lembar header{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 12px}.lembar header h1{font-size:19px;font-weight:800}
+.lembar header .bulat{background:var(--card-2);border:0;box-shadow:none;width:38px;height:38px}
+.badan{overflow-y:auto;padding:0 18px 16px;scrollbar-width:none}.kaki{padding:12px 18px 18px;border-top:1px solid var(--line)}
+.info{background:var(--s);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:16px}
+/* Barang, nota, laporan */
+.stepper{display:flex;align-items:center;gap:4px}.stepper button{width:36px;height:36px;border-radius:12px;background:var(--s);color:var(--p);font-weight:800;font-size:18px;text-align:center}.stepper b{min-width:24px;text-align:center}
+.nota{background:#fff;color:#0c111d;border-radius:14px;padding:20px 18px;font-variant-numeric:tabular-nums;border:1px solid var(--line)}
+.nota .tengah{text-align:center}.nota small{color:#667085}.nota hr{border:0;border-top:1.5px dashed #c5cad3;margin:12px 0}
+.nota div.r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.nota .tot{font-weight:800;font-size:17px!important}
+.lr{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.lr th{font-weight:500;text-align:left;padding:7px 0}.lr td{text-align:right;white-space:nowrap;font-weight:600}
+.lr .anak th{padding-left:14px;color:var(--muted)}.lr .jml>*{font-weight:800;border-top:1px solid var(--line)}.lr .akhir>*{font-size:17px;color:var(--masuk)}
+.legenda{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-bottom:8px}.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.grafik{width:100%;height:auto;display:block}.grafik text{fill:var(--muted);font-size:11px;font-weight:600}
+.tgl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:700;margin:18px 4px 8px}
+.saklar{width:46px;height:28px;border-radius:99px;background:color-mix(in srgb,var(--muted) 45%,var(--card));padding:3px;flex:none}.saklar::before{content:'';display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.saklar[aria-checked=true]{background:var(--p)}.saklar[aria-checked=true]::before{transform:translateX(18px)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head>
+<body data-mode="galeri">
+<div class="atas"><div><h1>Desain Buku Usaha</h1>
+<span class="seg" id="mode"><button data-v="galeri" aria-pressed="true">Semua layar</button><button data-v="satu" aria-pressed="false">Coba alurnya</button></span>
+<span class="seg" id="tema"><button data-v="terang" aria-pressed="true">Terang</button><button data-v="gelap" aria-pressed="false">Gelap</button></span></div></div>
+<main><div class="pindah"><button data-geser="-1" aria-label="Layar sebelumnya">‹</button><select id="lompat" aria-label="Pilih layar"></select><button data-geser="1" aria-label="Layar berikutnya">›</button></div><div id="isi"></div></main>
+<div class="pesan" role="status"></div>
+<script>
+// Semua data di sini contoh.
+const I={kembali:'<path d="m15 18-6-6 6-6"/>',maju:'<path d="m9 18 6-6-6-6"/>',bawah:'<path d="m6 9 6 6 6-6"/>',cari:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',tutup:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+rumah:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',riwayat:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',laporan:'<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+barang:'<path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',jual:'<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>',troli:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.6 12h11L21 7H6"/>',
+nota:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/>',orang:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 5a3 3 0 0 1 0 6M19 15a6 6 0 0 1 3 6"/>',ambil:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',buku:'<path d="M5 4a2 2 0 0 1 2-2h12v20H7a2 2 0 0 1-2-2zM5 18h14"/>'};
+const ik=n=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const rp=v=>(v<0?'−':'')+'Rp'+Math.abs(v).toLocaleString('id-ID');const ang=s=>+String(s).replace(/\D/g,'')||0;
+const BRG=[['🍚','Beras 5 kg',74000,68000,24,1],['🛢️','Minyak goreng 1 L',19000,17000,36,2],['🥚','Telur 1 kg',29000,26500,2,0],['🍬','Gula pasir 1 kg',17500,15800,3,0],['🍜','Mi instan',3500,3000,118,5]].map(([i,n,jual,modal,stok,q])=>({i,n,jual,modal,stok,q}));
+const USAHA={warung:['🏪','Warung & toko','Warung Bu Sari',['📦 Belanja stok','🛍️ Kemasan','👷 Gaji karyawan','💡 Listrik & air','🏠 Sewa tempat','🛵 Ongkir & bensin']],kuliner:['🍜','Makanan & minuman','Dapur Bu Sari',['🥬 Bahan baku','🛍️ Kemasan','🔥 Gas','👷 Gaji karyawan','📱 Potongan aplikasi','🏠 Sewa tempat']],
+online:['📦','Jualan online','Toko Sari',['📦 Belanja stok','📱 Biaya marketplace','📣 Iklan','🚚 Ongkir','🛍️ Kemasan','📶 Internet']],jasa:['✂️','Jasa','Jasa Bu Sari',['🧴 Bahan habis pakai','🔧 Alat & perawatan','👷 Gaji karyawan','🛵 Transport','🏠 Sewa tempat','📣 Iklan']]};
+const S={jenis:'ush',usaha:'warung',nominal:25000,cara:'Tunai',tunai:150000,ambil:500000,ke:true,modal:15800,jual:17500,kasbon:'pelanggan'};
+const kls=()=>S.jenis==='kel'?'kel':'';
+const total=()=>BRG.reduce((a,b)=>a+b.q*b.jual,0),jmlBrg=()=>BRG.reduce((a,b)=>a+b.q,0);
+// ---- Potongan
+const kep=(j,ke,kanan='')=>`<div class="kepala">${ke?`<button class="bulat" data-ke="${ke}" aria-label="Kembali">${ik('kembali')}</button>`:''}<h1>${j}</h1>${kanan}</div>`;
+const baris=(e,b,s,kn='',ke,kelas='')=>`<${ke?`button data-ke="${ke}"`:'div'} class="baris"><span class="ikon ${kelas}">${e}</span><span class="t"><b>${b}</b><small>${s}</small></span>${kn}</${ke?'button':'div'}>`;
+const kn=(v,s='',k='')=>`<span class="kn"><b class="${k}">${v}</b>${s?`<small>${s}</small>`:''}</span>`;const pan=`<span class="panah">${ik('maju')}</span>`;
+const chips=(a,on,set,lipat)=>`<div class="chips ${lipat?'lipat':''}">${a.map(x=>`<button class="chip" ${set?`data-set="${set}" data-v="${x}"`:'data-pilih'} aria-pressed="${x===on}">${x}</button>`).join('')}</div>`;
+const jumlah=(k,v,l)=>`<div class="jumlah"><span>Rp</span><input inputmode="numeric" data-angka="${k}" aria-label="${l}" value="${v.toLocaleString('id-ID')}"></div>`;
+const penuh=(isi,k='')=>`<div class="hp ${k}"><div class="isi-hp">${isi}</div></div>`;
+const nav=(on,isi)=>`<div class="hp ber-nav"><div class="isi-hp">${isi}</div><div class="nav">${[['beranda','rumah','Beranda'],['riwayat','riwayat','Riwayat'],0,['barang','barang','Barang'],['laporan','laporan','Laporan']].map(x=>x?`<button data-ke="${x[0]}" ${on===x[0]?'aria-current="page"':''}>${ik(x[1])}${x[2]}</button>`:`<button class="fab" data-ke="catat" aria-label="Catat">${ik('plus')}</button>`).join('')}</div></div>`;
+const lembar=(j,isi,kaki,tutup='beranda',k='')=>`<div class="hp ${k}"><div class="isi-hp latar" inert>${k==='kel'?LATAR_KEL:BERANDA()}</div><div class="gelap"></div><div class="lembar"><header><h1>${j}</h1><button class="bulat" data-ke="${tutup}" aria-label="Tutup">${ik('tutup')}</button></header><div class="badan">${isi}</div>${kaki?`<div class="kaki">${kaki}</div>`:''}</div></div>`;
+const btn=(t,ke,k='')=>`<button class="btn ${k}" data-ke="${ke}">${t}</button>`;
+const jenisBuku=`<button class="pilih" data-jenis="kel" data-set="jenis" data-v="kel"><span class="kep"><span class="ikon">👨‍👩‍👧</span><span><b>Keuangan keluarga</b><small>Uang rumah tangga atau pribadi</small></span><span class="radio"></span></span><ul><li>Pemasukan, pengeluaran, dan anggaran</li><li>Tagihan rutin dan tabungan</li></ul></button>
+<button class="pilih" data-jenis="ush" data-set="jenis" data-v="ush"><span class="kep"><span class="ikon">🏪</span><span><b>Catatan usaha</b><small>Warung, jualan online, atau jasa</small></span><span class="radio"></span></span><ul><li>Penjualan, belanja stok, dan untung</li><li>Kasbon pelanggan dan utang ke pemasok</li></ul></button>`;
+const jenis=()=>jenisBuku.replace(`data-v="${S.jenis}"`,`data-v="${S.jenis}" aria-pressed="true"`);
+const caraBayar=['Tunai','QRIS','Transfer','Kasbon'];
+const segJual=on=>`<div class="segmen"><button data-ke="jual" aria-pressed="${on===0}">Ketik nominal</button><button data-ke="jual-barang" aria-pressed="${on===1}">Pilih barang</button></div>`;
+function grafik(){const d=[['Jul',14.2,2.6],['Agu',15.8,3.1],['Sep',15.1,2.4],['Okt',16.9,3.5],['Nov',17.6,3.4],['Des',18.45,3.96]],y=v=>140-v*6;
+ return`<svg class="grafik" viewBox="0 0 320 162" role="img" aria-label="Penjualan dan untung Juli sampai Desember. Desember: penjualan 18,45 juta, untung 3,96 juta.">${[0,10,20].map(v=>`<line x1="34" x2="320" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${v?v+'jt':'0'}</text>`).join('')}${d.map((r,i)=>{const x=44+i*47;return`<rect x="${x}" y="${y(r[1])}" width="14" height="${r[1]*6}" rx="4" fill="var(--seri-1)"/><rect x="${x+16}" y="${y(r[2])}" width="14" height="${r[2]*6}" rx="4" fill="var(--seri-2)"/><text x="${x+15}" y="158" text-anchor="middle">${r[0]}</text>`}).join('')}</svg>`}
+const lr=(n,v,k='')=>`<tr class="${k}"><th scope="row">${n}</th><td>${rp(v)}</td></tr>`;
+// ---- Layar: [bab, [id, judul, keterangan, tahap, fungsi]]
+const BAB=[['Membuat buku',[
+['buku','Daftar buku','Tiap buku diberi tanda Keluarga atau Usaha. Buku yang sudah ada otomatis dianggap Keluarga.',1,()=>lembar('Buku Keuangan',
+ `<div class="kartu rapat" style="border-color:var(--kel-p);box-shadow:none">${baris('👨‍👩‍👧','Keluarga <span class="badge kel">Keluarga</span>','✅ Sedang dibuka · Anda, Budi')}</div>
+ <div class="kartu rapat" style="box-shadow:none">${baris('🏪','Warung Bu Sari <span class="badge ush">Usaha</span>','Ketuk untuk membuka · Anda, Rina',pan,'beranda')}</div>
+ <button class="putus" data-ke="jenis">＋ Buat buku baru</button><p class="ket" style="margin-top:14px">Tiap buku tersimpan di spreadsheet terpisah, jadi uang usaha tidak tercampur dengan uang keluarga.</p>`,'','buku','kel')],
+['jenis','Pilih jenis buku','Pilihan yang Anda minta. Ketuk salah satu: warna aplikasi ikut berubah supaya tidak salah buku.',1,()=>penuh(kep('Buku baru','buku')+`<p class="redup" style="margin:-6px 0 16px">Buku ini untuk mencatat apa?</p>`+jenis()+btn('Lanjut','usaha')+`<p class="ket" style="text-align:center;margin-top:12px">Jenis buku tidak bisa diganti setelah ada catatan.</p>`,kls())],
+['usaha','Usaha apa?','Pilih jenis usaha, kategori biayanya langsung terisi. Coba ganti untuk melihat bedanya.',1,()=>{const u=USAHA[S.usaha];return penuh(kep('Tentang usaha','jenis')+
+ `<div class="kisi">${Object.entries(USAHA).map(([k,x])=>`<button data-set="usaha" data-v="${k}" aria-pressed="${k===S.usaha}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>
+ <label class="label" for="nama-usaha">Nama usaha</label><input class="field" id="nama-usaha" value="${u[2]}">
+ <span class="label">Kategori yang disiapkan</span><div class="chips lipat">${u[3].map(x=>`<span class="chip" style="min-height:0">${x}</span>`).join('')}</div><p class="ket" style="margin:10px 0 20px">Bisa ditambah atau diubah nanti.</p>`+btn('Lanjut','modal'))}],
+['modal','Uang usaha saat ini','Dicatat sebagai modal awal, tidak dihitung sebagai penjualan atau untung.',1,()=>penuh(kep('Uang usaha sekarang','usaha')+`<p class="redup" style="margin:-6px 0 14px">Isi uang yang khusus dipakai untuk usaha. Boleh dikira-kira dulu.</p><div class="kartu rapat">
+ ${[['💵','Laci kas','2.350.000'],['🏦','Rekening usaha','6.120.000'],['📱','Saldo QRIS','1.480.000']].map(x=>`<label class="baris"><span class="ikon">${x[0]}</span><span class="t"><b>${x[1]}</b></span><input class="field" style="width:130px;text-align:right;font-weight:700" inputmode="numeric" value="${x[2]}"></label>`).join('')}</div>
+ <button class="putus" style="margin-bottom:16px">＋ Tambah tempat uang</button><div class="kartu"><h3>Catat bersama karyawan? <small class="redup" style="font-weight:500">opsional</small></h3><input class="field" type="email" aria-label="Email Google" placeholder="nama@gmail.com"></div>`+btn('Buat buku','beranda'))],
+['awal','Pengguna baru','Orang yang baru masuk langsung ditanya hal yang sama, sebelum mengisi dompet.',1,()=>penuh(`<div class="kepala"><h1><small>Selamat datang,</small>Sari 👋</h1></div><p style="font-weight:700;margin-bottom:12px">Mau mencatat keuangan apa?</p>`+jenis()+btn('Lanjut','usaha')+`<p class="ket" style="text-align:center;margin:12px 0">Bisa punya keduanya. Buku lain dapat dibuat nanti di Pengaturan.</p><button class="putus">📩 Saya diundang ke buku orang lain</button>`,kls())]]],
+['Mencatat sehari-hari',[
+['beranda','Beranda usaha','Untung bulan ini paling atas, lalu penjualan hari ini dan yang perlu ditindak. Di tahap 1, menu Barang diisi Kasbon dulu.',1,()=>nav('beranda',
+ BERANDA())],
+['catat','Tombol ＋','Enam jenis catatan dengan bahasa sehari-hari. Penjualan paling besar karena paling sering dipakai.',1,()=>lembar('Catat apa?',
+ `<button class="btn" data-ke="jual" style="display:flex;gap:14px;align-items:center;text-align:left;margin-bottom:8px">${ik('jual')}<span>Penjualan<small style="display:block;font-weight:500;font-size:12.5px">Uang masuk dari pelanggan</small></span></button>
+ ${baris('📦','Belanja stok','Barang atau bahan untuk dijual lagi',pan,'belanja')}${baris('🧾','Biaya usaha','Listrik, gaji, sewa, ongkir',pan,'biaya')}${baris('👛','Ambil untuk pribadi','Uang usaha dipakai untuk keluarga',pan,'ambil')}${baris('💰','Tambah modal','Uang pribadi masuk ke usaha',pan)}${baris('🔁','Pindah uang','Mis. dari laci kas ke rekening',pan)}`)],
+['jual','Jual: ketik nominal','Cara tercepat. Cukup angka dan cara bayar, tanpa perlu mendaftarkan barang.',1,()=>lembar('Penjualan',segJual(0)+jumlah('nominal',S.nominal,'Nominal penjualan')+
+ `<span class="label">Dibayar dengan</span>${chips(caraBayar,S.cara,'cara',1)}${S.cara==='Kasbon'?`<label class="label" for="plg">Nama pelanggan</label><input class="field" id="plg" value="Mbak Wati"><p class="info">Dihitung sebagai penjualan sekarang. Uangnya masuk kas setelah dibayar.</p>`:''}
+ <label class="label" for="cat">Catatan (opsional)</label><input class="field" id="cat" placeholder="mis. pesanan arisan"><span class="label">Tanggal</span>${chips(['Hari ini','Kemarin','Pilih tanggal'],'Hari ini')}`,`<div class="pasang">${btn('Simpan & lagi','jual','dua')}${btn('Simpan','riwayat')}</div>`)],
+['jual-barang','Jual: pilih barang','Ketuk ＋ di barang yang dibeli. Total dihitung sendiri dan stok ikut berkurang.',2,()=>lembar('Penjualan',segJual(1)+`<input class="field" aria-label="Cari barang" placeholder="Cari barang"><div>${BRG.map((b,i)=>`<div class="baris"><span class="ikon">${b.i}</span><span class="t"><b>${b.n}</b><small>${rp(b.jual)} · <span class="${b.stok<=5?'oranye':''}">sisa ${b.stok}</span></small></span><span class="stepper">${b.q?`<button data-qty="${i}" data-d="-1" aria-label="Kurangi ${b.n}">−</button><b>${b.q}</b>`:''}<button data-qty="${i}" data-d="1" aria-label="Tambah ${b.n}" ${b.q>=b.stok?'disabled style="opacity:.35"':''}>＋</button></span></div>`).join('')}</div>`,total()?btn(`Bayar ${rp(total())} · ${jmlBrg()} barang`,'bayar'):`<button class="btn dua" disabled>Pilih barang dulu</button>`)],
+['bayar','Pembayaran','Uang yang diterima bisa diketuk, dan kembaliannya langsung terlihat.',2,()=>{const t=total(),k=S.tunai-t;return lembar('Pembayaran',`<p class="ket">Total ${jmlBrg()} barang</p><div style="font-size:33px;font-weight:800;letter-spacing:-.02em">${rp(t)}</div><span class="label">Dibayar dengan</span>${chips(caraBayar,S.cara,'cara',1)}
+ ${S.cara==='Tunai'?`<span class="label">Uang diterima</span>${jumlah('tunai',S.tunai,'Uang diterima')}<div class="chips lipat" style="margin-top:10px">${[['Uang pas',t],['150.000',150000],['200.000',200000]].map(x=>`<button class="chip" data-tunai="${x[1]}" aria-pressed="${S.tunai===x[1]}">${x[0]}</button>`).join('')}</div><div class="info" data-kembali style="font-size:15px;display:flex;justify-content:space-between">${kembali(k)}</div>`:S.cara==='Kasbon'?`<label class="label" for="plg2">Nama pelanggan</label><input class="field" id="plg2" value="Mbak Wati"><span class="label">Janji bayar</span>${chips(['Tanpa tanggal','1 minggu','Akhir bulan'],'1 minggu')}`:`<p class="info">Masuk ke ${S.cara==='QRIS'?'Saldo QRIS':'Rekening usaha'}.</p>`}`,btn('Simpan penjualan','nota'),'jual-barang')}],
+['nota','Nota','Selesai menjual, nota bisa dikirim ke WhatsApp pelanggan atau dilewati.',2,()=>penuh(kep('Penjualan tersimpan','')+`<div class="nota"><div class="tengah"><b style="font-size:17px">Warung Bu Sari</b><br><small>29 Des 2026 · 14.20 · No. 1229-23</small></div><hr>${BRG.filter(b=>b.q).map(b=>`<div class="r"><span>${b.n}<br><small>${b.q} × ${b.jual.toLocaleString('id-ID')}</small></span><span>${(b.q*b.jual).toLocaleString('id-ID')}</span></div>`).join('')}<hr><div class="r tot"><span>Total</span><span>${rp(total())}</span></div><div class="r"><span>${S.cara}</span><span>${rp(S.cara==='Tunai'?Math.max(S.tunai,total()):total())}</span></div>${S.cara==='Tunai'?`<div class="r"><span>Kembali</span><span>${rp(Math.max(0,S.tunai-total()))}</span></div>`:''}<hr><div class="tengah"><small>Terima kasih sudah berbelanja</small></div></div>
+ <div style="display:grid;gap:10px;margin-top:18px"><button class="btn">Kirim lewat WhatsApp</button>${btn('Jual lagi','jual-barang','dua')}<button class="link" data-ke="beranda" style="text-align:center">Ke Beranda</button></div>`)],
+['belanja','Belanja stok','Bisa difoto notanya. Kalau belum dibayar, otomatis masuk utang ke pemasok.',1,()=>lembar('Belanja stok',`${jumlah('x',365000,'Nominal belanja')}<button class="putus" style="margin-top:10px">📷 Foto nota belanja</button><label class="label" for="agen">Beli dari</label><input class="field" id="agen" value="Agen Sembako Jaya"><span class="label">Kategori</span>${chips(['📦 Belanja stok','🛍️ Kemasan'],'📦 Belanja stok')}<span class="label">Dibayar dari</span>${chips(['Laci kas','Rekening usaha','Belum dibayar'],'Rekening usaha',0,1)}`,btn('Simpan','riwayat'))],
+['biaya','Biaya usaha','Biaya yang selalu ada (gaji, sewa, listrik) tidak pernah dinilai boros.',1,()=>lembar('Biaya usaha',`${jumlah('x',210000,'Nominal biaya')}<span class="label">Untuk apa</span>${chips(['👷 Gaji karyawan','💡 Listrik & air','🏠 Sewa tempat','🛍️ Kemasan','🛵 Ongkir & bensin','＋ Lainnya'],'💡 Listrik & air',0,1)}<span class="label">Dibayar dari</span>${chips(['Laci kas','Rekening usaha','Saldo QRIS'],'Rekening usaha',0,1)}<div class="baris" style="margin-top:12px"><span class="t"><b>Ulangi tiap bulan</b><small>Diingatkan menjelang tanggalnya</small></span><button class="saklar" role="switch" aria-checked="true" aria-label="Ulangi tiap bulan"></button></div>`,btn('Simpan','riwayat'))],
+['ambil','Ambil untuk pribadi','Tidak mengurangi untung. Sekali simpan, langsung tercatat di buku Keluarga juga.',1,()=>lembar('Ambil untuk pribadi',`${jumlah('ambil',S.ambil,'Nominal yang diambil')}<span class="label">Diambil dari</span>${chips(['Laci kas','Rekening usaha','Saldo QRIS'],'Rekening usaha',0,1)}
+ <div class="baris" style="margin-top:12px"><span class="t"><b>Catat juga di buku Keluarga</b><small>Sebagai pemasukan kategori Usaha</small></span><button class="saklar" data-set="ke" role="switch" aria-checked="${S.ke}" aria-label="Catat juga di buku Keluarga"></button></div>${S.ke?`<span class="label" style="margin-top:8px">Masuk ke dompet Keluarga</span>${chips(['BCA','Tunai','GoPay'],'BCA')}`:''}
+ <p class="info">Bulan ini sudah diambil <b>Rp2.000.000</b> dari untung <b>Rp3.960.000</b>.</p>`,btn('Simpan','riwayat'))]]],
+['Barang & kasbon',[
+['barang','Daftar barang','Opsional. Usaha jasa atau yang cukup mencatat nominal boleh tidak mengisinya.',2,()=>nav('barang',kep('Barang','',`<button class="bulat" data-ke="barang-form" aria-label="Tambah barang">${ik('plus')}</button>`)+`<div class="dua-kol" style="margin-bottom:14px"><div class="kartu" style="margin:0"><p class="ket">Nilai stok</p><b style="font-size:18px">${rp(BRG.reduce((a,b)=>a+b.stok*b.modal,0))}</b></div><div class="kartu" style="margin:0"><p class="ket">Hampir habis</p><b style="font-size:18px" class="oranye">2 barang</b></div></div><div style="margin-bottom:12px">${chips(['Semua','Hampir habis','Paling laku'],'Semua')}</div><div class="kartu rapat">${[...BRG].sort((a,b)=>a.stok-b.stok).map(b=>baris(b.i,b.n,`Modal ${b.modal.toLocaleString('id-ID')} · <span class="${b.stok<=5?'oranye':''}">sisa ${b.stok}</span>`,kn(rp(b.jual),`untung ${(b.jual-b.modal).toLocaleString('id-ID')}`),'barang-form')).join('')}</div>`)],
+['barang-form','Tambah atau ubah barang','Isi harga beli dan harga jual, untung per barang langsung terlihat.',2,()=>lembar('Ubah barang',`<label class="label" style="margin-top:0" for="nb">Nama barang</label><input class="field" id="nb" value="Gula pasir 1 kg"><div class="dua-kol"><label><span class="label">Harga beli (modal)</span><input class="field" inputmode="numeric" data-angka="modal" value="${S.modal.toLocaleString('id-ID')}"></label><label><span class="label">Harga jual</span><input class="field" inputmode="numeric" data-angka="jual" value="${S.jual.toLocaleString('id-ID')}"></label></div><p class="info" data-untung style="font-size:15px">${untung()}</p><div class="dua-kol"><label><span class="label">Stok sekarang</span><input class="field" inputmode="numeric" value="3"></label><label><span class="label">Ingatkan kalau sisa</span><input class="field" inputmode="numeric" value="5"></label></div>`,btn('Simpan','barang'),'barang')],
+['kasbon','Kasbon','Satu tempat untuk yang berutang ke usaha dan utang usaha ke pemasok.',1,()=>penuh(kep('Kasbon','beranda',`<button class="bulat" aria-label="Tambah kasbon">${ik('plus')}</button>`)+`<div class="segmen">${[['pelanggan','Pelanggan'],['pemasok','Pemasok']].map(x=>`<button data-set="kasbon" data-v="${x[0]}" aria-pressed="${S.kasbon===x[0]}">${x[1]}</button>`).join('')}</div>`+(S.kasbon==='pelanggan'?`<div class="kartu"><p class="ket">Belum dibayar pelanggan</p><b style="font-size:26px;font-weight:800">Rp350.000</b><p class="ket">3 orang</p></div><div class="kartu rapat">${baris('R','Bu Rina','<span class="oranye">Jatuh tempo hari ini</span>',kn('Rp185.000'),'pelanggan','w')}${baris('J','Pak Joko','3 hari lagi · 1 Jan',kn('Rp120.000'),'pelanggan','w')}${baris('W','Mbak Wati','7 hari lagi · 5 Jan',kn('Rp45.000'),'pelanggan','w')}</div>`:`<div class="kartu"><p class="ket">Belum dibayar ke pemasok</p><b style="font-size:26px;font-weight:800">Rp850.000</b><p class="ket">1 pemasok</p></div><div class="kartu rapat">${baris('🚚','Agen Sembako Jaya','4 hari lagi · 2 Jan',kn('Rp850.000'))}</div>`))],
+['pelanggan','Rincian pelanggan','Terima pembayaran sebagian atau penuh, atau kirim pengingat yang sopan.',1,()=>penuh(kep('Bu Rina','kasbon')+`<div class="kartu"><p class="ket">Sisa kasbon</p><b style="font-size:30px;font-weight:800">Rp185.000</b><p class="ket oranye">Jatuh tempo hari ini</p><div class="pasang" style="margin-top:14px"><button class="btn dua">Ingatkan</button><button class="btn">Terima bayar</button></div></div><div class="kartu"><h3>Pesan pengingat</h3><p style="font-size:14px">Halo Bu Rina, mengingatkan kasbon di Warung Bu Sari sisa Rp185.000. Bisa dibayar tunai atau QRIS ya, terima kasih 🙏</p></div><div class="sub">Riwayat</div><div class="kartu rapat">${baris('💵','Bayar sebagian','22 Des · Tunai',kn('−Rp50.000','','hijau'))}${baris('🛍️','Kasbon belanja','20 Des',kn('Rp115.000'))}${baris('🛍️','Kasbon belanja','12 Des',kn('Rp120.000'))}</div>`)]]],
+['Memantau usaha',[
+['riwayat','Riwayat','Penjualan yang banyak diringkas per hari supaya belanja dan biaya tidak tenggelam.',1,()=>nav('riwayat',kep('Riwayat','',`<button class="bulat" aria-label="Cari">${ik('cari')}</button>`)+chips(['Semua','Penjualan','Belanja stok','Biaya','Pribadi'],'Semua')+
+ `<div class="tgl"><span>Hari ini, 29 Des</span><span>Jual Rp742.000</span></div><div class="kartu rapat">${baris('🛍️','Penjualan · 8 barang','14.20 · Tunai',kn('+Rp129.500','','hijau'))}${baris('🧾','Kasbon Mbak Wati','13.05 · belum dibayar',kn('Rp45.000'))}${baris('🛍️','Penjualan','11.40 · QRIS',kn('+Rp64.000','','hijau'))}${baris('📦','Agen Sembako Jaya','09.15 · Belanja stok · Rekening usaha',kn('−Rp365.000'))}<button class="baris link" style="justify-content:space-between"><span>20 penjualan lainnya</span><span>+Rp503.500</span></button></div>
+ <div class="tgl"><span>Kemarin, 28 Des</span><span>Jual Rp690.000</span></div><div class="kartu rapat">${baris('👛','Ambil untuk pribadi','Rekening usaha → buku Keluarga',kn('−Rp500.000'))}${baris('💡','Listrik & air','Biaya usaha · Rekening usaha',kn('−Rp210.000'))}<button class="baris link" style="justify-content:space-between"><span>21 penjualan</span><span>+Rp690.000</span></button></div>`)],
+['laporan','Laporan untung rugi','Dari penjualan sampai untung bersih, lalu penjelasan kenapa uang di kas berbeda dengan untung.',1,()=>nav('laporan',kep('Laporan','',`<button class="chip">Des 2026 ▾</button>`)+
+ `<div class="kartu"><h3>Untung rugi</h3><table class="lr"><tbody>${lr('Penjualan',18450000)}${lr('Belanja stok',-11200000)}${lr('Untung kotor',7250000,'jml')}${[['Gaji karyawan',1500000],['Sewa tempat',800000],['Listrik & air',420000],['Kemasan',310000],['Ongkir & bensin',260000]].map(x=>lr(x[0],-x[1],'anak')).join('')}${lr('Untung bersih',3960000,'jml akhir')}</tbody></table><p class="ket" style="margin-top:6px">Dari tiap Rp100.000 penjualan, untungnya sekitar Rp21.000.</p></div>
+ <div class="kartu"><h3>6 bulan terakhir</h3><div class="legenda"><span><i style="background:var(--seri-1)"></i>Penjualan</span><span><i style="background:var(--seri-2)"></i>Untung bersih</span></div>${grafik()}</div>
+ <div class="kartu"><h3>Kenapa uang di kas beda dengan untung?</h3><table class="lr"><tbody>${lr('Uang usaha awal bulan',7370000)}${lr('Untung bersih',3960000)}${lr('Diambil untuk pribadi',-2000000)}${lr('Kasbon belum dibayar',-230000)}${lr('Belanja belum dibayar',850000)}${lr('Uang usaha sekarang',9950000,'jml')}</tbody></table></div>
+ <div class="kartu rapat"><h3 style="margin-top:12px">Paling laku <span class="tahap">Tahap 2</span></h3>${baris('🍚','Beras 5 kg','38 terjual',kn('Rp2.812.000'))}${baris('🥚','Telur 1 kg','61 terjual',kn('Rp1.769.000'))}${baris('🍜','Mi instan','412 terjual',kn('Rp1.442.000'))}</div><button class="putus">Cetak atau simpan PDF</button>`)],
+['atur','Pengaturan buku usaha','Hanya yang berhubungan dengan usaha. Fitur keluarga seperti zakat dan tantangan tidak ditampilkan.',1,()=>penuh(kep('Pengaturan','beranda')+`<div class="sub" style="margin-top:0">Usaha</div><div class="kartu rapat">${baris('🏪','Profil usaha','Warung Bu Sari · tampil di nota',pan)}${baris('💵','Tempat uang','Laci kas, rekening, saldo QRIS',pan)}${baris('🏷️','Kategori biaya','6 kategori',pan)}${baris('🔁','Biaya rutin','Gaji, sewa, listrik',pan)}</div><div class="sub">Fitur yang dipakai</div><div class="kartu rapat">${[['📦','Barang & stok','Matikan kalau cukup catat nominal',1],['🧾','Kasbon','Pelanggan dan pemasok',1]].map(x=>baris(x[0],x[1],x[2],`<button class="saklar" role="switch" aria-checked="true" aria-label="${x[1]}"></button>`)).join('')}</div><div class="sub">Buku & orang</div><div class="kartu rapat">${baris('📒','Ganti buku','Keluarga, Warung Bu Sari',pan,'buku')}${baris('👥','Karyawan & rekan','Anda, Rina',pan)}${baris('📊','Buka spreadsheet','Semua data di Google Drive Anda',pan)}</div>`)]]]];
+function BERANDA(){return `<div class="kepala"><span class="avatar">S</span><h1 class="kecil"><small>Buku usaha</small>Warung Bu Sari</h1><button class="bulat" aria-label="Cari">${ik('cari')}</button><button class="bulat" data-ke="atur" aria-label="Pengaturan">${ik('gear')}</button></div>
+ <div class="hero"><div class="atasnya"><span>Untung Desember</span><button class="pil" data-ke="buku">${ik('buku')} Ganti buku ${ik('bawah')}</button></div><div class="besar">Rp3.960.000</div><div class="dua-kol"><div class="kaca"><small>Penjualan</small><b>Rp18.450.000</b></div><div class="kaca"><small>Belanja & biaya</small><b>Rp14.490.000</b></div></div><div class="pil" style="margin-top:12px">Uang usaha Rp9.950.000</div></div>
+ <div class="pintas">${[['jual','jual','Jual'],['belanja','troli','Belanja stok'],['biaya','nota','Biaya'],['kasbon','orang','Kasbon'],['ambil','ambil','Ambil pribadi']].map(x=>`<button data-ke="${x[0]}"><span>${ik(x[1])}</span>${x[2]}</button>`).join('')}</div>
+ <div class="kartu"><h3>Penjualan hari ini <span class="hijau" style="font-size:13px">▲ 8% dari kemarin</span></h3><div style="font-size:26px;font-weight:800">Rp742.000</div><p class="ket">23 transaksi · Tunai 512rb · QRIS 185rb · Kasbon 45rb</p></div>
+ <div class="sub">Perlu ditindak</div><div class="kartu rapat">${baris('🧾','Kasbon Bu Rina','<span class="oranye">Jatuh tempo hari ini</span>',kn('Rp185.000'),'pelanggan')}${baris('🚚','Bayar Agen Sembako Jaya','4 hari lagi · 2 Jan',kn('Rp850.000'),'kasbon')}${baris('📦','2 barang hampir habis','Telur sisa 2 · Gula sisa 3',pan,'barang')}</div>`}
+const LATAR_KEL=`<div class="kepala"><span class="avatar">S</span><h1 class="kecil"><small>Halo,</small>Sari</h1></div><div class="hero"><div class="atasnya"><span>Total saldo dompet</span><span class="pil">${ik('buku')} Keluarga ${ik('bawah')}</span></div><div class="besar">Rp17.550.500</div><div class="dua-kol"><div class="kaca"><small>Pemasukan</small><b>Rp9.500.000</b></div><div class="kaca"><small>Pengeluaran</small><b>Rp2.618.500</b></div></div></div><div class="sub">Tagihan mendatang</div><div class="kartu rapat">${baris('📚','SPP sekolah Kakak','Jatuh tempo hari ini',kn('Rp750.000'))}</div>`;
+function kembali(k){return k<0?`<span>Uangnya kurang</span><b class="merah">${rp(-k)}</b>`:`<span>Kembalian</span><b>${rp(k)}</b>`}
+function untung(){const u=S.jual-S.modal;return u<0?`<b class="merah">Rugi ${rp(-u)}</b> tiap terjual satu`:`Untung <b>${rp(u)}</b> tiap terjual satu`}
+// ---- Tampilkan
+const L=BAB.flatMap(b=>b[1]),$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);let kini='buku';
+$('#isi').innerHTML=BAB.map(b=>`<section class="bab"><h2>${b[0]}</h2><div class="jajar">${b[1].map(l=>`<article class="layar" id="l-${l[0]}"><div class="judul-layar"><h3>${L.indexOf(l)+1}. ${l[1]}${l[3]>1?' <span class="tahap">Tahap 2</span>':''}</h3><p>${l[2]}</p></div><div class="wadah"></div></article>`).join('')}</div></section>`).join('');
+$('#lompat').innerHTML=L.map((l,i)=>`<option value="${l[0]}">${i+1}. ${l[1]}</option>`).join('');
+const gambar=id=>{const w=$(`#l-${id} .wadah`),g=w.querySelector('.badan,.isi-hp:not(.latar)'),y=g?g.scrollTop:0,c=[...w.querySelectorAll('.chips')].map(x=>x.scrollLeft);w.innerHTML=L.find(l=>l[0]===id)[4]();const n=w.querySelector('.badan,.isi-hp:not(.latar)');if(n)n.scrollTop=y;w.querySelectorAll('.chips').forEach((x,i)=>x.scrollLeft=c[i]||0)};
+const semua=()=>L.forEach(l=>gambar(l[0]));
+function ke(id){kini=id;$$('.layar').forEach(x=>x.classList.toggle('kini',x.id==='l-'+id));$('#lompat').value=id;const el=$('#l-'+id);
+ if(document.body.dataset.mode==='satu'){scrollTo(0,0);const g=el.querySelector('.badan,.isi-hp:not(.latar)');if(g)g.scrollTop=0}else{el.scrollIntoView({block:'nearest'});el.classList.add('sorot');setTimeout(()=>el.classList.remove('sorot'),1200)}}
+let jeda;const pesan=t=>{const p=$('.pesan');p.textContent=t;p.classList.add('ada');clearTimeout(jeda);jeda=setTimeout(()=>p.classList.remove('ada'),1800)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,seg=b.closest('.seg');
+ if(seg){seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(seg.id==='tema')document.documentElement.dataset.tema=d.v;else{document.body.dataset.mode=d.v;ke(kini)}return}
+ if(d.geser)return ke(L[(L.findIndex(l=>l[0]===kini)+ +d.geser+L.length)%L.length][0]);
+ if(d.ke){const asal=b.closest('.layar').id;if((asal==='l-jenis'||asal==='l-awal')&&d.ke==='usaha'&&S.jenis==='kel')return pesan('Keluarga: lanjut ke layar dompet yang sekarang');return ke(d.ke)}
+ if(d.set){const id=b.closest('.layar').id.slice(2),v=d.v;S[d.set]=d.set==='ke'?!S.ke:v;semua();$(`#l-${id} [data-set="${d.set}"]${v?`[data-v="${v}"]`:''}`)?.focus();return}
+ if(d.qty){const id=b.closest('.layar').id.slice(2);BRG[d.qty].q+=+d.d;semua();$(`#l-${id} [data-qty="${d.qty}"][data-d="1"]`)?.focus();return}
+ if(d.tunai){S.tunai=+d.tunai;semua();return}
+ if('pilih' in d){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.classList.contains('saklar')){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');return}
+ pesan('Layar ini belum digambar')});
+document.addEventListener('input',e=>{const k=e.target.dataset.angka;if(!k)return;const v=ang(e.target.value);e.target.value=v?v.toLocaleString('id-ID'):'';S[k]=v;
+ if(k==='tunai'){$('[data-kembali]').innerHTML=kembali(v-total());$$('[data-tunai]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.tunai===v));gambar('nota')}if(k==='modal'||k==='jual')$('[data-untung]').innerHTML=untung()});
+$('#lompat').onchange=e=>ke(e.target.value);
+semua();$('#l-buku').classList.add('kini');
+const q=new URLSearchParams(location.search);if(q.get('tema'))$(`#tema [data-v=${q.get('tema')}]`)?.click();if(q.get('layar')){$('#mode [data-v=satu]').click();ke(q.get('layar'))}
+</script></body></html>
