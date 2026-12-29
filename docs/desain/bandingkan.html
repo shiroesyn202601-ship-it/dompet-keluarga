@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desain: tabel Bandingkan</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--card-2:#f1f2f6;--text:#0c111d;--muted:#667085;--line:#e8eaef;--primary:#0e7c86;--soft:#e2f4f5;--baik:#067647;--buruk:#c4320a;--luar:#dfe3e8}
+[data-tema=gelap]{--bg:#0b0c10;--card:#15171d;--card-2:#1d2028;--text:#f2f4f7;--muted:#98a2b3;--line:#252833;--primary:#4cc9d1;--soft:#0f2e31;--baik:#3ccb8b;--buruk:#ff8a7a;--luar:#050608}
+*{box-sizing:border-box}body{margin:0;background:var(--luar);color:var(--text);font:14px/1.4 "Plus Jakarta Sans",system-ui,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.atas{max-width:1240px;margin:0 auto;padding:20px 16px 4px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.atas h1{font-size:18px;margin:0;flex:1 1 220px}
+.papan{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+.pilihan>h2{font-size:15px;margin:0}.pilihan>p{margin:2px 0 10px;color:var(--muted);font-size:13px;min-height:37px}
+.hp{background:var(--bg);border-radius:26px;padding:14px 12px 16px;max-width:390px;height:700px;overflow-y:auto;scrollbar-width:thin}
+.kepala{display:flex;align-items:center;gap:8px;margin-bottom:10px}.kepala b{font-size:18px;flex:1}
+.seg{display:inline-flex;background:var(--card-2);border-radius:9px;padding:2px;border:1px solid var(--line)}
+.seg button{padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px #0002}
+.kotak{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.gulir{overflow-x:auto;border-radius:14px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:500}
+tr>:first-child{text-align:left;padding-left:10px}tr>:last-child{padding-right:10px}
+tbody tr:last-child>*{border-bottom:0}
+thead th{background:var(--card-2);font-weight:700;font-size:11.5px;vertical-align:middle}
+thead tr:first-child th:first-child{border-top-left-radius:14px}thead tr:first-child th:last-child{border-top-right-radius:14px}
+thead select{appearance:none;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-weight:700;font-size:11.5px;text-align:center;text-align-last:center;max-width:100%}
+.utama>*{font-weight:700}
+.bagian>*{background:var(--card-2);color:var(--muted);font-size:11px;font-weight:700;padding-top:4px;padding-bottom:4px}
+.baik{color:var(--baik)}.buruk{color:var(--buruk)}.netral{color:var(--muted)}
+.nama{max-width:104px;overflow:hidden;text-overflow:ellipsis}
+.ket{color:var(--muted);font-size:11.5px;margin:8px 4px 0}
+/* D */
+.ubah2 small{display:block;font-size:10.5px;font-weight:600;line-height:1.1}.ubah2{line-height:1.2}
+.buka{display:block;width:100%;text-align:left;padding:0;overflow:hidden;text-overflow:ellipsis}
+.buka::before{content:'›';display:inline-block;width:10px;color:var(--muted)}.buka[aria-expanded=true]::before{transform:rotate(90deg)}
+#d .nama{max-width:132px}
+.tren>td{background:var(--card-2);padding:8px 10px!important}.tren div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.tren span{font-size:11px}.tren small{display:block;color:var(--muted);font-size:10.5px}
+/* B */
+.beku tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card);border-right:1px solid var(--line)}
+.beku thead tr>:first-child,.beku .bagian>:first-child{background:var(--card-2)}
+.maks{background:var(--soft);font-weight:700}
+.bar{display:flex;gap:8px;margin:0 0 8px;align-items:center}.bar .isi{flex:1}
+.tbl{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600}
+.tbl:disabled{opacity:.4;cursor:default}
+.hapus{padding:2px 5px;color:var(--muted);font-size:12px}
+.bar select{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 8px;font-size:12px;font-weight:600;min-width:0;flex:1}
+</style></head><body>
+<div class="atas"><h1>Bandingkan: 5 pilihan tabel</h1>
+  <span class="seg" id="angka"><button data-v="ringkas" aria-pressed="true">2,1jt</button><button data-v="lengkap" aria-pressed="false">2.146.000</button></span>
+  <span class="seg" id="tema"><button data-v="terang" aria-pressed="true">Terang</button><button data-v="gelap" aria-pressed="false">Gelap</button></span></div>
+<div class="papan">
+  <section class="pilihan"><h2>A. Dua periode + selisih</h2><p>Paling sederhana. Periode dipilih langsung di judul kolom, selisih rupiah dan persen terlihat.</p><div class="hp" id="a"></div></section>
+  <section class="pilihan"><h2>B. Banyak periode sekaligus</h2><p>Dua sampai enam kolom. Nama kategori diam, kolom digeser ke samping. Angka terbesar per baris ditandai.</p><div class="hp" id="b"></div></section>
+  <section class="pilihan"><h2>C. Tahun lawan tahun, per bulan</h2><p>Baris Januari sampai Desember. Bisa untuk total pengeluaran, pemasukan, atau satu kategori.</p><div class="hp" id="c"></div></section>
+  <section class="pilihan"><h2>D. Yang paling berubah di atas</h2><p>Selisih dan persen jadi satu kolom, urutan bisa diganti. Ketuk kategori untuk melihat 6 bulan terakhirnya.</p><div class="hp" id="d"></div></section>
+  <section class="pilihan"><h2>E. Bulan ini, bulan lalu, rata-rata</h2><p>Cukup pilih satu bulan. Pembandingnya otomatis: bulan sebelumnya dan rata-rata 3 bulan sebelumnya.</p><div class="hp" id="e"></div></section>
+</div>
+<script>
+// Data contoh saja, bukan data keluarga Anda.
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],THN=[2024,2025,2026];
+const KAT=[['🛒','Belanja Harian',2300],['🍜','Makan & Minum',1750],['👪','Nafkah & Orang Tua',1000,1],['💡','Tagihan & Utilitas',880],['📚','Pendidikan',750],['👶','Anak',640],['🎬','Hiburan',420],['⛽','Transportasi',350],['🏠','Rumah Tangga',260],['💊','Kesehatan',220],['🤲','Sosial & Donasi',200],['👕','Pakaian',180]];
+const acak=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+const D={};THN.forEach((t,ti)=>BLN.forEach((_,m)=>{const k=KAT.map((c,i)=>c[3]?1e6:Math.round(c[2]*(.88+ti*.08)*(.6+.8*acak(ti*200+m*13+i+1))*2)*500);
+  D[t+'-'+m]={masuk:11600000+ti*400000+Math.round(acak(ti*50+m)*8)*50000,keluar:k.reduce((a,b)=>a+b),k}}));
+const isi=p=>p.includes('-')?D[p]:BLN.map((_,m)=>D[p+'-'+m]).reduce((a,x)=>({masuk:a.masuk+x.masuk,keluar:a.keluar+x.keluar,k:a.k.map((v,i)=>v+x.k[i])}));
+const nm=p=>p.includes('-')?BLN[p.split('-')[1]]+' '+p.slice(2,4):p;
+let angka='ringkas';
+const pjg=v=>new Intl.NumberFormat('id-ID').format(v);
+const f=v=>{const a=Math.abs(v),s=v<0?'−':'';if(angka==='lengkap')return s+pjg(a);const g=(x,u)=>s+new Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(x)+u;return a>=1e6?g(a/1e6,'jt'):a>=1e3?g(Math.round(a/1e3),'rb'):s+a};
+const kls=(d,baik)=>!d||!baik?'netral':(d>0)===(baik==='naik')?'baik':'buruk';
+const pct=(d,x)=>!d?'=':(d>0?'▲':'▼')+(x>0?(Math.round(Math.abs(d/x)*100)||'<1')+'%':'');
+const opsi=(mode,p)=>(mode==='tahun'?THN.map(String):THN.flatMap(t=>BLN.map((_,m)=>t+'-'+m)).reverse()).map(o=>`<option value="${o}" ${o===p?'selected':''}>${nm(o)}</option>`).join('');
+const seg=(mode)=>`<span class="seg">${['bulan','tahun'].map(m=>`<button data-mode="${m}" aria-pressed="${m===mode}">${m==='bulan'?'Bulan':'Tahun'}</button>`).join('')}</span>`;
+// Baris bersama A & B: [judul, ambil nilai, arah baik, utama]. Kategori wajib dan total yang memuatnya netral.
+const ATAS=[['Pemasukan',x=>x.masuk,'naik',1],['Pengeluaran',x=>x.keluar,'',1],['Di luar wajib',x=>x.keluar-x.k[2],'turun'],['Selisih',x=>x.masuk-x.keluar,'',1]];
+const baris=()=>[...ATAS,null,...KAT.map((c,i)=>[`${c[0]} ${c[3]?'🔒 ':''}${c[1]}`,x=>x.k[i],c[3]?'':'turun'])];
+const A={mode:'bulan',p:['2026-10','2026-11']},B={mode:'bulan',p:['2026-8','2026-9','2026-10','2026-11']},C={p:['2025','2026'],apa:'keluar'};
+const $=s=>document.querySelector(s);
+function a(){const [x,y]=A.p.map(isi);
+ $('#a').innerHTML=`<div class="kepala"><b>Bandingkan</b>${seg(A.mode)}</div><div class="kotak gulir"><table><thead><tr><th scope="col">Kategori</th>${A.p.map((p,i)=>`<th scope="col"><select data-i="${i}" aria-label="Periode ${i+1}">${opsi(A.mode,p)}</select></th>`).join('')}<th scope="col">Selisih</th><th scope="col">%</th></tr></thead><tbody>${baris().map(r=>{if(!r)return'<tr class="bagian"><th colspan="5">Pengeluaran per kategori</th></tr>';const v=r[1](x),w=r[1](y),d=w-v,k=kls(d,r[2]);return`<tr class="${r[3]?'utama':''}"><th scope="row" class="nama">${r[0]}</th><td>${f(v)}</td><td>${f(w)}</td><td class="${k}">${d>0?'+':''}${d?f(d):'0'}</td><td class="${k}">${pct(d,v)}</td></tr>`}).join('')}</tbody></table></div><p class="ket">🔒 = pengeluaran wajib, tidak dinilai boros.</p>`}
+function b(){const X=B.p.map(isi);
+ $('#b').innerHTML=`<div class="kepala"><b>Bandingkan</b>${seg(B.mode)}</div><div class="bar"><span class="isi ket" style="margin:0">${B.p.length} periode</span><button class="tbl" data-tambah ${B.p.length>=(B.mode==='tahun'?THN.length:6)?'disabled':''}>＋ Tambah kolom</button></div><div class="kotak gulir"><table class="beku"><thead><tr><th scope="col">Kategori</th>${B.p.map((p,i)=>`<th scope="col"><select data-i="${i}" aria-label="Periode ${i+1}">${opsi(B.mode,p)}</select>${B.p.length>2?`<button class="hapus" data-hapus="${i}" aria-label="Hapus kolom ${nm(p)}">✕</button>`:''}</th>`).join('')}</tr></thead><tbody>${baris().map(r=>{if(!r)return`<tr class="bagian"><th>Per kategori</th><th colspan="${X.length}"></th></tr>`;const v=X.map(r[1]),m=Math.max(...v),beda=new Set(v).size>1;return`<tr class="${r[3]?'utama':''}"><th scope="row" class="nama">${r[0]}</th>${v.map(n=>`<td class="${beda&&n===m?'maks':''}">${f(n)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="ket">Warna = angka terbesar di baris itu, bukan penilaian boros.</p>`}
+function c(){const ambil=C.apa==='masuk'||C.apa==='keluar'?x=>x[C.apa]:x=>x.k[C.apa],wajib=C.apa==='keluar'||KAT[C.apa]?.[3],baik=C.apa==='masuk'?'naik':wajib?'':'turun';
+ const tr=(n,v,w,u)=>{const d=w-v,k=kls(d,baik);return`<tr class="${u?'utama':''}"><th scope="row">${n}</th><td>${f(v)}</td><td>${f(w)}</td><td class="${k}">${d>0?'+':''}${d?f(d):'0'}</td><td class="${k}">${pct(d,v)}</td></tr>`};
+ const V=C.p.map(t=>BLN.map((_,m)=>ambil(D[t+'-'+m]))),jml=V.map(v=>v.reduce((p,q)=>p+q));
+ $('#c').innerHTML=`<div class="kepala"><b>Bandingkan</b></div><div class="bar"><select data-apa aria-label="Yang dibandingkan"><option value="keluar">Total pengeluaran</option><option value="masuk">Total pemasukan</option>${KAT.map((k,i)=>`<option value="${i}">${k[0]} ${k[1]}</option>`).join('')}</select></div><div class="kotak gulir"><table><thead><tr><th scope="col">Bulan</th>${C.p.map((p,i)=>`<th scope="col"><select data-i="${i}" aria-label="Tahun ${i+1}">${opsi('tahun',p)}</select></th>`).join('')}<th scope="col">Selisih</th><th scope="col">%</th></tr></thead><tbody>${BLN.map((n,m)=>tr(n,V[0][m],V[1][m])).join('')}${tr('Total',jml[0],jml[1],1)}${tr('Rata-rata',Math.round(jml[0]/12),Math.round(jml[1]/12))}</tbody></table></div>`;
+ $('#c [data-apa]').value=C.apa}
+const DD={mode:'bulan',p:['2026-10','2026-11'],urut:'ubah',buka:-1},E={p:['2026-11']};
+const mundur=(p,n)=>{const [t,m]=p.split('-').map(Number),x=t*12+m-n;return Math.floor(x/12)+'-'+x%12};
+const sel2=(d,v,baik)=>`<td class="ubah2 ${kls(d,baik)}">${d>0?'+':''}${d?f(d):'='}${d?`<small>${pct(d,v)}</small>`:''}</td>`;
+function d(){const [x,y]=DD.p.map(isi);
+ const kat=KAT.map((c,i)=>({c,i,v:x.k[i],w:y.k[i]}));kat.sort((p,q)=>DD.urut==='ubah'?Math.abs(q.w-q.v)-Math.abs(p.w-p.v):q.w-p.w);
+ const akhir=DD.p[1].includes('-')?DD.p[1]:DD.p[1]+'-11',enam=[5,4,3,2,1,0].map(n=>mundur(akhir,n)).filter(p=>D[p]);
+ $('#d').innerHTML=`<div class="kepala"><b>Bandingkan</b>${seg(DD.mode)}</div><div class="bar"><select data-urut aria-label="Urutkan"><option value="ubah">Urutkan: paling berubah</option><option value="besar">Urutkan: paling besar</option></select></div><div class="kotak gulir"><table><thead><tr><th scope="col">Kategori</th>${DD.p.map((p,i)=>`<th scope="col"><select data-i="${i}" aria-label="Periode ${i+1}">${opsi(DD.mode,p)}</select></th>`).join('')}<th scope="col">Selisih</th></tr></thead><tbody>${ATAS.map(r=>{const v=r[1](x),w=r[1](y);return`<tr class="${r[3]?'utama':''}"><th scope="row" class="nama">${r[0]}</th><td>${f(v)}</td><td>${f(w)}</td>${sel2(w-v,v,r[2])}</tr>`}).join('')}<tr class="bagian"><th colspan="4">Pengeluaran per kategori</th></tr>${kat.map(k=>`<tr><th scope="row" class="nama"><button class="buka" data-buka="${k.i}" aria-expanded="${DD.buka===k.i}">${k.c[0]} ${k.c[3]?'🔒 ':''}${k.c[1]}</button></th><td>${f(k.v)}</td><td>${f(k.w)}</td>${sel2(k.w-k.v,k.v,k.c[3]?'':'turun')}</tr>${DD.buka===k.i?`<tr class="tren"><td colspan="4"><div>${enam.map(p=>`<span><small>${nm(p)}</small>${f(D[p].k[k.i])}</span>`).join('')}</div></td></tr>`:''}`).join('')}</tbody></table></div>`;
+ $('#d [data-urut]').value=DD.urut}
+function e(){const p=E.p[0],y=isi(p),L=[1,2,3].map(n=>mundur(p,n)).filter(q=>D[q]).map(isi),x=L[0];
+ const pilih=THN.flatMap(t=>BLN.map((_,m)=>t+'-'+m)).slice(3).reverse().map(o=>`<option value="${o}" ${o===p?'selected':''}>${nm(o)}</option>`).join('');
+ $('#e').innerHTML=`<div class="kepala"><b>Bandingkan</b></div><div class="kotak gulir"><table><thead><tr><th scope="col">Kategori</th><th scope="col"><select data-i="0" aria-label="Bulan">${pilih}</select></th><th scope="col">${nm(mundur(p,1))}</th><th scope="col">Rata² 3 bln</th><th scope="col">vs rata²</th></tr></thead><tbody>${baris().map(r=>{if(!r)return'<tr class="bagian"><th colspan="5">Pengeluaran per kategori</th></tr>';const w=r[1](y),rt=Math.round(L.reduce((q,z)=>q+r[1](z),0)/L.length),dd=w-rt;return`<tr class="${r[3]?'utama':''}"><th scope="row" class="nama">${r[0]}</th><td><b>${f(w)}</b></td><td>${f(r[1](x))}</td><td>${f(rt)}</td><td class="${kls(dd,r[2])}">${pct(dd,rt)}</td></tr>`}).join('')}</tbody></table></div><p class="ket">🔒 = pengeluaran wajib, tidak dinilai boros.</p>`}
+const gambar=()=>{a();b();c();d();e()};
+document.addEventListener('change',ev=>{const t=ev.target,h=t.closest('.hp');if(!h)return;if('apa'in t.dataset)C.apa=t.value;else if('urut'in t.dataset)DD.urut=t.value;else({a:A,b:B,c:C,d:DD,e:E})[h.id].p[t.dataset.i]=t.value;gambar()});
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const s=t.parentNode,h=t.closest('.hp');
+ if(s.id==='angka'||s.id==='tema'){[...s.children].forEach(x=>x.setAttribute('aria-pressed',x===t));if(s.id==='angka')angka=t.dataset.v;else document.documentElement.dataset.tema=t.dataset.v;return gambar()}
+ if(!h)return;if(t.dataset.buka){DD.buka=DD.buka===+t.dataset.buka?-1:+t.dataset.buka;return d()}
+ const O={a:A,b:B,d:DD}[h.id],dua=h.id!=='b';
+ if(t.dataset.mode){O.mode=t.dataset.mode;O.p=O.mode==='tahun'?(dua?['2025','2026']:['2024','2025','2026']):(dua?['2026-10','2026-11']:['2026-8','2026-9','2026-10','2026-11'])}
+ else if('tambah'in t.dataset){const semua=B.mode==='tahun'?THN.map(String).reverse():THN.flatMap(y=>BLN.map((_,m)=>y+'-'+m)).reverse();const p=semua.find(x=>!B.p.includes(x));if(p)B.p.unshift(p)}
+ else if(t.dataset.hapus)B.p.splice(t.dataset.hapus,1);
+ gambar()});
+gambar();
+</script></body></html>
