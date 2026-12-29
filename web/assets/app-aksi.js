@@ -800,7 +800,7 @@ const AKSI = {
     muat();
   },
   'bandingkan': () => bukaBandingkan(),
-  'komp-mode': el => { KOMP.mode = el.dataset.mode; gambarBandingkan(); },
+  'komp-mode': el => { KOMP.mode = el.dataset.mode; render(); },
   'tren-kategori': el => bukaTrenKategori(el.dataset.nama, el.dataset.tipe),
   // Dari lembar tren kategori: buka Riwayat dengan filter kategori + periode itu (atau setahun).
   'lap-riwayat': el => {

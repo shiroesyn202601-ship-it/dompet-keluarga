@@ -474,6 +474,7 @@ window.addEventListener('popstate', e => {
   adaPenjaga = false;
   if (tutupLapisanAtas()) return pasangPenjaga();
   if (S.tab === 'catatan-edit') { tinggalkanFormCatatan(); bukaKalender(S.formCatatan && S.formCatatan.tanggal); return pasangPenjaga(); }
+  if (S.tab === 'bandingkan' && KOMP.asal !== 'beranda' && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(KOMP.asal); return pasangPenjaga(); }
   const bisaKeBeranda = S.data && !S.data.perluSetup && $('#kunci').hidden && $('#sesi').hidden && S.tab !== 'beranda';
   if (bisaKeBeranda) {
     S.tab = 'beranda';

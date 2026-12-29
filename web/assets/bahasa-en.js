@@ -1999,11 +1999,10 @@ Object.assign(KAMUS, {
   'Total di luar pengeluaran wajib': 'Total excluding essential spending',
   'Bandingkan': 'Compare', 'Bandingkan periode': 'Compare periods',
   'Dua bulan atau dua tahun berdampingan, bebas dipilih': 'Any two months or years, side by side',
-  'Per bulan': 'By month', 'Per tahun': 'By year', 'Tahun': 'Year',
+  'Tahun': 'Year',
+  'Dalam rupiah.': 'In rupiah.', 'Di luar wajib': 'Excl. essential', 'Rata-rata/bulan': 'Average/month',
   'Periode kiri': 'Left period', 'Periode kanan': 'Right period',
   'Belum ada catatan di kedua periode ini.': 'No records in either period yet.',
   '{periode} masih berjalan, jadi angkanya belum penuh.': '{periode} is still in progress, so its numbers are not complete yet.',
-  'Rata-rata pengeluaran per bulan': 'Average spending per month',
-  '▲ naik · ▼ turun, periode kanan terhadap periode kiri.': '▲ up · ▼ down, right period versus left period.',
   '🔒 = pengeluaran wajib, tidak dinilai boros.': '🔒 = essential spending, never counted as overspending.',
 });

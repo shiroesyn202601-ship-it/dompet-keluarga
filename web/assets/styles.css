@@ -1668,23 +1668,28 @@ button.ringkas:active > div { background: rgba(255, 255, 255, .15); }
 .saran-tagar .chip { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
 
 /* Bandingkan periode: kiri (a) & kanan (b) berdampingan */
-.komp-kepala, .komp-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.komp-kepala { position: sticky; top: 52px; z-index: 1; padding: 4px 0 12px; background: var(--card); }
-.komp-sisi { display: flex; gap: 6px; min-width: 0; border-top: 4px solid var(--seri-1); border-radius: 4px; padding-top: 8px; }
-.komp-sisi.b { border-top-color: var(--seri-2); }
-.komp-sisi .field { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 22px; background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; font-weight: 700; }
-.komp-rentang { margin-bottom: 6px; color: var(--muted); }
-.komp-baris { padding: 11px 0; border-bottom: 1px solid var(--line); }
-.komp-judul { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
-.komp-judul small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.komp-judul small.baik { color: var(--masuk); }
-.komp-judul small.buruk { color: var(--keluar); }
-.komp-nilai { min-width: 0; }
-.komp-nilai b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.komp-batang { display: block; height: 7px; margin-top: 5px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
-.komp-batang i { display: block; height: 100%; border-radius: 99px; background: var(--seri-1); }
-.komp-nilai.b .komp-batang i { background: var(--seri-2); }
-body.samar :is(.komp-nilai b, .komp-judul small) { filter: blur(7px); user-select: none; }
+.segmen.komp-mode { margin-left: auto; }
+.hal-bandingkan { padding: 12px 14px; }
+.komp-kepala { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
+.komp-kepala > span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.komp-sisi { display: flex; gap: 4px; min-width: 0; }
+.komp-sisi .field { flex: 1 1 0; min-width: 0; height: 38px; min-height: 0; padding: 0 18px 0 10px; border-radius: 11px; font-size: 14px; font-weight: 700;
+  background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%; }
+.komp-tabel { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.komp-tabel :is(th, td) { padding: 6px 0 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.komp-tabel thead :is(th, td) { position: sticky; top: 0; z-index: 1; background: var(--card); font-size: 12px; font-weight: 700; }
+.komp-tabel thead i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--seri-1); }
+.komp-tabel thead i.b { background: var(--seri-2); }
+/* Kolom nama mengambil sisa lebar; nama panjang dipotong supaya angka selalu utuh. */
+.komp-tabel tbody th[scope="row"] { width: 100%; max-width: 0; padding-left: 0; text-align: left; font-weight: 500; }
+.komp-tabel tbody th > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.komp-tabel .utama :is(th[scope="row"], td) { font-weight: 700; }
+.komp-tabel .bagian th { padding: 14px 0 5px; text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); }
+.komp-tabel .ubah { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.komp-tabel .ubah.baik { color: var(--masuk); }
+.komp-tabel .ubah.buruk { color: var(--keluar); }
+.komp-ket { text-align: left; margin: 8px 0 0; }
+body.samar .komp-tabel tbody td { filter: blur(7px); user-select: none; }
 
 /* Pemilih ikon dompet berkelompok */
 .sub-ikon { display: block; margin: 12px 0 -2px; font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -2189,6 +2194,7 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
   :root:not([data-tampilan="hp"]) body[data-tab="riwayat"] #view, :root:not([data-tampilan="hp"]) body[data-tab="catatan-edit"] #view { max-width: 880px; }
   :root:not([data-tampilan="hp"]) body[data-tab="catatan"] #view { max-width: 1000px; }
   :root:not([data-tampilan="hp"]) body[data-tab="sholat"] #view { max-width: 640px; }
+  :root:not([data-tampilan="hp"]) body[data-tab="bandingkan"] #view { max-width: 760px; }
   :root:not([data-tampilan="hp"]) body:not(:has(> #nav:not([hidden]))) #view { max-width: 560px; } /* layar masuk & setup: tetap ringkas di tengah */
   :root:not([data-tampilan="hp"]) body.tanpa-nav #view { padding-bottom: 64px; }
   /* Form catatan: sisakan ruang setinggi bilah bawah (opsi + Simpan) supaya baris terakhir bisa digulir ke atasnya. */
