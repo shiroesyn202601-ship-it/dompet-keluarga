@@ -69,7 +69,7 @@ function viewSholat() {
   const tanggal = new Date().toLocaleDateString(LOKAL, { weekday: 'long', day: 'numeric', month: 'long' });
   return `<div class="hal-sholat">${kepala}
     <div class="sholat-kepala">
-      <div><small>${esc(tanggal)}</small><b>📍 ${esc(lok.nama)}</b></div>
+      <div><small>${esc(tanggal)}</small><b>📍 ${esc(lok.nama)}</b><small id="status-lokasi" aria-live="polite"></small></div>
       <button type="button" class="chip" data-aksi="ganti-lokasi">${T('Ganti')}</button>
     </div>
     <div class="sholat-berikut">
@@ -98,9 +98,47 @@ function pilihKota() {
 }
 
 function simpanLokasi(lok) {
+  cariLokasiKe++; // pilihan sendiri menang atas pencarian otomatis yang masih berjalan
+  lokasiDipilih = true;
   tulisHp('dk_lokasi', JSON.stringify(lok));
   bukaSholat();
 }
+
+function lokasiDariGps(p) {
+  const lat = p.coords.latitude, lng = p.coords.longitude;
+  const kota = kotaTerdekat(lat, lng);
+  return { nama: kota ? T('Sekitar {kota}', { kota }) : T('Lokasi Anda ({lat}, {lng})', { lat: lat.toFixed(2), lng: lng.toFixed(2) }), lat, lng };
+}
+
+let cariLokasiKe = 0;       // nomor pencarian terakhir; hasil pencarian yang lebih lama diabaikan
+let lokasiDipilih = false;  // lokasi dipilih sendiri selama halaman ini terbuka: jangan ditimpa sampai halaman dibuka lagi
+/**
+ * Dipanggil tiap halaman Sholat dibuka (render) atau aplikasi kembali ke halaman itu: lokasi diperbarui di latar.
+ * Jadwal dari lokasi terakhir tetap tampil sambil menunggu; kalau GPS gagal atau izin ditolak, lokasi terakhir dipakai.
+ */
+function perbaruiLokasiOtomatis(baruDibuka) {
+  if (baruDibuka) lokasiDipilih = false;
+  if (lokasiDipilih || !navigator.geolocation) return;
+  const ke = ++cariLokasiKe;
+  const status = teks => { const el = $('#status-lokasi'); if (el) el.textContent = teks; };
+  status(T('Memperbarui lokasi…'));
+  navigator.geolocation.getCurrentPosition(p => {
+    if (ke !== cariLokasiKe) return;
+    status('');
+    const lama = bacaLokasi(), baru = lokasiDariGps(p);
+    tulisHp('dk_lokasi', JSON.stringify(baru));
+    // Bergeser kurang dari ±500 m tidak mengubah jadwal & arah kiblat: tidak perlu digambar ulang.
+    const pindah = !lama || lama.nama !== baru.nama || Math.hypot(lama.lat - baru.lat, lama.lng - baru.lng) > 0.005;
+    if (S.tab !== 'sholat' || !pindah) return;
+    teksTengahTerakhir = ''; // tengah kompas digambar ulang
+    render();
+  }, err => {
+    if (ke === cariLokasiKe) status(!bacaLokasi() ? '' : err.code === 1 ? T('Izin lokasi ditolak, memakai lokasi terakhir') : T('GPS tidak terbaca, memakai lokasi terakhir'));
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60 * 1000 });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.tab === 'sholat' && S.data) perbaruiLokasiOtomatis(false);
+});
 
 // Kompas: arah HP dari sensor. Android (Chrome): deviceorientationabsolute; iPhone: webkitCompassHeading (perlu izin).
 /**
@@ -374,9 +412,7 @@ Object.assign(AKSI, {
     el.disabled = true;
     el.textContent = T('📍 Mencari lokasi…');
     navigator.geolocation.getCurrentPosition(p => {
-      const lat = p.coords.latitude, lng = p.coords.longitude;
-      const kota = kotaTerdekat(lat, lng);
-      simpanLokasi({ nama: kota ? T('Sekitar {kota}', { kota }) : T('Lokasi Anda ({lat}, {lng})', { lat: lat.toFixed(2), lng: lng.toFixed(2) }), lat, lng });
+      simpanLokasi(lokasiDariGps(p));
     }, err => {
       el.disabled = false;
       el.textContent = T('📍 Pakai lokasi saya');

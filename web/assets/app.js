@@ -729,6 +729,7 @@ function render() {
     kebiasaan: typeof viewKebiasaan === 'function' ? viewKebiasaan : viewBeranda }[S.tab] || viewBeranda;
   if (S.tab === 'catatan-edit') simpanDraftCatatan();
   $('#view').innerHTML = bannerStatus() + view();
+  const baruBukaSholat = S.tab === 'sholat' && document.body.dataset.tab !== 'sholat';
   document.body.dataset.tab = S.tab; // tata letak per halaman di layar lebar (styles.css → Tampilan web)
   document.body.classList.toggle('catat-terkunci', terkunciBayar()); // tombol + tampil nonaktif (lihat styles.css)
   kelompokkanBagian();
@@ -750,6 +751,7 @@ function render() {
     if (S.formCatatan.fokus) { S.formCatatan.fokus = false; setTimeout(() => $('#c-judul') && $('#c-judul').focus(), 200); }
   }
   if (S.tab !== 'sholat' && statusKompas !== 'mati') matikanKompas(); // hemat baterai
+  if (baruBukaSholat) perbaruiLokasiOtomatis(true);
   if (luncurTertunda) setTimeout(jalankanLuncur); // pintasan ikon / berbagi: tunggu data pertama tampil
 }
 
