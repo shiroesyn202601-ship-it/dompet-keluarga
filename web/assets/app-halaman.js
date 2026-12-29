@@ -137,6 +137,7 @@ const PINTASAN = {
   utang: ['tangan', T('Utang'), 'tambah-utang'],
   rutin: ['tagihan', T('Tagihan'), 'kelola-rutin'],
   catat: ['plus', T('Catat'), 'tambah-trx'],
+  banding: ['banding', T('Bandingkan'), 'bandingkan'],
 };
 const PINTASAN_AWAL = ['struk', 'suara', 'transfer', 'catatan', 'sholat'];
 const MAKS_PINTASAN = 5;
@@ -222,7 +223,8 @@ function kartuDinamis() {
 
 // Filter Riwayat. rentang 'periode' = data periode yang sedang dilihat (sudah dimuat);
 // selain itu transaksi dibaca dari spreadsheet saat dibutuhkan (S.cariData).
-const FILTER_KOSONG = { rentang: 'periode', dari: '', sampai: '', kategori: '', dompet: '', oleh: '', lampiran: false };
+const FILTER_KOSONG = { rentang: 'periode', dari: '', sampai: '', kategori: '', dompet: '', oleh: '', lampiran: false,
+  daftar: false }; // daftar: true = dibuka dari Laporan, tampil sebagai daftar walau pilihan terakhir kalender (selama filter kategorinya aktif)
 const PILIHAN_RENTANG = [['periode', T('Periode ini')], ['3bulan', T('3 bulan terakhir')], ['tahun', T('Tahun ini')], ['semua', T('Semua waktu')], ['kustom', T('Pilih tanggal')]];
 
 function tanggalIso(d) {
@@ -291,7 +293,7 @@ function viewRiwayat() {
   // Ringkasan hasil, mis. "berapa total jajan kopi tahun ini" — muncul kalau sedang mencari/memfilter.
   S.trxTampil = trx.slice(0, S.batasRiwayat);
   const menyaring = q || f.rentang !== 'periode' || f.kategori || f.dompet || f.oleh || f.lampiran || S.filterTipe !== 'Semua';
-  const kalender = S.modeRiwayat === 'kalender' && f.rentang === 'periode' && !S.pilih;
+  const kalender = S.modeRiwayat === 'kalender' && !(f.daftar && f.kategori) && f.rentang === 'periode' && !S.pilih;
   const ringkas = menyaring && trx.length ? `<p class="ringkas-cari">${T('{n} transaksi', { n: trx.length })}
     ${total(trx, TIPE.KELUAR) ? ` · ${T('Keluar||uang')} <b>${rp(total(trx, TIPE.KELUAR))}</b>` : ''}
     ${total(trx, TIPE.MASUK) ? ` · ${T('Masuk||uang')} <b>${rp(total(trx, TIPE.MASUK))}</b>` : ''}</p>` : '';
@@ -935,6 +937,14 @@ function viewLaporan() {
       ${tile(T('Rata-rata pengeluaran'), rp(rata.nilai), rata.ket)}
       ${ditabung ? tile(T('Masuk tabungan'), rp(ditabung), T('setoran − penarikan')) : ''}
     </div>
+
+    <section class="kartu" style="padding:4px 16px">
+      <button class="baris" data-aksi="bandingkan">
+        <span class="ikon-bulat">⚖️</span>
+        <span class="isi"><b>${T('Bandingkan periode')}</b><small>${T('Dua bulan atau dua tahun berdampingan, bebas dipilih')}</small></span>
+        <span class="panah">${svg('maju')}</span>
+      </button>
+    </section>
 
     <section class="kartu">
       <h3>${T('Pemasukan & pengeluaran per bulan')}</h3>
@@ -1958,6 +1968,120 @@ function kartuBanding(pilih) {
   </section>`;
 }
 
+// ---------- Bandingkan periode: dua bulan / dua tahun berdampingan ----------
+
+/** Pilihan terakhir selama aplikasi terbuka. a & b: kunci periode 'yyyy-mm' (mode tahun hanya memakai tahunnya). */
+const KOMP = { mode: 'bulan', a: '', b: '' };
+
+function bukaBandingkan() {
+  const kini = periodeSekarang();
+  const dariLaporan = S.tab === 'laporan' && S.bulan.slice(0, 4) === String(S.tahun) && S.bulan <= kini;
+  KOMP.b = dariLaporan ? S.bulan : kini;
+  KOMP.a = KOMP.mode === 'tahun' ? tahunLaluDari(KOMP.b) : bulanSebelum(KOMP.b);
+  bukaSheet(T('Bandingkan periode'), '');
+  gambarBandingkan();
+  $('.sheet-panel').scrollTop = 0;
+}
+
+/** Tahun yang bisa dipilih: dari catatan pertama (minimal tahun lalu) sampai tahun ini, terbaru dulu. */
+function tahunBandingkan() {
+  const kini = Number(periodeSekarang().slice(0, 4));
+  const semua = Object.keys(S.data.bulanan || {}).map(k => Number(k.slice(0, 4))).concat(kini, kini - 1, Number(KOMP.a.slice(0, 4)), Number(KOMP.b.slice(0, 4)));
+  const awal = Math.min(...semua), akhir = Math.max(...semua);
+  return Array.from({ length: akhir - awal + 1 }, (_, i) => akhir - i);
+}
+
+function gambarBandingkan() {
+  const setahun = KOMP.mode === 'tahun';
+  // Pindah ke mode tahun dengan dua bulan dari tahun yang sama: bandingkan dengan tahun sebelumnya.
+  if (setahun && KOMP.a.slice(0, 4) === KOMP.b.slice(0, 4)) KOMP.a = tahunLaluDari(KOMP.b);
+  const tahun = tahunBandingkan();
+  const pemilih = (sisi, nama) => {
+    const [th, bl] = KOMP[sisi].split('-');
+    return `<div class="komp-sisi ${sisi}">
+      ${setahun ? '' : `<select class="field komp-pilih" data-sisi="${sisi}" data-bagian="bulan" aria-label="${nama}: ${T('Bulan')}">${NAMA_BULAN_PENDEK.map((n, i) => {
+        const v = String(i + 1).padStart(2, '0');
+        return `<option value="${v}" ${v === bl ? 'selected' : ''}>${n}</option>`; }).join('')}</select>`}
+      <select class="field komp-pilih" data-sisi="${sisi}" data-bagian="tahun" aria-label="${nama}: ${T('Tahun')}">${tahun.map(t =>
+        `<option value="${t}" ${String(t) === th ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    </div>`;
+  };
+  $('#sheet-isi').innerHTML = `
+    <div class="segmen">
+      <button type="button" class="${setahun ? '' : 'aktif'}" data-aksi="komp-mode" data-mode="bulan" aria-pressed="${!setahun}">${T('Per bulan')}</button>
+      <button type="button" class="${setahun ? 'aktif' : ''}" data-aksi="komp-mode" data-mode="tahun" aria-pressed="${setahun}">${T('Per tahun')}</button>
+    </div>
+    <div class="komp-kepala">${pemilih('a', T('Periode kiri'))}${pemilih('b', T('Periode kanan'))}</div>
+    <div id="komp-hasil" aria-live="polite">${htmlHasilBandingkan()}</div>`;
+}
+
+/** Bulan / tahun diganti: hanya hasilnya digambar ulang, supaya pilihan yang sedang dipegang tidak kehilangan fokus. */
+function pilihBandingkan(el) {
+  const [th, bl] = KOMP[el.dataset.sisi].split('-');
+  KOMP[el.dataset.sisi] = el.dataset.bagian === 'tahun' ? el.value + '-' + bl : th + '-' + el.value;
+  $('#komp-hasil').innerHTML = htmlHasilBandingkan();
+}
+
+/** Ringkasan satu sisi: satu periode, atau jumlah 12 periode dalam setahun. */
+function ringkasBandingkan(k) {
+  if (KOMP.mode !== 'tahun') return Object.assign({ nama: namaBulan(k), berjalan: k === periodeSekarang() }, ringkasBulan(k));
+  const th = k.slice(0, 4);
+  const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
+  const data = bulan.map(ringkasBulan);
+  const hasil = { nama: th, berjalan: th === periodeSekarang().slice(0, 4), masuk: 0, keluar: 0, ditabung: 0, kategori: {}, kategoriMasuk: {}, rata: rataPengeluaran(bulan, data).nilai };
+  data.forEach(x => {
+    ['masuk', 'keluar', 'ditabung'].forEach(f => { hasil[f] += x[f]; });
+    ['kategori', 'kategoriMasuk'].forEach(f => Object.keys(x[f] || {}).forEach(n => { hasil[f][n] = (hasil[f][n] || 0) + x[f][n]; }));
+  });
+  return hasil;
+}
+
+function htmlHasilBandingkan() {
+  const a = ringkasBandingkan(KOMP.a), b = ringkasBandingkan(KOMP.b);
+  if (!adaIsi(a) && !adaIsi(b)) return kosong('🗓️', T('Belum ada catatan di kedua periode ini.'));
+  const wajib = namaKategoriWajib();
+  const lengkap = adaIsi(a) && adaIsi(b); // salah satu kosong → naik/turun tidak diwarnai
+  /**
+   * Satu baris: judul + selisih (kanan terhadap kiri), lalu nilai & batang kiri | kanan.
+   * baik: 'naik' (pemasukan), 'turun' (pengeluaran), '' = netral, mis. pengeluaran wajib yang tidak dinilai boros/hemat.
+   */
+  const baris = (judul, x, y, baik, maks) => {
+    const s = y - x;
+    const persen = x > 0 && y >= 0 ? ` ${Math.abs(Math.round(s / x * 100))}%` : x ? '' : ' ' + T('(baru)');
+    const kelas = !s || !baik || !lengkap ? '' : (s > 0) === (baik === 'naik') ? 'baik' : 'buruk';
+    const sisi = (v, k) => `<div class="komp-nilai ${k}"><b>${rp(v)}</b>${maks ? `<span class="komp-batang"><i style="width:${v > 0 ? Math.max(2, v / maks * 100) : 0}%"></i></span>` : ''}</div>`;
+    return `<div class="komp-baris">
+      <div class="komp-judul"><span>${judul}</span><small class="${kelas}">${s ? `${s > 0 ? '▲' : '▼'}${persen} · ${rp(Math.abs(s))}` : T('sama')}</small></div>
+      <div class="komp-dua">${sisi(x, 'a')}${sisi(y, 'b')}</div></div>`;
+  };
+  const wa = jumlahWajib(a, wajib), wb = jumlahWajib(b, wajib);
+  const maks = Math.max(1, a.masuk, b.masuk, a.keluar, b.keluar);
+  const perKategori = (judul, tipe) => {
+    const x = kategoriRingkas(a, tipe), y = kategoriRingkas(b, tipe);
+    const nama = Array.from(new Set(Object.keys(x).concat(Object.keys(y)))).filter(n => x[n] || y[n])
+      .sort((p, q) => Math.max(x[q] || 0, y[q] || 0) - Math.max(x[p] || 0, y[p] || 0));
+    if (!nama.length) return '';
+    const m = Math.max(1, ...nama.map(n => Math.max(x[n] || 0, y[n] || 0)));
+    return `<h4 class="sub-laporan">${judul}</h4>` + nama.map(n => {
+      const w = tipe === TIPE.KELUAR && wajib.has(n);
+      return baris(`${ilus(ikonKategori(n, tipe))} ${esc(namaT(n))}${w ? ' 🔒' : ''}`, x[n] || 0, y[n] || 0, w ? '' : tipe === TIPE.MASUK ? 'naik' : 'turun', m);
+    }).join('');
+  };
+  const berjalan = [a, b].filter(x => x.berjalan).map(x => x.nama)[0];
+  return `
+    ${KOMP.mode !== 'tahun' && (S.data.mulaiPeriode || 1) > 1 ? `<div class="komp-dua komp-rentang"><small>${esc(a.nama)}</small><small>${esc(b.nama)}</small></div>` : ''}
+    ${berjalan ? `<p class="info-kecil" style="text-align:left;margin:0 0 4px">${T('{periode} masih berjalan, jadi angkanya belum penuh.', { periode: esc(berjalan) })}</p>` : ''}
+    ${baris(T('Pemasukan'), a.masuk, b.masuk, 'naik', maks)}
+    ${baris(T('Pengeluaran'), a.keluar, b.keluar, wa || wb ? '' : 'turun', maks)}
+    ${wa || wb ? baris(T('Total di luar pengeluaran wajib'), a.keluar - wa, b.keluar - wb, 'turun', maks) : ''}
+    ${baris(T('Selisih'), a.masuk - a.keluar, b.masuk - b.keluar, wa || wb ? '' : 'naik')}
+    ${a.ditabung || b.ditabung ? baris(T('Masuk tabungan'), a.ditabung, b.ditabung, 'naik') : ''}
+    ${KOMP.mode === 'tahun' ? baris(T('Rata-rata pengeluaran per bulan'), a.rata, b.rata, wa || wb ? '' : 'turun') : ''}
+    ${perKategori(T('Pengeluaran per kategori'), TIPE.KELUAR)}
+    ${perKategori(T('Pemasukan per kategori'), TIPE.MASUK)}
+    <p class="info-kecil" style="text-align:left">${T('▲ naik · ▼ turun, periode kanan terhadap periode kiri.')}${wa || wb ? ' ' + T('🔒 = pengeluaran wajib, tidak dinilai boros.') : ''}</p>`;
+}
+
 function kartuAnggota(pilih) {
   const oleh = ringkasBulan(pilih).oleh;
   const urut = Object.keys(oleh).map(e => ({ ikon: '👤', nama: e === '?' ? T('Tidak diketahui') : namaPendek(e), nilai: oleh[e] }))
@@ -2067,6 +2191,7 @@ function viewLainnya() {
     <section class="kartu" style="padding:4px 16px">
       ${baris('atur-anggaran', '🎯', T('Anggaran bulanan'), T('Batas belanja per kategori'))}
       ${baris('kelola-rutin', '🔁', T('Tagihan & transaksi rutin'), rutin.length ? T('{n} rutin · berikutnya {nama}, {tanggal}', { n: rutin.length, nama: esc(rutin[0].nama), tanggal: esc(tanggalPendek(rutin[0].berikutnya)) }) : T('Listrik, internet, cicilan, SPP, gaji…'))}
+      ${baris('bandingkan', '⚖️', T('Bandingkan periode'), T('Dua bulan atau dua tahun berdampingan, bebas dipilih'))}
       ${baris('kelola-kategori', '🏷️', T('Kelola kategori'), T('Tambah, ubah nama, atau hapus kategori'))}
       ${baris('atur-periode', '📅', T('Periode gajian'), (d.mulaiPeriode || 1) > 1 ? T('Mulai tanggal {tanggal} tiap bulan', { tanggal: d.mulaiPeriode }) : T('Bulan kalender (tanggal 1)'))}
       ${baris('buku', '📒', T('Buku keuangan'), esc(namaT(d.namaBuku || 'Keluarga')) + ((d.buku || []).length > 1 ? ' · ' + T('{n} buku', { n: d.buku.length }) : ' · ' + T('pisahkan pribadi, keluarga, usaha')))}

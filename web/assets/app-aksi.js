@@ -80,7 +80,7 @@ const AKSI = {
     const nilai = id => ($(id) ? $(id).value : '');
     const f = {
       rentang: F.rentang, dari: nilai('#fl-dari'), sampai: nilai('#fl-sampai'),
-      kategori: nilai('#fl-kategori'), dompet: nilai('#fl-dompet'), oleh: nilai('#fl-oleh'), lampiran: S.filter.lampiran,
+      kategori: nilai('#fl-kategori'), dompet: nilai('#fl-dompet'), oleh: nilai('#fl-oleh'), lampiran: S.filter.lampiran, daftar: S.filter.daftar,
     };
     if (f.rentang === 'kustom' && !f.dari && !f.sampai) return toast(T('Isi tanggal dari atau sampai.'), true);
     if (f.dari && f.sampai && f.dari > f.sampai) return toast(T('Tanggal "dari" harus sebelum "sampai".'), true);
@@ -256,7 +256,6 @@ const AKSI = {
     F.tanggalPilih = false;
     renderFormTrx();
   },
-  'f-opsi-lain': () => { bacaFieldTrx(); F.opsiLain = !F.opsiLain; renderFormTrx(); },
   'f-tujuan': el => { bacaFieldTrx(); F.dompetTujuan = el.dataset.nama; renderFormTrx(); },
   'simpan-trx': el => {
     bacaFieldTrx();
@@ -770,12 +769,14 @@ const AKSI = {
     render();
     muat();
   },
+  'bandingkan': () => bukaBandingkan(),
+  'komp-mode': el => { KOMP.mode = el.dataset.mode; gambarBandingkan(); },
   'tren-kategori': el => bukaTrenKategori(el.dataset.nama, el.dataset.tipe),
   // Dari lembar tren kategori: buka Riwayat dengan filter kategori + periode itu (atau setahun).
   'lap-riwayat': el => {
     const { nama, tipe, rentang, bulan } = el.dataset;
     const mulai = S.data.mulaiPeriode || 1;
-    const f = Object.assign({}, FILTER_KOSONG, { kategori: nama });
+    const f = Object.assign({}, FILTER_KOSONG, { kategori: nama, daftar: true }); // selalu tampil sebagai daftar
     if (rentang === 'tahun') {
       Object.assign(f, { rentang: 'kustom', dari: SERVER.rentangPeriode(S.tahun + '-01', mulai).awal, sampai: SERVER.rentangPeriode(S.tahun + '-12', mulai).akhir });
     } else if (S.data.bulan !== bulan) {
@@ -1117,6 +1118,7 @@ document.addEventListener('input', e => {
     e.target.value = formatAngka(angka(e.target.value) * (ribuan ? 1000 : 1));
     if (e.target.classList.contains('input-anggaran')) hitungTotalAnggaran();
   }
+  if (e.target.id === 'f-catatan' || e.target.id === 'f-cepat') saranTagar(e.target);
   if (e.target.id === 'cari') {
     S.cari = e.target.value;
     const tmp = document.createElement('div');
@@ -1128,6 +1130,7 @@ document.addEventListener('input', e => {
 // Input cepat: "change" = Enter/selesai mengetik, atau memilih saran dari daftar.
 document.addEventListener('change', e => {
   if (e.target.type === 'date') perbaruiHari(e.target); // sebagian pemilih tanggal hanya memicu "change"
+  if (e.target.classList.contains('komp-pilih')) { pilihBandingkan(e.target); return; }
   if (!F) return;
   if (F.patungan && e.target.id === 'p-total') { bacaFormPatungan(); renderFormPatungan(); return; }
   if (e.target.id === 'f-cepat' && e.target.value.trim()) {

@@ -178,10 +178,11 @@ function renderFormTrx() {
     <div class="grup-form">
       <label class="label" for="f-catatan">${T('Catatan (opsional)')}</label>
       <input class="field" id="f-catatan" maxlength="500" list="f-saran" autocomplete="off" placeholder="${T('mis. Belanja bulanan di Indomaret')}" value="${esc(F.catatan)}">
+      <div class="chips saran-tagar" data-untuk="f-catatan" hidden></div>
       <datalist id="f-saran">${kebiasaan().saran.filter(s => s.tipe === F.tipe).map(s => `<option value="${esc(s.catatan)}">`).join('')}</datalist>
     </div>
 
-    ${rutin ? '' : bagianOpsiLain(bolehUlang, berikutUlang)}
+    ${rutin ? '' : bagianTambahan(bolehUlang, berikutUlang)}
 
     ${F.oleh ? `<p class="info-kecil">${T('Dicatat oleh {nama}', { nama: esc(namaPendek(F.oleh)) })}</p>` : ''}
     ${F.mirip && !F.id ? htmlMirip(F.mirip) : ''}
@@ -220,28 +221,14 @@ function bagianUlang(rutin, berikutUlang) {
     </div>`;
 }
 
-/**
- * Isian yang jarang dipakai (ulangi tiap bulan, label acara, lampiran foto, patungan) dilipat di bawah "Opsi lain",
- * supaya form untuk pengeluaran sehari-hari pendek. Terbuka sendiri kalau salah satunya sudah terisi.
- */
-function bagianOpsiLain(bolehUlang, berikutUlang) {
+/** Ulangi tiap bulan, label acara, lampiran foto, patungan: semuanya langsung tampil di form. */
+function bagianTambahan(bolehUlang, berikutUlang) {
   const patungan = !F.id && !F.dariRutin && F.tipe === TIPE.KELUAR;
-  const terisi = !!(F.ulang || F.lampiran || F.lampiranData || labelDari(F.catatan || '').length);
-  const buka = F.opsiLain || terisi;
-  const isi = [bolehUlang && T('ulangi'), T('label'), T('foto'), patungan && T('patungan')].filter(Boolean).join(' · ');
-  if (!buka) {
-    return `<button type="button" class="tombol-opsi-lain" data-aksi="f-opsi-lain" aria-expanded="false">
-      <span>＋ ${T('Opsi lain')}</span><small>${isi}</small></button>`;
-  }
   return `
-    <div class="opsi-lain">
-      <button type="button" class="tombol-opsi-lain buka" data-aksi="f-opsi-lain" aria-expanded="true" ${terisi ? 'disabled' : ''}>
-        <span>${T('Opsi lain')}</span><small>${terisi ? '' : T('Sembunyikan')}</small></button>
-      ${bolehUlang ? bagianUlang(false, berikutUlang) : ''}
-      <div class="grup-form"><span class="label">${T('Label acara')}</span>${chipLabelForm()}</div>
-      ${bagianLampiran()}
-      ${patungan ? `<button type="button" class="tombol-teks" style="display:block;margin:-4px 0 8px;padding-left:0" data-aksi="buka-patungan">👥 ${T('Dibayar bareng teman? Bagi tagihan (patungan)')}</button>` : ''}
-    </div>`;
+    ${bolehUlang ? bagianUlang(false, berikutUlang) : ''}
+    <div class="grup-form"><span class="label">${T('Label acara')}</span>${chipLabelForm()}</div>
+    ${bagianLampiran()}
+    ${patungan ? `<button type="button" class="tombol-teks" style="display:block;margin:-4px 0 8px;padding-left:0" data-aksi="buka-patungan">👥 ${T('Dibayar bareng teman? Bagi tagihan (patungan)')}</button>` : ''}`;
 }
 
 /** Kategori yang paling sering dipakai di HP ini & periode ini tampil lebih dulu; "Lainnya" selalu terakhir. */
@@ -876,6 +863,7 @@ function bagianCepat() {
   return `
     <div class="ketik-cepat">
       <input class="field" id="f-cepat" enterkeyhint="done" autocomplete="off" placeholder="${T('⚡ Ketik cepat, mis. bakso 25rb gopay')}">
+      <div class="chips saran-tagar" data-untuk="f-cepat" hidden></div>
     </div>
     ${fav.length ? `<div class="chips chips-geser" aria-label="${T('Sering dicatat')}">${fav.map((f, i) =>
       `<button type="button" class="chip" data-aksi="f-favorit" data-i="${i}">${ilus(ikonKategori(f.kategori, f.tipe))} ${esc(f.catatan || namaT(f.kategori))} <small>${rpPendek(f.jumlah)}</small></button>`).join('')}</div>` : ''}`;
@@ -1120,6 +1108,7 @@ const FITUR = [
   ['🧾', T('Foto struk'), 'foto struk kamera receipt scan', 'cepat-struk'],
   ['📝', T('Catatan'), 'catatan kalender daftar belanja tugas pengingat notes calendar todo reminder', 'kalender'],
   ['🕋', T('Sholat'), 'sholat jadwal kiblat adzan prayer qibla', 'sholat'],
+  ['⚖️', T('Bandingkan periode'), 'bandingkan komparasi perbandingan bulan tahun side by side compare month year versus', 'bandingkan'],
   ['📊', T('Laporan'), 'laporan grafik statistik report chart', 'tab', 'laporan'],
   ['👛', T('Dompet & Tabungan'), 'dompet saldo bank e-wallet wallet balance', 'tab', 'dompet'],
   ['💡', T('Tips & trik'), 'tips trik bantuan cara help how', 'tips'],
@@ -1151,7 +1140,7 @@ function bukaTips() {
     ['⚡', T('Sekali ketuk'), T('Transaksi yang sering diulang (kopi, parkir, bensin) muncul sebagai tombol di Beranda. Sekali ketuk langsung tercatat hari ini.'), ''],
     ['📅', T('Kalender di Riwayat'), T('Ketuk ikon kalender di Riwayat untuk melihat pengeluaran per hari. Salah tanggal? Tekan lama transaksi di bawah kalender lalu seret ke hari yang benar.'), 'tab', 'riwayat'],
     ['📎', T('Foto lampiran'), T('Ketuk 📎 di Riwayat untuk melihat foto struk. Filter <b>Ada lampiran</b> menampilkan semua transaksi berfoto.'), ''],
-    ['👥', T('Patungan'), T('Di form pengeluaran, buka <b>Opsi lain → Bagi tagihan</b>. Bagian Anda jadi pengeluaran, bagian teman jadi piutang.'), ''],
+    ['👥', T('Patungan'), T('Di form pengeluaran, ketuk <b>Bagi tagihan</b>. Bagian Anda jadi pengeluaran, bagian teman jadi piutang.'), ''],
     ['📨', T('Anggaran amplop'), T('Centang Amplop di sebuah kategori supaya sisa anggaran bulan ini menambah anggaran bulan depan.'), 'atur-anggaran'],
     ['🔍', T('Cari apa saja'), T('Ikon 🔍 di Beranda mencari transaksi semua bulan, catatan, dan fitur aplikasi, mis. ketik "zakat" atau "tema gelap".'), 'cari-global'],
     ['👁', T('Samarkan angka'), T('Ketuk ikon mata di kartu saldo saat HP dilihat orang lain.'), ''],

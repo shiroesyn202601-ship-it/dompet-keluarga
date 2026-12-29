@@ -265,6 +265,48 @@ function chipLabelForm() {
     <button type="button" class="chip chip-label-baru" data-aksi="tambah-label" data-label="">＃ ${T('Label')}</button></div>`;
 }
 
+/** Label dari transaksi 3 hari ke belakang s.d. hari ini, terbaru dulu. */
+function labelBaruBaruIni() {
+  const kini = hariIni(), batas = geserHari(kini, -3);
+  const urut = [];
+  S.data.transaksi.concat(semuaTrxCari || []).filter(t => t.tanggal >= batas && t.tanggal <= kini)
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+    .forEach(t => labelDari(t.catatan).forEach(l => { if (!urut.includes(l)) urut.push(l); }));
+  return urut;
+}
+
+/** Potongan "#..." tepat sebelum kursor, atau null kalau kursor tidak sedang di label. */
+function tagarDiKursor(input) {
+  const m = input.value.slice(0, input.selectionStart).match(/#([\p{L}\p{N}_-]*)$/u);
+  return m && m[1].toLowerCase();
+}
+
+let muatTagar = null;
+/** Mengetik # di catatan / ketik cepat: label 3 hari terakhir muncul di bawah isian, tersaring sesuai ketikan. */
+function saranTagar(input) {
+  const kotak = document.querySelector(`.saran-tagar[data-untuk="${input.id}"]`);
+  if (!kotak) return;
+  const ketik = tagarDiKursor(input);
+  // Saran catatan bawaan browser disembunyikan dulu supaya tidak menutupi saran label.
+  if (input.id === 'f-catatan') { if (ketik === null) input.setAttribute('list', 'f-saran'); else input.removeAttribute('list'); }
+  if (ketik === null) { kotak.hidden = true; return; }
+  const lain = labelDari(input.value).filter(l => l !== ketik);
+  const daftar = labelBaruBaruIni().filter(l => l.startsWith(ketik) && l !== ketik && !lain.includes(l)).slice(0, 8);
+  kotak.hidden = !daftar.length;
+  kotak.innerHTML = daftar.map(l => `<button type="button" class="chip" data-aksi="pilih-tagar" data-label="${esc(l)}">#${esc(l)}</button>`).join('');
+  // Periode yang sedang dimuat belum tentu mencakup 3 hari terakhir (awal periode / sedang melihat bulan lain).
+  const r = SERVER.rentangPeriode(S.data.bulan, S.data.mulaiPeriode || 1);
+  if (!semuaTrxCari && !muatTagar && (r.awal > geserHari(hariIni(), -3) || r.akhir < hariIni())) {
+    muatTagar = api('cariTransaksi', '', '').then(d => {
+      semuaTrxCari = d;
+      const i = document.getElementById(input.id);
+      if (i && i === document.activeElement) saranTagar(i);
+    }).catch(() => { /* offline: periode ini saja */ }).finally(() => { muatTagar = null; });
+  }
+}
+// Mengetuk saran tidak memindahkan fokus, jadi papan ketik tetap terbuka.
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.saran-tagar')) e.preventDefault(); });
+
 /** Ringkasan semua label dari semua transaksi: [{ label, keluar, masuk, n, awal, akhir, trx }] terbaru dulu. */
 function ringkasLabel(semua) {
   const grup = {};
@@ -636,11 +678,23 @@ Object.assign(AKSI, {
       F.catatan = (F.catatan ? F.catatan.trimEnd() + ' ' : '') + '#';
       renderFormTrx();
       const i = $('#f-catatan');
-      if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+      if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); saranTagar(i); }
       return;
     }
     if (input) F.catatan = (F.catatan ? F.catatan.trimEnd() + ' ' : '') + '#' + l;
     renderFormTrx();
+  },
+  'pilih-tagar': el => {
+    const input = document.getElementById(el.closest('.saran-tagar').dataset.untuk);
+    const ketik = input && tagarDiKursor(input);
+    if (ketik === null || ketik === undefined) return;
+    const akhir = input.selectionStart;
+    const teks = '#' + el.dataset.label + ' ';
+    input.focus();
+    input.setSelectionRange(akhir - ketik.length - 1, akhir);
+    // execCommand dianggap ketikan biasa: batas panjang, urungkan, dan event input/change tetap jalan.
+    if (!document.execCommand('insertText', false, teks)) input.setRangeText(teks, akhir - ketik.length - 1, akhir, 'end');
+    saranTagar(input);
   },
   'buka-label': () => bukaLabel(),
   'buka-satu-label': el => bukaSatuLabel(el.dataset.label),
@@ -649,7 +703,13 @@ Object.assign(AKSI, {
     kirim(el, 'simpanAnggaranLabel', [label, angka($('#anggaran-label').value)], T('Anggaran #{label} tersimpan ✔', { label }))
       .then(ok => { if (ok) bukaSatuLabel(label); });
   },
-  'mode-riwayat': () => { S.modeRiwayat = S.modeRiwayat === 'kalender' ? 'daftar' : 'kalender'; tulisHp('dk_mode_riwayat', S.modeRiwayat); render(); },
+  'mode-riwayat': () => {
+    const paksaDaftar = S.filter.daftar && S.filter.kategori; // dari Laporan (lihat FILTER_KOSONG)
+    S.modeRiwayat = S.modeRiwayat === 'kalender' && !paksaDaftar ? 'daftar' : 'kalender';
+    S.filter = Object.assign({}, S.filter, { daftar: false });
+    tulisHp('dk_mode_riwayat', S.modeRiwayat);
+    render();
+  },
   'pilih-hari-kal': el => { S.hariKalender = el.dataset.tgl; render(); },
   'tur': () => bukaTur(),
   'tips': () => bukaTips(),

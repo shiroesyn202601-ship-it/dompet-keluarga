@@ -112,6 +112,7 @@ function htmlKompas(kiblat) {
   const huruf = [[T('U||kompas'), 0, 'u'], [T('T||kompas'), 90, ''], [T('S||kompas'), 180, ''], [T('B||kompas'), 270, '']];
   return `<div class="kompas ${statusKompas === 'aktif' ? 'hidup' : ''}" id="kompas" style="--kiblat:${kiblat.toFixed(1)}deg;--hp:${tampilHp.toFixed(1)}deg">
       <div class="kompas-riak" aria-hidden="true"><i></i><i></i></div>
+      <div class="kompas-cahaya" aria-hidden="true"></div>
       <div class="kompas-piringan" id="kompas-piringan">
         <div class="kompas-skala"></div>
         ${huruf.map(([h, d, c]) => `<div class="kompas-sudut" style="--a:${d}deg"><span class="mata-angin ${c}">${h}</span></div>`).join('')}
