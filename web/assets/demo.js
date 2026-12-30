@@ -18,11 +18,13 @@ const DEMO = (() => {
   const DRIVE = 'https://www.googleapis.com/drive/v3';
   const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
   const MIME_SHEET = 'application/vnd.google-apps.spreadsheet';
+  // Gambar QRIS contoh bertuliskan CONTOH; isi QR-nya teks biasa (bukan data pembayaran), jadi tidak bisa dipakai membayar.
+  const QRIS_CONTOH = 'data:image/png;base64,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';
   const EMAIL = 'sari@coba.invalid';      // .invalid: domain cadangan, tidak pernah ada pemiliknya
   const EMAIL_PASANGAN = 'andi@coba.invalid';
 
   let nyala = false;
-  const VERSI_CONTOH = 4; // naikkan kalau data contoh ditambah fitur baru
+  const VERSI_CONTOH = 5; // naikkan kalau data contoh ditambah fitur baru
   let st = null;          // { email, n, ss: { id: { sheets: [{ sheetId, title, rows, lindung }] } }, files: { id: {...} }, izin: { id: [...] } }
   const isiFoto = new Map(); // foto lampiran (Blob) hanya di memori; tidak muat di localStorage
   let asli = null;        // fungsi GOOGLE yang asli, dipasang lagi saat mode coba berakhir
@@ -521,7 +523,7 @@ const DEMO = (() => {
       nama,
       isi: {
         Transaksi: trx, Kategori: KATEGORI, Dompet: DOMPET,
-        Pengaturan: [['JENIS_BUKU', 'Usaha'], ['USAHA', JSON.stringify(cfg)], ['AVATAR:' + EMAIL_PASANGAN, JSON.stringify({ p: 'pria' })]],
+        Pengaturan: [['JENIS_BUKU', 'Usaha'], ['USAHA', JSON.stringify(cfg)], ['QRIS_USAHA_1', QRIS_CONTOH], ['AVATAR:' + EMAIL_PASANGAN, JSON.stringify({ p: 'pria' })]],
         Pesanan: pesanan,
         // Nomor WhatsApp sengaja kosong: nomor karangan bisa saja milik orang sungguhan.
         Pelanggan: ORANG.concat([WARUNG]).map(n => [n, '', serial(awal, 9)]),

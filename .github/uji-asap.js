@@ -94,6 +94,7 @@ async function uji(browser, alamat, bahasa) {
       return ket.join(', ');
     });
     if (salah) gagal.push('usaha contoh: ' + salah);
+    if (!(await p.evaluate(() => muatGambar(U().qris).then(g => g.naturalWidth > 0, () => false)))) gagal.push('usaha contoh: gambar QRIS tidak terbaca');
     for (const tab of await p.evaluate(() => Object.keys(VIEW_USAHA))) {
       const isi = await p.evaluate(t => { S.pelangganNama = 'Rina'; S.pesananId = pesananTerbuka()[0].id; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
       if (isi < 20) gagal.push('usaha contoh: halaman ' + tab + ' kosong');
