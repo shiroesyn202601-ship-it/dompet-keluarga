@@ -753,8 +753,9 @@ function renderFormPatungan() {
       ${F.peserta.map((p, i) => `
         <div class="baris baris-input">
           <span class="ikon-bulat">👤</span>
-          <span class="isi"><b>${esc(p.nama)}</b><button type="button" class="tombol-teks" style="padding:0;font-size:12px" data-aksi="p-hapus" data-i="${i}">${T('Hapus')}</button></span>
+          <span class="isi"><b>${esc(p.nama)}</b></span>
           <input class="field input-rp input-bagian" data-i="${i}" inputmode="numeric" aria-label="${T('Bagian {nama}', { nama: esc(p.nama) })}" value="${formatAngka(p.jumlah)}">
+          <button type="button" class="hapus-peserta" data-aksi="p-hapus" data-i="${i}" aria-label="${T('Hapus {nama}', { nama: esc(p.nama) })}">✕</button>
         </div>`).join('')}
       <div class="salin" style="margin-top:8px">
         <input class="field" id="p-nama" maxlength="40" list="p-kenal" placeholder="${T('Nama teman, lalu Tambah')}">

@@ -265,6 +265,10 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
 .baris .isi small { display: block; color: var(--muted); font-size: 12px; }
 .baris .panah { color: var(--muted); font-size: 20px; }
 .baris-input .field { flex: none; width: 128px; padding: 9px 12px; text-align: right; }
+.baris-input .input-bagian { width: 112px; }
+.baris-input .isi b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hapus-peserta { flex: none; width: 40px; height: 44px; margin: 0 -8px 0 -6px; border-radius: 12px; color: var(--muted); font-size: 14px; }
+.hapus-peserta:active { background: var(--card-2); color: var(--keluar); }
 .tombol-tambah { width: 100%; padding: 14px; border-radius: 16px; border: 1.5px dashed var(--line); color: var(--primary); font-weight: 700; margin-top: 2px; background: transparent; }
 
 /* ---------- Tabungan ---------- */
