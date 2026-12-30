@@ -96,14 +96,14 @@ async function uji(browser, alamat, bahasa) {
     if (salah) gagal.push('usaha contoh: ' + salah);
     if (!(await p.evaluate(() => muatGambar(U().qris).then(g => g.naturalWidth > 0, () => false)))) gagal.push('usaha contoh: gambar QRIS tidak terbaca');
     for (const tab of await p.evaluate(() => Object.keys(VIEW_USAHA))) {
-      const isi = await p.evaluate(t => { S.pelangganNama = 'Rina'; S.pesananId = pesananTerbuka()[0].id; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
+      const isi = await p.evaluate(t => { S.pelangganNama = 'Rina'; S.pesananId = pesananTerbuka()[0].id; S.jenisId = daftarJenis()[1].id; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
       if (isi < 20) gagal.push('usaha contoh: halaman ' + tab + ' kosong');
     }
     if (!(await pindah('Keluarga'))) gagal.push('tidak bisa kembali ke buku keluarga contoh');
   } else gagal.push('buku usaha contoh tidak terbuka');
 
   // Buku Usaha: dibuat untuk tiap jenis usaha (bahasa kedua cukup satu), lalu semua halaman & formnya dibuka.
-  for (const jenis of bahasa === 'id' ? ['kue', 'bengkel', 'warung', 'online', 'jasa', 'lain'] : ['bengkel']) {
+  for (const jenis of bahasa === 'id' ? ['kue', 'bengkel', 'warung', 'pulsa', 'online', 'jasa', 'lain'] : ['bengkel']) {
     await p.evaluate(j => { tutupSheet(); BB = Object.assign(bbAwal(false), { jenis: 'Usaha', usaha: j, nama: 'Uji ' + j }); buatUsahaBaru(); }, jenis);
     if (!(await tunggu(j => bukuUsaha() && U().jenis === j && document.getElementById('loading').hidden, jenis))) { gagal.push('buku usaha ' + jenis + ' tidak terbuat'); continue; }
     const hitung = await p.evaluate(async () => {
@@ -117,9 +117,30 @@ async function uji(browser, alamat, bahasa) {
     });
     if (hitung !== '20000,0,50000,50000') gagal.push('usaha ' + jenis + ': hitungan DP & pelunasan salah (' + hitung + ')');
     for (const tab of await p.evaluate(() => Object.keys(VIEW_USAHA))) {
-      const isi = await p.evaluate(t => { S.pelangganNama = 'Budi'; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
+      const isi = await p.evaluate(t => { S.pelangganNama = 'Budi'; S.jenisId = daftarJenis()[0].id; bukaHalaman(t); return S.tab === t ? document.getElementById('view').innerText.trim().length : 0; }, tab);
       if (isi < 20) gagal.push('usaha ' + jenis + ': halaman ' + tab + ' kosong');
     }
+    // Tiap jenis pesanan: isian wajib ditolak kalau kosong, lalu tersimpan & terbaca lagi sesuai jenisnya.
+    const salahJenis = await p.evaluate(async () => {
+      const ket = [], ada = daftarJenis().concat((JENIS_USAHA[U().jenis].siap || []).map((x, i) => jenisDariContoh(x, 'uji' + i)));
+      for (const j of ada) {
+        F = { jenis: j, isian: {} };
+        if (isianLengkap() !== !j.isian.some(x => x.wajib)) ket.push(j.nama + ': isian wajib');
+        j.isian.forEach(x => { F.isian[x.id] = x.bentuk === 'tanggal' ? hariIni() : x.pil[0] || 'Uji ' + x.id; });
+        const p = { catat: catatJenis(j), jenis: j.langsung ? 'Nota' : '', isian: isianDari(j) };
+        if (isianPesanan(p).length !== j.isian.length) ket.push(j.nama + ': isian hilang');
+      }
+      const j = daftarJenis()[0];
+      if (j.isian.length) {
+        F = { jenis: j, isian: { [j.isian[0].id]: 'Uji satu\nbaris dua' } };
+        const id = await SERVER.simpanPesanan({ jenis: 'Nota', idBaru: 'po-' + crypto.randomUUID(), pelanggan: '', tanggal: hariIni(), isian: isianDari(j), catat: catatJenis(j), rincian: [{ n: 'Uji', h: 5000, j: 0 }], dompet: U().cara.tunai });
+        await muat();
+        const p = cariPesanan(id);
+        if (!p || jenisPesanan(p).id !== j.id || p.isian[j.isian[0].id] !== 'Uji satu\nbaris dua') ket.push(j.nama + ': tidak terbaca lagi');
+      }
+      return ket.join(', ');
+    });
+    if (salahJenis) gagal.push('usaha ' + jenis + ': ' + salahJenis);
     for (const fn of ['bukaCatatUsaha', 'bukaJual', 'bukaBelanja', 'bukaBiaya', 'bukaAmbil', 'bukaFormPesanan', 'bukaTutupKas', 'bukaDaftarBuku', 'bukaBukuBaru']) {
       const buka = await p.evaluate(f => { tutupSheet(); window[f](); return !document.getElementById('sheet').hidden; }, fn);
       if (!buka) gagal.push('usaha ' + jenis + ': ' + fn + ' tidak terbuka');
@@ -149,5 +170,5 @@ setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungk
     console.log('❌ Uji asap gagal:\n' + Array.from(new Set(semua)).map(x => '  - ' + x).join('\n'));
     process.exit(1);
   }
-  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, buku usaha 6 jenis, 2 bahasa)');
+  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, buku usaha 7 jenis, 2 bahasa)');
 })().catch(e => { console.error('❌ Uji asap tidak bisa dijalankan:', e.message); process.exit(1); });

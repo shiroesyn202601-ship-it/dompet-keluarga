@@ -379,6 +379,7 @@ const DEMO = (() => {
     const acak = pembangkit(20261229);
     const antara = (a, b, bulat = 1000) => Math.round((a + acak() * (b - a)) / bulat) * bulat;
     const pilih = daftar => daftar[Math.floor(acak() * daftar.length)];
+    const tglIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const uuid = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(acak() * 16).toString(16));
     const MASUK = 'Pemasukan', KELUAR = 'Pengeluaran', TRANSFER = 'Transfer';
     const LACI = 'Laci kas', BANK = 'Rekening usaha', QRIS = 'Saldo QRIS', DP = 'DP Pesanan', PRIBADI = 'Modal & Pribadi';
@@ -405,11 +406,26 @@ const DEMO = (() => {
     ];
     const ringkas = rincian => rincian[0].n + (rincian.length > 1 ? ' +' + (rincian.length - 1) : '');
 
+    // Jenis pesanan & isiannya, bentuknya sama dengan USAHA.pesanan.jenis di db.js. isian pesanan: { j: id jenis, idIsian: teks }.
+    const isi = (id, n, bentuk = 'teks', pil = [], wajib = false, nota = true) => ({ id, nama: n, bentuk, pil, wajib, nota });
+    const rasa = ['Cokelat', 'Vanila', 'Keju', 'Red velvet'];
+    const JENIS_KUE = [
+      { id: 'j1', ikon: '🎂', nama: 'Kue ulang tahun', langsung: false, isian: [isi('i1', 'Rasa', 'pilihan', rasa), isi('i2', 'Ukuran', 'pilihan', ['16 cm', '20 cm', '22 cm']), isi('i3', 'Tulisan di kue')] },
+      { id: 'j2', ikon: '💐', nama: 'Kue Hari Ibu', langsung: false, isian: [isi('i1', 'Nama ibu', 'teks', [], true), isi('i2', 'Kata mutiara', 'panjang'), isi('i3', 'Rasa', 'pilihan', rasa), isi('i4', 'Nama pengirim')] },
+      { id: 'j3', ikon: '🎓', nama: 'Kue wisuda', langsung: false, isian: [isi('i1', 'Nama & gelar', 'teks', [], true), isi('i2', 'Tanggal wisuda', 'tanggal'), isi('i3', 'Ucapan', 'panjang')] },
+      { id: 'j4', ikon: '🍱', nama: 'Pesanan acara', langsung: false, isian: [isi('i1', 'Nama acara'), isi('i2', 'Jumlah porsi', 'nomor'), isi('i3', 'Permintaan khusus', 'panjang')] },
+      { id: 'j5', ikon: '🍪', nama: 'Kue kering', langsung: true, isian: [isi('i1', 'Jenis kue', 'pilihan', ['Nastar', 'Kastengel', 'Putri salju'], true), isi('i2', 'Isi toples', 'pilihan', ['250 g', '500 g'])] },
+    ];
+    const isiJenis = ({ j, ...isian }) => {
+      const x = JENIS_KUE.find(y => y.id === j);
+      return Object.assign(isian, { _: { j, n: x.nama, k: x.ikon, f: Object.fromEntries(x.isian.filter(y => isian[y.id]).map(y => [y.id, [y.nama, y.bentuk, 1]])) } });
+    };
+
     // Pesanan kue: tahap 'selesai' kalau d1 sudah lewat. dp / sisa: tempat uangnya, dp 0 = belum bayar.
     const pesan = (siapa, d0, d1, jam, isian, rincian, dp, dompetDp, tahap, dompetSisa) => {
       const id = 'po-' + uuid(), total = rincian.reduce((a, x) => a + x.h, 0), ket = siapa + ' · ' + ringkas(rincian);
       const beres = tahap === 'selesai';
-      pesanan.push([id, '', siapa, serial(d1), jam, JSON.stringify(isian), JSON.stringify(rincian), total, tahap, EMAIL, serial(d0, 10), beres ? serial(d1) : '']);
+      pesanan.push([id, '', siapa, serial(d1), jam, JSON.stringify(isiJenis(isian)), JSON.stringify(rincian), total, tahap, EMAIL, serial(d0, 10), beres ? serial(d1) : '']);
       if (dp) pada(d0, () => catat(id + '-dp1', d0, TRANSFER, dp, '', DP, dompetDp, 'DP ' + ket, 10));
       if (!beres) return;
       pada(d1, () => {
@@ -418,7 +434,6 @@ const DEMO = (() => {
       });
     };
     const barang = (n, h) => ({ n, h, j: 0 }), jasa = (n, h) => ({ n, h, j: 1 });
-    const RASA = [L('Cokelat', 'Chocolate'), L('Vanila', 'Vanilla'), 'Red velvet', 'Mocha'];
     const ORANG = ['Dewi', 'Budi', 'Maya', 'Hendra', 'Putri', 'Rina'];
     const KUE_PESANAN = [[L('Kue ulang tahun', 'Birthday cake'), 280000, 420000], [L('Kue tart mini', 'Mini tart cake'), 150000, 220000], [L('Snack box 20 kotak', '20 snack boxes'), 300000, 400000]];
     for (let i = 1; ; i += 4) {
@@ -426,23 +441,26 @@ const DEMO = (() => {
       if (d1 >= hariIni) break;
       const [kue, a, b] = pilih(KUE_PESANAN), siapa = pilih(ORANG);
       const rincian = [barang(kue, antara(a, b, 5000))].concat(acak() < 0.4 ? [jasa(L('Ongkir', 'Delivery'), 20000)] : []);
-      pesan(siapa, d0, d1, pilih(['10:00', '13:00', '16:00']), { i1: pilih(RASA), i2: pilih(['16 cm', '20 cm', '22 cm']) }, rincian, antara(80000, 140000, 10000), pilih([QRIS, BANK]), 'selesai', pilih([LACI, QRIS, BANK]));
+      pesan(siapa, d0, d1, pilih(['10:00', '13:00', '16:00']), kue === KUE_PESANAN[2][0] ? { j: 'j4', i2: '20' } : { j: 'j1', i1: pilih(rasa), i2: pilih(['16 cm', '20 cm', '22 cm']) }, rincian, antara(80000, 140000, 10000), pilih([QRIS, BANK]), 'selesai', pilih([LACI, QRIS, BANK]));
     }
-    pesan('Maya', geser(hariIni, -4), hariIni, '16:00', { i1: RASA[0], i2: '20 cm', i3: L('Selamat ulang tahun, Dinda', 'Happy birthday, Dinda') },
+    pesan('Maya', geser(hariIni, -4), hariIni, '16:00', { j: 'j1', i1: rasa[0], i2: '20 cm', i3: L('Selamat ulang tahun, Dinda', 'Happy birthday, Dinda') },
       [barang(KUE_PESANAN[0][0], 350000), barang(L('Lilin angka', 'Number candles'), 15000)], 150000, QRIS, 't2');
-    pesan('Hendra', geser(hariIni, -2), geser(hariIni, 1), '10:00', { i1: RASA[2], i2: '22 cm', i3: L('Selamat wisuda', 'Congrats, graduate') },
-      [barang(KUE_PESANAN[0][0], 400000), jasa(L('Ongkir', 'Delivery'), 20000)], 200000, BANK, 't1');
-    pesan('Putri', geser(hariIni, -1), geser(hariIni, 3), '09:00', { i1: RASA[1] }, [barang(KUE_PESANAN[2][0], 360000), barang(KUE[3][0], 40000)], 0, '', 't1');
-    pesan('Budi', geser(hariIni, -1), geser(hariIni, 6), '13:00', { i1: RASA[3], i2: '16 cm' }, [barang(KUE_PESANAN[1][0], 185000)], 50000, QRIS, 't1');
+    pesan('Hendra', geser(hariIni, -2), geser(hariIni, 1), '10:00', { j: 'j3', i1: 'Hendra, S.T.', i2: tglIso(geser(hariIni, 1)), i3: L('Selamat wisuda, semoga ilmunya berkah', 'Congratulations on your graduation') },
+      [barang(L('Kue wisuda', 'Graduation cake'), 400000), jasa(L('Ongkir', 'Delivery'), 20000)], 200000, BANK, 't1');
+    pesan('Putri', geser(hariIni, -1), geser(hariIni, 3), '09:00', { j: 'j4', i1: L('Arisan RT', 'Neighborhood gathering'), i2: '20', i3: L('Tanpa kacang', 'No peanuts') }, [barang(KUE_PESANAN[2][0], 360000), barang(KUE[3][0], 40000)], 0, '', 't1');
+    pesan('Budi', geser(hariIni, -1), geser(hariIni, 6), '13:00', { j: 'j2', i1: L('Ibu Sri', 'Mrs. Sri'), i2: L('Terima kasih, Ibu, untuk kasih sayang yang tidak pernah habis.', 'Thank you, Mom, for love that never runs out.'), i3: rasa[3], i4: 'Budi' }, [barang(L('Kue Hari Ibu', "Mother's Day cake"), 185000)], 50000, QRIS, 't1');
 
     // Nota penjualan langsung: satu lunas, satu kasbon (titip jual di warung).
-    const nota = (siapa, d, rincian, dompet) => {
+    const nota = (siapa, d, rincian, dompet, isian) => {
       const id = 'po-' + uuid(), total = rincian.reduce((a, x) => a + x.h, 0);
-      pesanan.push([id, 'Nota', siapa, serial(d), '', '{}', JSON.stringify(rincian), total, 'selesai', EMAIL, serial(d, 11), serial(d)]);
-      pada(d, () => catat(id + '-sisa', d, MASUK, total, JUAL, dompet, '', siapa + ' · ' + ringkas(rincian), 11));
+      pesanan.push([id, 'Nota', siapa, serial(d), '', isian ? JSON.stringify(isiJenis(isian)) : '{}', JSON.stringify(rincian), total, 'selesai', EMAIL, serial(d, 11), serial(d)]);
+      pada(d, () => catat(id + '-sisa', d, MASUK, total, JUAL, dompet, '', [siapa, ringkas(rincian)].filter(Boolean).join(' · '), 11));
     };
     nota('Dewi', geser(hariIni, -2), [barang(KUE[0][0], 65000), barang(KUE[5][0], 85000)], QRIS);
     nota(WARUNG, geser(hariIni, -5), [barang(L('Roti sobek 8 pcs', '8 pull-apart breads'), 200000), barang(L('Donat isi 6, 3 kotak', '3 boxes of 6 donuts'), 120000)], WARUNG);
+
+    nota('Maya', geser(hariIni, -1), [barang(L('Kue kering', 'Cookies'), 85000)], QRIS, { j: 'j5', i1: 'Nastar', i2: '500 g' });
+    nota('', geser(hariIni, -3), [barang(L('Kue kering', 'Cookies'), 50000)], QRIS, { j: 'j5', i1: 'Kastengel', i2: '250 g' });
 
     // Kasbon pelanggan & belanja yang belum dibayar ke pemasok.
     const utang = (d, n, dompet, tujuan, tipe, kategori, ket) => pada(d, () => catat('', d, tipe, n, kategori, dompet, tujuan, ket, 12));
@@ -511,7 +529,7 @@ const DEMO = (() => {
       .map(([n, ikon]) => [n, KELUAR, ikon, '', '', 'Ya']).concat([[JUAL, MASUK, '🛍️'], ['Lainnya', MASUK, '💰'], [SELISIH, MASUK, '🧮']]);
     const cfg = {
       nama, jenis: 'kue', stok: [BAHAN], cara: { tunai: LACI, qris: QRIS, transfer: BANK },
-      pesanan: { nama: 'Pre-order', waktu: 'Diambil', isian: [{ id: 'i1', nama: 'Rasa' }, { id: 'i2', nama: 'Ukuran' }, { id: 'i3', nama: 'Tulisan di kue' }],
+      pesanan: { nama: 'Pre-order', waktu: 'Diambil', isian: [], jenis: JENIS_KUE,
         tahap: [{ id: 't1', nama: 'Dibuat' }, { id: 't2', nama: 'Siap diambil' }, { id: 'selesai', nama: 'Selesai' }] },
     };
     const rutin = RUTIN.map(r => {

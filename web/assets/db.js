@@ -64,7 +64,9 @@ const SERVER = (() => {
     // Baris yang transaksinya sudah dihapus diabaikan saat dibaca (lihat riwayatHarga).
     harga: { nama: 'Harga', kolom: ['Tanggal', 'Toko', 'Barang', 'Harga', 'Jumlah', 'ID Transaksi', 'Dibuat Oleh'] },
     // Tiga sheet berikut hanya ada di buku Usaha.
-    // Jenis: '' = pesanan bertahap, 'Nota' = penjualan langsung dengan rincian. Isian: JSON { idIsian: teks }.
+    // Jenis: '' = pesanan bertahap, 'Nota' = penjualan langsung dengan rincian. Isian: JSON { idIsian: teks, _: { j, n, k, f } }
+    // dengan _ = jenis pesanan saat dicatat (id, nama, ikon, dan { idIsian: [nama, bentuk, tampil di nota] }), supaya catatan
+    // lama tetap terbaca walaupun jenis / isiannya diganti atau dihapus. Pesanan lama tanpa _ memakai USAHA.pesanan.isian.
     // Rincian: JSON [{ n: nama, h: harga, j: 1 kalau jasa }]. Tahap: id tahap (lihat USAHA di Pengaturan).
     // Uang yang sudah masuk TIDAK disimpan di sini: dihitung dari transaksi ber-ID "<ID pesanan>-dp1 / -jual / -sisa".
     pesanan: {
@@ -1960,6 +1962,35 @@ const SERVER = (() => {
 
   const bukuUsaha_ = set => pengaturan_(set).JENIS_BUKU === JENIS_BUKU.USAHA;
 
+  const MAKS_JENIS_PESANAN = 12, MAKS_ISIAN = 10, MAKS_PILIHAN = 20;
+  const BENTUK_ISIAN = ['teks', 'panjang', 'nomor', 'tanggal', 'pilihan'];
+  /** Isian satu jenis pesanan: [{ id, nama, bentuk, pil: [teks], wajib, nota }]. nota: false = catatan internal. */
+  function isianJenis_(a, daftar) {
+    a = (Array.isArray(a) ? a : []).map(v => v || {});
+    return daftar(a, MAKS_ISIAN).map(v => {
+      const x = a.find(y => teks_(y.id) === v.id);
+      return Object.assign(v, {
+        bentuk: BENTUK_ISIAN.includes(x.bentuk) ? x.bentuk : 'teks', wajib: !!x.wajib, nota: x.nota !== false,
+        pil: x.bentuk === 'pilihan' ? [...new Set((Array.isArray(x.pil) ? x.pil : []).map(p => teks_(p).slice(0, 40)).filter(Boolean))].slice(0, MAKS_PILIHAN) : [],
+      });
+    });
+  }
+
+  /** Isian pesanan yang aman disimpan: { idIsian: teks, _: jenis saat dicatat }. */
+  function isianPesanan_(isian, jenis) {
+    const hasil = {};
+    Object.keys(isian || {}).filter(k => k !== '_').slice(0, 20).forEach(k => { const v = teks_(isian[k]).slice(0, 500); if (v) hasil[k] = v; });
+    if (jenis && teks_(jenis.j)) {
+      const f = {};
+      Object.keys(jenis.f || {}).filter(k => k in hasil).forEach(k => {
+        const x = jenis.f[k] || [];
+        f[k] = [teks_(x[0]).slice(0, 30), BENTUK_ISIAN.includes(x[1]) ? x[1] : 'teks', x[2] ? 1 : 0];
+      });
+      hasil._ = { j: teks_(jenis.j).slice(0, 20), n: teks_(jenis.n).slice(0, 30), k: teks_(jenis.k).slice(0, 12), f };
+    }
+    return hasil;
+  }
+
   /** Isian USAHA di sheet Pengaturan, selalu lengkap & wajar walaupun sheet-nya diedit manual. */
   function cfgUsaha_(isi) {
     const x = isi && typeof isi === 'object' ? isi : {};
@@ -1970,9 +2001,18 @@ const SERVER = (() => {
     if (!tahap.length) tahap = [{ id: 't1', nama: 'Masuk' }];
     const akhir = daftar(pes.tahap, 6).find(t => t.id === TAHAP_AKHIR) || { id: TAHAP_AKHIR, nama: 'Selesai' };
     const cara = x.cara || {}, fitur = x.fitur || {};
+    const isianLama = daftar(pes.isian, 5);
+    const namaPesanan = teks_(pes.nama).slice(0, 20) || 'Pesanan';
+    let jenis = (Array.isArray(pes.jenis) ? pes.jenis : []).map(v => v || {});
+    jenis = daftar(jenis, MAKS_JENIS_PESANAN).map(v => {
+      const j = jenis.find(y => teks_(y.id) === v.id);
+      return Object.assign(v, { ikon: teks_(j.ikon).slice(0, 12) || '📋', langsung: !!j.langsung, isian: isianJenis_(j.isian, daftar) });
+    });
+    // Buku yang dibuat sebelum ada jenis pesanan: isian lamanya menjadi satu jenis pertama.
+    if (!jenis.length) jenis = [{ id: 'j1', nama: namaPesanan, ikon: '📋', langsung: false, isian: isianJenis_(isianLama, daftar) }];
     return {
       nama: teks_(x.nama).slice(0, 40), jenis: /^[a-z]{1,12}$/.test(x.jenis) ? x.jenis : 'lain',
-      pesanan: { nama: teks_(pes.nama).slice(0, 20) || 'Pesanan', waktu: teks_(pes.waktu).slice(0, 20) || 'Selesai', isian: daftar(pes.isian, 5), tahap: tahap.concat([akhir]) },
+      pesanan: { nama: namaPesanan, waktu: teks_(pes.waktu).slice(0, 20) || 'Selesai', isian: isianLama, jenis, tahap: tahap.concat([akhir]) },
       cara: { tunai: teks_(cara.tunai), qris: teks_(cara.qris), transfer: teks_(cara.transfer) },
       stok: (Array.isArray(x.stok) ? x.stok : []).map(teks_).filter(Boolean),
       fitur: { kasbon: fitur.kasbon !== false, pesanan: fitur.pesanan !== false },
@@ -1988,6 +2028,7 @@ const SERVER = (() => {
     const cfg = cfgUsaha_(bacaJson_(lama, {}));
     ubah(cfg);
     const baru = JSON.stringify(cfgUsaha_(cfg));
+    if (baru.length > 48000) throw new Error(T('Jenis pesanan dan pilihannya terlalu banyak. Kurangi dulu sebagian.')); // batas satu sel 50.000
     if (baru !== lama) await simpanPengaturan_(id, set, 'USAHA', baru);
     return cfg;
   }
@@ -2124,10 +2165,13 @@ const SERVER = (() => {
 
   /** Satu pesanan beserta transaksinya. masuk = uang yang sudah diterima, kasbon = dicatat sebagai kasbon. */
   function olahPesanan_(r, trx) {
-    const rincian = bacaJson_(r[6], []);
+    const rincian = bacaJson_(r[6], []), isian = bacaJson_(r[5], {}) || {};
+    const catat = isian._ && typeof isian._ === 'object' ? isian._ : null;
+    delete isian._;
     const p = {
       id: String(r[0]), jenis: String(r[1]), pelanggan: String(r[2]), tanggal: r[3] === '' ? '' : dariSerial_(r[3]).slice(0, 10), jam: String(r[4]),
-      isian: bacaJson_(r[5], {}), rincian: (Array.isArray(rincian) ? rincian : []).map(x => ({ n: String(x.n || ''), h: Number(x.h) || 0, j: x.j ? 1 : 0 })),
+      isian, catat, rincian: // catat: jenis pesanan saat dicatat { j, n, k, f }, null untuk pesanan lama
+        (Array.isArray(rincian) ? rincian : []).map(x => ({ n: String(x.n || ''), h: Number(x.h) || 0, j: x.j ? 1 : 0 })),
       total: Number(r[7]) || 0, tahap: String(r[8]), oleh: String(r[9]), dibuat: dariSerial_(r[10]), selesai: r[11] === '' ? '' : dariSerial_(r[11]).slice(0, 10),
       masuk: 0, kasbon: 0, dompetBayar: '',
     };
@@ -2178,7 +2222,8 @@ const SERVER = (() => {
 
   /**
    * Pesanan baru / diubah, atau nota penjualan langsung (jenis: 'Nota').
-   * input: { id?, idBaru, jenis?, pelanggan, wa, tanggal, jam, isian, rincian, dp, dompet, kasbon?, tenggat? }
+   * input: { id?, idBaru, jenis?, pelanggan, wa, tanggal, jam, isian, catat?, rincian, dp, dompet, kasbon?, tenggat? }
+   * catat: jenis pesanannya { j: id, n: nama, k: ikon, f: { idIsian: [nama, bentuk, tampil di nota] } }
    * dp & dompet hanya untuk pesanan baru; nota: dompet penerima uang, atau kasbon: true.
    */
   async function simpanPesanan(input) {
@@ -2192,8 +2237,7 @@ const SERVER = (() => {
     const totalRinci = rincian.reduce((a, x) => a + x.h, 0);
     const tanggal = serialDariIso_(input.tanggal);
     const jam = /^\d{2}:\d{2}$/.test(input.jam) ? input.jam : '';
-    const isian = {};
-    Object.keys(input.isian || {}).slice(0, 20).forEach(k => { const v = teks_(input.isian[k]).slice(0, 120); if (v) isian[k] = v; });
+    const isian = isianPesanan_(input.isian, input.catat);
 
     if (input.id) {
       const x = await bacaPesanan_(input.id);
@@ -2232,6 +2276,18 @@ const SERVER = (() => {
     await catatPelanggan_(id, pelanggan, input.wa);
     return idBaru;
   }
+
+  /** Hanya mengganti isian (mis. nomor token yang baru diterima), boleh juga untuk pesanan yang sudah selesai & nota. */
+  async function ubahIsianPesanan(idPesanan, isian, catat) {
+    const x = await bacaPesanan_(idPesanan);
+    const b = x.baris.slice();
+    b[5] = JSON.stringify(isianPesanan_(isian, catat));
+    await tulis_(x.id, rangeBaris_(TABEL.pesanan, x.i), [b]);
+    return true;
+  }
+
+  /** Satu pesanan lama yang tidak ikut dimuat di getData (lihat MAKS_PESANAN_SELESAI). */
+  const ambilPesanan = async idPesanan => (await bacaPesanan_(idPesanan)).p;
 
   /** Uang masuk sebelum pesanan selesai (DP tambahan atau pelunasan awal). */
   async function bayarPesanan(idPesanan, bayar) {
@@ -2422,7 +2478,7 @@ const SERVER = (() => {
     }
   }
 
-  const MAKS_PESANAN_SELESAI = 1000; // yang lebih lama tetap di spreadsheet, tidak ikut dimuat ke HP
+  const MAKS_PESANAN_SELESAI = 2000; // yang lebih lama tetap di spreadsheet, tidak ikut dimuat ke HP
 
   function olahUsaha_(d, set, mulai, tabel) {
     const p = pengaturan_(set);
@@ -3190,7 +3246,7 @@ const SERVER = (() => {
     simpanTransaksi, hapusTransaksi, kembalikanTransaksi, ubahBanyak, hapusBanyak, kembalikanBanyak, simpanAnggaranLabel, simpanKategori, hapusKategori, simpanAnggaran, simpanDompet, hapusDompet,
     simpanRutin, hapusRutin, majukanRutin, simpanCatatan, aturCatatan, hapusCatatan, kembalikanCatatan, tanggalBerikut: tanggalBerikut_, catatUtang, catatPatungan,
     simpanMulaiPeriode, simpanAvatar, mintaAktivasi, segarkanLisensi, lupakanStatusLisensi, ambilQris, mutasiEmas, simpanHargaEmas, catatGalat, riwayatHarga, cadangkan, aturPengingatTelegram, aturRekapTelegram, periodeDari: periodeDari_, rentangPeriode: rentangPeriode_, cariTransaksi,
-    buatBukuUsaha, aturUsaha, simpanQris, simpanPesanan, tahapPesanan, bayarPesanan, bukaLagiPesanan, hapusPesanan, simpanPelanggan, hapusPelanggan, tutupKas, catatPribadi, isiBukuLain,
+    buatBukuUsaha, aturUsaha, simpanQris, simpanPesanan, ubahIsianPesanan, ambilPesanan, tahapPesanan, bayarPesanan, bukaLagiPesanan, hapusPesanan, simpanPelanggan, hapusPelanggan, tutupKas, catatPribadi, isiBukuLain,
     tambahKunciGemini, hapusKunciGemini, bacaStruk, pahamiKalimat, ringkasLaporan, saranBeli, ubahTantangan, ambilLampiran, buatKodeTelegram, putuskanTelegram,
     uji: { keSerial_, dariSerial_, validasiTransaksi_, olahData_, jejak_ },
   };

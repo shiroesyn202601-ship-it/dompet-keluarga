@@ -427,6 +427,7 @@ function simpanTertunda(t, diLatar) {
     dompet: t.dompet, dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan,
     biayaAdmin: t.tipe === TIPE.TRANSFER ? t.biayaAdmin || 0 : 0,
     dariRutin: t.dariRutin || '', ulang: t.ulang || '', buku: S.data.spreadsheetId, orang: t.orang, // orang: kasbon di buku Usaha
+    pesanan: t.pesanan, // penjualan berisian di buku Usaha: isi untuk simpanPesanan
   }]));
   if (!diLatar) tutupSheet();
   if ($('#sheet').hidden) render();
@@ -448,7 +449,7 @@ async function kirimTertunda() {
       const t = tertunda().find(x => !x.gagal);
       if (!t) break;
       try {
-        await SERVER.simpanTransaksi(t);
+        await (t.pesanan ? SERVER.simpanPesanan(t.pesanan) : SERVER.simpanTransaksi(t));
         terkirim++;
         tulisTertunda(tertunda().filter(x => x.idBaru !== t.idBaru));
       } catch (e) {

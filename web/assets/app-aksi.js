@@ -419,6 +419,7 @@ const AKSI = {
     const t = tertunda().find(x => x.idBaru === el.dataset.id);
     tulisTertunda(tertunda().filter(x => x.idBaru !== el.dataset.id));
     render();
+    if (t && t.pesanan) return ulangLangsung(t.pesanan);
     if (t) {
       bukaFormTrx(null, { tipe: t.tipe, jumlah: t.jumlah, kategori: t.kategori, dompet: t.dompet,
         dompetTujuan: t.dompetTujuan, tanggal: t.tanggal, catatan: t.catatan, biayaAdmin: t.biayaAdmin || 0 }, T('Catat Ulang'));

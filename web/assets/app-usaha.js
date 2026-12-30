@@ -8,14 +8,40 @@
 // Disimpan dalam bahasa Indonesia seperti kategori lain; tampilannya diterjemahkan lewat namaT (KAMUS_NAMA).
 
 const BIAYA_UMUM = [['Gaji karyawan', '👷'], ['Listrik & air', '💡'], ['Sewa tempat', '🏠'], ['Ongkir & bensin', '🛵']];
+// Jenis pesanan ditulis ringkas: [ikon, nama, langsung selesai?, isian]. Isian dipisah "|"; tanda di ujung nama:
+// * wajib · ~ teks panjang · # nomor · @ tanggal · ! tidak tampil di nota · ":" diikuti pilihan (lihat bacaIsian).
+const PIL = { rasa: 'Rasa:Cokelat,Vanila,Keju,Red velvet', provider: 'Provider*:Telkomsel,Indosat,XL,Tri,Axis,Smartfren', kurir: 'Kurir:JNE,J&T,SiCepat,AnterAja,Kurir toko' };
+const ANTAR = ['🛵', 'Pesan antar', false, 'Alamat kirim*~|Nomor telepon#'];
 const JENIS_USAHA = {
-  kue: { ikon: '🎂', label: T('Toko kue'), stok: ['Bahan kue', '🥚'], alat: ['Kemasan', '🛍️'], nama: 'Pre-order', waktu: 'Diambil', isian: ['Rasa', 'Ukuran', 'Tulisan di kue'], tahap: ['Dibuat', 'Siap diambil', 'Selesai'] },
-  bengkel: { ikon: '🔧', label: T('Bengkel'), stok: ['Sparepart & oli', '🛢️'], alat: ['Alat bengkel', '🔧'], nama: 'Servis', waktu: 'Selesai', isian: ['Plat nomor', 'Kilometer', 'Keluhan'], tahap: ['Antre', 'Dikerjakan', 'Siap diambil', 'Selesai'] },
-  warung: { ikon: '🏪', label: T('Warung & toko'), stok: ['Belanja stok', '📦'], alat: ['Kemasan', '🛍️'], nama: 'Pre-order', waktu: 'Diambil', isian: [], tahap: ['Disiapkan', 'Siap diambil', 'Selesai'] },
-  online: { ikon: '🛒', label: T('Jualan online'), stok: ['Belanja stok', '📦'], alat: ['Biaya marketplace', '📱'], nama: 'Pesanan', waktu: 'Dikirim', isian: ['Alamat kirim', 'Kurir & nomor resi'], tahap: ['Dikemas', 'Dikirim', 'Selesai'] },
-  jasa: { ikon: '✂️', label: T('Jasa'), stok: ['Bahan', '🧵'], alat: ['Alat kerja', '🧰'], nama: 'Pesanan', waktu: 'Selesai', isian: ['Ukuran', 'Warna'], tahap: ['Masuk', 'Dikerjakan', 'Siap diambil', 'Selesai'] },
-  lain: { ikon: '➕', label: T('Lainnya||jenis usaha'), stok: ['Belanja stok', '📦'], alat: ['Perlengkapan', '🧰'], nama: 'Pesanan', waktu: 'Selesai', isian: [], tahap: ['Masuk', 'Dikerjakan', 'Selesai'] },
+  kue: { ikon: '🎂', label: T('Toko kue'), stok: ['Bahan kue', '🥚'], alat: ['Kemasan', '🛍️'], nama: 'Pre-order', waktu: 'Diambil', tahap: ['Dibuat', 'Siap diambil', 'Selesai'],
+    jenis: [['🎂', 'Kue ulang tahun', false, `Nama di kue|Umur#|${PIL.rasa}|Ukuran:16 cm,20 cm,24 cm`], ['💐', 'Kue Hari Ibu', false, `Nama ibu*|Kata mutiara~|${PIL.rasa}|Nama pengirim`],
+      ['🎓', 'Kue wisuda', false, 'Nama & gelar*|Tanggal wisuda@|Ucapan~'], ['🍪', 'Kue kering', true, 'Jenis kue*:Nastar,Kastengel,Putri salju|Isi toples:250 g,500 g']],
+    siap: [['💍', 'Kue pernikahan', false, `Nama pasangan*|Tanggal acara@|Tulisan di kue~|${PIL.rasa}`], ['👶', 'Kue syukuran bayi', false, 'Nama bayi*|Tanggal lahir@|Nama orang tua'], ANTAR] },
+  bengkel: { ikon: '🔧', label: T('Bengkel'), stok: ['Sparepart & oli', '🛢️'], alat: ['Alat bengkel', '🔧'], nama: 'Servis', waktu: 'Selesai', tahap: ['Antre', 'Dikerjakan', 'Siap diambil', 'Selesai'],
+    jenis: [['🔧', 'Servis kendaraan', false, 'Plat nomor*|Kilometer#|Keluhan~|Catatan montir~!'], ['🛢️', 'Ganti oli', true, 'Plat nomor*|Kilometer#|Jenis oli:Matic,Bebek,Sport'], ['🛞', 'Tambal ban', true, 'Posisi ban:Depan,Belakang']],
+    siap: [['⚙️', 'Turun mesin', false, 'Plat nomor*|Kerusakan~|Perkiraan selesai@|Catatan montir~!'], ['🔋', 'Ganti aki', true, 'Plat nomor*|Merek aki']] },
+  warung: { ikon: '🏪', label: T('Warung & toko'), stok: ['Belanja stok', '📦'], alat: ['Kemasan', '🛍️'], nama: 'Pre-order', waktu: 'Diambil', tahap: ['Disiapkan', 'Siap diambil', 'Selesai'],
+    jenis: [['📋', 'Pre-order', false, '']], siap: [ANTAR, ['🍱', 'Pesanan acara', false, 'Nama acara|Tanggal acara@|Jumlah porsi#|Permintaan khusus~']] },
+  pulsa: { ikon: '📱', label: T('Pulsa & tagihan'), stok: ['Isi saldo deposit', '💳'], alat: ['Biaya admin', '🧾'], nama: 'Pesanan', waktu: 'Selesai', tahap: ['Diproses', 'Selesai'],
+    jenis: [['📱', 'Pulsa', true, `Nomor telepon*#|${PIL.provider}|Nominal pulsa*:5.000,10.000,20.000,50.000,100.000`], ['🌐', 'Paket data', true, `Nomor telepon*#|${PIL.provider}|Paket`],
+      ['💡', 'Token listrik', true, 'Nomor meter*#|Atas nama|Nomor token~'], ['💳', 'Isi e-wallet', true, 'Nomor akun*#|E-wallet*:GoPay,OVO,DANA,ShopeePay|Nominal:20.000,50.000,100.000']],
+    siap: [['🚰', 'Tagihan air', true, 'Nomor pelanggan*#|Atas nama|Bulan tagihan'], ['🎮', 'Voucher game', true, 'Nama game*|ID pemain#|Nominal'], ['📺', 'TV & internet', true, 'Nomor pelanggan*#|Atas nama|Bulan tagihan']] },
+  online: { ikon: '🛒', label: T('Jualan online'), stok: ['Belanja stok', '📦'], alat: ['Biaya marketplace', '📱'], nama: 'Pesanan', waktu: 'Dikirim', tahap: ['Dikemas', 'Dikirim', 'Selesai'],
+    jenis: [['📦', 'Pesanan online', false, `Alamat kirim~|${PIL.kurir}|Nomor resi`]], siap: [['👕', 'Pesanan khusus', false, `Ukuran|Warna|Tulisan atau gambar~|Alamat kirim~|${PIL.kurir}|Nomor resi`]] },
+  jasa: { ikon: '✂️', label: T('Jasa'), stok: ['Bahan', '🧵'], alat: ['Alat kerja', '🧰'], nama: 'Pesanan', waktu: 'Selesai', tahap: ['Masuk', 'Dikerjakan', 'Siap diambil', 'Selesai'],
+    jenis: [['📋', 'Pesanan jasa', false, 'Permintaan khusus~|Ukuran|Warna']], siap: [['🧵', 'Jahit baju', false, 'Ukuran*|Warna|Model~'], ['🧺', 'Laundry', false, 'Berat (kg)#|Layanan:Cuci kering,Cuci setrika,Setrika saja'],
+      ['💇', 'Potong rambut', true, 'Layanan'], ['🔑', 'Sewa barang', false, 'Barang yang disewa*|Tanggal pinjam@|Tanggal kembali@']] },
+  lain: { ikon: '➕', label: T('Lainnya||jenis usaha'), stok: ['Belanja stok', '📦'], alat: ['Perlengkapan', '🧰'], nama: 'Pesanan', waktu: 'Selesai', tahap: ['Masuk', 'Dikerjakan', 'Selesai'],
+    jenis: [['📋', 'Pesanan', false, '']], siap: [ANTAR, ['🔑', 'Sewa barang', false, 'Barang yang disewa*|Tanggal pinjam@|Tanggal kembali@']] },
 };
+const BENTUK_TANDA = { '~': 'panjang', '#': 'nomor', '@': 'tanggal' };
+function bacaIsian(teks) {
+  return teks.split('|').filter(Boolean).map((x, i) => {
+    const [depan, pil] = x.split(':'), nama = depan.replace(/[*~#@!]+$/, ''), tanda = depan.slice(nama.length);
+    return { id: 'i' + (i + 1), nama, bentuk: pil ? 'pilihan' : BENTUK_TANDA[[...tanda].find(t => BENTUK_TANDA[t])] || 'teks', pil: pil ? pil.split(',') : [], wajib: tanda.includes('*'), nota: !tanda.includes('!') };
+  });
+}
+const jenisDariContoh = ([ikon, nama, langsung, isian], id) => ({ id, ikon, nama, langsung, isian: bacaIsian(isian) });
 const TEMPAT_UANG_USAHA = [['Laci kas', '💵'], ['Rekening usaha', '🏦'], ['Saldo QRIS', '📱']];
 
 Object.assign(IKON, {
@@ -29,6 +55,8 @@ Object.assign(IKON, {
   riwayat: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
   buku: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   tutup: '<path d="M6 6l12 12M18 6 6 18"/>',
+  geserNaik: '<path d="m6 15 6-6 6 6"/>',
+  geserTurun: '<path d="m6 9 6 6 6-6"/>',
 });
 
 // ---------- Bantuan ----------
@@ -37,9 +65,37 @@ const U = () => S.data.usaha;
 const cfgPesanan = () => U().pesanan;
 const sebutan = () => namaT(cfgPesanan().nama);
 const sebutanWaktu = () => namaT(cfgPesanan().waktu);
+const daftarJenis = () => cfgPesanan().jenis;
+/** Jenis pesanan yang bisa dicatat: yang bertahap hanya kalau fitur pesanan dinyalakan. */
+const jenisAktif = () => daftarJenis().filter(j => j.langsung || U().fitur.pesanan);
+/** Jenis sebuah pesanan seperti saat dicatat; null untuk nota rincian biasa. Yang sudah dihapus dari pengaturan disusun ulang dari catatannya. */
+function jenisPesanan(p) {
+  if (!p.catat) return p.jenis === 'Nota' ? null : daftarJenis().find(j => j.id === 'j1') || { id: 'j1', nama: cfgPesanan().nama, ikon: '📋', langsung: false, isian: cfgPesanan().isian };
+  const c = p.catat, kini = daftarJenis().find(j => j.id === c.j);
+  return { id: c.j, nama: c.n || (kini || cfgPesanan()).nama, ikon: c.k || '📋', langsung: p.jenis === 'Nota',
+    isian: kini ? kini.isian : Object.keys(c.f || {}).map(id => ({ id, nama: c.f[id][0], bentuk: c.f[id][1], pil: [], wajib: false, nota: !!c.f[id][2] })) };
+}
+/** Isian yang terisi: [{ id, nama, isi (siap tampil), mentah, bentuk, nota }]. Nama seperti saat dicatat; tampil di nota mengikuti pengaturan sekarang. */
+function isianPesanan(p) {
+  const j = jenisPesanan(p), def = j ? j.isian : [], f = (p.catat && p.catat.f) || {};
+  const ids = def.map(x => x.id).filter(id => p.isian[id]).concat(Object.keys(p.isian).filter(id => !def.some(x => x.id === id)));
+  return ids.map(id => {
+    const d = def.find(x => x.id === id), lama = cfgPesanan().isian.find(x => x.id === id), c = f[id];
+    const nama = c ? c[0] : (!p.catat && lama) || d ? ((!p.catat && lama) || d).nama : '';
+    return { id, nama: namaT(nama), mentah: p.isian[id], bentuk: d ? d.bentuk : c ? c[1] : 'teks', nota: d ? d.nota !== false : c ? !!c[2] : true };
+  }).filter(x => x.nama).map(x => Object.assign(x, { isi: x.bentuk === 'tanggal' && /^\d{4}-\d{2}-\d{2}$/.test(x.mentah) ? tanggalPendek(x.mentah) : x.bentuk === 'pilihan' ? namaT(x.mentah) : x.mentah }));
+}
+/** Dua isian pertama dalam satu baris, untuk daftar. */
+const ringkasIsian = p => isianPesanan(p).slice(0, 2).map(x => x.isi.replace(/\s+/g, ' ').slice(0, 60)).join(' · ');
+/** Yang disimpan bersama pesanan: jenis & nama isiannya saat ini. */
+const catatJenis = j => ({ j: j.id, n: j.nama, k: j.ikon, f: Object.fromEntries(j.isian.map(x => [x.id, [x.nama, x.bentuk || 'teks', x.nota === false ? 0 : 1]])) });
 const namaTahap = id => { const t = cfgPesanan().tahap.find(x => x.id === id); return t ? namaT(t.nama) : ''; };
 const pesananTerbuka = () => U().pesananDaftar.filter(p => p.tahap !== TAHAP_AKHIR).sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
-const cariPesanan = id => U().pesananDaftar.find(p => p.id === id);
+let PETA_PESANAN = null; // { usaha, peta }: dipakai tiap baris Riwayat, jadi tidak dicari satu per satu
+function cariPesanan(id) {
+  if (!PETA_PESANAN || PETA_PESANAN.usaha !== U()) PETA_PESANAN = { usaha: U(), peta: new Map(U().pesananDaftar.map(p => [p.id, p])) };
+  return PETA_PESANAN.peta.get(id);
+}
 const samaNama = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 const jumlahRincian = a => a.reduce((n, x) => n + (Number(x.h) || 0), 0);
 const isiPesanan = p => p.rincian[0].n + (p.rincian.length > 1 ? ' ' + T('+{n} lainnya', { n: p.rincian.length - 1 }) : '');
@@ -93,7 +149,8 @@ function infoTrxUsaha(t) {
   const orang = adalahUtang(t.dompet) && !Object.values(DOMPET_USAHA).includes(t.dompet);
   const gabung = (...a) => a.filter(Boolean).join(' · ');
   if (t.tipe === TIPE.MASUK) {
-    const jual = t.kategori === KATEGORI_USAHA.JUAL;
+    const jual = t.kategori === KATEGORI_USAHA.JUAL, p = jual && cariPesanan(pesananDariTrx(t.id)), j = p && p.catat && p.jenis === 'Nota' && jenisPesanan(p);
+    if (j) return { judul: namaT(j.nama), ikon: j.ikon, kelas: orang ? '' : 'masuk', tanda: orang ? '' : '+', sub: gabung(ringkasIsian(p), p.pelanggan, orang ? T('Kasbon') : labelCara(t.dompet)) };
     return { judul: namaT(t.kategori), ikon: orang ? '🧾' : ikonKategori(t.kategori, t.tipe), kelas: orang ? '' : 'masuk', tanda: orang ? '' : '+',
       sub: gabung(t.catatan, orang ? T('Kasbon {nama}', { nama: t.dompet }) : t.dompet === DOMPET_USAHA.DP ? T('dari DP') : jual ? labelCara(t.dompet) : namaT(t.dompet)) };
   }
@@ -135,6 +192,38 @@ const chipsU = (k, pilihan, nilai) => `<div class="chips chips-lipat">${pilihan.
 const isianU = (k, label, nilai, opsi = {}) => `<div class="grup-form"><label class="label" for="u-${k.replace(/\./g, '-')}">${label}</label>
   <input class="field ${opsi.rp ? 'input-rp' : ''}" id="u-${k.replace(/\./g, '-')}" data-u="${k}" ${opsi.rp ? 'inputmode="numeric"' : ''} ${opsi.attr || ''} autocomplete="off"
     maxlength="${opsi.maks || 200}" placeholder="${opsi.contoh || ''}" value="${esc(opsi.rp ? formatAngka(nilai) : nilai)}"></div>`;
+/** Satu isian khusus sesuai bentuknya; nilainya di F.isian[id]. */
+function isianKhususU(x) {
+  const k = 'isian.' + x.id, nilai = F.isian[x.id] || '', id = 'u-isian-' + x.id;
+  const label = esc(namaT(x.nama)) + (x.wajib ? ` <span class="tanda-wajib" title="${T('Wajib diisi')}">*</span>` : '');
+  if (x.bentuk === 'panjang') return `<div class="grup-form"><label class="label" for="${id}">${label}</label><textarea class="field" id="${id}" data-u="${k}" rows="3" maxlength="500">${esc(nilai)}</textarea></div>`;
+  if (x.bentuk !== 'pilihan') return isianU(k, label, nilai, { maks: 120, attr: x.bentuk === 'tanggal' ? 'type="date"' : x.bentuk === 'nomor' ? 'inputmode="tel"' : '' });
+  const lain = (F.lain && F.lain[x.id]) || (nilai && !x.pil.includes(nilai));
+  const chip = (v, l, aktif) => `<button type="button" class="chip ${aktif ? 'aktif' : ''}" data-aksi="u-pil" data-id="${esc(x.id)}" data-v="${esc(v)}" aria-pressed="${!!aktif}">${l}</button>`;
+  return `<div class="grup-form" role="group" aria-label="${esc(namaT(x.nama))}"><span class="label" id="${id}-judul">${label}</span><div class="chips chips-lipat">${x.pil.map(p => chip(p, esc(namaT(p)), !lain && p === nilai)).join('')}${chip('', T('Lainnya||pilihan'), lain)}</div>
+    ${lain ? `<input class="field" id="${id}" data-u="${k}" maxlength="120" autocomplete="off" aria-label="${esc(namaT(x.nama))}" placeholder="${T('Ketik sendiri')}" value="${esc(nilai)}">` : ''}</div>`;
+}
+const jenisForm = () => F.jenis;
+/** true kalau semua isian wajib terisi; kalau tidak, yang kosong ditunjukkan. */
+function isianLengkap() {
+  const x = jenisForm().isian.find(y => y.wajib && !String(F.isian[y.id] || '').trim());
+  if (!x) return true;
+  toast(T('Isi "{nama}" dulu.', { nama: namaT(x.nama) }), true);
+  const el = document.getElementById('u-isian-' + x.id) || document.getElementById('u-isian-' + x.id + '-judul');
+  if (el) { el.scrollIntoView({ block: 'center' }); if (el.focus && el.matches('input, textarea')) el.focus(); }
+  return false;
+}
+/** Pilihan jenis di atas form. Di form penjualan ada "Biasa" (cukup nominal, tanpa isian). */
+function chipJenisU(aktif, jual) {
+  const a = jenisAktif();
+  if (jual ? !a.some(j => j.langsung) : a.length < 2) return '';
+  const chip = (v, l) => `<button type="button" class="chip ${aktif === v ? 'aktif' : ''}" data-aksi="u-jenis" data-v="${esc(v)}" aria-pressed="${aktif === v}">${l}</button>`;
+  return `<div class="chips chips-jenis" role="group" aria-label="${T('Jenis pesanan')}">${a.map(j => chip(j.id, ilus(j.ikon) + ' ' + esc(namaT(j.nama)))).join('')}${jual ? chip('', '🛍️ ' + T('Biasa')) : ''}</div>`;
+}
+/** Pesanan terakhir pelanggan ini untuk jenis yang sama, untuk "Isi seperti pesanan terakhir". */
+const pesananTerakhir = () => (F.nama.trim() ? riwayatPelanggan(F.nama).find(p => { const j = jenisPesanan(p); return j && j.id === jenisForm().id && Object.keys(p.isian).length; }) : null);
+const isiLagiU = () => (!F.id && pesananTerakhir() ? `<button type="button" class="tombol-teks isi-lagi" data-aksi="u-isi-lagi">${T('↻ Isi seperti pesanan terakhir {nama}', { nama: esc(F.nama.trim()) })}</button>` : '');
+const namaPelangganU = (label, rinci) => isianU('nama', label, F.nama, { maks: 40, attr: 'list="u-daftar-plg"' }) + datalistPelanggan() + (rinci ? `<div id="isi-lagi">${isiLagiU()}</div>` : '');
 const jumlahU = (k, nilai, label) => `<label class="input-jumlah"><span>Rp</span><input class="input-rp" id="u-${k}" data-u="${k}" inputmode="numeric" autocomplete="off" placeholder="0"
   aria-label="${label}" value="${formatAngka(nilai)}"></label>`;
 const kakiU = (...tombol) => `<div class="aksi-form">${tombol.join('')}</div>`;
@@ -159,6 +248,12 @@ function bukaFormU(judul, isian) {
 function gambarFormU() {
   const el = $('#form-usaha');
   if (el && F && F.form) el.innerHTML = FORM_U[F.form]();
+  geserChipJenis();
+}
+/** Jenis yang dipilih selalu terlihat walaupun baris chip-nya panjang. */
+function geserChipJenis() {
+  const baris = $('#form-usaha .chips-jenis'), aktif = baris && baris.querySelector('.aktif');
+  if (aktif) baris.scrollLeft = aktif.offsetLeft - baris.offsetLeft - (baris.clientWidth - aktif.offsetWidth) / 2;
 }
 /** Dompet awal: yang terakhir dipakai di HP ini untuk form yang sama, kalau masih ada. */
 function dompetAwalU(form) {
@@ -169,8 +264,8 @@ const ingatDompetU = (form, nama) => tulisHp('dk_usaha_' + form + '_' + S.data.s
 
 // ---------- Mode buku: warna, menu bawah, halaman yang ada ----------
 
-const INDUK_USAHA = { pesanan: 'beranda', 'pesanan-rinci': 'pesanan', 'pesanan-atur': 'lainnya', kasbon: 'beranda', 'kasbon-rinci': 'kasbon', 'pelanggan-rinci': 'pelanggan', qris: 'lainnya', kas: 'beranda', dompet: 'lainnya' };
-const TAB_KHUSUS_USAHA = ['pesanan', 'pesanan-rinci', 'pesanan-atur', 'kasbon', 'kasbon-rinci', 'pelanggan', 'pelanggan-rinci', 'qris', 'kas'];
+const INDUK_USAHA = { 'jenis-ubah': 'pesanan-atur', pesanan: 'beranda', 'pesanan-rinci': 'pesanan', 'pesanan-atur': 'lainnya', kasbon: 'beranda', 'kasbon-rinci': 'kasbon', 'pelanggan-rinci': 'pelanggan', qris: 'lainnya', kas: 'beranda', dompet: 'lainnya' };
+const TAB_KHUSUS_USAHA = ['pesanan', 'pesanan-rinci', 'pesanan-atur', 'jenis-ubah', 'kasbon', 'kasbon-rinci', 'pelanggan', 'pelanggan-rinci', 'qris', 'kas'];
 let modeMenu = ''; // susunan menu bawah yang sedang terpasang; '' = menu buku Keluarga
 
 /** Dipanggil render() sebelum menggambar halaman. */
@@ -295,10 +390,12 @@ function kartuTindakanUsaha() {
 
 function bukaCatatUsaha() {
   if (terkunciBayar()) return bukaFormBayar();
+  const stok = kategoriStok()[0], deposit = U().jenis === 'pulsa' && stok;
   bukaSheet(T('Catat apa?'), `
-    <button type="button" class="btn btn-utama tombol-jual" data-aksi="u-jual">${svg('jual')}<span>${T('Penjualan')}<small>${T('Uang masuk dari pelanggan')}</small></span></button>
-    ${U().fitur.pesanan ? barisU('📋', esc(sebutan()), T('Pesanan pelanggan, bisa pakai DP'), panah(), 'data-aksi="u-pesanan-baru"') : ''}
-    ${barisU('📦', T('Belanja stok'), T('Barang atau bahan untuk dijual lagi'), panah(), 'data-aksi="u-belanja"')}
+    <div class="ubin-jenis">${jenisAktif().map(j => `<button type="button" data-aksi="u-jenis" data-v="${esc(j.id)}"><span>${ilus(j.ikon)}</span><b>${esc(namaT(j.nama))}</b><small>${j.langsung ? T('Langsung selesai') : esc(sebutan())}</small></button>`).join('')}
+      ${daftarJenis().length < MAKS_JENIS ? `<button type="button" data-aksi="u-jenis-baru"><span>${ilus('➕')}</span><b>${T('Jenis baru')}</b></button>` : ''}</div>
+    ${barisU('🛍️', T('Penjualan biasa'), T('Cukup nominal, tanpa isian'), panah(), 'data-aksi="u-jual" data-biasa="1"')}
+    ${barisU('📦', deposit ? esc(namaT(stok.nama)) : T('Belanja stok'), deposit ? T('Modal untuk menjual pulsa dan tagihan') : T('Barang atau bahan untuk dijual lagi'), panah(), 'data-aksi="u-belanja"')}
     ${barisU('🧾', T('Biaya usaha'), T('Listrik, gaji, sewa, ongkir'), panah(), 'data-aksi="u-biaya"')}
     ${barisU('👛', T('Ambil untuk pribadi'), T('Uang usaha dipakai untuk keluarga'), panah(), 'data-aksi="u-ambil"')}
     ${barisU('💰', T('Tambah modal'), T('Uang pribadi masuk ke usaha'), panah(), 'data-aksi="u-modal"')}
@@ -328,7 +425,7 @@ const datalistPelanggan = () => `<datalist id="u-daftar-plg">${U().pelanggan.map
 const pilihCaraU = (kasbon = U().fitur.kasbon) => `<span class="label">${T('Dibayar dengan')}</span>${chipsU('cara', caraBayar().map(([l, v]) => [v, esc(l)]).concat(kasbon ? [['kasbon', T('Kasbon')]] : []), F.cara)}`;
 const janjiBayarU = () => isianU('tenggat', T('Janji bayar tanggal (opsional)'), F.tenggat, { attr: 'type="date"' });
 
-FORM_U.jual = () => `
+FORM_U.jual = () => `${chipJenisU('', true)}
   <div class="segmen">${[['nominal', T('Nominal')], ['rincian', T('Rincian')]].map(([v, l]) => `<button type="button" class="${F.mode === v ? 'aktif' : ''}" data-aksi="u-set" data-k="mode" data-v="${v}">${l}</button>`).join('')}</div>
   ${F.mode === 'nominal' ? jumlahU('jumlah', F.jumlah, T('Nominal penjualan'))
     : `<p class="info-kecil" style="text-align:left;margin:0 0 10px">${T('Barang dan jasa dalam satu nota, tinggal diketik.')}</p>${rincianU()}<div class="kotak-info" id="total-rincian">${totalRincianU()}</div>`}
@@ -339,6 +436,27 @@ FORM_U.jual = () => `
   ${tanggalU()}
   ${F.mode === 'nominal' ? kakiU(tombolU(T('Simpan & lagi'), 'data-aksi="u-simpan-jual" data-lagi="1"', 'btn-kedua'), tombolU(T('Simpan'), 'data-aksi="u-simpan-jual"'))
     : kakiU(tombolU(T('Simpan & buat nota'), 'data-aksi="u-simpan-nota"'))}`;
+
+// Jenis yang langsung selesai (mis. pulsa): isian + harga jual, sekali simpan, tanpa tahapan & DP.
+function bukaLangsung(j, awal) {
+  if (terkunciBayar()) return bukaFormBayar();
+  bukaFormU(T('Penjualan'), Object.assign({ form: 'langsung', jenis: j, isian: {}, nama: '', wa: '', jumlah: 0, cara: (caraBayar()[0] || [])[1] || '', tenggat: '', tanggal: hariIni() }, awal));
+}
+/** Penjualan berisian yang ditolak saat dikirim dari antrean offline: form dibuka lagi dengan isi yang sama. */
+function ulangLangsung(x) {
+  const c = x.catat, j = daftarJenis().find(y => y.id === c.j) || jenisPesanan({ catat: c, jenis: 'Nota', isian: x.isian });
+  bukaLangsung(j, { isian: Object.assign({}, x.isian), nama: x.pelanggan, jumlah: jumlahRincian(x.rincian), cara: x.kasbon ? 'kasbon' : x.dompet, tenggat: x.tenggat, tanggal: x.tanggal, idNota: x.idBaru });
+}
+FORM_U.langsung = () => `${chipJenisU(F.jenis.id, true)}
+  ${F.jenis.isian.map(isianKhususU).join('')}
+  ${namaPelangganU(F.cara === 'kasbon' ? T('Nama pelanggan') : T('Nama pelanggan (opsional)'), true)}
+  <span class="label">${T('Harga jual')}</span>${jumlahU('jumlah', F.jumlah, T('Harga jual'))}
+  ${pilihCaraU()}
+  ${F.cara === 'kasbon' ? janjiBayarU() : ''}
+  ${tanggalU()}
+  ${kakiU(tombolU(T('Simpan & lagi'), 'data-aksi="u-simpan-langsung" data-lagi="1"', 'btn-kedua'), tombolU(T('Simpan'), 'data-aksi="u-simpan-langsung"'))}`;
+
+FORM_U.ubahIsian = () => `${F.jenis.isian.map(isianKhususU).join('')}${kakiU(tombolU(T('Simpan'), 'data-aksi="u-simpan-isian"'))}`;
 
 /** Baris barang & jasa yang diketik, dipakai nota penjualan dan pesanan (F.rincian). */
 function rincianU() {
@@ -443,30 +561,42 @@ FORM_U.modal = () => `
 
 // ---------- Pesanan ----------
 
+const pesananTampil = () => U().pesananDaftar.filter(p => p.jenis !== 'Nota' || p.catat);
 function viewPesanan() {
-  const buka = pesananTerbuka(), tahap = cfgPesanan().tahap;
-  const semua = U().pesananDaftar.filter(p => p.jenis !== 'Nota');
-  const pilih = tahap.some(t => t.id === S.tahapPesanan) ? S.tahapPesanan : tahap[0].id;
-  const akhir = pilih === TAHAP_AKHIR;
-  const tgl = p => (akhir ? p.selesai || p.tanggal : p.tanggal);
-  const daftar = semua.filter(p => p.tahap === pilih).sort((a, b) => (akhir ? tgl(b).localeCompare(tgl(a)) : (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam))).slice(0, 200);
-  const hari = [...new Set(daftar.map(tgl))];
-  const uang = k => buka.reduce((a, p) => a + p[k], 0);
+  const buka = pesananTerbuka(), tahap = cfgPesanan().tahap, uang = k => buka.reduce((a, p) => a + p[k], 0);
+  const jenis = daftarJenis(), bertahap = buka.length || jenis.some(j => !j.langsung);
   return kepalaU(esc(sebutan()), 'beranda', tombolIkonU('gear', T('Atur pesanan'), 'data-aksi="u-atur-pesanan"') + tombolIkonU('plus', T('Tambah {pesanan}', { pesanan: esc(sebutan()) }), 'data-aksi="u-pesanan-baru"')) + `
-    <section class="kartu"><p class="ket-u">${T('{n} belum selesai', { n: buka.length })}</p><div class="angka-besar">${rp(uang('total'))}</div>
-      <p class="ket-u">${T('DP masuk {dp} · sisa {sisa}', { dp: rp(uang('masuk')), sisa: rp(uang('total') - uang('masuk')) })}</p></section>
-    <div class="chips chips-lipat">${tahap.map(t => `<button type="button" class="chip ${t.id === pilih ? 'aktif' : ''}" data-aksi="u-pilih-tahap" data-v="${esc(t.id)}" aria-pressed="${t.id === pilih}">${esc(namaT(t.nama))} (${semua.filter(p => p.tahap === t.id).length})</button>`).join('')}</div>
-    ${hari.map(h => `<div class="grup-tanggal"><span class="${!akhir && selisihHari(h) < 0 ? 'terlambat' : ''}">${akhir ? esc(tanggalRingkas(h)) : esc(sebutanWaktu()) + ' ' + esc(tanggalRingkas(h).toLowerCase())}</span></div>
-      <section class="kartu" style="padding:4px 16px">${daftar.filter(p => tgl(p) === h).map(itemPesanan).join('')}</section>`).join('') || `<section class="kartu">${kosong('📋', semua.length ? T('Belum ada di tahap ini.') : T('Belum ada pesanan. Ketuk ＋ untuk mencatat yang pertama.'))}</section>`}
+    ${bertahap ? `<section class="kartu"><p class="ket-u">${T('{n} belum selesai', { n: buka.length })}</p><div class="angka-besar">${rp(uang('total'))}</div>
+      <p class="ket-u">${T('DP masuk {dp} · sisa {sisa}', { dp: rp(uang('masuk')), sisa: rp(uang('total') - uang('masuk')) })}</p></section>` : ''}
+    <input class="cari" id="cari-pes" type="search" value="${esc(S.cariPes || '')}" aria-label="${T('Cari nama atau isi pesanan')}" placeholder="${T('Cari nama atau isi pesanan')}">
+    ${jenis.length > 1 ? `<div class="chips">${[{ id: '', nama: '' }].concat(jenis).map(j => `<button type="button" class="chip ${(S.jenisPesanan || '') === j.id ? 'aktif' : ''}" data-aksi="u-saring-jenis" data-v="${esc(j.id)}" aria-pressed="${(S.jenisPesanan || '') === j.id}">${j.id ? ilus(j.ikon) + ' ' + esc(namaT(j.nama)) : T('Semua')}</button>`).join('')}</div>` : ''}
+    <div id="hasil-pes">${daftarPesananHtml()}</div>
     <button type="button" class="tombol-tambah" data-aksi="u-pesanan-baru">＋ ${T('Tambah {pesanan}', { pesanan: esc(sebutan()) })}</button>`;
+}
+const rapiCari = s => String(s).toLowerCase().replace(/[\s-]/g, '');
+/** Tanpa pencarian: per tahap. Saat mencari: semua tahap sekaligus, terbaru dulu. */
+function daftarPesananHtml() {
+  const tahap = cfgPesanan().tahap, q = rapiCari(S.cariPes || ''), saring = daftarJenis().some(j => j.id === S.jenisPesanan) ? S.jenisPesanan : '';
+  const semua = pesananTampil().filter(p => !saring || (jenisPesanan(p) || {}).id === saring);
+  const adaTahap = semua.some(p => p.tahap !== TAHAP_AKHIR) || daftarJenis().some(j => !j.langsung && (!saring || j.id === saring));
+  const pilih = !adaTahap ? TAHAP_AKHIR : tahap.some(t => t.id === S.tahapPesanan) ? S.tahapPesanan : tahap[0].id;
+  const akhir = q || pilih === TAHAP_AKHIR;
+  const tgl = p => (akhir ? p.selesai || p.tanggal : p.tanggal);
+  const cocok = p => [p.pelanggan, isiPesanan(p), ...isianPesanan(p).map(x => x.isi), (pelangganDari(p.pelanggan) || {}).wa || ''].some(t => rapiCari(t).includes(q));
+  const daftar = semua.filter(p => (q ? cocok(p) : p.tahap === pilih)).sort((a, b) => (akhir ? tgl(b).localeCompare(tgl(a)) || b.dibuat.localeCompare(a.dibuat) : (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam))).slice(0, 200);
+  const hari = [...new Set(daftar.map(tgl))];
+  return `${q || !adaTahap ? '' : `<div class="chips chips-lipat">${tahap.map(t => `<button type="button" class="chip ${t.id === pilih ? 'aktif' : ''}" data-aksi="u-pilih-tahap" data-v="${esc(t.id)}" aria-pressed="${t.id === pilih}">${esc(namaT(t.nama))} (${semua.filter(p => p.tahap === t.id).length})</button>`).join('')}</div>`}
+    ${hari.map(h => `<div class="grup-tanggal"><span class="${!akhir && selisihHari(h) < 0 ? 'terlambat' : ''}">${akhir ? esc(tanggalRingkas(h)) : esc(sebutanWaktu()) + ' ' + esc(tanggalRingkas(h).toLowerCase())}</span></div>
+      <section class="kartu" style="padding:4px 16px">${daftar.filter(p => tgl(p) === h).map(p => itemPesanan(p, q)).join('')}</section>`).join('') || `<section class="kartu">${kosong('📋', q ? T('Tidak ditemukan.') : semua.length ? T('Belum ada di tahap ini.') : T('Belum ada pesanan. Ketuk ＋ untuk mencatat yang pertama.'))}</section>`}`;
 }
 
 const statusBayar = p => (p.kasbon ? T('kasbon {jumlah}', { jumlah: rp(p.kasbon) }) : !sisaPesanan(p) ? T('Lunas') : p.masuk ? T('sisa {jumlah}', { jumlah: rp(sisaPesanan(p)) }) : T('Belum bayar'));
-function itemPesanan(p) {
-  const pertama = cfgPesanan().isian[0], isi = pertama && p.isian[pertama.id];
-  return `<button type="button" class="baris" data-aksi="u-pesanan" data-id="${esc(p.id)}"><span class="ikon-bulat huruf">${inisial(p.pelanggan)}</span>
-    <span class="isi"><b>${esc(p.pelanggan || T('Tanpa nama'))}</b><small>${esc(isiPesanan(p))}</small>${isi || p.jam ? `<small>${[isi && esc(isi), p.jam && esc(T('jam {jam}', { jam: jamTampil(p.jam) }))].filter(Boolean).join(' · ')}</small>` : ''}</span>
-    ${angkaKanan(rp(p.total), esc(statusBayar(p)))}</button>`;
+function itemPesanan(p, denganTahap) {
+  const j = jenisPesanan(p), isi = ringkasIsian(p), nama = p.pelanggan || (j ? namaT(j.nama) : T('Tanpa nama'));
+  const judul = isiPesanan(p) !== nama ? isiPesanan(p) : '';
+  return `<button type="button" class="baris" data-aksi="u-pesanan" data-id="${esc(p.id)}"><span class="ikon-bulat">${ilus(j ? j.ikon : '🧾')}</span>
+    <span class="isi"><b>${esc(nama)}</b>${judul ? `<small>${esc(judul)}</small>` : ''}${isi || p.jam ? `<small>${[isi && esc(isi), p.jam && esc(T('jam {jam}', { jam: jamTampil(p.jam) }))].filter(Boolean).join(' · ')}</small>` : ''}</span>
+    ${angkaKanan(rp(p.total), denganTahap ? esc(namaTahap(p.tahap)) : esc(statusBayar(p)))}</button>`;
 }
 
 /** Tabel rincian barang/jasa + total. */
@@ -477,13 +607,13 @@ function viewPesananRinci() {
   if (!p) return kepalaU(esc(sebutan()), 'pesanan') + `<section class="kartu">${kosong('🔍', T('Pesanan ini sudah dihapus.'))}</section>`;
   const tahap = cfgPesanan().tahap, ke = tahap.findIndex(t => t.id === p.tahap), nota = p.jenis === 'Nota', selesai = p.tahap === TAHAP_AKHIR, sisa = sisaPesanan(p);
   const berikut = tahap[ke + 1];
-  const isian = cfgPesanan().isian.filter(x => p.isian[x.id]);
+  const isian = isianPesanan(p), jenis = jenisPesanan(p);
   const asal = S.asalPesanan || 'pesanan';
-  return kepalaU(esc(p.pelanggan || T('Nota')), asal, pelangganDari(p.pelanggan) && asal !== 'pelanggan-rinci' ? tombolIkonU('orang', T('Data pelanggan'), `data-aksi="u-pelanggan" data-nama="${esc(p.pelanggan)}"`) : '') + `
-    <section class="kartu"><b class="judul-u">${esc(isiPesanan(p))}</b>
+  return kepalaU(esc(p.pelanggan || (jenis ? namaT(jenis.nama) : T('Nota'))), asal, pelangganDari(p.pelanggan) && asal !== 'pelanggan-rinci' ? tombolIkonU('orang', T('Data pelanggan'), `data-aksi="u-pelanggan" data-nama="${esc(p.pelanggan)}"`) : '') + `
+    <section class="kartu">${jenis ? `<p class="ket-u jenis-u">${ilus(jenis.ikon)} ${esc(namaT(jenis.nama))}</p>` : ''}<b class="judul-u">${esc(isiPesanan(p))}</b>
       <p class="ket-u">${nota ? T('Nota') + ' · ' + esc(tanggalPendek(p.tanggal)) : esc(sebutanWaktu()) + ' ' + esc(keTanggal(p.tanggal).toLocaleDateString(LOKAL, { weekday: 'long', day: 'numeric', month: 'long' })) + (p.jam ? ', ' + esc(T('jam {jam}', { jam: jamTampil(p.jam) })) : '')}</p>
       ${nota ? '' : `<ol class="langkah-u" style="--n:${tahap.length}">${tahap.map((t, i) => `<li class="${i <= ke ? 'sudah' : ''}" ${i === ke ? 'aria-current="step"' : ''}>${esc(namaT(t.nama))}</li>`).join('')}</ol>`}
-      ${isian.length ? `<dl class="isian-u">${isian.map(x => `<dt>${esc(namaT(x.nama))}</dt><dd>${esc(p.isian[x.id])}</dd>`).join('')}</dl>` : ''}
+      ${isian.length ? `<dl class="isian-u">${isian.map(x => `<dt>${esc(x.nama)}</dt><dd>${esc(x.isi)}${['nomor', 'panjang'].includes(x.bentuk) ? ` <button type="button" class="tombol-teks salin-u" data-aksi="u-salin" data-v="${esc(x.mentah)}" data-nama="${esc(x.nama)}">${T('Salin')}</button>` : ''}</dd>`).join('')}</dl>` : ''}
     </section>
     <section class="kartu"><h3>${T('Rincian')}</h3>
       ${tabelRincian(p.rincian, [[T('Total'), p.total, 'jml'], [T('Sudah dibayar'), p.masuk], ...(p.kasbon ? [[T('Jadi kasbon'), p.kasbon]] : []), ...(sisa ? [[T('Sisa bayar'), sisa, 'jml']] : [])])}
@@ -495,26 +625,32 @@ function viewPesananRinci() {
     <div class="aksi-teks">
       ${!selesai && ke > 0 ? `<button type="button" class="tombol-teks" data-aksi="u-tahap" data-id="${esc(p.id)}" data-tahap="${esc(tahap[ke - 1].id)}">${T('Mundur ke "{tahap}"', { tahap: esc(namaT(tahap[ke - 1].nama)) })}</button>` : ''}
       ${!selesai ? `<button type="button" class="tombol-teks" data-aksi="u-ubah-pesanan" data-id="${esc(p.id)}">${T('Ubah')}</button>` : ''}
+      ${selesai && jenis && jenis.isian.length ? `<button type="button" class="tombol-teks" data-aksi="u-ubah-isian" data-id="${esc(p.id)}">${T('Ubah isian')}</button>` : ''}
       ${selesai && !nota ? `<button type="button" class="tombol-teks" data-aksi="u-batal-selesai" data-id="${esc(p.id)}">${T('Batalkan selesai')}</button>` : ''}
       <button type="button" class="tombol-teks bahaya" data-aksi="u-hapus-pesanan" data-id="${esc(p.id)}">${T('Hapus')}</button>
     </div>`;
 }
 
+/** Nama barang pertama ikut nama jenisnya, kecuali jenis umum yang namanya sama dengan sebutan pesanan. */
+const barangAwal = j => (j.nama === cfgPesanan().nama || /^Pesanan/.test(j.nama) ? '' : namaT(j.nama));
+
 /** p: pesanan yang diubah; plg: pelanggan yang sudah dikenal (isian pertamanya, mis. plat nomor, ikut terisi). */
-function bukaFormPesanan(p, plg) {
+function bukaFormPesanan(p, plg, jenis) {
   if (!p && terkunciBayar()) return bukaFormBayar();
+  const j = p ? jenisPesanan(p) : jenis || jenisAktif().find(x => !x.langsung);
+  if (!j) return bukaLangsung(jenisAktif()[0], { nama: plg ? plg.nama : '' });
   const isian = Object.assign({}, p && p.isian);
-  const pertama = cfgPesanan().isian[0];
-  if (plg && pertama) { const lama = riwayatPelanggan(plg.nama).find(x => x.isian[pertama.id]); if (lama) isian[pertama.id] = lama.isian[pertama.id]; }
+  const pertama = j.isian[0];
+  if (plg && pertama) { const lama = riwayatPelanggan(plg.nama).find(x => (jenisPesanan(x) || {}).id === j.id && x.isian[pertama.id]); if (lama) isian[pertama.id] = lama.isian[pertama.id]; }
   bukaFormU(p ? T('Ubah {pesanan}', { pesanan: sebutan() }) : T('{pesanan} baru', { pesanan: sebutan() }), {
-    form: 'pesanan', id: p ? p.id : '', idBaru: 'po-' + crypto.randomUUID(), nama: p ? p.pelanggan : plg ? plg.nama : '', wa: ((p ? pelangganDari(p.pelanggan) : plg) || { wa: '' }).wa,
-    isian, rincian: p ? p.rincian.map(x => Object.assign({}, x)) : [{ n: '', h: 0, j: 0 }], tanggal: p ? p.tanggal : hariIni(), jam: p ? p.jam : '', dp: 0, masuk: p ? p.masuk : 0, cara: dompetAwalU('dp'),
+    form: 'pesanan', jenis: j, id: p ? p.id : '', idBaru: 'po-' + crypto.randomUUID(), nama: p ? p.pelanggan : plg ? plg.nama : '', wa: ((p ? pelangganDari(p.pelanggan) : plg) || { wa: '' }).wa,
+    isian, rincian: p ? p.rincian.map(x => Object.assign({}, x)) : [{ n: barangAwal(j), h: 0, j: 0 }], tanggal: p ? p.tanggal : hariIni(), jam: p ? p.jam : '', dp: 0, masuk: p ? p.masuk : 0, cara: dompetAwalU('dp'),
   });
 }
-FORM_U.pesanan = () => `
-  ${isianU('nama', T('Nama pelanggan'), F.nama, { maks: 40, attr: 'list="u-daftar-plg"' })}${datalistPelanggan()}
+FORM_U.pesanan = () => `${F.id ? '' : chipJenisU(F.jenis.id)}
+  ${F.jenis.isian.map(isianKhususU).join('')}
+  ${namaPelangganU(T('Nama pelanggan'), true)}
   ${isianU('wa', T('Nomor WhatsApp (opsional)'), F.wa, { maks: 20, attr: 'inputmode="tel"', contoh: '0812…' })}
-  ${cfgPesanan().isian.map(x => isianU('isian.' + x.id, esc(namaT(x.nama)), F.isian[x.id] || '', { maks: 120 })).join('')}
   <span class="label">${T('Rincian')}</span>${rincianU()}
   <div class="dua-kolom">${isianU('tanggal', T('{waktu} tanggal', { waktu: esc(sebutanWaktu()) }), F.tanggal, { attr: 'type="date"' })}${isianU('jam', T('Jam (opsional)'), F.jam, { attr: 'type="time"' })}</div>
   ${F.id ? '' : isianU('dp', T('DP (boleh 0)'), F.dp, { rp: true })}
@@ -534,21 +670,74 @@ FORM_U.bayarPesanan = () => `
   <p class="info-kecil" style="text-align:left;margin:-8px 0 14px">${T('Sisa bayar')} ${rp(F.sisa)}</p>
   ${pilihCaraU(false)}${tanggalU()}${kakiU(tombolU(T('Simpan'), 'data-aksi="u-simpan-bayar"'))}`;
 
-// Atur pesanan: sebutan, isian khusus (≤ 5), dan tahapan (2–5). Diubah di salinan S.aturPesanan, disimpan sekaligus.
+// Atur pesanan: sebutan, jenis pesanan beserta isiannya, dan tahapan (2–5). Diubah di salinan S.aturPesanan, disimpan
+// sekaligus. Salinan yang belum disimpan tidak hilang walaupun pindah halaman.
+const MAKS_JENIS = 12, MAKS_ISIAN_JENIS = 10, MAKS_PILIHAN_ISIAN = 20; // sama dengan batas di db.js
+const BENTUK_ISIAN = { teks: [T('Teks pendek'), T('Nama, warna, tulisan singkat')], panjang: [T('Teks panjang'), T('Kata mutiara, ucapan, alamat')], nomor: [T('Nomor||isian'), T('Nomor telepon, nomor meter, umur')],
+  tanggal: [T('Tanggal'), T('Tanggal lahir, tanggal acara')], pilihan: [T('Pilihan'), T('Tinggal ketuk, mis. provider atau rasa')] };
+const IKON_JENIS = ['📋', '🎂', '💐', '🎓', '🍪', '💍', '👶', '🍱', '🛵', '🔧', '🛢️', '🛞', '⚙️', '🔋', '🚗', '📱', '🌐', '💡', '💳', '🚰', '🎮', '📺', '📦', '👕', '🧵', '🧺', '💇', '🔑', '🎁', '🖨️', '🐟', '🌱'];
+
+function drafAtur() {
+  if (!S.aturPesanan || S.aturBuku !== S.data.spreadsheetId) { S.aturPesanan = JSON.parse(JSON.stringify(cfgPesanan())); S.aturAsal = JSON.stringify(S.aturPesanan); S.aturBuku = S.data.spreadsheetId; }
+  return S.aturPesanan;
+}
+const drafBerubah = () => !!S.aturPesanan && S.aturBuku === S.data.spreadsheetId && JSON.stringify(S.aturPesanan) !== S.aturAsal;
+const jenisDraf = () => drafAtur().jenis.find(j => j.id === S.jenisId);
+const idAcak = awalan => awalan + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+const ketJenis = j => [j.langsung ? T('Langsung selesai') : T('Bertahap'), j.isian.map(x => esc(namaT(x.nama))).join(', ') || T('tanpa isian')].join(' · ');
+const simpanAturU = () => `${drafBerubah() ? `<p class="kotak-info">${T('Ada perubahan yang belum disimpan.')}</p>` : ''}<button type="button" class="btn btn-utama penuh-u" data-aksi="u-simpan-atur">${T('Simpan')}</button>
+  ${drafBerubah() ? `<div class="aksi-teks"><button type="button" class="tombol-teks" data-aksi="u-buang-atur">${T('Batalkan perubahan')}</button></div>` : ''}`;
+
 function viewAturPesanan() {
-  const c = S.aturPesanan || (S.aturPesanan = JSON.parse(JSON.stringify(cfgPesanan())));
-  const baris = (k, i, x, bisa) => `<div class="satu-atur"><input class="field" data-atur="${k}.${i}" maxlength="30" value="${esc(namaT(x.nama))}" aria-label="${k === 'isian' ? T('Isian {n}', { n: i + 1 }) : T('Tahap {n}', { n: i + 1 })}">
-    <button type="button" data-aksi="u-atur-hapus" data-k="${k}" data-i="${i}" aria-label="${T('Hapus {nama}', { nama: esc(x.nama) })}" ${bisa ? '' : 'disabled'}>${svg('tutup')}</button></div>`;
+  const c = drafAtur();
   return kepalaU(T('Atur pesanan'), INDUK_USAHA['pesanan-atur']) + `
+    <h2 class="judul-bagian">${T('Jenis pesanan')}</h2>
+    <section class="kartu" style="padding:4px 16px">${c.jenis.map(j => barisU(ilus(j.ikon), esc(namaT(j.nama)) || T('Tanpa nama'), ketJenis(j), panah(), `data-aksi="u-jenis-ubah" data-id="${esc(j.id)}"`)).join('')}</section>
+    ${c.jenis.length < MAKS_JENIS ? `<button type="button" class="tombol-tambah" style="margin-bottom:14px" data-aksi="u-jenis-baru">${T('＋ Tambah jenis')}</button>` : ''}
+    <section class="kartu"><h3>${T('Tahapan')}</h3>${c.tahap.map((x, i) => `<div class="satu-atur"><input class="field" data-atur="tahap.${i}" maxlength="30" value="${esc(namaT(x.nama))}" aria-label="${T('Tahap {n}', { n: i + 1 })}">
+      <button type="button" data-aksi="u-atur-hapus" data-i="${i}" aria-label="${T('Hapus {nama}', { nama: esc(namaT(x.nama)) })}" ${x.id !== TAHAP_AKHIR && c.tahap.length > 2 ? '' : 'disabled'}>${svg('tutup')}</button></div>`).join('')}
+      ${c.tahap.length < 5 ? `<button type="button" class="tombol-tambah" data-aksi="u-atur-tambah">${T('＋ Tambah tahap')}</button>` : ''}
+      <p class="info-kecil" style="text-align:left">${T('Di tahap terakhir, pesanan dihitung sebagai penjualan.')}</p></section>
     <section class="kartu"><div class="grup-form"><label class="label" for="atur-nama">${T('Sebutan pesanan')}</label><input class="field" id="atur-nama" data-atur="nama" maxlength="20" value="${esc(namaT(c.nama))}"></div>
       <div class="grup-form" style="margin:0"><label class="label" for="atur-waktu">${T('Sebutan waktunya')}</label><input class="field" id="atur-waktu" data-atur="waktu" maxlength="20" value="${esc(namaT(c.waktu))}">
         <p class="info-kecil" style="text-align:left">${T('Contoh: Diambil, Selesai, atau Dikirim.')}</p></div></section>
-    <section class="kartu"><h3>${T('Isian khusus')}</h3>${c.isian.map((x, i) => baris('isian', i, x, true)).join('') || `<p class="ket-u">${T('Belum ada. Cukup nama, rincian, dan waktu.')}</p>`}
-      ${c.isian.length < 5 ? `<button type="button" class="tombol-tambah" data-aksi="u-atur-tambah" data-k="isian">${T('＋ Tambah isian')}</button>` : ''}</section>
-    <section class="kartu"><h3>${T('Tahapan')}</h3>${c.tahap.map((x, i) => baris('tahap', i, x, x.id !== TAHAP_AKHIR && c.tahap.length > 2)).join('')}
-      ${c.tahap.length < 5 ? `<button type="button" class="tombol-tambah" data-aksi="u-atur-tambah" data-k="tahap">${T('＋ Tambah tahap')}</button>` : ''}
-      <p class="info-kecil" style="text-align:left">${T('Di tahap terakhir, pesanan dihitung sebagai penjualan.')}</p></section>
-    <button type="button" class="btn btn-utama penuh-u" data-aksi="u-simpan-atur">${T('Simpan')}</button>`;
+    ${simpanAturU()}`;
+}
+
+function viewUbahJenis() {
+  const j = jenisDraf(), c = drafAtur();
+  if (!j) return kepalaU(T('Ubah jenis'), 'pesanan-atur') + `<section class="kartu">${kosong('🔍', T('Tidak ditemukan.'))}</section>`;
+  const n = j.isian.length;
+  return kepalaU(T('Ubah jenis'), 'pesanan-atur') + `
+    <section class="kartu"><label class="label" for="atur-jenis">${T('Nama jenis')}</label>
+      <div class="ikon-nama"><button type="button" class="ikon-bulat" data-aksi="u-ikon-jenis" aria-label="${T('Ganti ikon')}">${ilus(j.ikon)}</button><input class="field" id="atur-jenis" data-atur="jenis" maxlength="30" placeholder="${T('mis. Kue Hari Ibu')}" value="${esc(namaT(j.nama))}"></div>
+      ${saklarU('data-aksi="u-jenis-langsung"', T('Langsung selesai'), j.langsung ? T('Tanpa tahapan dan DP, sekali simpan') : T('Mati: pakai tahapan {tahap}', { tahap: c.tahap.map(t => esc(namaT(t.nama))).join(' → ') }), j.langsung)}</section>
+    <h2 class="judul-bagian">${T('Isian')} <small class="ket-u">${T('{n} dari {maks}', { n, maks: MAKS_ISIAN_JENIS })}</small></h2>
+    <section class="kartu" style="padding:4px 12px 4px 16px">${j.isian.map((x, i) => `<div class="baris-isian"><button type="button" class="baris" data-aksi="u-isian-ubah" data-id="${esc(x.id)}"><span class="isi"><b>${esc(namaT(x.nama)) || T('Tanpa nama')}${x.wajib ? ' <span class="tanda-wajib">*</span>' : ''}</b><small>${BENTUK_ISIAN[x.bentuk][0]}${x.nota ? '' : ' · ' + T('tidak tampil di nota')}</small></span></button>
+      <button type="button" data-aksi="u-isian-geser" data-i="${i}" data-d="-1" aria-label="${T('Naikkan {nama}', { nama: esc(namaT(x.nama)) })}" ${i ? '' : 'disabled'}>${svg('geserNaik')}</button><button type="button" data-aksi="u-isian-geser" data-i="${i}" data-d="1" aria-label="${T('Turunkan {nama}', { nama: esc(namaT(x.nama)) })}" ${i < n - 1 ? '' : 'disabled'}>${svg('geserTurun')}</button></div>`).join('') || `<p class="ket-u" style="padding:14px 0">${T('Belum ada. Cukup nama, rincian, dan waktu.')}</p>`}</section>
+    ${n < MAKS_ISIAN_JENIS ? `<button type="button" class="tombol-tambah" data-aksi="u-isian-tambah">${T('＋ Tambah isian')}</button>` : ''}
+    <p class="info-kecil" style="text-align:left;margin:12px 2px 16px">${T('Isian bertanda * wajib diisi. Catatan lama tidak berubah walaupun isiannya diganti.')}</p>
+    ${simpanAturU()}
+    ${c.jenis.length > 1 ? `<div class="aksi-teks"><button type="button" class="tombol-teks bahaya" data-aksi="u-jenis-hapus">${T('Hapus jenis ini')}</button></div>` : ''}`;
+}
+
+/** Lembar satu isian; F.x langsung menunjuk isian di salinan pengaturan. */
+FORM_U.isian = () => { const x = F.x; return `
+  <div class="grup-form"><label class="label" for="atur-isian">${T('Nama isian')}</label><input class="field" id="atur-isian" data-atur-isian="nama" maxlength="30" autocomplete="off" placeholder="${T('mis. Nama ibu')}" value="${esc(namaT(x.nama))}"></div>
+  <span class="label">${T('Bentuk isian')}</span><div class="chips chips-lipat">${Object.keys(BENTUK_ISIAN).map(k => `<button type="button" class="chip ${x.bentuk === k ? 'aktif' : ''}" data-aksi="u-isian-bentuk" data-v="${k}" aria-pressed="${x.bentuk === k}">${BENTUK_ISIAN[k][0]}</button>`).join('')}</div>
+  <p class="info-kecil" style="text-align:left;margin:-6px 0 14px">${BENTUK_ISIAN[x.bentuk][1]}</p>
+  ${x.bentuk === 'pilihan' ? `<span class="label">${T('Daftar pilihan')}</span>${x.pil.map((p, i) => `<div class="satu-atur"><input class="field" data-atur-isian="pil.${i}" maxlength="40" autocomplete="off" aria-label="${T('Pilihan {n}', { n: i + 1 })}" value="${esc(namaT(p))}"><button type="button" data-aksi="u-pil-hapus" data-i="${i}" aria-label="${T('Hapus {nama}', { nama: esc(namaT(p)) })}">${svg('tutup')}</button></div>`).join('')}
+    ${x.pil.length < MAKS_PILIHAN_ISIAN ? `<button type="button" class="tombol-tambah" data-aksi="u-pil-tambah">${T('＋ Tambah pilihan')}</button>` : ''}<p class="info-kecil" style="text-align:left">${T('"Lainnya" selalu tersedia untuk diketik sendiri.')}</p>` : ''}
+  ${saklarU('data-aksi="u-isian-saklar" data-k="wajib"', T('Wajib diisi'), T('Diingatkan kalau masih kosong'), x.wajib)}
+  ${saklarU('data-aksi="u-isian-saklar" data-k="nota"', T('Tampil di nota'), T('Matikan untuk catatan internal'), x.nota)}
+  ${kakiU(tombolU(T('Hapus'), 'data-aksi="u-isian-hapus"', 'btn-hapus'), tombolU(T('Selesai||tombol'), 'data-aksi="u-isian-selesai"'))}`; };
+
+function bukaJenisBaru() {
+  const u = JENIS_USAHA[U().jenis] || JENIS_USAHA.lain, ada = drafAtur().jenis;
+  S.contohJenis = u.jenis.concat(u.siap).filter(x => !ada.some(j => samaNama(j.nama, x[1])));
+  bukaSheet(T('Tambah jenis'), `<p class="ket-u" style="margin-bottom:6px">${T('Pakai contoh yang isiannya sudah siap, atau mulai dari kosong.')}</p>
+    ${S.contohJenis.map((x, i) => barisU(ilus(x[0]), esc(namaT(x[1])), bacaIsian(x[3]).map(y => esc(namaT(y.nama))).join(', ') || T('tanpa isian'), panah(), `data-aksi="u-jenis-contoh" data-i="${i}"`)).join('')}
+    ${barisU('✏️', T('Buat sendiri'), T('Mulai dari kosong'), panah(), 'data-aksi="u-jenis-contoh" data-i="-1"')}`);
 }
 
 // ---------- Nota (gambar) & kirim lewat WhatsApp ----------
@@ -558,7 +747,7 @@ let NOTA = null; // { blob, file, nama, url, teks, wa } gambar yang siap dikirim
 /** Isi nota dari pesanan. tagih: 'sisa' | 'dp'. */
 function isiNotaPesanan(p, tagih) {
   const sisa = sisaPesanan(p), dp = tagih === 'dp' && !p.masuk && sisa ? Math.round(p.total / 2 / 1000) * 1000 || p.total : 0, bayar = dp || sisa;
-  const baris = cfgPesanan().isian.filter(x => p.isian[x.id]).map(x => [namaT(x.nama), p.isian[x.id]]);
+  const baris = isianPesanan(p).filter(x => x.nota).map(x => [x.nama, x.isi]);
   const nota = p.jenis === 'Nota';
   baris.push(nota ? [T('Tanggal'), tanggalPendek(p.tanggal)] : [sebutanWaktu(), waktuPesanan(p)]);
   const bawah = [];
@@ -597,7 +786,7 @@ async function gambarNota(n, denganQris) {
   const gelap = '#0c111d', redup = '#667085';
   const pecah = (teks, lebar) => { // baris baru di spasi; kata yang terlalu panjang dipotong
     const hasil = []; let kini = '';
-    String(teks).split(/\s+/).forEach(kata => {
+    String(teks).split('\n').forEach((satu, i) => { if (i && kini) { hasil.push(kini); kini = ''; } satu.split(/\s+/).filter(Boolean).forEach(kata => {
       while (g.measureText(kata).width > lebar) {
         let k = kata.length; while (k > 1 && g.measureText(kata.slice(0, k)).width > lebar) k--;
         if (kini) { hasil.push(kini); kini = ''; }
@@ -605,7 +794,7 @@ async function gambarNota(n, denganQris) {
       }
       const coba = kini ? kini + ' ' + kata : kata;
       if (g.measureText(coba).width > lebar && kini) { hasil.push(kini); kini = kata; } else kini = coba;
-    });
+    }); });
     return hasil.concat(kini ? [kini] : []);
   };
   const tulis = (teks, x, yy, font, warna, rata) => langkah.push(() => { g.font = font; g.fillStyle = warna; g.textAlign = rata; g.fillText(teks, x, yy); });
@@ -722,21 +911,21 @@ async function kirimBerkas(file, blob, nama, teks, wa) {
 const riwayatPelanggan = nama => U().pesananDaftar.filter(p => samaNama(p.pelanggan, nama)).sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.dibuat.localeCompare(a.dibuat));
 
 function viewPelanggan() {
-  const pertama = cfgPesanan().isian[0];
+  const pertama = daftarJenis()[0].isian[0];
   return kepalaU(T('Pelanggan'), '', tombolIkonU('plus', T('Tambah pelanggan'), 'data-aksi="u-plg-baru"')) + `
     <input class="cari" id="cari-plg" type="search" value="${esc(S.cariPlg || '')}" aria-label="${T('Cari pelanggan')}" placeholder="${esc(pertama ? T('Cari nama, nomor WA, {isian}', { isian: namaT(pertama.nama).toLowerCase() }) : T('Cari nama atau nomor WA'))}">
     <div id="hasil-plg">${daftarPelangganHtml()}</div>`;
 }
 function daftarPelangganHtml() {
-  const rapi = s => String(s).toLowerCase().replace(/[\s-]/g, ''), q = rapi(S.cariPlg || ''), pertama = cfgPesanan().isian[0];
+  const rapi = rapiCari, q = rapi(S.cariPlg || '');
   const semua = U().pelanggan.map(p => ({ p, r: riwayatPelanggan(p.nama), k: kasbonDari(p.nama) }))
     .filter(x => !q || [x.p.nama, x.p.wa, ...x.r.flatMap(y => Object.values(y.isian))].some(t => rapi(t).includes(q)))
     .sort((a, b) => ((b.r[0] || {}).tanggal || '').localeCompare((a.r[0] || {}).tanggal || '') || a.p.nama.localeCompare(b.p.nama));
   if (!semua.length) return `<section class="kartu">${kosong('👥', q ? T('Tidak ditemukan.') : T('Belum ada pelanggan. Tersimpan otomatis dari pesanan dan kasbon.'))}</section>`;
   return `<section class="kartu" style="padding:4px 16px">${semua.map(({ p, r, k }) => {
-    const isi = pertama && r.map(y => y.isian[pertama.id]).find(Boolean);
+    const isi = r.map(y => (isianPesanan(y)[0] || {}).isi).find(Boolean);
     return `<button type="button" class="baris" data-aksi="u-pelanggan" data-nama="${esc(p.nama)}"><span class="ikon-bulat huruf">${inisial(p.nama)}</span>
-      <span class="isi"><b>${esc(p.nama)}</b><small>${[isi && esc(isi), r.length ? T('{n} pesanan', { n: r.length }) : p.wa ? esc(p.wa) : T('Belum ada pesanan')].filter(Boolean).join(' · ')}</small></span>
+      <span class="isi"><b>${esc(p.nama)}</b><small>${[isi && esc(isi.slice(0, 40)), r.length ? T('{n} pesanan', { n: r.length }) : p.wa ? esc(p.wa) : T('Belum ada pesanan')].filter(Boolean).join(' · ')}</small></span>
       ${k && k.saldo > 0 ? angkaKanan(rp(k.saldo), T('kasbon||kecil')) : panah()}</button>`;
   }).join('')}</section>`;
 }
@@ -753,7 +942,7 @@ function viewPelangganRinci() {
     ${k && k.saldo ? `<section class="kartu" style="padding:4px 16px">${barisU('🧾', k.saldo > 0 ? T('Kasbon belum dibayar') : T('Usaha berutang ke orang ini'), k.tenggat ? esc(labelJatuhTempo(k.tenggat)) : '', angkaKanan(rp(Math.abs(k.saldo))), `data-aksi="u-orang" data-nama="${esc(k.nama)}"`)}</section>` : ''}
     <h2 class="judul-bagian">${T('Riwayat')}</h2>
     <section class="kartu" style="padding:4px 16px">${r.map(x => `<button type="button" class="baris" data-aksi="u-pesanan" data-id="${esc(x.id)}" data-asal="pelanggan-rinci"><span class="isi"><b>${esc(isiPesanan(x))}</b>
-      <small>${esc(tanggalPendek(x.tanggal))} · ${x.jenis === 'Nota' ? T('Nota') : esc(namaTahap(x.tahap))}</small>${cfgPesanan().isian.filter(y => x.isian[y.id]).map(y => `<small>${esc(namaT(y.nama))}: ${esc(x.isian[y.id])}</small>`).join('')}</span>${angkaKanan(rp(x.total))}</button>`).join('') || kosong('📋', T('Belum ada pesanan.'))}</section>`;
+      <small>${esc(tanggalPendek(x.tanggal))} · ${x.jenis === 'Nota' ? T('Nota') : esc(namaTahap(x.tahap))}</small>${isianPesanan(x).map(y => `<small>${esc(y.nama)}: ${esc(y.isi)}</small>`).join('')}</span>${angkaKanan(rp(x.total))}</button>`).join('') || kosong('📋', T('Belum ada pesanan.'))}</section>`;
 }
 FORM_U.pelanggan = () => `
   ${isianU('nama', T('Nama pelanggan'), F.nama, { maks: 40 })}${isianU('wa', T('Nomor WhatsApp (opsional)'), F.wa, { maks: 20, attr: 'inputmode="tel"', contoh: '0812…' })}
@@ -859,7 +1048,7 @@ function viewRiwayatUsaha() {
   const f = S.filter, sumber = sumberRiwayat(), q = S.cari.toLowerCase(), saring = S.saringUsaha || '', label = LABEL_JENIS_TRX();
   const kalender = S.modeRiwayat === 'kalender' && f.rentang === 'periode' && !S.pilih;
   const trx = (sumber || []).filter(t => (!f.kategori || t.kategori === f.kategori) && (!f.dompet || t.dompet === f.dompet || t.dompetTujuan === f.dompet) && (!f.oleh || t.oleh === f.oleh)
-    && (!q || [t.kategori, t.catatan, t.dompet, t.dompetTujuan, String(t.jumlah)].join(' ').toLowerCase().includes(q)));
+    && (!q || [t.kategori, t.catatan, t.dompet, t.dompetTujuan, String(t.jumlah)].join(' ').toLowerCase().includes(q) || Object.values((cariPesanan(pesananDariTrx(t.id)) || { isian: {} }).isian).some(v => rapiCari(v).includes(rapiCari(q)))));
   const tampil = trx.filter(t => !saring || jenisTrxUsaha(t) === saring);
   S.trxTampil = tampil.slice(0, S.batasRiwayat);
   const menyaring = q || f.rentang !== 'periode' || f.kategori || f.dompet || f.oleh;
@@ -988,7 +1177,7 @@ function bagianPengaturanUsaha(baris) {
       ${baris('u-profil', (JENIS_USAHA[u.jenis] || JENIS_USAHA.lain).ikon, T('Profil usaha'), esc(u.nama) + ' · ' + T('tampil di nota'))}
       ${baris('u-tab', svg('qr'), T('QRIS usaha'), u.qris ? T('Gambar sudah diunggah') : T('Belum ada gambar'), 'data-tab="qris"')}
       ${baris('u-tab', '💵', T('Tempat uang'), dompetBiasa().map(w => esc(namaT(w.nama))).join(', '), 'data-tab="dompet"')}
-      ${u.fitur.pesanan ? baris('u-atur-pesanan', '📋', T('Atur pesanan'), esc(sebutan()) + ' · ' + T('{n} tahap', { n: c.tahap.length })) : ''}
+      ${u.fitur.pesanan || c.jenis.some(j => j.langsung) ? baris('u-atur-pesanan', '📋', T('Atur pesanan'), esc(sebutan()) + ' · ' + T('{n} jenis', { n: c.jenis.length })) : ''}
       ${laciKas() ? baris('u-tab', '🧮', T('Tutup kas'), T('Riwayat dan pengingat'), 'data-tab="kas"') : ''}
       ${baris('kelola-kategori', '🏷️', T('Kategori belanja & biaya'), T('Tambah, ubah nama, atau hapus kategori'))}
       ${baris('kelola-rutin', '🔁', T('Biaya rutin'), rutin.length ? T('{n} rutin · berikutnya {nama}, {tanggal}', { n: rutin.length, nama: esc(rutin[0].nama), tanggal: esc(tanggalPendek(rutin[0].berikutnya)) }) : T('Gaji, sewa, listrik'))}
@@ -1004,7 +1193,7 @@ FORM_U.profil = () => `${isianU('nama', T('Nama usaha'), F.nama, { maks: 40 })}<
 
 const VIEW_USAHA = {
   beranda: viewBerandaUsaha, riwayat: viewRiwayatUsaha, laporan: viewLaporanUsaha, lainnya: () => viewLainnya(), dompet: viewTempatUang,
-  pesanan: viewPesanan, 'pesanan-rinci': viewPesananRinci, 'pesanan-atur': viewAturPesanan, pelanggan: viewPelanggan, 'pelanggan-rinci': viewPelangganRinci,
+  pesanan: viewPesanan, 'pesanan-rinci': viewPesananRinci, 'pesanan-atur': viewAturPesanan, 'jenis-ubah': viewUbahJenis, pelanggan: viewPelanggan, 'pelanggan-rinci': viewPelangganRinci,
   kasbon: viewKasbon, 'kasbon-rinci': viewKasbonRinci, qris: viewQris, kas: viewKas,
 };
 
@@ -1051,8 +1240,8 @@ function htmlBukuBaru() {
     <span class="label">${T('Usaha apa?')}</span>
     <div class="grid-pilih kisi-usaha">${Object.keys(JENIS_USAHA).map(k => `<button type="button" class="pilihan ${k === BB.usaha ? 'aktif' : ''}" data-aksi="bb-usaha" data-v="${k}" aria-pressed="${k === BB.usaha}"><span>${JENIS_USAHA[k].ikon}</span>${JENIS_USAHA[k].label}</button>`).join('')}</div>
     <div class="grup-form"><label class="label" for="bb-nama">${T('Nama usaha')}</label><input class="field" id="bb-nama" data-bb="nama" maxlength="40" autocomplete="off" placeholder="${T('mis. Dapur Kue Sari')}" value="${esc(BB.nama)}"></div>
-    ${u ? `<span class="label">${T('{pesanan}: tahapan dan isiannya', { pesanan: esc(namaT(u.nama)) })}</span>
-      <div class="kotak-info"><b>${u.tahap.map(x => esc(namaT(x))).join(' → ')}</b><br>${u.isian.map(x => esc(namaT(x))).join(', ') || T('Tanpa isian khusus')}</div>
+    ${u ? `<span class="label">${T('Jenis pesanan yang disiapkan')}</span>
+      <section class="kartu" style="padding:4px 16px">${u.jenis.map(x => barisU(ilus(x[0]), esc(namaT(x[1])), ketJenis(jenisDariContoh(x, '')))).join('')}</section>
       <span class="label">${T('Kategori yang disiapkan')}</span><div class="chips chips-lipat">${[u.stok, u.alat].concat(BIAYA_UMUM).map(([n, i]) => `<span class="chip">${i} ${esc(namaT(n))}</span>`).join('')}</div>
       <p class="info-kecil" style="text-align:left">${T('Semuanya bisa diubah nanti.')}</p>` : ''}
     <button type="button" class="btn btn-utama penuh-u" data-aksi="bb-lanjut" ${u ? '' : 'disabled'}>${T('Lanjut')}</button>`;
@@ -1086,7 +1275,7 @@ function buatUsahaBaru() {
   const nama = BB.nama.trim();
   gantiBuku('buatBukuUsaha', [{
     nama, jenis: BB.usaha, email, stok: [u.stok], biaya: [u.alat].concat(BIAYA_UMUM), cara: { tunai: TEMPAT_UANG_USAHA[0][0], transfer: TEMPAT_UANG_USAHA[1][0], qris: TEMPAT_UANG_USAHA[2][0] },
-    pesanan: { nama: u.nama, waktu: u.waktu, isian: beri('i', u.isian), tahap }, dompet: tempatUangBB().map(([n, ikon]) => ({ nama: n, ikon, saldoAwal: BB.saldo[n] || 0 })),
+    pesanan: { nama: u.nama, waktu: u.waktu, isian: [], jenis: u.jenis.map((x, i) => jenisDariContoh(x, 'j' + (i + 1))), tahap }, dompet: tempatUangBB().map(([n, ikon]) => ({ nama: n, ikon, saldoAwal: BB.saldo[n] || 0 })),
   }], T('Buku {nama} dibuat ✔ Ketuk Jual untuk mencatat penjualan pertama.', { nama })).then(() => { if (S.data && S.data.jenisBuku === JENIS_BUKU.USAHA) BB = null; else if (setup) gambarBukuBaru(); });
 }
 
@@ -1109,6 +1298,14 @@ function isiKeF(jalur, nilai) {
   k.slice(0, -1).forEach(x => { o = o[x]; });
   o[k[k.length - 1]] = nilai;
 }
+/** Isian milik jenis ini saja (sisa isian jenis lain tidak ikut tersimpan). */
+const isianDari = j => Object.fromEntries(j.isian.map(x => [x.id, String(F.isian[x.id] || '').trim()]));
+/** Pesanan lama yang diubah: nama isian yang sudah tidak ada di pengaturan tetap tersimpan. */
+function gabungCatat(p, j) {
+  const c = catatJenis(j);
+  isianPesanan(p).forEach(x => { if (!c.f[x.id]) c.f[x.id] = [(p.catat && p.catat.f[x.id] && p.catat.f[x.id][0]) || x.nama, x.bentuk, x.nota ? 1 : 0]; });
+  return c;
+}
 const wajibJumlah = () => (F.jumlah > 0 ? true : (toast(T('Isi jumlahnya dulu.'), true), false));
 const wajibNama = () => (String(F.nama).trim() ? true : (toast(T('Isi nama pelanggannya dulu.'), true), false));
 
@@ -1117,6 +1314,10 @@ Object.assign(AKSI, {
   'tambah-trx': (el, e) => (bukuUsaha() ? bukaCatatUsaha() : AKSI_LAMA.tambah(el, e)),
   'edit-trx': (el, e) => {
     const id = bukuUsaha() && !S.pilih && pesananDariTrx(el.dataset.id);
+    if (id && !cariPesanan(id) && navigator.onLine && !S.offline) { // pesanan lama yang tidak ikut dimuat
+      loading(true);
+      return api('ambilPesanan', id).then(p => { U().pesananDaftar.push(p); PETA_PESANAN = null; AKSI['edit-trx'](el, e); }, () => AKSI_LAMA.edit(el, e)).finally(() => loading(false));
+    }
     if (id && cariPesanan(id)) { S.pesananId = id; S.asalPesanan = VIEW_USAHA[S.tab] && S.tab !== 'pesanan-rinci' ? S.tab : 'pesanan'; return bukaHalaman('pesanan-rinci'); }
     return AKSI_LAMA.edit(el, e);
   },
@@ -1150,7 +1351,57 @@ Object.assign(AKSI, {
   },
   'u-hapus-rincian': el => { F.rincian.splice(Number(el.dataset.i), 1); gambarFormU(); },
   // Mencatat
-  'u-jual': el => bukaJual(el.dataset.cara),
+  'u-jual': el => {
+    const a = jenisAktif();
+    // Usaha yang semua jenisnya langsung selesai (mis. pulsa): tombol Jual langsung ke form berisian.
+    if (!el.dataset.biasa && !el.dataset.cara && a.length && a.every(j => j.langsung)) return bukaLangsung(a[0]);
+    bukaJual(el.dataset.cara);
+  },
+  'u-jenis': el => {
+    const j = jenisAktif().find(x => x.id === el.dataset.v), bawa = F && ['langsung', 'pesanan', 'jual'].includes(F.form) && !$('#sheet').hidden ? { nama: F.nama } : { nama: '' };
+    if (F && F.jenis && j && F.jenis.id === j.id && !$('#sheet').hidden) return;
+    if (!j) return bukaJual('', bawa);
+    if (j.langsung) return bukaLangsung(j, bawa);
+    bukaFormPesanan(null, null, j);
+    if (bawa.nama && F.form === 'pesanan') { F.nama = bawa.nama; F.wa = (pelangganDari(bawa.nama) || { wa: '' }).wa; gambarFormU(); }
+  },
+  'u-pil': el => {
+    const id = el.dataset.id, v = el.dataset.v;
+    F.lain = Object.assign({}, F.lain, { [id]: !v });
+    F.isian[id] = v && F.isian[id] === v ? '' : v; // ketuk lagi = batal memilih
+    gambarFormU();
+    const i = !v && document.getElementById('u-isian-' + id);
+    if (i) i.focus();
+  },
+  'u-isi-lagi': () => {
+    const p = pesananTerakhir();
+    if (!p) return;
+    F.jenis.isian.forEach(x => { if (p.isian[x.id]) F.isian[x.id] = p.isian[x.id]; });
+    if (F.form === 'langsung' && !F.jumlah) F.jumlah = p.total;
+    gambarFormU();
+  },
+  'u-simpan-langsung': el => {
+    if (!isianLengkap() || !wajibJumlah()) return;
+    const kasbon = F.cara === 'kasbon', j = F.jenis, cara = F.cara, tanggal = F.tanggal, jumlah = F.jumlah;
+    if (kasbon && !wajibNama()) return;
+    if (!cara) return toast(T('Pilih uangnya masuk ke mana.'), true);
+    F.idNota = F.idNota || 'po-' + crypto.randomUUID();
+    const lagi = el.dataset.lagi, pesanan = { jenis: 'Nota', idBaru: F.idNota, pelanggan: F.nama, tanggal, isian: isianDari(j), catat: catatJenis(j), rincian: [{ n: namaT(j.nama), h: jumlah, j: 0 }], dompet: cara, kasbon, tenggat: F.tenggat };
+    const formLagi = () => bukaLangsung(j, { cara: kasbon ? undefined : cara, tanggal });
+    const tunda = () => { simpanTertunda({ idBaru: pesanan.idBaru, tipe: TIPE.MASUK, jumlah, kategori: KATEGORI_USAHA.JUAL, dompet: kasbon ? F.nama.trim() : cara, tanggal, catatan: namaT(j.nama), pesanan }); if (lagi) formLagi(); return true; };
+    if (S.offline || !navigator.onLine) return tunda();
+    kirim(el, 'simpanPesanan', [pesanan], id => {
+      toast(T('{nama} {jumlah} tersimpan ✔', { nama: namaT(j.nama), jumlah: rp(jumlah) }));
+      if (lagi) return formLagi();
+      if (cariPesanan(id)) { S.pesananId = id; S.asalPesanan = S.tab === 'pesanan' || S.tab === 'riwayat' ? S.tab : 'beranda'; pindahTabU('pesanan-rinci'); }
+    }, e => e.jaringan && tunda());
+  },
+  'u-ubah-isian': el => { const p = cariPesanan(el.dataset.id); bukaFormU(T('Ubah isian'), { form: 'ubahIsian', id: p.id, jenis: jenisPesanan(p), isian: Object.assign({}, p.isian) }); },
+  'u-simpan-isian': el => { if (isianLengkap()) kirim(el, 'ubahIsianPesanan', [F.id, F.isian, gabungCatat(cariPesanan(F.id), F.jenis)], T('Tersimpan ✔')); },
+  'u-salin': async el => {
+    try { await navigator.clipboard.writeText(el.dataset.v); toast(T('{nama} disalin ✔', { nama: el.dataset.nama })); } catch (e) { toast(T('Tidak bisa menyalin. Tekan lama teksnya untuk menyalin.'), true); }
+  },
+  'u-saring-jenis': el => { S.jenisPesanan = el.dataset.v; render(); },
   'u-belanja': el => bukaBelanja(el.dataset.cara ? { cara: el.dataset.cara } : null),
   'u-biaya': () => bukaBiaya(),
   'u-ambil': () => bukaAmbil(),
@@ -1204,17 +1455,17 @@ Object.assign(AKSI, {
     simpanTrxU(el, { tipe: TIPE.TRANSFER, jumlah: F.jumlah, dompet: DOMPET_USAHA.PRIBADI, dompetTujuan: F.cara, tanggal: F.tanggal, catatan: F.catatan }, T('Modal tersimpan ✔'));
   },
   // Pesanan
-  'u-pesanan-baru': el => bukaFormPesanan(null, el.dataset.nama ? pelangganDari(el.dataset.nama) : null),
+  'u-pesanan-baru': el => bukaFormPesanan(null, el.dataset.nama ? pelangganDari(el.dataset.nama) : null, S.tab === 'pesanan' ? jenisAktif().find(j => j.id === S.jenisPesanan && !j.langsung) : null),
   'u-ubah-pesanan': el => bukaFormPesanan(cariPesanan(el.dataset.id)),
   'u-simpan-pesanan': el => {
-    if (!wajibNama()) return;
+    if (!isianLengkap() || !wajibNama()) return;
     const rincian = rincianSiap();
     if (!rincian) return;
     if (!F.tanggal) return toast(T('Isi tanggalnya dulu.'), true);
     if ((F.id ? F.masuk : F.dp) > jumlahRincian(rincian)) return toast(T('DP melebihi total'), true);
     if (!F.id && F.dp) ingatDompetU('dp', F.cara);
     const id = F.id;
-    kirim(el, 'simpanPesanan', [{ id, idBaru: F.idBaru, pelanggan: F.nama, wa: F.wa, tanggal: F.tanggal, jam: F.jam, isian: F.isian, rincian, dp: F.dp, dompet: F.cara }], hasil => {
+    kirim(el, 'simpanPesanan', [{ id, idBaru: F.idBaru, pelanggan: F.nama, wa: F.wa, tanggal: F.tanggal, jam: F.jam, isian: id ? F.isian : isianDari(F.jenis), catat: id ? gabungCatat(cariPesanan(id), F.jenis) : catatJenis(F.jenis), rincian, dp: F.dp, dompet: F.cara }], hasil => {
       toast(T('Tersimpan ✔'));
       S.pesananId = hasil;
       if (!id) { S.asalPesanan = 'pesanan'; S.tahapPesanan = ''; pindahTabU('pesanan-rinci'); }
@@ -1248,20 +1499,51 @@ Object.assign(AKSI, {
     const asal = S.asalPesanan || 'pesanan';
     if (await kirim(el, 'hapusPesanan', [p.id], T('Dihapus'))) pindahTabU(asal);
   },
-  'u-atur-pesanan': () => { S.aturPesanan = null; INDUK_USAHA['pesanan-atur'] = S.tab === 'pesanan' ? 'pesanan' : 'lainnya'; bukaHalaman('pesanan-atur'); },
-  'u-atur-tambah': el => {
-    const c = S.aturPesanan, k = el.dataset.k, baru = { id: (k === 'isian' ? 'i' : 't') + Date.now().toString(36), nama: '' };
-    if (k === 'isian') c.isian.push(baru); else c.tahap.splice(c.tahap.length - 1, 0, baru);
+  'u-atur-pesanan': () => { if (!drafBerubah()) S.aturPesanan = null; INDUK_USAHA['pesanan-atur'] = S.tab === 'pesanan' ? 'pesanan' : 'lainnya'; bukaHalaman('pesanan-atur'); },
+  'u-atur-tambah': () => {
+    const a = drafAtur().tahap;
+    a.splice(a.length - 1, 0, { id: idAcak('t'), nama: '' });
     render();
-    const i = document.querySelector(`[data-atur="${k}.${c[k].indexOf(baru)}"]`);
+    const i = document.querySelector(`[data-atur="tahap.${a.length - 2}"]`);
     if (i) i.focus();
   },
-  'u-atur-hapus': el => { S.aturPesanan[el.dataset.k].splice(Number(el.dataset.i), 1); render(); },
+  'u-atur-hapus': el => { drafAtur().tahap.splice(Number(el.dataset.i), 1); render(); },
+  'u-buang-atur': () => { S.aturPesanan = null; if (S.tab === 'jenis-ubah' && !jenisDraf()) S.tab = 'pesanan-atur'; render(); },
   'u-simpan-atur': async el => {
-    const c = S.aturPesanan;
-    if (!c.nama.trim() || !c.waktu.trim() || c.isian.concat(c.tahap).some(x => !x.nama.trim())) return toast(T('Ada nama yang masih kosong.'), true);
-    if (await aturUsahaCepat(el, { pesanan: c }, T('Tersimpan ✔'))) { S.aturPesanan = null; pindahTabU(INDUK_USAHA['pesanan-atur']); }
+    const c = drafAtur(), kosongNama = c.jenis.find(j => !j.nama.trim() || j.isian.some(x => !x.nama.trim()));
+    if (kosongNama || !c.nama.trim() || !c.waktu.trim() || c.tahap.some(x => !x.nama.trim())) return toast(T('Ada nama yang masih kosong.'), true);
+    c.jenis.forEach(j => j.isian.forEach(x => { x.pil = x.pil.map(p => p.trim()).filter(Boolean); }));
+    const tanpaPilihan = c.jenis.flatMap(j => j.isian).find(x => x.bentuk === 'pilihan' && !x.pil.length);
+    if (tanpaPilihan) return toast(T('Isi daftar pilihan "{nama}" dulu.', { nama: namaT(tanpaPilihan.nama) }), true);
+    if (await aturUsahaCepat(el, { pesanan: c }, T('Tersimpan ✔'))) { S.aturPesanan = null; pindahTabU(S.tab === 'jenis-ubah' ? 'pesanan-atur' : INDUK_USAHA['pesanan-atur']); }
   },
+  'u-jenis-baru': () => { if (!drafBerubah()) S.aturPesanan = null; bukaJenisBaru(); },
+  'u-jenis-contoh': el => {
+    const x = S.contohJenis[Number(el.dataset.i)], u = U().jenis === 'pulsa', id = idAcak('j');
+    drafAtur().jenis.push(x ? jenisDariContoh(x, id) : { id, ikon: '📋', nama: '', langsung: u, isian: [] });
+    S.jenisId = id;
+    bukaHalaman('jenis-ubah');
+  },
+  'u-jenis-ubah': el => { S.jenisId = el.dataset.id; bukaHalaman('jenis-ubah'); },
+  'u-jenis-langsung': () => { const j = jenisDraf(); j.langsung = !j.langsung; render(); },
+  'u-jenis-hapus': async () => {
+    const j = jenisDraf();
+    if (!await tanya(T('Hapus jenis "{nama}"? Pesanan yang sudah dicatat tetap ada.', { nama: namaT(j.nama) || T('Tanpa nama') }), T('Hapus'))) return;
+    const c = drafAtur();
+    c.jenis = c.jenis.filter(x => x !== j);
+    pindahTabU('pesanan-atur');
+  },
+  'u-ikon-jenis': () => bukaSheet(T('Ganti ikon'), `<div class="grid-ikon">${IKON_JENIS.map(i => `<button type="button" class="${jenisDraf().ikon === i ? 'aktif' : ''}" data-aksi="u-ikon-pilih" data-v="${i}" aria-label="${i}">${ilus(i)}</button>`).join('')}</div>`),
+  'u-ikon-pilih': el => { jenisDraf().ikon = el.dataset.v; tutupSheet(); render(); },
+  'u-isian-tambah': () => { const x = { id: idAcak('i'), nama: '', bentuk: 'teks', pil: [], wajib: false, nota: true }; jenisDraf().isian.push(x); bukaFormU(T('Tambah isian'), { form: 'isian', x }); setTimeout(() => $('#atur-isian') && $('#atur-isian').focus(), 250); },
+  'u-isian-ubah': el => bukaFormU(T('Ubah isian'), { form: 'isian', x: jenisDraf().isian.find(x => x.id === el.dataset.id) }),
+  'u-isian-geser': el => { const a = jenisDraf().isian, i = Number(el.dataset.i); a.splice(i + Number(el.dataset.d), 0, a.splice(i, 1)[0]); render(); },
+  'u-isian-bentuk': el => { F.x.bentuk = el.dataset.v; if (F.x.bentuk === 'pilihan' && !F.x.pil.length) F.x.pil = ['', '']; gambarFormU(); },
+  'u-isian-saklar': el => { F.x[el.dataset.k] = !F.x[el.dataset.k]; gambarFormU(); },
+  'u-pil-tambah': () => { F.x.pil.push(''); gambarFormU(); const a = document.querySelectorAll('[data-atur-isian^="pil."]'); a[a.length - 1].focus(); },
+  'u-pil-hapus': el => { F.x.pil.splice(Number(el.dataset.i), 1); gambarFormU(); },
+  'u-isian-hapus': () => { const j = jenisDraf(), x = F.x; j.isian = j.isian.filter(y => y !== x); tutupSheet(); render(); },
+  'u-isian-selesai': () => { if (!F.x.nama.trim()) return toast(T('Isi nama isiannya dulu.'), true); tutupSheet(); render(); },
   // Nota & QRIS
   'u-kirim-nota': el => bukaKirimNota({ id: el.dataset.id }),
   'u-nota-trx': () => { const t = trxDetail; if (t) bukaKirimNota({ trx: t }); },
@@ -1344,13 +1626,21 @@ Object.assign(AKSI, {
   'bb-buat': () => buatUsahaBaru(),
   'setup-ganti-jenis': () => { S.setup.keluarga = false; gambarBukuBaru(); },
 });
-['u-nota-kirim', 'u-nota-simpan', 'u-qris-bagikan', 'u-qris-unggah'].forEach(a => AKSI_TANPA_SEGARKAN.add(a)); // menu berbagi & pemilih file butuh ketukan langsung
+['u-nota-kirim', 'u-nota-simpan', 'u-qris-bagikan', 'u-qris-unggah', 'u-salin'].forEach(a => AKSI_TANPA_SEGARKAN.add(a)); // menu berbagi & pemilih file butuh ketukan langsung
 
 document.addEventListener('input', e => {
   const el = e.target, q = el.dataset;
   if (el.id === 'cari-plg') { S.cariPlg = el.value; $('#hasil-plg').innerHTML = daftarPelangganHtml(); return; }
   if (q.bb && BB) { BB[q.bb] = el.value; return; }
   if (q.bbSaldo && BB) { BB.saldo[q.bbSaldo] = angka(el.value); return; }
+  if (el.id === 'cari-pes') { S.cariPes = el.value; $('#hasil-pes').innerHTML = daftarPesananHtml(); return; }
+  if (q.aturIsian && F && F.x) {
+    const [k, i] = q.aturIsian.split('.');
+    if (i && el.value !== namaT(F.x.pil[i])) F.x.pil[i] = el.value;
+    if (!i && el.value !== namaT(F.x[k])) F.x[k] = el.value;
+    return;
+  }
+  if (q.atur === 'jenis') { const j = jenisDraf(); if (j && el.value !== namaT(j.nama)) j.nama = el.value; return; }
   if (q.atur && S.aturPesanan) {
     const [k, i] = q.atur.split('.'), o = i ? S.aturPesanan[k][i] : S.aturPesanan, sifat = i ? 'nama' : k;
     if (el.value !== namaT(o[sifat])) o[sifat] = el.value; // nama bawaan yang tidak diubah tetap tersimpan dalam bahasa Indonesia
@@ -1360,5 +1650,6 @@ document.addEventListener('input', e => {
   isiKeF(q.u, el.classList.contains('input-rp') ? angka(el.value) : el.value);
   if (F.form === 'kas') { if (q.u === 'jumlah') F.jumlahDiisi = el.value !== ''; $('#hasil-kas').innerHTML = hasilKasU(); return; }
   if ($('#total-rincian')) $('#total-rincian').innerHTML = totalRincianU();
+  if (q.u === 'nama' && $('#isi-lagi')) $('#isi-lagi').innerHTML = isiLagiU();
   if (F.form === 'pesanan' && q.u === 'nama') { const p = pelangganDari(el.value); if (p && p.wa) { F.wa = p.wa; $('#u-wa').value = p.wa; } }
 });
