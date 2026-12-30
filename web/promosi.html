@@ -52,7 +52,29 @@
       footer { padding: 28px 0 60px; color: var(--muted); }
       footer h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
       footer li { margin-bottom: 6px; max-width: 70ch; }
-      @media (max-width: 760px) { .konten { grid-template-columns: minmax(0, 1fr); gap: 16px; } .konten[data-ukuran="story"] .slide { max-width: 250px; } textarea { min-height: 210px; } }
+      .atur-hp, .ukuran-hp, .lebih { display: none; }
+      select { font: inherit; font-weight: 700; color: var(--text); min-width: 0; min-height: 46px; padding: 0 30px 0 14px; border: 1px solid var(--garis); border-radius: 12px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b8594' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 11px no-repeat; }
+      /* HP: semua pilihan dalam satu baris yang ikut menempel, judul di atas video, teks diringkas, tombol dua kolom. */
+      @media (max-width: 760px) {
+        header { padding: 20px 0 12px; } h1 { font-size: 24px; } header p { display: none; }
+        .atur { padding: 8px 0; } .atur .baris { display: none; }
+        .atur-hp { display: grid; grid-template-columns: 1.2fr 1.2fr .85fr; gap: 6px; } .atur-hp select { padding: 0 24px 0 10px; background-position: right 9px center; letter-spacing: -.01em; }
+        .petunjuk { margin: 14px 0 0; font-size: 14px; }
+        .ukuran-hp { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--muted); }
+        .konten { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; scroll-margin-top: 62px; }
+        .konten > div { display: contents; }
+        .konten h2 { order: -1; margin: 0; }
+        .konten .slide { margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; } .slide::-webkit-scrollbar { display: none; }
+        .konten .slide img, .konten.banyak .slide img { width: 78%; } .konten.film .slide video, .konten.film .slide img { width: 62%; }
+        .konten[data-ukuran="story"] .slide { max-width: none; } .konten[data-ukuran="story"] .slide img { width: 62%; }
+        .ket, .hitung { margin: 0; }
+        textarea { min-height: 0; height: 122px; overflow: hidden; resize: none; }
+        .ringkas textarea { -webkit-mask: linear-gradient(#000 55%, #0003); mask: linear-gradient(#000 55%, #0003); }
+        .kaki-teks { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -8px; }
+        .lebih { display: inline-flex; background: none; color: var(--utama); padding: 0 4px; }
+        .aksi { display: grid; grid-template-columns: 1fr 1fr; } .aksi > * { min-height: 48px; padding: 0 8px; } .aksi > :last-child:nth-child(even) { grid-column: 1 / -1; } .aksi .utama { grid-column: 1 / -1; min-height: 52px; font-size: 16px; }
+        .sudah { min-height: 48px; }
+      }
     </style>
   </head>
   <body>
@@ -61,10 +83,11 @@
       <p>Pilih media sosialnya, lalu bagikan. Ukuran gambar dan teksnya menyesuaikan sendiri.</p>
     </div></header>
     <div class="atur"><div class="lebar">
+      <div class="atur-hp"><select id="hp-media" aria-label="Media sosial"></select><select id="hp-tema" aria-label="Tema konten"></select><select id="hp-lompat" aria-label="Lompat ke konten"></select></div>
       <div class="baris" id="pilih-media" role="group" aria-label="Media sosial"></div>
       <div class="baris"><span role="group" aria-label="Ukuran gambar" id="pilih-ukuran" style="display:contents"></span><span class="sekat"></span><span role="group" aria-label="Tema konten" id="pilih-tema" style="display:contents"></span></div>
     </div></div>
-    <main class="lebar"><p class="petunjuk" id="petunjuk"></p><div id="daftar"></div></main>
+    <main class="lebar"><p class="petunjuk" id="petunjuk"></p><label class="ukuran-hp">Ukuran gambar <select id="hp-ukuran"></select></label><div id="daftar"></div></main>
     <footer><div class="lebar">
       <h2>Sebelum posting</h2>
       <ul>
@@ -359,6 +382,9 @@
         $('#pilih-media').innerHTML = Object.keys(MEDIA).map(m => chip('media', m, MEDIA[m].nama)).join('');
         $('#pilih-ukuran').innerHTML = Object.keys(UKURAN).map(u => chip('ukuran', u, UKURAN[u][0])).join('');
         $('#pilih-tema').innerHTML = Object.keys(TEMA).map(t => chip('tema', t, TEMA[t])).join('');
+        const opsi = (nama, isi) => { $('#hp-' + nama).innerHTML = Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${isi[v]}</option>`).join(''); };
+        opsi('media', Object.fromEntries(Object.keys(MEDIA).map(m => [m, MEDIA[m].nama]))); opsi('ukuran', Object.fromEntries(Object.keys(UKURAN).map(u => [u, UKURAN[u][0]]))); opsi('tema', { ...TEMA, '': 'Semua' });
+        $('#hp-lompat').innerHTML = '<option value="">Cari</option>' + kontenTampil().map(k => `<option value="${k.id}">${sudah.has(k.id + '-' + st.media) ? '✓ ' : ''}${k.judul}${k.video ? ' (video)' : ''}</option>`).join('');
         $('#petunjuk').textContent = bisaBagi ? 'Ketuk Bagikan, lalu pilih aplikasinya. Teksnya ikut disalin, jadi tinggal ditempel kalau tidak terisi sendiri.' : 'Di komputer: unduh gambarnya, salin teksnya, lalu unggah di media sosial. Kalau dibuka di HP, ada tombol Bagikan yang langsung mengirim keduanya.';
       }
       function hitung(kartu, t) { const h = kartu.querySelector('.hitung'), m = MEDIA[st.media], n = [...t].length; h.textContent = `${n} dari ${m.maks} huruf`; h.classList.toggle('lewat', n > m.maks); }
@@ -377,53 +403,71 @@
       function gambarDaftar() {
         urut++; pengamat.disconnect();
         const m = MEDIA[st.media], [, L, T] = UKURAN[st.ukuran];
-        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ${k.slide.length > 1 ? 'banyak' : ''} ${k.video ? 'film' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
+        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ringkas ${k.slide.length > 1 ? 'banyak' : ''} ${k.video ? 'film' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
           <div><div class="slide" ${k.slide.length > 1 || k.video ? `tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}, geser ke samping"` : ''}>${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img width="${L}" height="${T}" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
-            ${k.video ? `<p class="ket">Video 9:16 dengan ${k.suara ? 'suara, tokoh kartun, dan musik' : 'musik'}, dan satu gambar kalau digeser.${k.suara ? ' Nyalakan label "Konten buatan AI" saat mengunggah.' : ''}</p>` : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
-          <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><p class="hitung"></p>
-            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
+            ${k.video ? `<p class="ket">Geser untuk melihat gambarnya.${k.suara ? ' Nyalakan label "Konten buatan AI" saat mengunggah videonya.' : ''}</p>` : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
+          <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><div class="kaki-teks"><p class="hitung"></p><button type="button" class="lebih" data-aksi="lebih" aria-expanded="false">Lihat semua</button></div>
+            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${bisaBagi && k.video ? '<button type="button" data-aksi="bagikan-gambar">Bagikan gambar</button>' : ''}<button type="button" data-aksi="salin">Salin teks</button>${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
             <label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></article>`).join('');
         document.querySelectorAll('.konten').forEach(el => { const t = teks(KONTEN.find(k => k.id === el.dataset.id)); el.querySelector('textarea').value = t; hitung(el, t); pengamat.observe(el); });
       }
 
+      function pilih(nama, v) {
+        st[nama] = v;
+        if (nama === 'media') st.ukuran = MEDIA[st.media].ukuran;
+        // Tetap di konten yang sedang dilihat; ganti tema mulai dari atas daftar.
+        const kini = nama !== 'tema' && [...document.querySelectorAll('.konten')].find(k => k.getBoundingClientRect().bottom > 120), atas = kini && kini.getBoundingClientRect().top;
+        gambarPilihan(); gambarDaftar();
+        if (kini && atas < 62) scrollBy(0, document.querySelector(`[data-id="${kini.dataset.id}"]`).getBoundingClientRect().top - atas);
+        else if (nama === 'tema' && scrollY > $('main').offsetTop) $('.konten').scrollIntoView();
+      }
+      /** HP: teks dibuka penuh (tanpa gulungan di dalam gulungan) atau diringkas lagi. */
+      function bukaTeks(kartu, buka) {
+        const a = kartu.querySelector('textarea'), b = kartu.querySelector('.lebih'); if (!b.offsetParent) return;
+        kartu.classList.toggle('ringkas', !buka); a.style.height = ''; if (buka) a.style.height = a.scrollHeight + 4 + 'px';
+        b.textContent = buka ? 'Ringkas' : 'Lihat semua'; b.setAttribute('aria-expanded', buka);
+      }
+      const ambilVideo = async id => siapBagi[id] || (siapBagi[id] = await (async () => { const r = await fetch(`video/${id}.mp4`); if (!r.ok) throw new Error('Video tidak terunduh.'); return new File([await r.blob()], `dompet-keluarga-${id}.mp4`, { type: 'video/mp4' }); })());
+      document.addEventListener('focusin', e => { if (e.target.tagName === 'TEXTAREA') bukaTeks(e.target.closest('.konten'), true); });
+      document.addEventListener('play', e => { document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); }); }, true);
+
       document.addEventListener('click', async e => {
         const p = e.target.closest('[data-pilih]');
         if (p) {
-          st[p.dataset.pilih] = p.dataset.v;
-          if (p.dataset.pilih === 'media') st.ukuran = MEDIA[st.media].ukuran;
-          gambarPilihan(); gambarDaftar();
+          pilih(p.dataset.pilih, p.dataset.v);
           const b = document.querySelector(`[data-pilih="${p.dataset.pilih}"][data-v="${p.dataset.v}"]`); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' });
           return;
         }
         const b = e.target.closest('[data-aksi]');
         if (!b) return;
         const kartu = b.closest('.konten'), k = KONTEN.find(x => x.id === kartu.dataset.id), t = kartu.querySelector('textarea').value, aksi = b.dataset.aksi;
+        if (aksi === 'lebih') { const buka = kartu.classList.contains('ringkas'); bukaTeks(kartu, buka); if (!buka) kartu.querySelector('.aksi').scrollIntoView({ block: 'nearest' }); return; }
         if (aksi === 'salin') return toast(await salin(t) ? 'Teks disalin' : 'Tidak bisa menyalin. Tekan lama teksnya.');
         if (aksi === 'buka') { salin(t); window.open(MEDIA[st.media].buka(t, TAUTAN), '_blank', 'noopener'); return toast('Teks disalin. Lampirkan gambarnya di sana.'); }
         b.disabled = true;
         try {
+          const bagi = aksi.startsWith('bagikan'), film = aksi === 'bagikan' && k.video;
+          if (bagi) await salin(t);
           await siap;
-          const film = aksi === 'bagikan' && k.video;
-          if (film && !siapBagi[k.video]) {
-            toast('Menyiapkan video…');
-            siapBagi[k.video] = new File([await (await fetch(`video/${k.video}.mp4`)).blob()], `dompet-keluarga-${k.video}.mp4`, { type: 'video/mp4' });
-          }
+          if (film && !siapBagi[k.video]) { b.textContent = 'Menyiapkan video…'; await ambilVideo(k.video); }
           const berkas = film ? [siapBagi[k.video]] : await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
-          if (aksi === 'bagikan') { await salin(t); try { await navigator.share({ files: berkas, text: t }); } catch (err) { if (film && err.name === 'NotAllowedError') toast('Video siap. Ketuk Bagikan video sekali lagi.'); else throw err; } } else {
+          if (bagi) { if (film) b.textContent = 'Bagikan video'; try { await navigator.share({ files: berkas, text: t }); } catch (err) { if (err.name !== 'NotAllowedError') throw err; if (film) b.textContent = 'Video siap, ketuk lagi'; toast('Sudah siap. Ketuk sekali lagi.'); } } else {
             for (const f of berkas) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); await new Promise(o => setTimeout(o, 350)); }
             toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
           }
-        } catch (err) { if (err.name !== 'AbortError') toast('Belum berhasil. Coba Unduh gambar, lalu unggah sendiri.'); }
+        } catch (err) { if (aksi === 'bagikan' && k.video) b.textContent = 'Bagikan video'; if (err.name !== 'AbortError') toast('Belum berhasil. Coba tombol Unduh, lalu unggah sendiri.'); }
         b.disabled = false;
       });
       document.addEventListener('input', e => {
         const kartu = e.target.closest('.konten'); if (!kartu || e.target.tagName !== 'TEXTAREA') return;
-        suntingan[kartu.dataset.id + '-' + st.media] = e.target.value; hitung(kartu, e.target.value);
+        suntingan[kartu.dataset.id + '-' + st.media] = e.target.value; hitung(kartu, e.target.value); if (!kartu.classList.contains('ringkas')) bukaTeks(kartu, true);
       });
       document.addEventListener('change', e => {
+        if (e.target.id === 'hp-lompat') { const k = document.querySelector(`.konten[data-id="${e.target.value}"]`); e.target.value = ''; if (k) k.scrollIntoView(); return; }
+        if (e.target.id.startsWith('hp-')) return pilih(e.target.id.slice(3), e.target.value);
         if (e.target.type !== 'checkbox') return;
         const kartu = e.target.closest('.konten'), kunci = kartu.dataset.id + '-' + st.media;
-        sudah[e.target.checked ? 'add' : 'delete'](kunci); simpanan('sudah', [...sudah]); kartu.classList.toggle('selesai', e.target.checked);
+        sudah[e.target.checked ? 'add' : 'delete'](kunci); simpanan('sudah', [...sudah]); kartu.classList.toggle('selesai', e.target.checked); gambarPilihan();
       });
       gambarPilihan(); gambarDaftar();
     </script>
