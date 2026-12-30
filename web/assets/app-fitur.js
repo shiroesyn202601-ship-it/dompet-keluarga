@@ -222,6 +222,8 @@ const LAMA_TAHAN_TAMBAH = 300;
 let tahanTambah = null; // { id, x0, y0, timer, geser } selama jari menekan ＋
 let laciMenu = null;    // { el, tombol: [tombol menu asli], pilih: indeks yang disorot, -1 = tidak ada }
 
+/** Sudah pernah menahan ＋ di HP ini: balon petunjuk & gerak titik-titiknya tidak perlu lagi. */
+const tahuTahan = () => !!bacaHp('dk_tahu_tahan');
 const menuLaci = () => [...document.querySelectorAll('#nav-isi .nav-lain > button:not(.hanya-lebar)')];
 /** Layar lebar memakai sidebar yang sudah menampilkan semua menu, jadi laci tidak diperlukan. */
 const navSidebar = () => getComputedStyle($('#nav-isi')).display === 'contents';
@@ -252,6 +254,7 @@ function bukaLaciMenu() {
   const f = document.querySelector('#nav .fab').getBoundingClientRect();
   const cx = f.left + f.width / 2, cy = f.top + f.height / 2;
   const titik = kipasMenu(tombol.length, Math.min(cx, innerWidth - cx));
+  document.querySelectorAll('.petunjuk').forEach(x => x.remove());
   const el = document.createElement('div');
   el.id = 'laci-menu';
   el.className = 'laci-menu';
@@ -292,8 +295,14 @@ function sorotLaci(i) {
   l.pilih = i;
   l.el.querySelectorAll('.laci-item').forEach((x, n) => x.classList.toggle('sorot', n === i));
   const judul = l.el.querySelector('.laci-judul');
-  judul.textContent = i >= 0 ? l.tombol[i].textContent.trim() : tahanTambah ? T('Seret ke menu, lalu lepas') : T('Pilih menu');
+  judul.textContent = i >= 0 ? l.tombol[i].textContent.trim() : tahanTambah ? T('Seret ke menu, lalu lepas') : l.dariTombol ? T('Lebih cepat: tahan tombol ＋') : T('Pilih menu');
   judul.classList.toggle('ada', i >= 0);
+}
+/** Tombol "Semua menu" di judul lembar catat, untuk yang belum tahu ＋ bisa ditahan. Hilang saat lembar lain dibuka (bukaSheet). */
+function pasangTombolSemua() {
+  if ($('#sheet').hidden || navSidebar() || $('#semua-menu') || !menuLaci().length) return;
+  $('#sheet-judul').insertAdjacentHTML('afterend', `<button type="button" id="semua-menu" data-aksi="semua-menu">
+    <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>${T('Semua menu')}</button>`);
 }
 function pilihLaci(i) {
   const b = laciMenu && laciMenu.tombol[i];
@@ -305,16 +314,20 @@ function pilihLaci(i) {
 
 {
   const tambah = document.querySelector('#nav .fab');
+  tambah.classList.toggle('belum-tahu', !tahuTahan());
   const mulai = () => {
     clearTimeout(tahanTambah.timer);
     if (!bukaLaciMenu()) return;
+    if (!tahuTahan()) { tulisHp('dk_tahu_tahan', '1'); tambah.classList.remove('belum-tahu'); }
     abaikanKlikSampai = Infinity; // ketukan dari tekan lama ini tidak membuka form catat
   };
   tambah.addEventListener('pointerdown', e => {
     if (e.button > 0 || tahanTambah || navSidebar()) return;
     if (tutupLaciMenu()) { abaikanKlikSampai = Date.now() + 600; return; } // ＋ (sekarang ✕) diketuk saat laci terbuka
     tahanTambah = { id: e.pointerId, x0: e.clientX, y0: e.clientY, geser: false };
-    tahanTambah.timer = setTimeout(mulai, LAMA_TAHAN_TAMBAH);
+    // Dua tahap: di HP yang sedang sibuk, jari yang sudah diangkat diproses dulu, jadi ketukan singkat tidak dikira menahan.
+    const t = tahanTambah;
+    t.timer = setTimeout(() => { t.timer = setTimeout(mulai, 40); }, LAMA_TAHAN_TAMBAH - 40);
     try { tambah.setPointerCapture(e.pointerId); } catch (x) { /* pointer sudah dilepas */ }
   });
   tambah.addEventListener('pointermove', e => {
@@ -652,10 +665,13 @@ function barisPembanding() {
 
 const SLIDE_TUR = [
   ['✍️', T('Catat dalam hitungan detik'), T('Ketuk ＋ untuk mencatat. Transaksi yang sering diulang muncul sebagai tombol sekali ketuk di Beranda.')],
+  ['🧭', T('Tahan ＋ untuk menu lain'), T('Menu seperti Catatan, Sholat, Anggaran, dan Pengaturan ada di balik tombol ＋. Tahan tombolnya, seret jempol ke menu yang dituju, lalu lepas.'), true],
   ['🎙️', T('Cukup ucapkan'), T('Ketuk ikon mic di form, lalu bicara, mis. "beli bensin 30 ribu pakai tunai kemarin". Bisa beberapa transaksi sekaligus.')],
   ['🧾', T('Foto struknya'), T('Foto struk belanja atau bukti transfer: nominal & kategori terisi otomatis, fotonya ikut tersimpan sebagai lampiran.')],
   ['👆', T('Geser & tekan lama'), T('Di Riwayat: geser kiri untuk hapus, geser kanan untuk catat lagi, tekan lama untuk memilih banyak transaksi sekaligus.')],
 ];
+/** Di layar lebar semua menu sudah tampil di sisi kiri, jadi slide tentang menahan ＋ dilewati. */
+const slideTur = () => SLIDE_TUR.filter(s => !s[3] || !navSidebar());
 let tur = null;
 
 function bukaTur() {
@@ -676,14 +692,15 @@ function bukaTur() {
 function gambarTur() {
   const el = $('#tur');
   if (!el || !tur) return;
-  const [ikon, judul, teks] = SLIDE_TUR[tur.i];
-  const akhir = tur.i === SLIDE_TUR.length - 1;
+  const slide = slideTur();
+  const [ikon, judul, teks] = slide[tur.i];
+  const akhir = tur.i === slide.length - 1;
   el.setAttribute('aria-label', judul);
   el.innerHTML = `<div class="kartu-tur" style="--i:${tur.i}">
     <div class="ilus-tur">${ikon}</div>
     <h2>${judul}</h2>
     <p>${teks}</p>
-    <div class="titik-tur">${SLIDE_TUR.map((_, i) => `<i class="${i === tur.i ? 'aktif' : ''}"></i>`).join('')}</div>
+    <div class="titik-tur">${slide.map((_, i) => `<i class="${i === tur.i ? 'aktif' : ''}"></i>`).join('')}</div>
     <div class="aksi-tur">
       ${akhir ? '<span></span>' : `<button type="button" class="tombol-teks" data-aksi="tur-tutup">${T('Lewati')}</button>`}
       <button type="button" class="btn btn-utama" data-aksi="${akhir ? 'tur-tutup' : 'tur-lanjut'}">${akhir ? T('Mulai pakai') : T('Lanjut')}</button>
@@ -844,7 +861,13 @@ Object.assign(AKSI, {
   'pilih-hari-kal': el => { S.hariKalender = el.dataset.tgl; render(); },
   'tur': () => bukaTur(),
   'tips': () => bukaTips(),
-  'tur-lanjut': () => { if (tur) { tur.i = Math.min(SLIDE_TUR.length - 1, tur.i + 1); gambarTur(); } },
+  'semua-menu': () => {
+    tutupSheet();
+    if (navSidebar() || !bukaLaciMenu()) return;
+    laciMenu.dariTombol = true;
+    sorotLaci(-1);
+  },
+  'tur-lanjut': () => { if (tur) { tur.i = Math.min(slideTur().length - 1, tur.i + 1); gambarTur(); } },
   'tur-tutup': () => tutupTur(),
 });
 

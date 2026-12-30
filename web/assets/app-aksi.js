@@ -30,7 +30,7 @@ const AKSI = {
     bukaFormTrx(null, draf || undefined);
     if (draf) toast(T('📝 Isian tadi dipulihkan') + (draf.jumlah ? ' · ' + rp(draf.jumlah) : ''), false, { label: T('Mulai baru'), aksi: 'buang-draf-trx' });
   },
-  'buang-draf-trx': () => { $('#toast').hidden = true; tulisHp(kunciDrafTrx(), null); F = null; bukaFormTrx(null); },
+  'buang-draf-trx': () => { $('#toast').hidden = true; tulisHp(kunciDrafTrx(), null); F = null; bukaFormTrx(null); pasangTombolSemua(); },
   'buang-draf-catatan': () => {
     $('#toast').hidden = true;
     if (!S.formCatatan) return;

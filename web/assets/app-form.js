@@ -5,6 +5,7 @@
 
 function bukaSheet(judul, html) {
   $('#sheet-judul').textContent = judul;
+  if ($('#semua-menu')) $('#semua-menu').remove();
   $('#sheet-isi').innerHTML = html;
   $('#sheet').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1276,6 +1277,7 @@ function htmlFitur(daftar) {
 function bukaTips() {
   const ada = S.data.telegram.bot || S.data.telegram.pengguna.length;
   const tips = [
+    navSidebar() ? null : ['🧭', T('Tahan ＋ untuk menu lain'), T('Menu seperti Catatan, Sholat, Anggaran, dan Pengaturan ada di balik tombol ＋. Tahan tombolnya, seret jempol ke menu yang dituju, lalu lepas.'), 'semua-menu'],
     ['⚡', T('Ketik cepat'), T('Di form catat, ketik <b>bakso 25rb gopay</b> lalu Enter: nominal, kategori, dan dompet terisi sendiri. Bisa juga <b>gaji 5jt bca</b> atau <b>kemarin bensin 30rb</b>.'), 'tambah-trx'],
     ['🎤', T('Catat dengan suara'), T('Ketuk mic lalu bicara, mis. <i>"makan siang 35 ribu pakai tunai, parkir 5 ribu"</i>. Beberapa transaksi sekaligus juga bisa.'), PengenalSuara ? 'cepat-suara' : ''],
     ['👆', T('Geser transaksi'), T('Geser ke <b>kiri</b> untuk hapus (bisa diurungkan), ke <b>kanan</b> untuk mencatat lagi hari ini.'), 'tab', 'riwayat'],
@@ -1382,8 +1384,22 @@ function petunjukSekali(kunci, sasaran, teks) {
   setTimeout(tutup, 7000);
   return true;
 }
+/** ＋ bisa ditahan: diulang paling banyak sekali sehari & 3 kali, berhenti begitu pernah ditahan. */
+function petunjukTahan() {
+  if (tahuTahan() || navSidebar() || !menuLaci().length) return false;
+  const [n, tgl] = (bacaHp('dk_petunjuk_tahan') || '0|').split('|');
+  if (Number(n) >= 3 || tgl === hariIni()) return false;
+  const ke = Number(n) + 1;
+  if (!petunjukSekali('tahan-' + ke, document.querySelector('#nav .fab'), T('👆 <b>Tahan</b> tombol ini lalu seret ke menu lain'))) return false;
+  tulisHp('dk_petunjuk_tahan', ke + '|' + hariIni());
+  return true;
+}
 function cekPetunjuk() {
   if (!S.data || $('#sheet').hidden === false && !$('.tombol-suara')) return;
+  if (bukuUsaha()) {
+    if (S.tab === 'beranda' && $('#sheet').hidden) petunjukTahan();
+    return;
+  }
   if (S.tab === 'riwayat') {
     const k = document.querySelector('#view .trx-geser');
     if (k && petunjukSekali('geser', k, T('👆 <b>Geser</b> transaksi: ← untuk <b>hapus</b>, → untuk <b>catat lagi</b>'))) {
@@ -1391,8 +1407,7 @@ function cekPetunjuk() {
       setTimeout(() => k.classList.remove('contoh-geser'), 2600);
     }
   } else if (S.tab === 'beranda' && $('#sheet').hidden) {
-    petunjukSekali('ketuk', document.querySelector('.sekali-ketuk'), T('⚡ Ketuk sekali, langsung tercatat hari ini. Bisa diurungkan.'))
-      || (!navSidebar() && menuLaci().length && petunjukSekali('tahan-tambah', document.querySelector('#nav .fab'), T('👆 <b>Tahan</b> tombol ini lalu seret ke menu lain')));
+    petunjukTahan() || petunjukSekali('ketuk', document.querySelector('.sekali-ketuk'), T('⚡ Ketuk sekali, langsung tercatat hari ini. Bisa diurungkan.'));
   } else if (S.tab === 'catatan-edit') {
     petunjukSekali('dikte', $('#tombol-dikte'), T('🎤 Ketuk untuk <b>menulis dengan suara</b>. Bisa berkali-kali, teks ditambahkan.'));
   }

@@ -1306,7 +1306,11 @@ const wajibNama = () => (String(F.nama).trim() ? true : (toast(T('Isi nama pelan
 
 const AKSI_LAMA = { tambah: AKSI['tambah-trx'], edit: AKSI['edit-trx'], duplikat: null };
 Object.assign(AKSI, {
-  'tambah-trx': (el, e) => (bukuUsaha() ? bukaCatatUsaha() : AKSI_LAMA.tambah(el, e)),
+  'tambah-trx': (el, e) => {
+    if (bukuUsaha()) bukaCatatUsaha();
+    else AKSI_LAMA.tambah(el, e);
+    pasangTombolSemua();
+  },
   'edit-trx': (el, e) => {
     const id = bukuUsaha() && !S.pilih && pesananDariTrx(el.dataset.id);
     if (id && !cariPesanan(id) && navigator.onLine && !S.offline) { // pesanan lama yang tidak ikut dimuat
