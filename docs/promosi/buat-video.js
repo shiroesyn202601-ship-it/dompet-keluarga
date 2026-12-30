@@ -22,7 +22,7 @@ const KELUAR = path.join(__dirname, '..', '..', 'web', 'video');
     const wav = path.join(sementara, v.id + '.wav'), mp4 = path.join(KELUAR, v.id + '.mp4'), n = Math.round(v.dur * 30);
     execFileSync('python', [path.join(__dirname, 'suara.py'), String(v.dur), v.gaya || String(i), wav], { input: JSON.stringify(v.vokal.length ? { bunyi: v.bunyi, vokal: v.vokal.map(([t, b]) => [t, path.join(WAV, b + '.wav')]) } : v.bunyi) });
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '30', '-i', '-', '-i', wav,
-      '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-crf', '21', '-preset', 'medium', '-threads', '3', '-filter_threads', '1',
+      '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-crf', '21', '-preset', 'medium', '-threads', '2', '-rc-lookahead', '20', '-filter_threads', '1',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=7', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
     const selesai = new Promise((ok, gagal) => ff.on('close', k => (k ? gagal(new Error(v.id + ': ffmpeg ' + k)) : ok())));
     const p = await buka();
@@ -32,9 +32,9 @@ const KELUAR = path.join(__dirname, '..', '..', 'web', 'video');
     console.log(v.id, v.dur.toFixed(1) + ' detik', (fs.statSync(mp4).size / 1e6).toFixed(1) + ' MB');
     await p.close();
   };
-  // Dua sekaligus: lebih dari itu memori komputer bisa habis.
+  // Dua sekaligus; SEKALIGUS=1 kalau memori komputer sedang sempit.
   const antre = semua.map((v, i) => [v, i]).filter(([v]) => !pilih.length || pilih.includes(v.id));
-  await Promise.all([0, 1].map(async () => { for (let x; (x = antre.shift());) await buat(...x); }));
+  await Promise.all(Array.from({ length: Number(process.env.SEKALIGUS) || 2 }).map(async () => { for (let x; (x = antre.shift());) await buat(...x); }));
   fs.rmSync(sementara, { recursive: true });
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

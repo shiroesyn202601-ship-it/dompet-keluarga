@@ -13,7 +13,7 @@ musik, efek = np.zeros(N), np.zeros(N)
 def w(d): return np.arange(int(d * SR)) / SR
 def taruh(ke, t, x, v=1.0):
     i = int(t * SR)
-    if i < N: x = x[:N - i]; ke[i:i + len(x)] += x * v
+    if i < len(ke): x = x[:len(ke) - i]; ke[i:i + len(x)] += x * v
 def nada(m): return 440 * 2 ** ((m - 69) / 12)
 def kick(): t = w(.28); return np.sin(2 * np.pi * (48 * t + 5.5 * (1 - np.exp(-t * 28)))) * np.exp(-t * 13)
 def derau(d, turun): t = w(d); x = rng.standard_normal(len(t)); return np.diff(x, prepend=0) * np.exp(-t * turun) * .5
@@ -30,7 +30,61 @@ def hat(v=90): return derau(.05, v)
 def lembut(x, n): return np.convolve(x, np.ones(n) / n, 'same')
 def pad(akor, d): return sum(gesek(m, d, .5) for m in akor) / len(akor)
 
+def kotak8(m, d, lebar=.5): t = w(d); return np.where((t * nada(m)) % 1 < lebar, 1., -1.) * np.minimum((d - t) * 60, 1) * np.exp(-t * 3) * .5
+def piano(m, d=1.8): t = w(d); f = nada(m); return sum(np.sin(2 * np.pi * f * k * (1 + .0004 * k * k) * t) * np.exp(-t * (1.6 + k * .9)) / k ** 1.4 for k in range(1, 7)) * np.minimum(t * 300, 1) * .7
+def balik(x): return x[::-1]
+
+# Tema tambahan: [ketukan/menit, akor, fungsi per ketukan (k ke-, detik, akor, panjang ketukan)]
+def _grup(k, t, a, b):
+    if k % 2 == 0: taruh(musik, t, kick(), .6)
+    else: taruh(musik, t, derau(.12, 40), .3)
+    taruh(musik, t, bas(a[0] - 12, b * .6), .3); [taruh(musik, t + b * h, marimba(a[i] + 12, .3), .2) for h, i in ((.5, 2), (.75, 3))]
+    if k % 8 == 6: taruh(musik, t, marimba(a[3] + 24), .16)
+def _rapor(k, t, a, b):
+    taruh(musik, t, petik(a[0] if k % 2 == 0 else a[1], .35), .4)
+    if k % 2: [taruh(musik, t, petik(m + 12, .2), .13) for m in a[1:]]
+    m = [76, 79, 84, 79, 77, 81, 79, 0, 76, 79, 84, 86, 84, 79, 76, 0][k % 16]
+    if m: taruh(musik, t, marimba(m, .4), .24)
+    if k % 4 == 3: taruh(musik, t + b / 2, hat(60), .16)
+def _putus(k, t, a, b):
+    if k % 4 == 0: taruh(musik, t, pad([m + 12 for m in a[1:]], b * 4.2), .26); taruh(musik, t, piano(a[0] - 0, 2.6), .4)
+    taruh(musik, t, piano(a[(k * 2 + 1) % 4] + 12), .2); taruh(musik, t + b / 2, piano(a[(k + 2) % 4] + 12), .14)
+    if k % 8 in (2, 3, 6): taruh(musik, t, gesek([81, 0, 79, 77][k % 4] or 79, b * .95, .12), .13)
+def _game(k, t, a, b):
+    for h in range(4): taruh(musik, t + h * b / 4, kotak8(a[[0, 2, 1, 3][h]] + 12, b / 4, .25), .13)
+    taruh(musik, t, kotak8(a[0] - 12, b * .45), .24); taruh(musik, t + b / 2, kotak8(a[0], b * .4), .18)
+    taruh(musik, t + (b / 2 if k % 2 else 0), derau(.06, 60), .3)
+    m = [81, 84, 88, 84, 86, 83, 79, 83][k % 8]; taruh(musik, t, kotak8(m, b * .8, .5), .12)
+def _cuaca(k, t, a, b):
+    for h in ((0, .66) if k % 2 == 0 else (.33, 1)): [taruh(musik, t + h * b, petik(m + 12, .35), .1) for m in a[1:]]
+    taruh(musik, t, bas(a[0] - 12 if k % 2 == 0 else a[1] - 12, b * .8), .3); taruh(musik, t, hat(70), .14); taruh(musik, t + b * .66, hat(90), .1)
+    if k % 4 in (1, 2): taruh(musik, t + b * .33, lonceng(a[3] + 24, 1), .07)
+def _mundur(k, t, a, b):
+    if k % 2 == 0: taruh(musik, t, kick(), .8); taruh(musik, t, bas(a[0] - 12, b * 1.6), .32)
+    else: taruh(musik, t, tepuk(), .3)
+    x = balik(petik(a[k % 4] + 12, b)); taruh(musik, t, x, .24); taruh(musik, t + b * .5, balik(derau(b * .5, 12)), .12)
+    taruh(musik, t + b * .5, petik(a[(k + 2) % 4] + 24, .3), .08)
+def _laci(k, t, a, b):
+    if k % 3 == 0: taruh(musik, t, petik(a[0], 1), .4)
+    else: [taruh(musik, t, petik(m + 12, .4), .13) for m in a[1:]]
+    m = [76, 0, 74, 72, 0, 71, 69, 0, 0, 71, 72, 74][k % 12]
+    if m: taruh(musik, t, gesek(m, b * 1.2, .06), .16)
+def _museum(k, t, a, b):
+    if k % 4 == 0: taruh(musik, t, pad([m + 12 for m in a], b * 4.3), .34)
+    taruh(musik, t, piano(a[(k * 3) % 4] + 24, 1.5), .13)
+    if k % 4 == 2: taruh(musik, t + b / 2, lonceng(a[2] + 24, 2), .07)
+    if k % 2 == 0: taruh(musik, t, petik(a[0], .8), .24)
+MINOR = [[45, 52, 57, 60], [41, 48, 53, 57], [48, 55, 60, 64], [43, 50, 55, 59]]
+CERIA = [[48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]]
+SENDU = [[45, 52, 57, 60], [50, 57, 62, 65], [40, 52, 56, 59], [45, 52, 57, 60]]
+JAZZ = [[50, 57, 60, 65], [43, 53, 59, 62], [48, 55, 59, 64], [45, 55, 57, 60]]
+TEMA2 = {'grup': (112, CERIA, _grup), 'rapor': (118, CERIA, _rapor), 'putus': (72, SENDU, _putus), 'game': (144, MINOR, _game), 'cuaca': (108, JAZZ, _cuaca), 'mundur': (106, MINOR, _mundur), 'laci': (126, SENDU, _laci), 'museum': (76, JAZZ, _museum)}
+
 def musik_tema():
+    if tema in TEMA2:
+        B, A, f = TEMA2[tema]; b = 60 / B; panjang = 3 if tema == 'laci' else 4
+        for k in range(int(dur / b) + 1): f(k, k * b, A[(k // panjang) % 4], b)
+        return
     B = {'berita': 126, 'sidang': 104, 'horor': 60, 'kuis': 132, 'alam': 92, 'bola': 136, 'pasangan': 84, 'ibu': 96}[tema]; b = 60 / B; n = int(dur / b) + 1
     A = {'berita': [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 61]], 'sidang': [[48, 55, 60, 63], [43, 50, 55, 59], [44, 51, 56, 60], [43, 50, 55, 59]],
          'kuis': [[48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], 'alam': [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]],
@@ -110,7 +164,12 @@ def jangkrik():
     d = w(.8); return np.sin(2 * np.pi * 4300 * d) * (np.sin(2 * np.pi * 30 * d) > 0) * (np.sin(2 * np.pi * 2.5 * d) > 0)
 def benar(): x = np.zeros(int(.8 * SR)); [taruh(x, i * .09, marimba(m, .5)) for i, m in enumerate((79, 84, 88))]; return x
 def salah(): d = w(.45); return (np.sign(np.sin(2 * np.pi * 117 * d)) + np.sign(np.sin(2 * np.pi * 123 * d))) * np.minimum(1, (.45 - d) * 20)
-KHUSUS = {'ketuk': (lambda: tom(150) + derau(.35, 70) * 1.4, .9), 'getar': (getar, .16), 'jreng': (jreng, .3), 'sorak': (sorak, .6), 'peluit': (peluit, .16), 'jangkrik': (jangkrik, .07), 'benar': (benar, .5),
+def koin(): x = np.zeros(int(.5 * SR)); taruh(x, 0, kotak8(83, .08)); taruh(x, .08, kotak8(88, .4)); return x
+def menang(): x = np.zeros(int(1.1 * SR)); [taruh(x, i * .11, kotak8(m, .5 if i == 5 else .1)) for i, m in enumerate((72, 76, 79, 84, 79, 84))]; return x
+def kaset(): d = w(.55); return np.sin(2 * np.pi * (900 * d + 1500 * d * d + 25 * np.sin(2 * np.pi * 13 * d) / 13)) * np.sin(np.pi * d / .55) + lembut(rng.standard_normal(len(d)), 5) * np.sin(np.pi * d / .55)
+def guntur(): d = w(1.5); return lembut(rng.standard_normal(len(d)), 160) * np.exp(-d * 2.6) * (1 + .6 * np.sin(2 * np.pi * 9 * d)) * 9 + derau(1.5, 18) * .5
+def bel(): x = np.zeros(int(1.4 * SR)); [taruh(x, i * .22, lonceng(m, 1)) for i, m in enumerate((84, 79, 81))]; return x
+KHUSUS = {'koin': (koin, .35), 'menang': (menang, .35), 'kaset': (kaset, .3), 'guntur': (guntur, .7), 'lonceng': (bel, .35), 'ketuk': (lambda: tom(150) + derau(.35, 70) * 1.4, .9), 'getar': (getar, .16), 'jreng': (jreng, .3), 'sorak': (sorak, .6), 'peluit': (peluit, .16), 'jangkrik': (jangkrik, .07), 'benar': (benar, .5),
           'salah': (salah, .12), 'detak': (lambda: marimba(84, .15) + derau(.15, 120), .4), 'klik': (lambda: derau(.06, 90) * 2 + tom(60)[:int(.06 * SR)], .8), 'tendang': (lambda: tom(75) + derau(.35, 50), .9)}
 for t, nm in bunyi:
     if nm in KHUSUS: f, v = KHUSUS[nm]; x = f()

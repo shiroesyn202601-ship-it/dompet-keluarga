@@ -4,6 +4,7 @@
 const SUARA = { // [suara Supertonic, kecepatan, geser nada]
   penyiar: ['M5', 1.12, 1], reporter: ['F4', 1.12, 1], raka: ['M4', 1.08, 1], dinda: ['F2', 1.08, 1], ibu: ['F5', 1.05, 1], host: ['M1', 1.15, 1], pembela: ['F1', 1.14, 1],
   hakim: ['M3', 1.02, 1], narator: ['M2', 1, 1], komentator: ['M1', 1.28, 1], pembaca: ['F1', 1.05, 1], hoodie: ['M1', 1.1, 1.26],
+  gaji: ['M1', 1.02, 1], kos: ['F5', 1.1, 1], paylater: ['M2', 1.02, 1], kopi: ['M1', 1.15, 1.26], saldo: ['F2', 1, 1], guru: ['F3', 1.08, 1], cuaca: ['F4', 1.12, 1], pemandu: ['F5', 1.08, 1], laci: ['M2', 1.04, 1],
 };
 const tamat = (kalimat, w, c, apa = 'gaji') => { const p = penutup(kalimat, w, c, apa), vo = `Dompet Keluarga. ${SLOGAN(apa)}.`; return { ...p, min: 3.6, awal: .35, ekor: .7, baris: [['pembaca', vo, vo.replace('nggak cuma', 'enggak cuman')]], polos: true, bunyi: () => p.bunyi, f: t => { p.f(t); g.globalAlpha = .75; tulis('Suara dan tokoh dibuat dengan komputer (AI)', 80, 1470, F(500, 32), c || '#14210a'); g.globalAlpha = 1; } }; };
 
@@ -122,30 +123,3 @@ function tidur(t, rasa, nyenyak) { // Raka di kasur, dilihat dari depan
 function sofa(t, x, a, b) { blok(0, 0, L, T, '#ffe3cf'); kotak(610, 560, 300, 230, 14, '#fff'); kotak(630, 580, 260, 190, 6, '#9cc9d8'); garis([[200, 1500], [200, 800]], 16, '#8a5a38'); bentuk('#f7b23b', () => { g.moveTo(130, 810); g.lineTo(270, 810); g.lineTo(240, 660); g.lineTo(160, 660); }); g.globalAlpha = .25; bulat(200, 800, 260, 260, '#ffd35c'); g.globalAlpha = 1; kotak(40, 1090, 1000, 730, 90, '#c0563b'); orang(300, 1570, 1.1, 'dinda', { t, mulut: x.mulut('dinda'), rasa: a, lirik: x.bicara('raka') ? 1 : 0 }); orang(740, 1570, 1.1, 'raka', { t, mulut: x.mulut('raka'), rasa: b, lirik: x.bicara('dinda') ? -1 : 0 }); kotak(0, 1560, L, 400, [60, 60, 0, 0], '#a84630'); }
 function gelapGulita(t, x, rasa) { blok(0, 0, L, T, '#07080f'); judul(['Klik.', 'Gelap.'], 300, 160, '#3a4166', 2); [['dinda', 300, 1], ['raka', 740, -1]].forEach(([k, px, l], i) => { g.save(); g.translate(px, 1130); g.scale(1.1, 1.1); const kedip = (t + i * .7) % 1.9 < .12, m = x.mulut(k); [-48, 48].forEach(q => { if (kedip) return garis([[q - 24, 0], [q + 24, 0]], 7, '#fff'); bulat(q, 0, 29, rasa === 'kaget' ? 35 : 29, '#fff'); bulat(q + l * (x.bicara(k) || x.bicara(k === 'raka' ? 'dinda' : 'raka') ? 11 : 0), 2, 13, 15, '#07080f'); }); if (m > .08) bulat(0, 74, 22 + m * 8, 5 + m * 22, '#fff'); g.restore(); }); }
 function berdua(t, x, a, b) { orang(290, 1560, 1.1, 'ibu', { t, mulut: x.mulut('ibu'), rasa: a, lirik: x.bicara('dinda') ? 1 : .4, kiri: [30, 170], kanan: a === 'sedih' ? [-20, -90] : [-30, 170] }); orang(780, 1560, 1.1, 'dinda', { t, mulut: x.mulut('dinda'), rasa: b, lirik: x.bicara('ibu') ? -1 : -.4 }); blok(0, 1510, L, 410, '#c97f52'); blok(0, 1490, L, 36, '#fff'); kue(530, 1700, .95, t); }
-
-/* ---------- Penyambung ke panggung ---------- */
-const SPASI = .16; // jeda antarkalimat
-/** Semua kalimat yang harus disuarakan: [{ kunci, siapa, ucap }]. */
-const naskah = () => Object.entries(CERITA).flatMap(([id, v]) => v.adegan.flatMap((a, i) => a.baris.map((b, j) => ({ kunci: `${id}-${i}-${j}`, ucap: b[2] || b[1], suara: SUARA[b[0]] }))));
-/** Takarir kata per kata, paling banyak dua baris. */
-function takarir(s, u, d) {
-  const kata = s.split(' '), jml = kata.reduce((a, k) => a + k.length + 1.5, 0), n = Math.ceil(jml / 36), bagian = [[]]; let lewat = 0, kini = 0;
-  kata.forEach((k, i) => { // dibagi rata; pindah lebih awal kalau kalimatnya selesai
-    if (lewat / jml <= u / d) kini = i; const q = bagian[bagian.length - 1], isi = q.reduce((a, j) => a + kata[j].length + 1.5, 0), akhir = i && /[.!?…:,]$/.test(kata[i - 1]);
-    if (q.length && bagian.length < n + 1 && jml - lewat > 9 && (isi + k.length > 36 || isi >= jml / n - 3 || (akhir && isi > jml / n * .62 && n > 1))) bagian.push([i]); else q.push(i); lewat += k.length + 1.5; });
-  const b = bagian.find(q => q.includes(kini)); g.font = F(800, 58); const sp = g.measureText(' ').width, brs = [[]]; let w = 0;
-  b.forEach(i => { const p = g.measureText(kata[i]).width; if (w && w + sp + p > 800) { brs.push([]); w = 0; } brs[brs.length - 1].push(i); w += (w ? sp : 0) + p; });
-  const lebar = brs.map(q => q.reduce((a, i) => a + g.measureText(kata[i]).width, 0) + sp * (q.length - 1)), h = brs.length * 74 + 38, y = 1490 - h;
-  kotak(510 - Math.max(...lebar) / 2 - 40, y, Math.max(...lebar) + 80, h, 30, 'rgba(10,12,14,.9)');
-  brs.forEach((q, r) => { let px = 510 - lebar[r] / 2; q.forEach(i => { tulis(kata[i], px, y + 76 + r * 74 - 6, F(800, 58), i === kini ? LIME : '#fff'); px += g.measureText(kata[i]).width + sp; }); });
-}
-if (window.SULIH) Object.entries(CERITA).forEach(([id, v]) => {
-  VIDEO[id] = v.adegan.map((a, i) => {
-    let p = a.awal || .22; const isi = a.baris.map((b, j) => { const s = SULIH[`${id}-${i}-${j}`] || { d: 2, a: '5' }; p += (b[3] && b[3].jeda) || (j ? SPASI : 0); const o = { siapa: b[0], teks: b[1], t0: p, d: s.d, a: s.a, kunci: `${id}-${i}-${j}` }; p += s.d; return o; });
-    const kini = t => isi.find(o => t >= o.t0 && t < o.t0 + o.d), d = Math.max(a.min || 0, p + (a.ekor || .35));
-    const buat = t => ({ d, mulai: k => isi[k].t0, selesai: k => isi[k].t0 + isi[k].d, bicara: k => { const o = kini(t); return !!o && o.siapa === k; }, mulut: k => { const o = kini(t); return o && o.siapa === k ? Number(o.a[Math.floor((t - o.t0) * FPS)] || 0) / 9 : 0; } });
-    return { d, w: a.w || '#000', bunyi: a.bunyi ? a.bunyi(buat(0)) : [], vokal: isi.map(o => [o.t0, o.kunci]), f: t => { a.f(t, buat(t)); const o = isi.find(q => t >= q.t0 - .05 && t < q.t0 + q.d + .12); if (o && !a.polos) takarir(o.teks, jepit(t - o.t0, 0, o.d), o.d); } };
-  });
-});
-const vokalVideo = id => { let a = 0; return VIDEO[id].flatMap(x => { const o = (x.vokal || []).map(([t, k]) => [a + t, k]); a += x.d; return o; }); };
-window.CERITA_GAYA = Object.fromEntries(Object.entries(CERITA).map(([id, v]) => [id, v.gaya]));
