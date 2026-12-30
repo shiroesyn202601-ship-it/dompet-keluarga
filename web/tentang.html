@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
     <title>Dompet Keluarga · Uang keluarga akur sampai gajian</title>
-    <meta name="description" content="Aplikasi catat keuangan keluarga yang dipakai berdua. Gratis, tanpa iklan, dan semua data tersimpan di Google Drive Anda sendiri. Coba langsung tanpa akun.">
+    <meta name="description" content="Aplikasi catat keuangan keluarga yang dipakai berdua, lengkap dengan catatan untuk usaha kecil. Gratis, tanpa iklan, dan semua data tersimpan di Google Drive Anda sendiri. Coba langsung tanpa akun.">
     <!-- Pratinjau tautan saat dibagikan ke WhatsApp / media sosial -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Dompet Keluarga: uang keluarga akur, sampai gajian berikutnya">
-    <meta property="og:description" content="Gratis, tanpa iklan, datanya di Google Drive Anda sendiri. Catat lewat suara, foto struk, atau ketik cepat. Coba langsung tanpa akun.">
+    <meta property="og:description" content="Gratis, tanpa iklan, datanya di Google Drive Anda sendiri. Catat lewat suara, foto struk, atau ketik cepat. Punya usaha? Ada catatan khususnya. Coba langsung tanpa akun.">
     <meta property="og:image" content="https://shiroesyn202601-ship-it.github.io/dompet-keluarga/gambar/pratinjau.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -81,6 +81,13 @@
       .bagian p.pengantar { margin: 0 0 24px; color: var(--muted); font-size: 16px; max-width: 620px; }
 
       .tiga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .usaha { --primary: #24509f; --primary-soft: #e6edfa; }
+      #usaha { scroll-margin-top: 60px; }
+      .usaha .galeri { margin-bottom: 28px; }
+      .usaha .fitur { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+      .usaha .ajakan { margin-top: 22px; }
+      :root[data-theme="dark"] .usaha { --primary: #8db4ff; --primary-soft: #17264a; --on-primary: #071225; }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .usaha { --primary: #8db4ff; --primary-soft: #17264a; --on-primary: #071225; } }
       .kotak { padding: 20px; border-radius: 22px; background: var(--card); border: 1px solid color-mix(in srgb, var(--text) 6%, transparent); }
       .kotak .ik { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
       .kotak .ik svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -151,6 +158,9 @@
       <symbol id="i-tangan" viewBox="0 0 24 24"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.8-2.8l-4.2 3.9"/><path d="m2 15 6 6"/></symbol>
       <symbol id="i-grafik" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></symbol>
       <symbol id="i-gajian" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></symbol>
+      <symbol id="i-pesanan" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z"/></symbol>
+      <symbol id="i-toko" viewBox="0 0 24 24"><path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10"/><path d="M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 21v-6h4v6"/></symbol>
       <symbol id="i-api" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.7 0-3.3-2.3-5.6-3.6-7.3-.4 1.8-1.4 3-2.6 3.6.2-3.4-1.4-6.6-4.3-8.6.2 3-1.4 5-3 6.8C4.3 11.2 5 13.6 5 15.3 5 19.3 8 22 12 22z"/></symbol>
     </svg>
     <header class="bilah">
@@ -172,7 +182,7 @@
               <a class="utama" href="./?coba">Coba sekarang tanpa akun</a>
               <a class="kedua" href="./">Masuk dengan Google</a>
             </div>
-            <p class="catatan-kecil">Mode coba berisi data contoh satu keluarga, dan ada juga <a href="./?coba=usaha">contoh catatan usaha</a>. Tidak perlu login, tidak perlu pasang apa pun.</p>
+            <p class="catatan-kecil">Mode coba berisi data contoh satu keluarga. Punya usaha? <a href="./?coba=usaha">Buka contoh catatan usaha</a>. Tidak perlu login, tidak perlu pasang apa pun.</p>
           </div>
 
           <div class="hp"><img src="gambar/layar-beranda.webp" width="600" height="1200" alt="Tampilan Beranda Dompet Keluarga: total saldo, pemasukan, pengeluaran, dan berapa yang aman dibelanjakan per hari"></div>
@@ -226,7 +236,7 @@
             <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-offline"/></svg></div><h3>Tetap jalan tanpa sinyal</h3><p>Catat saat offline, dan transaksinya terkirim sendiri begitu ada sinyal.</p></div>
             <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-obrolan"/></svg></div><h3>Lewat Telegram</h3><p>Kirim pesan atau foto struk ke bot, dan langsung masuk ke buku keluarga.</p></div>
             <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ulang"/></svg></div><h3>Tagihan rutin</h3><p>Listrik, internet, SPP, cicilan muncul di Beranda menjelang jatuh tempo.</p></div>
-            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buku"/></svg></div><h3>Beberapa buku</h3><p>Pisahkan keuangan Keluarga, Pribadi, dan Usaha, masing-masing bisa dibagikan ke orang berbeda.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buku"/></svg></div><h3>Beberapa buku</h3><p>Pisahkan keuangan keluarga, pribadi, dan <a href="#usaha">usaha</a>, masing-masing bisa dibagikan ke orang berbeda.</p></div>
             <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gembok"/></svg></div><h3>Kunci PIN &amp; samarkan</h3><p>Kunci dengan PIN atau sidik jari, dan samarkan angka saat HP dipinjam orang lain.</p></div>
           </div>
         </div>
@@ -249,13 +259,35 @@
         </div>
       </section>
 
+      <section class="bagian usaha" id="usaha">
+        <div class="lebar">
+          <span class="lencana"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-toko"/></svg>Catatan usaha</span>
+          <h2 style="margin-top:14px">Punya usaha? Uangnya dicatat terpisah.</h2>
+          <p class="pengantar">Saat membuat buku, pilih Catatan usaha. Cocok untuk toko kue, bengkel, warung, jualan online, jasa, dan usaha kecil lainnya. Tangkapan layar di bawah ini dari data contoh sebuah toko kue.</p>
+          <div class="galeri">
+            <figure><div class="hp kecil"><img src="gambar/layar-usaha-beranda.webp" width="600" height="1200" loading="lazy" alt="Beranda buku usaha: untung bulan ini, penjualan, belanja dan biaya"></div><figcaption><b>Untung bulan ini</b>Penjualan, belanja, biaya, dan yang perlu ditindak hari ini.</figcaption></figure>
+            <figure><div class="hp kecil"><img src="gambar/layar-usaha-pesanan.webp" width="600" height="1200" loading="lazy" alt="Daftar pre-order toko kue beserta tahap dan sisa bayarnya"></div><figcaption><b>Pesanan &amp; DP</b>Siapa memesan apa, diambil kapan, dan sisa bayarnya.</figcaption></figure>
+            <figure><div class="hp kecil"><img src="gambar/layar-usaha-laporan.webp" width="600" height="1200" loading="lazy" alt="Laporan untung rugi buku usaha"></div><figcaption><b>Laporan untung rugi</b>Untung kotor, untung bersih, dan kenapa uang di kas berbeda.</figcaption></figure>
+          </div>
+          <div class="fitur">
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tas"/></svg></div><h3>Jual, tinggal ketik</h3><p>Tunai, QRIS, transfer, atau kasbon. Isi nominalnya saja, atau rinci barang dan jasanya.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pesanan"/></svg></div><h3>Pesanan dengan DP</h3><p>Isian dan tahapannya bisa diatur sendiri, dari rasa kue sampai plat nomor kendaraan.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-qr"/></svg></div><h3>Nota &amp; QRIS lewat WhatsApp</h3><p>Nota dan gambar QRIS Anda jadi satu gambar yang siap dikirim ke pelanggan.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tangan"/></svg></div><h3>Kasbon &amp; utang pemasok</h3><p>Tahu siapa yang belum bayar dan kapan Anda harus membayar, lengkap dengan tanggal janjinya.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-celengan"/></svg></div><h3>Tutup kas</h3><p>Hitung uang di laci, lalu bandingkan dengan catatan. Selisihnya langsung ketahuan.</p></div>
+            <div class="kotak"><div class="ik"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-berdua"/></svg></div><h3>Uang pribadi tidak tercampur</h3><p>Uang yang Anda ambil untuk rumah tidak mengurangi untung, dan bisa sekalian tercatat di buku keluarga.</p></div>
+          </div>
+          <div class="ajakan"><a class="utama" href="./?coba=usaha">Coba catatan usaha tanpa akun</a></div>
+        </div>
+      </section>
+
       <section class="bagian">
         <div class="lebar">
           <h2>Mulai dalam 2 menit</h2>
           <p class="pengantar">Tidak perlu unduh dari Play Store. Aplikasi dibuka dari browser, lalu bisa dipasang ke layar utama HP.</p>
           <div class="langkah">
             <div class="kotak"><h3>Masuk dengan Google</h3><p>Aplikasi membuat spreadsheet <b>Dompet Keluarga</b> di Google Drive Anda.</p></div>
-            <div class="kotak"><h3>Isi saldo dompet</h3><p>Pilih dompet yang Anda pakai (Tunai, BCA, GoPay, dan lain-lain), lalu isi saldonya. Boleh dikira-kira.</p></div>
+            <div class="kotak"><h3>Pilih buku &amp; isi saldo</h3><p>Pilih Keuangan keluarga atau Catatan usaha. Lalu pilih dompet yang Anda pakai (Tunai, BCA, GoPay, dan lain-lain), dan isi saldonya. Boleh dikira-kira.</p></div>
             <div class="kotak"><h3>Undang keluarga</h3><p>Kirim link undangan ke pasangan lewat WhatsApp. Mulai sekarang Anda mencatat berdua.</p></div>
           </div>
         </div>
@@ -294,6 +326,10 @@
             <p>Masuk dengan akun Google yang sama, dan semua catatan langsung ada. Datanya memang tidak pernah disimpan di HP saja.</p>
           </details>
           <details class="tanya-jawab">
+            <summary>Bisa untuk keluarga dan usaha sekaligus?</summary>
+            <p>Bisa. Buat dua buku dengan akun yang sama, lalu pindah lewat ⚙️ → Buku keuangan. Catatannya terpisah, dan tiap buku bisa dibagikan ke orang yang berbeda, misalnya pasangan di buku keluarga dan karyawan di buku usaha. Jenis buku dipilih sekali saat dibuat dan tidak bisa diganti sesudahnya.</p>
+          </details>
+          <details class="tanya-jawab">
             <summary>Apa bedanya mode coba dengan yang sungguhan?</summary>
             <p>Mode coba memakai data contoh (keuangan keluarga dan catatan usaha, bisa pindah kapan saja) yang disimpan di HP Anda saja, jadi bebas diubah atau dihapus. Fitur yang butuh Google Drive (foto struk, undang anggota, bot Telegram) baru aktif setelah masuk. Data contoh tidak ikut dipindahkan.</p>
           </details>
@@ -312,7 +348,7 @@
 
     <footer>
       <div class="lebar">
-        <span>Dompet Keluarga · catatan keuangan keluarga di Google Drive Anda</span>
+        <span>Dompet Keluarga · catatan keuangan keluarga &amp; usaha di Google Drive Anda</span>
         <nav><a href="privasi.html">Kebijakan privasi</a><a href="./">Buka aplikasi</a></nav>
       </div>
     </footer>
