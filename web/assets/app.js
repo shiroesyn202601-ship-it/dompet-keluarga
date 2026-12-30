@@ -691,7 +691,37 @@ function pasangMenu(tombol) {
   lain.replaceChildren(...tombol.slice(MENU_UTAMA), ...lebar);
 }
 
+/**
+ * Animasi pindah layar (styles.css → "Pindah layar"): isi halaman baru masuk berurutan dari kanan, atau dari kiri kalau
+ * kembali ke menu yang letaknya lebih awal. Hanya saat halaman/buku berganti; digambar ulang di tengah
+ * animasi (data baru masuk) = dilanjutkan dari posisi terakhir (--lewat), selain itu tanpa animasi.
+ */
+const LAMA_PINDAH = 500; // ms, termasuk jeda berurutannya
+let timerPindah = 0, waktuPindah = 0;
+function animasiPindah(asal, bukuBerganti) {
+  const view = $('#view');
+  if (!asal) return;
+  if (asal === S.tab && !bukuBerganti) {
+    const lewat = Date.now() - waktuPindah;
+    if (lewat < LAMA_PINDAH) view.style.setProperty('--lewat', lewat + 'ms');
+    else view.classList.remove('pindah');
+    return;
+  }
+  clearTimeout(timerPindah);
+  view.classList.remove('pindah');
+  const urut = [...document.querySelectorAll('#nav [data-tab]')].map(b => b.dataset.tab);
+  const letak = tab => (urut.includes(tab) ? urut.indexOf(tab) : 99); // halaman rincian = paling dalam
+  const maju = bukuBerganti ? bukuUsaha() : letak(S.tab) >= letak(asal);
+  waktuPindah = Date.now();
+  view.style.setProperty('--arah', maju ? 1 : -1);
+  view.style.setProperty('--lewat', '0ms');
+  void view.offsetWidth; // mulai lagi dari awal kalau animasi sebelumnya belum selesai
+  view.classList.add('pindah');
+  timerPindah = setTimeout(() => view.classList.remove('pindah'), LAMA_PINDAH + 200);
+}
+
 function render() {
+  const asalTab = document.body.dataset.tab, asalUsaha = document.body.classList.contains('buku-usaha');
   perkayaIkonDompet(S.data);
   if (S.tab !== 'riwayat') S.pilih = null;
   document.body.classList.toggle('mode-pilih', !!S.pilih);
@@ -706,6 +736,7 @@ function render() {
   document.body.classList.toggle('catat-terkunci', terkunciBayar()); // tombol + tampil nonaktif (lihat styles.css)
   kelompokkanBagian();
   document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('aktif', b.dataset.tab === S.tab));
+  animasiPindah(asalTab, asalUsaha !== usaha);
   simpanPosisi();
   if (!usaha) setTimeout(cekPengingat, 500); // overlay pengingat catatan yang jatuh tempo hari ini
   if (!usaha) setTimeout(() => { if (typeof cekKilasBalik === 'function') cekKilasBalik(); }, 900); // kilas balik awal periode

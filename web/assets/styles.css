@@ -398,6 +398,21 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
 .laci-item:is(.sorot, :active) span { background: var(--primary); color: var(--on-primary); transform: scale(1.22); }
 @media (prefers-reduced-motion: reduce) { .laci-menu, .laci-item { animation: none; } .laci-item span, .bottomnav .fab svg.ik { transition: none; } }
 
+/* ---------- Pindah layar (app.js: animasiPindah) ----------
+   :where() = kekhususan 0, jadi elemen yang punya animasi sendiri tetap memakai animasinya. */
+#view.pindah { overflow-x: clip; }
+:where(#view.pindah > *, #view.pindah > .grup-bagian > *) { animation: pindah-masuk .36s cubic-bezier(.2, .8, .2, 1) calc(var(--jeda, 0s) - var(--lewat, 0ms)) backwards; }
+:where(#view.pindah > :nth-child(2)) { --jeda: .03s; }
+:where(#view.pindah > :nth-child(3), #view.pindah > .grup-bagian > :nth-child(1)) { --jeda: .06s; }
+:where(#view.pindah > :nth-child(4), #view.pindah > .grup-bagian > :nth-child(2)) { --jeda: .09s; }
+:where(#view.pindah > :nth-child(n + 5), #view.pindah > .grup-bagian > :nth-child(n + 3)) { --jeda: .12s; }
+/* Form catatan punya bilah tombol yang menempel di bawah layar: cukup memudar, tidak bergeser. */
+:where(#view.pindah > .bilah-catatan, #view.pindah > :has(.bilah-catatan)) { animation-name: pudar; }
+@keyframes pindah-masuk { from { opacity: 0; transform: translateX(calc(var(--arah, 1) * 44px)); } }
+.bottomnav button.aktif:not(.fab) svg.ik { animation: nav-pilih .32s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes nav-pilih { from { transform: scale(.78); } }
+@media (prefers-reduced-motion: reduce) { :where(#view.pindah > *, #view.pindah > .grup-bagian > *), .bottomnav button.aktif:not(.fab) svg.ik { animation: none; } }
+
 /* ---------- Bottom sheet ---------- */
 .sheet { position: fixed; inset: 0; z-index: 20; }
 .sheet-bg { position: absolute; inset: 0; background: rgba(8, 10, 18, .5); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: pudar .2s; }
