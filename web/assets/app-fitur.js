@@ -222,7 +222,7 @@ const LAMA_TAHAN_TAMBAH = 300;
 let tahanTambah = null; // { id, x0, y0, timer, geser } selama jari menekan ＋
 let laciMenu = null;    // { el, tombol: [tombol menu asli], pilih: indeks yang disorot, -1 = tidak ada }
 
-/** Sudah pernah menahan ＋ di HP ini: balon petunjuk & gerak titik-titiknya tidak perlu lagi. */
+/** Sudah pernah menahan ＋ di HP ini: balon petunjuk & cahaya berputar di tombolnya tidak perlu lagi. */
 const tahuTahan = () => !!bacaHp('dk_tahu_tahan');
 const menuLaci = () => [...document.querySelectorAll('#nav-isi .nav-lain > button:not(.hanya-lebar)')];
 /** Layar lebar memakai sidebar yang sudah menampilkan semua menu, jadi laci tidak diperlukan. */
