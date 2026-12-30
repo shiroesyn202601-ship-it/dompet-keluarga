@@ -214,6 +214,108 @@ document.addEventListener('click', e => {
   if (Date.now() < abaikanKlikSampai) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 
+// ---------- Tahan tombol ＋: menu di luar halaman 1 ----------
+// Ketuk biasa = catat transaksi. Ditahan (atau langsung diseret ke atas) = laci berisi menu halaman 2 dan seterusnya:
+// seret jari ke menu lalu lepas untuk membukanya. Dilepas tanpa menyeret → laci tetap terbuka dan menunya bisa diketuk.
+
+const LAMA_TAHAN_TAMBAH = 300;
+let tahanTambah = null; // { id, x0, y0, timer, geser } selama jari menekan ＋
+let laciMenu = null;    // { el, tombol: [tombol menu asli], pilih: indeks yang disorot, -1 = tidak ada }
+
+const menuLaci = () => [...document.querySelectorAll('#nav-geser .nav-hal')].slice(1).flatMap(h => [...h.querySelectorAll('button:not(.hanya-lebar)')]);
+/** Layar lebar memakai sidebar yang sudah menampilkan semua menu, jadi laci tidak diperlukan. */
+const navSidebar = () => getComputedStyle($('#nav-geser')).display === 'contents';
+
+function bukaLaciMenu() {
+  const tombol = menuLaci();
+  if (laciMenu || !tombol.length) return false;
+  const el = document.createElement('div');
+  el.id = 'laci-menu';
+  el.className = 'laci-menu';
+  el.innerHTML = `<div class="laci-panel" role="menu" aria-label="${T('Menu lainnya')}">
+      <p class="laci-judul" aria-live="polite"></p>
+      <div class="laci-isi">${tombol.map((b, i) => `<button type="button" role="menuitem" class="laci-item ${b.classList.contains('aktif') ? 'kini' : ''}" data-i="${i}">
+        <span>${b.querySelector('svg').outerHTML}</span><small>${esc(b.textContent.trim())}</small></button>`).join('')}</div>
+    </div>`;
+  el.addEventListener('click', e => {
+    const x = e.target.closest('.laci-item');
+    if (x) pilihLaci(Number(x.dataset.i));
+    else if (!e.target.closest('.laci-panel')) tutupLaciMenu();
+  });
+  document.body.appendChild(el);
+  document.body.classList.add('laci-buka');
+  laciMenu = { el, tombol, pilih: -1 };
+  sorotLaci(-1);
+  getarHalus(18);
+  return true;
+}
+function tutupLaciMenu() {
+  if (!laciMenu) return false;
+  laciMenu.el.remove();
+  laciMenu = null;
+  document.body.classList.remove('laci-buka');
+  return true;
+}
+/** Menu di bawah jari disorot, dan namanya ditulis di atas laci karena labelnya tertutup jari. */
+function sorotLaci(i) {
+  const l = laciMenu;
+  if (l.pilih !== i && i >= 0) getarHalus(8);
+  l.pilih = i;
+  l.el.querySelectorAll('.laci-item').forEach((x, n) => x.classList.toggle('sorot', n === i));
+  const judul = l.el.querySelector('.laci-judul');
+  judul.textContent = i >= 0 ? l.tombol[i].textContent.trim() : tahanTambah ? T('Seret ke menu, lalu lepas') : T('Pilih menu');
+  judul.classList.toggle('ada', i >= 0);
+}
+function pilihLaci(i) {
+  const b = laciMenu && laciMenu.tombol[i];
+  tutupLaciMenu();
+  if (!b) return;
+  abaikanKlikSampai = 0;
+  b.click(); // sama persis dengan mengetuk menunya di bar bawah
+}
+
+{
+  const tambah = document.querySelector('#nav .fab');
+  const mulai = () => {
+    clearTimeout(tahanTambah.timer);
+    if (!bukaLaciMenu()) return;
+    abaikanKlikSampai = Infinity; // ketukan dari tekan lama ini tidak membuka form catat
+  };
+  tambah.addEventListener('pointerdown', e => {
+    if (e.button > 0 || tahanTambah || navSidebar()) return;
+    if (tutupLaciMenu()) { abaikanKlikSampai = Date.now() + 600; return; } // ＋ (sekarang ✕) diketuk saat laci terbuka
+    tahanTambah = { id: e.pointerId, x0: e.clientX, y0: e.clientY, geser: false };
+    tahanTambah.timer = setTimeout(mulai, LAMA_TAHAN_TAMBAH);
+    try { tambah.setPointerCapture(e.pointerId); } catch (x) { /* pointer sudah dilepas */ }
+  });
+  tambah.addEventListener('pointermove', e => {
+    const t = tahanTambah;
+    if (!t || e.pointerId !== t.id) return;
+    if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 14) t.geser = true;
+    if (!laciMenu) { if (t.y0 - e.clientY > 24) mulai(); return; }
+    const x = document.elementFromPoint(e.clientX, e.clientY);
+    const item = x && x.closest('.laci-item');
+    sorotLaci(item ? Number(item.dataset.i) : -1);
+  });
+  const selesai = e => {
+    const t = tahanTambah;
+    if (!t || e.pointerId !== t.id) return;
+    tahanTambah = null;
+    clearTimeout(t.timer);
+    if (!laciMenu) return; // ketuk biasa: klik diteruskan seperti semula
+    if (e.type === 'pointercancel') tutupLaciMenu();
+    else if (laciMenu.pilih >= 0) pilihLaci(laciMenu.pilih);
+    else if (t.geser) tutupLaciMenu(); // dilepas di luar menu = batal
+    else sorotLaci(-1);
+    abaikanKlikSampai = Date.now() + 350;
+  };
+  tambah.addEventListener('pointerup', selesai);
+  tambah.addEventListener('pointercancel', selesai);
+  tambah.addEventListener('contextmenu', e => { if (!navSidebar()) e.preventDefault(); });
+  document.addEventListener('pointerdown', e => { if (laciMenu && !laciMenu.el.contains(e.target) && !tambah.contains(e.target)) tutupLaciMenu(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupLaciMenu(); });
+}
+
 function mulaiPilih(id) {
   if (S.tab !== 'riwayat' || S.pilih) return;
   S.pilih = new Set([id]);

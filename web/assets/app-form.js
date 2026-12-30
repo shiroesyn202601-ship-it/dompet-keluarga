@@ -1392,7 +1392,8 @@ function cekPetunjuk() {
       setTimeout(() => k.classList.remove('contoh-geser'), 2600);
     }
   } else if (S.tab === 'beranda' && $('#sheet').hidden) {
-    petunjukSekali('ketuk', document.querySelector('.sekali-ketuk'), T('⚡ Ketuk sekali, langsung tercatat hari ini. Bisa diurungkan.'));
+    petunjukSekali('ketuk', document.querySelector('.sekali-ketuk'), T('⚡ Ketuk sekali, langsung tercatat hari ini. Bisa diurungkan.'))
+      || (!navSidebar() && menuLaci().length && petunjukSekali('tahan-tambah', document.querySelector('#nav .fab'), T('👆 <b>Tahan</b> tombol ini lalu seret ke menu lain')));
   } else if (S.tab === 'catatan-edit') {
     petunjukSekali('dikte', $('#tombol-dikte'), T('🎤 Ketuk untuk <b>menulis dengan suara</b>. Bisa berkali-kali, teks ditambahkan.'));
   }

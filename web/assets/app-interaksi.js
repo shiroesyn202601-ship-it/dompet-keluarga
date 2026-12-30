@@ -445,6 +445,7 @@ function pasangPenjaga() {
 
 /** Menutup lapisan paling atas yang boleh ditutup dengan tombol kembali; true kalau ada yang ditutup. */
 function tutupLapisanAtas() {
+  if (tutupLaciMenu()) return true;
   if (kilas) { tutupKilasBalik(); return true; }
   if (tutupFoto()) return true;
   if (tutupTur()) return true;
