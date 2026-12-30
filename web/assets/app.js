@@ -679,7 +679,7 @@ async function pilihDanHubungkan(idFile) {
 }
 
 // Navigasi bawah HP: beberapa halaman menu yang digeser kiri/kanan (styles.css → .nav-geser), ＋ tetap di tengah.
-// Halaman yang memuat tab aktif ditampilkan otomatis. Digeser lagi saat sudah mentok di halaman terakhir →
+// Hanya bergeser oleh jari: membuka menu dari mana pun tidak memindahkan halamannya. Digeser lagi saat sudah mentok di halaman terakhir →
 // kembali ke halaman pertama (dan sebaliknya), jadi menu berputar.
 function aturGeserNav() {
   const geser = $('#nav-geser');
@@ -701,15 +701,6 @@ function aturGeserNav() {
       }
       awal = null;
     }, { passive: true });
-  }
-  // Hanya saat tab berganti (bukan tiap render ulang karena sinkron data), supaya halaman menu yang sedang
-  // dibuka pengguna tidak tiba-tiba melompat.
-  if (geser.clientWidth && geser.dataset.tab !== S.tab) {
-    const hal = [...geser.querySelectorAll('.nav-hal')].findIndex(h => h.querySelector('[data-tab].aktif'));
-    if (hal >= 0 && Math.round(geser.scrollLeft / geser.clientWidth) !== hal) {
-      geser.scrollTo({ left: hal * geser.clientWidth, behavior: geser.dataset.tab ? 'smooth' : 'auto' });
-    }
-    geser.dataset.tab = S.tab;
   }
 }
 
@@ -773,7 +764,6 @@ function terapkanUrutanMenu() {
   });
   geser.replaceChildren(...hal);
   hal[hal.length - 1].append(...tambahan);
-  delete geser.dataset.tab; // render berikutnya menampilkan halaman menu yang memuat tab aktif
 }
 
 function render() {
@@ -844,10 +834,7 @@ function keHalamanAwal() {
   S.pilih = null;
   try { localStorage.removeItem('dk_posisi'); } catch (e) { /* mode privat */ }
   const geser = $('#nav-geser');
-  if (geser) {
-    geser.scrollLeft = 0;
-    delete geser.dataset.tab; // render berikutnya menata ulang tanpa animasi
-  }
+  if (geser) geser.scrollLeft = 0;
 }
 function pulihkanPosisi() {
   try {

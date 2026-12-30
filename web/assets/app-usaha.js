@@ -299,7 +299,6 @@ function pasangMenuUsaha() {
   });
   geser.replaceChildren(...hal);
   hal[hal.length - 1].append(...lebar);
-  delete geser.dataset.tab;
 }
 
 // ---------- Beranda ----------
