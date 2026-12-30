@@ -70,6 +70,7 @@
       <ul>
         <li>Pasang <b>bit.ly/dompet-keluarga</b> di bio Instagram dan TikTok, karena tautan di keterangan foto tidak bisa diketuk di sana.</li>
         <li>Musik di video dibuat sendiri, jadi bebas hak cipta. Di TikTok dan Reels, Anda boleh menambah lagu yang sedang ramai dan mengecilkan suara aslinya.</li>
+        <li>Suara orang di video cerita dibuat dengan AI dan tokohnya kartun rekaan. Saat mengunggah ke TikTok, Instagram, atau Facebook, nyalakan label <b>Konten buatan AI</b>. Keterangan itu juga sudah tertulis di akhir videonya.</li>
         <li>Tampilan santai di video muncul kalau gaya bahasa aplikasi diatur ke <b>Santai</b> di Pengaturan.</li>
         <li>Semua angka dan nama di gambar dan video adalah data contoh dari mode coba.</li>
         <li>Tulis "gratis dicoba", jangan "gratis selamanya". Setelah masa gratis, versi penuh dibeli sekali bayar per buku.</li>
@@ -100,8 +101,40 @@
         lime: ['#c9f24b', '#14210a', '#415a16'], hitam: ['#111412', '#ffffff', '#b5bdb4'], oranye: ['#ff6a3d', '#2a0b00', '#5c1d04'] };
 
       // isi: teks panjang (Instagram, Facebook). pendek: untuk WhatsApp, TikTok, X, dan Threads.
-      // video: nama berkas di folder video/ (dibuat dengan docs/promosi/buat-video.js), selalu 9:16.
+      // video: nama berkas di folder video/ (dibuat dengan docs/promosi/buat-video.js), selalu 9:16. suara: ada tokoh kartun dan suara AI.
       const KONTEN = [
+        { id: 'c-berita', tema: 'muda', video: 'berita', suara: 1, judul: 'Breaking news: gaji hilang',
+          slide: [{ w: 'navy', h: 'Gaji hilang 3 hari setelah gajian.', s: 'Pelakunya ternyata orang dalam.', o: ['struk', 'Barang bukti', [['Kopi susu', '28.000'], ['Ojol, telat dikit', '19.000'], ['Checkout jam 1 pagi', '349.000']], ['Hilang', 'Rp396.000']] }],
+          isi: 'BREAKING NEWS: gaji anak kos hilang 3 hari setelah gajian.\n\nRekaman CCTV menangkap tiga pelaku: kopi susu, ojol, dan checkout jam 1 pagi. Korban mengaku "cuma jajan dikit".\n\nDi Dompet Keluarga ada jatah jajan per hari sampai gajian berikutnya, jadi kelihatan sebelum habis.\n\nSiapa tersangka utama di dompet kamu?',
+          pendek: 'BREAKING NEWS: gaji anak kos hilang 3 hari setelah gajian. Pelakunya kopi susu, ojol, dan checkout jam 1 pagi. Siapa tersangka utama di dompet kamu?' },
+        { id: 'c-kuis', tema: 'muda', video: 'kuis', suara: 1, judul: 'Kuis: wajib atau bocor?',
+          slide: [{ w: 'lime', h: 'Wajib atau bocor?', s: 'Jawab di komentar sebelum lihat videonya.', o: ['kartu', 'Tebak tiga ini', [['1. Kirim uang ke ibu tiap bulan', '?'], ['2. Langganan yang nggak pernah dibuka', '?'], ['3. Kopi susu setiap hari', '?']]] }],
+          isi: 'Wajib atau bocor? Kamu cuma punya 3 detik per soal.\n\n1. Kirim uang ke ibu tiap bulan\n2. Langganan yang nggak pernah dibuka\n3. Kopi susu setiap hari\n\nDi Dompet Keluarga, pengeluaran wajib seperti uang buat orang tua nggak pernah dihitung boros. Sisanya kelihatan mana yang bocor.\n\nTulis skor kamu di komentar, terus tag teman yang pasti salah di nomor 2.',
+          pendek: 'Wajib atau bocor? 3 soal, 3 detik per soal. Tulis skor kamu di komentar, terus tag teman yang pasti salah di nomor 2.' },
+        { id: 'c-sidang', tema: 'muda', video: 'sidang', suara: 1, judul: 'Sidang checkout: hoodie 1,25 juta',
+          slide: [{ w: 'oranye', h: 'Terdakwa: hoodie Rp1.250.000.', s: 'Putusannya keluar dari isi dompet.', o: ['chat', [['lain', 'Keberatan, Yang Mulia! Stoknya tinggal satu!'], ['saya', 'Sisa uang aman: Rp690.000'], ['lain', 'Diskonnya cuma malam ini…'], ['saya', 'Jangan dulu, deh.']]] }],
+          isi: 'Sidang checkout dibuka. Terdakwa: hoodie Rp1.250.000. Pembela: "Stoknya tinggal satu, Yang Mulia!"\n\nBarang bukti A: sisa uang aman cuma Rp690.000. Putusan hakim: jangan dulu, deh.\n\nDi Dompet Keluarga, tulis barang dan harganya di "Bisa beli nggak?" sebelum bayar. Kalau belum waktunya, jadiin target nabung.\n\nBarang apa di keranjangmu yang harus disidang?',
+          pendek: 'Sidang checkout dibuka. Terdakwa: hoodie Rp1.250.000. Putusan hakim: jangan dulu, deh. Barang apa di keranjangmu yang harus disidang?' },
+        { id: 'c-horor', tema: 'muda', video: 'horor', suara: 1, judul: 'Cerita seram anak kos',
+          slide: [{ w: 'hitam', h: 'Jam 01.13. HP-nya bergetar.', s: 'Paylater jatuh tempo hari ini.', o: ['chat', [['lain', 'Tagihan Rp640.000 jatuh tempo HARI INI'], ['saya', 'Hah? Hari ini?!']]] }],
+          isi: 'Malam itu Raka sendirian di kamar kos. Jam 01.13, ponselnya bergetar.\n\nPaylater. Rp640.000. Jatuh tempo hari ini.\n\nYang bikin seram itu lupa. Di Dompet Keluarga, tagihan rutin dicatat sekali, lalu muncul di Tagihan mendatang sebelum tanggalnya.\n\nTagihan apa yang paling sering menghantui kamu?',
+          pendek: 'Jam 01.13, HP bergetar. Paylater jatuh tempo HARI INI. Yang bikin seram itu lupa. Tagihan apa yang paling sering menghantui kamu?' },
+        { id: 'c-alam', tema: 'muda', video: 'alam', suara: 1, judul: 'Dunia satwa: anak kos tanggal 28',
+          slide: [{ w: 'hijau', h: 'Dunia satwa: anak kos di tanggal tua.', s: 'Kini mulai mengecek jatah jajan sebelum menerkam.', o: ['kartu', 'Fakta satwa', [['Habitat', 'Kamar kos'], ['Mangsa', 'Gratis ongkir'], ['Paling aktif', 'Tanggal 1–5'], ['Bersembunyi', 'Tanggal 28']]] }],
+          isi: 'Tanggal 28. Anak kos mulai sulit ditemukan di alam bebas.\n\nSeekor gratis ongkir mendekat. Biasanya ia langsung menerkam. Kali ini ia mengecek jatah jajannya dulu di Dompet Keluarga.\n\nSungguh evolusi yang luar biasa.\n\nTag temanmu yang belum berevolusi.',
+          pendek: 'Tanggal 28. Anak kos mulai sulit ditemukan di alam bebas. Seekor gratis ongkir mendekat… Tag temanmu yang belum berevolusi.' },
+        { id: 'c-bola', tema: 'muda', video: 'bola', suara: 1, judul: 'Dompet vs lapar mata',
+          slide: [{ w: 'lime', h: 'Dompet 1, lapar mata 0.', s: 'Checkout-nya ditepis sebelum masuk.', o: ['vonis', 'hoodie 1,25jt', [['Aman', '#16804a'], ['Harus berhemat', '#a86400'], ['Jangan dulu', '#c23434']]] }],
+          isi: 'Kopi susu menggiring bola, oper ke gratis ongkir, hoodie menembak… DITEPIS!\n\nPenyelamatan gemilang dari si dompet, karena harganya dicek dulu di Dompet Keluarga sebelum dibeli. Skor akhir 1-0.\n\nMinggu ini dompet kamu menang atau kebobolan?',
+          pendek: 'Kopi susu oper ke gratis ongkir, hoodie menembak… DITEPIS! Dompet 1, lapar mata 0. Minggu ini dompet kamu menang atau kebobolan?' },
+        { id: 'c-pasangan', tema: 'keluarga', video: 'pasangan', suara: 1, judul: 'Kirain kamu yang bayar',
+          slide: [{ w: 'muda', h: '"Lho, kirain kamu yang bayar listrik."', s: 'Satu buku, kelihatan di dua HP.', o: ['chat', [['saya', 'Kamu sudah beli token, kan?'], ['lain', 'Lho… kirain kamu'], ['saya', 'Pantas gelap.']]] }],
+          isi: 'Film lagi seru, lalu klik. Gelap.\n\n"Kamu sudah beli token, kan?"\n"Lho, kirain kamu."\n\nDi Dompet Keluarga, Anda dan pasangan memakai satu buku dari HP masing-masing. Tagihan yang mau jatuh tempo kelihatan oleh berdua, dan begitu dibayar, yang lain ikut tahu.\n\nTagihan apa yang paling sering jadi "kirain kamu" di rumah?',
+          pendek: '"Kamu sudah beli token listrik, kan?" "Lho, kirain kamu." Satu buku, kelihatan di dua HP. Tagihan apa yang paling sering jadi "kirain kamu" di rumah?' },
+        { id: 'c-ibu', tema: 'usaha', video: 'ibu', suara: 1, judul: 'Mengajari Ibu mencatat pesanan',
+          slide: [{ w: 'langit', h: '"Dek, kue Bu Sri tulisannya apa, ya?"', s: 'Pesanan, nota, dan untung di satu tempat.', o: ['hp', 'hariibu'] }],
+          isi: '"Dek, kue Bu Sri tulisannya apa, ya? Catatannya hilang."\n\nSekarang tiap pesanan punya isiannya sendiri: nama ibu, kata mutiara, rasa, dan DP. Notanya dikirim lewat WhatsApp bersama QRIS, dan untung bulan ini langsung kelihatan.\n\nIbu Anda jualan apa? Ceritakan di komentar.',
+          pendek: '"Dek, kue Bu Sri tulisannya apa, ya? Catatannya hilang." Pesanan, nota, dan untung di satu tempat. Ibu Anda jualan apa?' },
         { id: 'm-gajian', tema: 'muda', video: 'gajian', judul: 'POV: 3 hari setelah gajian',
           slide: [{ w: 'lime', h: 'Perasaan cuma jajan dikit.', s: 'Cek dulu jatah jajan hari ini.', o: ['hp', 'jajan'] }],
           isi: 'POV: 3 hari setelah gajian.\n\nKopi 28rb. Ojol 19rb. Checkout jam 1 pagi 349rb. Terus bingung, "perasaan cuma jajan dikit".\n\nDi Dompet Keluarga kelihatan jatah jajan per hari sampai gajian berikutnya, udah dipotong tagihan. Jadi masih bisa ngopi tanpa deg-degan buka m-banking.\n\nNamanya Dompet Keluarga, tapi dipakai sendiri juga bisa.\n\nPengeluaran kecil apa yang paling sering bikin kamu kaget?',
@@ -345,7 +378,7 @@
         const m = MEDIA[st.media], [, L, T] = UKURAN[st.ukuran];
         $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ${k.slide.length > 1 ? 'banyak' : ''} ${k.video ? 'film' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
           <div><div class="slide" ${k.slide.length > 1 || k.video ? `tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}, geser ke samping"` : ''}>${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img width="${L}" height="${T}" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
-            ${k.video ? '<p class="ket">Video 9:16 dengan musik, dan satu gambar kalau digeser.</p>' : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
+            ${k.video ? `<p class="ket">Video 9:16 dengan ${k.suara ? 'suara, tokoh kartun, dan musik' : 'musik'}, dan satu gambar kalau digeser.${k.suara ? ' Nyalakan label "Konten buatan AI" saat mengunggah.' : ''}</p>` : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
           <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><p class="hitung"></p>
             <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
             <label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></article>`).join('');

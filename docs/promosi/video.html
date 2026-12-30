@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <style>body{margin:0;background:#222}canvas{height:100vh}</style></head><body><canvas id="k" width="1080" height="1920"></canvas>
 <script src="../../web/promosi-gambar.js"></script>
+<script src="gambar-video.js"></script>
+<script src="sulih-data.js"></script>
 <script>
 'use strict';
 const g = document.getElementById('k').getContext('2d', { willReadFrequently: true }), L = 1080, T = 1920, FPS = 30;
@@ -37,7 +39,7 @@ function judul(baris, y, px, c, t, jeda = .12) {
 function hp(nama, y, w, t) {
   const img = gambar[nama], b = 18, h = (w - 2 * b) * 2, x = (L - w) / 2, dy = (1 - pegas(t, .7)) * 1300;
   bayang(() => kotak(x, y + dy, w, h + 2 * b, 88, '#0b0c10'));
-  g.save(); g.beginPath(); g.roundRect(x + b, y + dy + b, w - 2 * b, h, 72); g.clip(); g.drawImage(img, x + b, y + dy + b, w - 2 * b, h); g.restore();
+  g.save(); g.beginPath(); g.roundRect(x + b, y + dy + b, w - 2 * b, h, 72); g.clip(); g.fillStyle = PUTIH; g.fillRect(x + b, y + dy + b, w - 2 * b, h); g.drawImage(img, x + b, y + dy + b, w - 2 * b, (w - 2 * b) * img.height / img.width); g.restore();
 }
 /** Bagian layar yang diperbesar, muncul di atas HP. r = [x, y, lebar, tinggi] di gambar 800×1600. */
 function kaca(nama, r, y, w, t, miring = 0) {
@@ -145,5 +147,9 @@ function lukisVideo(id, t) {
 }
 const keB64 = b => new Promise(o => { const r = new FileReader(); r.onload = () => o(r.result.split(',')[1]); r.readAsDataURL(b); });
 async function bingkai(id, n, mutu = .92) { lukisVideo(id, n / FPS); return keB64(await new Promise(o => g.canvas.toBlob(o, 'image/jpeg', mutu))); }
+</script>
+<script src="tokoh.js"></script>
+<script src="cerita.js"></script>
+<script>
 if (!navigator.webdriver) siap.then(() => { const id = location.hash.slice(1) || 'gajian', t0 = performance.now(); (function putar() { lukisVideo(id, ((performance.now() - t0) / 1000) % durasi(id)); requestAnimationFrame(putar); })(); });
 </script></body></html>
