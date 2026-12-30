@@ -33,8 +33,10 @@
       .petunjuk { margin: 18px 0 4px; color: var(--muted); max-width: 70ch; }
       .konten { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--garis); }
       .slide { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: flex-start; }
-      .slide img { flex: none; width: 100%; height: auto; border-radius: 14px; scroll-snap-align: start; background: var(--isi); }
+      .slide img, .slide video { flex: none; width: 100%; height: auto; border-radius: 14px; scroll-snap-align: start; background: var(--isi); }
       .konten.banyak .slide img { width: 88%; }
+      .konten.film .slide video { width: 66%; aspect-ratio: 9 / 16; } .konten.film .slide img { width: 66%; }
+      .konten.film[data-ukuran] .slide { max-width: none; }
       .konten[data-ukuran="story"] .slide { max-width: 300px; }
       .ket { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
       .konten h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
@@ -67,7 +69,9 @@
       <h2>Sebelum posting</h2>
       <ul>
         <li>Pasang <b>bit.ly/dompet-keluarga</b> di bio Instagram dan TikTok, karena tautan di keterangan foto tidak bisa diketuk di sana.</li>
-        <li>Semua angka dan nama di gambar adalah data contoh dari mode coba.</li>
+        <li>Musik di video dibuat sendiri, jadi bebas hak cipta. Di TikTok dan Reels, Anda boleh menambah lagu yang sedang ramai dan mengecilkan suara aslinya.</li>
+        <li>Tampilan santai di video muncul kalau gaya bahasa aplikasi diatur ke <b>Santai</b> di Pengaturan.</li>
+        <li>Semua angka dan nama di gambar dan video adalah data contoh dari mode coba.</li>
         <li>Tulis "gratis dicoba", jangan "gratis selamanya". Setelah masa gratis, versi penuh dibeli sekali bayar per buku.</li>
         <li>Jangan tambahkan testimoni atau jumlah pengguna kecuali memang ada dan orangnya sudah mengizinkan.</li>
       </ul>
@@ -88,14 +92,36 @@
         x: { nama: 'X', ukuran: 'kotak', maks: 280, buka: t => 'https://x.com/intent/post?text=' + encodeURIComponent(t) },
         th: { nama: 'Threads', ukuran: 'feed', maks: 500, buka: t => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(t) },
       };
-      const TEMA = { '': 'Semua', keluarga: 'Keluarga', usaha: 'Usaha' };
-      const TAGAR = { keluarga: '#DompetKeluarga #KeuanganKeluarga #AturUang #CatatanKeuangan #TipsKeuangan', usaha: '#DompetKeluarga #UMKM #UsahaKecil #CatatanUsaha #JualanOnline' };
+      const TEMA = { '': 'Semua', muda: 'Anak muda', keluarga: 'Keluarga', usaha: 'Usaha' };
+      const TAGAR = { muda: '#DompetKeluarga #AnakKos #GajianPertama #BelajarNabung #TipsKeuangan', keluarga: '#DompetKeluarga #KeuanganKeluarga #AturUang #CatatanKeuangan #TipsKeuangan', usaha: '#DompetKeluarga #UMKM #UsahaKecil #CatatanUsaha #JualanOnline' };
 
       // Warna gambar: [latar, tulisan, tulisan redup]
-      const W = { hijau: ['#073b40', '#ffffff', '#a9d6d5'], muda: ['#cdebe8', '#08363a', '#2f6266'], kuning: ['#f7b23b', '#2a1b00', '#5e4210'], navy: ['#12295c', '#ffffff', '#b3c5ee'], langit: ['#d3e0fa', '#10234e', '#40558a'] };
+      const W = { hijau: ['#073b40', '#ffffff', '#a9d6d5'], muda: ['#cdebe8', '#08363a', '#2f6266'], kuning: ['#f7b23b', '#2a1b00', '#5e4210'], navy: ['#12295c', '#ffffff', '#b3c5ee'], langit: ['#d3e0fa', '#10234e', '#40558a'],
+        lime: ['#c9f24b', '#14210a', '#415a16'], hitam: ['#111412', '#ffffff', '#b5bdb4'], oranye: ['#ff6a3d', '#2a0b00', '#5c1d04'] };
 
       // isi: teks panjang (Instagram, Facebook). pendek: untuk WhatsApp, TikTok, X, dan Threads.
+      // video: nama berkas di folder video/ (dibuat dengan docs/promosi/buat-video.js), selalu 9:16.
       const KONTEN = [
+        { id: 'm-gajian', tema: 'muda', video: 'gajian', judul: 'POV: 3 hari setelah gajian',
+          slide: [{ w: 'lime', h: 'Perasaan cuma jajan dikit.', s: 'Cek dulu jatah jajan hari ini.', o: ['hp', 'jajan'] }],
+          isi: 'POV: 3 hari setelah gajian.\n\nKopi 28rb. Ojol 19rb. Checkout jam 1 pagi 349rb. Terus bingung, "perasaan cuma jajan dikit".\n\nDi Dompet Keluarga kelihatan jatah jajan per hari sampai gajian berikutnya, udah dipotong tagihan. Jadi masih bisa ngopi tanpa deg-degan buka m-banking.\n\nNamanya Dompet Keluarga, tapi dipakai sendiri juga bisa.\n\nPengeluaran kecil apa yang paling sering bikin kamu kaget?',
+          pendek: 'POV: 3 hari setelah gajian, "perasaan cuma jajan dikit". Cek jatah jajan per hari biar nggak kaget. Pengeluaran kecil kamu yang paling bocor apa?' },
+        { id: 'm-checkout', tema: 'muda', video: 'checkout', judul: 'Checkout jam 1 pagi',
+          slide: [{ w: 'hitam', h: 'Tanya dompetmu, bukan keranjangmu.', s: 'Cek dulu sebelum checkout jam 1 pagi.', o: ['chat', [['saya', 'Hoodie 1,25jt, bisa beli nggak?'], ['lain', 'Jangan dulu, deh']]] }],
+          isi: 'Jam 01.07. Mata ngantuk, jempol masih kuat checkout.\n\nSebelum bayar, ketik dulu barang dan harganya di "Bisa beli nggak?". Aplikasi ngecek sisa uang, tagihan, dan kebiasaan belanja kamu. Kalau jawabannya "Jangan dulu, deh", barangnya bisa dijadiin target nabung.\n\nTag teman yang keranjangnya selalu penuh.',
+          pendek: 'Jam 1 pagi, jempol siap checkout. Tanya dulu: bisa beli nggak? Kadang jawabannya "Jangan dulu, deh". Tag teman yang keranjangnya selalu penuh.' },
+        { id: 'm-patungan', tema: 'muda', video: 'patungan', judul: 'Nagih patungan',
+          slide: [{ w: 'oranye', h: 'Yang nalangin kamu, yang sungkan kamu juga.', s: 'Bagi rata, catat, lalu kirim pengingatnya.', o: ['chat', [['saya', 'guys… ramen 62rb'], ['lain', 'nanti ya abis gajian'], ['saya', '🍜?']]] }],
+          isi: 'Total ramen 248rb, per orang 62rb. Yang nalangin kamu. Seminggu kemudian, yang sungkan nagih kamu juga.\n\nDi Dompet Keluarga, patungan dibagi rata dan langsung tercatat siapa yang belum bayar. Pengingatnya tinggal dikirim lewat WhatsApp.\n\nKamu tim nagih langsung atau tim ikhlasin aja?',
+          pendek: 'Yang nalangin kamu, yang sungkan nagih kamu juga. Catat patungannya, kirim pengingat lewat WhatsApp. Tim nagih langsung atau tim ikhlasin?' },
+        { id: 'm-suara', tema: 'muda', video: 'suara', judul: 'Males nyatet? Ngomong aja',
+          slide: [{ w: 'kuning', h: 'Males nyatet duit? Ngomong aja.', s: '1 kalimat, 2 transaksi beres.', o: ['hp', 'suara'] }],
+          isi: '"Kopi susu 28 ribu pakai GoPay, parkir 2 ribu."\n\nUdah, itu aja. Dua transaksi langsung kebaca, lengkap sama kategorinya. Lagi rame dan malu ngomong sendiri? Ketik "bakso 25rb gopay", beres juga.\n\nBerapa hari rekor kamu nyatet pengeluaran sebelum nyerah?',
+          pendek: '"Kopi susu 28 ribu pakai GoPay, parkir 2 ribu." 1 kalimat, 2 transaksi beres. Rekor kamu nyatet pengeluaran berapa hari sebelum nyerah?' },
+        { id: 'm-jualan', tema: 'muda', video: 'jualan', judul: 'Jualan dari kamar kos',
+          slide: [{ w: 'lime', h: 'PO rame, catatannya masih di chat?', s: 'Pesanan, DP, dan untung di satu tempat.', o: ['hp', 'usaha'] }],
+          isi: '"Kak, aku udah DP belum sih?"\n\nKalau jawabannya harus scroll chat 3 hari ke belakang, ini buat kamu. Di Catatan usaha, tiap pesanan punya detail, DP, dan sisa bayarnya sendiri. Untungnya juga kelihatan, dan nggak kecampur sama uang jajan.\n\nLagi jualan apa sekarang? Promosiin di komentar.',
+          pendek: '"Kak, aku udah DP belum sih?" PO, DP, dan untung jualanmu di satu tempat, nggak kecampur uang jajan. Lagi jualan apa? Promosiin di komentar.' },
         { id: 'gaji', tema: 'keluarga', judul: 'Perkenalan',
           slide: [{ w: 'hijau', h: 'Gaji masuk tanggal\u00a01. Tanggal\u00a015 ke mana?', s: 'Catat berdua dari HP masing-masing. Angkanya langsung sama.', o: ['hp', 'beranda'] }],
           isi: 'Gaji masuk tanggal 1. Tanggal 15 sudah bertanya, "Uangnya ke mana, ya?"\n\nDi Dompet Keluarga, Anda dan pasangan mencatat dari HP masing-masing. Saldonya langsung sama, dan kelihatan siapa mencatat apa.\n\nTidak ada iklan dan tidak ada langganan. Bisa dicoba dulu dengan data contoh, tanpa akun.',
@@ -162,14 +188,15 @@
       const simpanan = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('promosi_' + k)); localStorage.setItem('promosi_' + k, JSON.stringify(v)); } catch (e) { /* mode privat */ } return null; };
       const st = { media: 'ig', ukuran: 'feed', tema: '' };
       const sudah = new Set(simpanan('sudah') || []);
+      const siapBagi = {}; // video yang sudah diunduh untuk dibagikan
       const suntingan = {}; // teks yang diubah pengguna: { 'id-media': teks }
 
       function teks(k, m = st.media) {
         const kunci = k.id + '-' + m;
         if (kunci in suntingan) return suntingan[kunci];
-        const coba = 'Coba tanpa akun: ' + TAUTAN;
-        if (m === 'ig') return k.isi + '\n\nTautannya ada di bio.\n\n' + TAGAR[k.tema];
-        if (m === 'tt') return k.pendek + '\n\nTautannya ada di bio.\n\n' + TAGAR[k.tema];
+        const muda = k.tema === 'muda', coba = (muda ? 'Coba dulu, nggak perlu akun: ' : 'Coba tanpa akun: ') + TAUTAN, bio = muda ? 'Link di bio.' : 'Tautannya ada di bio.';
+        if (m === 'ig') return k.isi + '\n\n' + bio + '\n\n' + TAGAR[k.tema];
+        if (m === 'tt') return k.pendek + '\n\n' + bio + '\n\n' + TAGAR[k.tema];
         if (m === 'fb') return k.isi + '\n\n' + coba;
         if (m === 'x') return k.pendek + '\n\n' + TAUTAN;
         return k.pendek + '\n\n' + coba;
@@ -316,11 +343,11 @@
       function gambarDaftar() {
         urut++; pengamat.disconnect();
         const m = MEDIA[st.media], [, L, T] = UKURAN[st.ukuran];
-        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ${k.slide.length > 1 ? 'banyak' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
-          <div><div class="slide" ${k.slide.length > 1 ? `tabindex="0" role="group" aria-label="${k.slide.length} gambar, geser ke samping"` : ''}>${k.slide.map(s => `<img width="${L}" height="${T}" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
-            ${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
+        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ${k.slide.length > 1 ? 'banyak' : ''} ${k.video ? 'film' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
+          <div><div class="slide" ${k.slide.length > 1 || k.video ? `tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}, geser ke samping"` : ''}>${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img width="${L}" height="${T}" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
+            ${k.video ? '<p class="ket">Video 9:16 dengan musik, dan satu gambar kalau digeser.</p>' : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
           <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><p class="hitung"></p>
-            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">Bagikan</button>' : ''}<button type="button" class="${bisaBagi ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
+            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
             <label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></article>`).join('');
         document.querySelectorAll('.konten').forEach(el => { const t = teks(KONTEN.find(k => k.id === el.dataset.id)); el.querySelector('textarea').value = t; hitung(el, t); pengamat.observe(el); });
       }
@@ -342,8 +369,13 @@
         b.disabled = true;
         try {
           await siap;
-          const berkas = await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
-          if (aksi === 'bagikan') { await salin(t); await navigator.share({ files: berkas, text: t }); } else {
+          const film = aksi === 'bagikan' && k.video;
+          if (film && !siapBagi[k.video]) {
+            toast('Menyiapkan video…');
+            siapBagi[k.video] = new File([await (await fetch(`video/${k.video}.mp4`)).blob()], `dompet-keluarga-${k.video}.mp4`, { type: 'video/mp4' });
+          }
+          const berkas = film ? [siapBagi[k.video]] : await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
+          if (aksi === 'bagikan') { await salin(t); try { await navigator.share({ files: berkas, text: t }); } catch (err) { if (film && err.name === 'NotAllowedError') toast('Video siap. Ketuk Bagikan video sekali lagi.'); else throw err; } } else {
             for (const f of berkas) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); await new Promise(o => setTimeout(o, 350)); }
             toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
           }
