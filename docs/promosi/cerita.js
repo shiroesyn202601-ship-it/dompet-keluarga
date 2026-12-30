@@ -5,8 +5,7 @@ const SUARA = { // [suara Supertonic, kecepatan, geser nada]
   penyiar: ['M5', 1.12, 1], reporter: ['F4', 1.12, 1], raka: ['M4', 1.08, 1], dinda: ['F2', 1.08, 1], ibu: ['F5', 1.05, 1], host: ['M1', 1.15, 1], pembela: ['F1', 1.14, 1],
   hakim: ['M3', 1.02, 1], narator: ['M2', 1, 1], komentator: ['M1', 1.28, 1], pembaca: ['F1', 1.05, 1], hoodie: ['M1', 1.1, 1.26],
 };
-const VO_AKHIR = ['Dompet Keluarga. Coba dulu, nggak perlu akun.', 'Dompet Keluarga. Coba dulu, enggak perlu akun.'];
-const tamat = (siapa, kalimat, w, c) => { const p = penutup(kalimat, w, c); return { ...p, min: 3.6, awal: .35, ekor: .7, baris: [[siapa, ...VO_AKHIR]], polos: true, bunyi: () => p.bunyi, f: t => { p.f(t); g.globalAlpha = .75; tulis('Suara dan tokoh dibuat dengan komputer (AI)', 80, 1470, F(500, 32), c || '#14210a'); g.globalAlpha = 1; } }; };
+const tamat = (kalimat, w, c, apa = 'gaji') => { const p = penutup(kalimat, w, c, apa), vo = `Dompet Keluarga. ${SLOGAN(apa)}.`; return { ...p, min: 3.6, awal: .35, ekor: .7, baris: [['pembaca', vo, vo.replace('nggak cuma', 'enggak cuman')]], polos: true, bunyi: () => p.bunyi, f: t => { p.f(t); g.globalAlpha = .75; tulis('Suara dan tokoh dibuat dengan komputer (AI)', 80, 1470, F(500, 32), c || '#14210a'); g.globalAlpha = 1; } }; };
 
 /* ---------- Perabot adegan ---------- */
 const blok = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -47,7 +46,7 @@ const CERITA = {
     { baris: [['penyiar', 'Kini korban punya jatah jajan per hari. Kelihatan sebelum habis.']], w: HIJAU, bunyi: () => [[.1, 'wus'], [1.1, 'ting']], f: layar('jajan', ['Sekarang ada', 'jatah jajan per hari'], 0, PUTIH, [66, 508, 596, 74], 1050) },
     { baris: [['raka', 'Jadi… pelakunya aku?', 'Jadi, pelakunya, aku?'], ['reporter', 'Kembali ke studio!']], bunyi: x => [[x.selesai(0), 'jreng']], ekor: .7, f: (t, x) => {
       kamar(); label('● LIVE', 80, 220, '#d93636', '#fff'); const z = 1 + .12 * jepit(t / x.selesai(0)); g.save(); g.translate(760, 1200); g.scale(z, z); g.translate(-760, -1200); orang(750, 1560, 1.15, 'raka', { t, mulut: x.mulut('raka'), rasa: 'kaget' }); g.restore(); orang(270, 1560, 1.1, 'reporter', { t, mulut: x.mulut('reporter'), rasa: 'senang', lirik: x.bicara('reporter') ? 0 : 1, kanan: [-70, -10] }); } },
-    tamat('penyiar', ['Uang nggak', 'hilang, cuma', 'nggak dicatat']),
+    tamat(['Uang nggak', 'hilang, cuma', 'nggak dicatat']),
   ] },
   sidang: { gaya: 'sidang', adegan: [
     { baris: [['hakim', 'Sidang dimulai! Terdakwa: hoodie, sejuta dua ratus lima puluh ribu.', 'Sidang dimulai! Terdakwa: hudi, sejuta dua ratus lima puluh ribu.']], awal: .55, bunyi: () => [[.1, 'ketuk'], [.35, 'ketuk']], f: (t, x) => {
@@ -59,7 +58,7 @@ const CERITA = {
     { baris: [['hoodie', 'Terus aku gimana?'], ['hakim', 'Jadi target nabung. Kita ketemu dua bulan lagi.']], ekor: .7, bunyi: x => [[x.mulai(1), 'ting']], f: (t, x) => {
       sidang(); const b = x.bicara('hakim') || t > x.selesai(1); benda('hoodie', 280, 1130 + loncat(t, b ? .8 : 0), 1.25, { t, mulut: x.mulut('hoodie'), lirik: 1 }); dompet(740, 1080, 1.1, { t, mulut: x.mulut('hakim'), rasa: 'senang', aksesori: 'hakim', kiri: [-60, -20] }); blok(0, 1330, L, 590, '#8a5a38');
       const u = t - x.mulai(1); if (u > 0) { const n = pegas(u); g.save(); g.translate(510, 590); g.scale(n, n); kotak(-420, -110, 840, 220, 36, '#fff'); tulis('Target: Hoodie', -375, -36, F(800, 52), HITAM); tulis('Rp1.250.000', 375, -36, F(700, 44), '#40558a', 'right'); kotak(-375, 20, 750, 44, 22, '#e4e9e2'); kotak(-375, 20, 60 + 690 * halus((u - .4) / 2.4), 44, 22, '#35a55b'); g.restore(); } } },
-    tamat('hakim', ['Cek dulu', 'sebelum', 'checkout'], '#f7b23b', '#2a1b00'),
+    tamat(['Cek dulu', 'sebelum', 'checkout'], '#f7b23b', '#2a1b00'),
   ] },
   horor: { gaya: 'horor', adegan: [
     { baris: [['narator', 'Malam itu, Raka sendirian di kamar kos.']], awal: .6, f: t => { kamar({ malam: 1 }); judul(['Cerita seram', 'anak kos'], 722, 108, '#dfe6ff', t - .1); tidur(t, 'biasa', 0); } },
@@ -67,7 +66,7 @@ const CERITA = {
     { baris: [['raka', 'HAH?! Jatuh temponya hari ini?!', 'Hah? Jatuh temponya hari ini?']], awal: .5, bunyi: () => [[0, 'jreng'], [.1, 'cap']], f: (t, x) => { blok(0, 0, L, T, '#5c0f18'); for (let i = 0; i < 16; i++) { g.save(); g.translate(510, 1250); g.rotate(i * .3927 + t * .3); bentuk('#7a1722', () => { g.moveTo(0, 0); g.lineTo(1600, -120); g.lineTo(1600, 120); }); g.restore(); } const n = pegas(t, .35), s = Math.sin(t * 60) * 5; g.save(); g.translate(510 + s, 440); g.scale(n, n); kotak(-430, -180, 860, 360, 44, '#fff'); tulis('PAYLATER', 0, -72, F(800, 76), '#d93636', 'center'); tulis('Rp640.000', 0, 50, F(800, 116), HITAM, 'center'); tulis('Jatuh tempo HARI INI', 0, 128, F(700, 50), '#d93636', 'center'); g.restore(); orang(510 - s, 1580, 1.35, 'raka', { t, mulut: x.mulut('raka'), rasa: 'takut', kiri: [40, -110], kanan: [-40, -110] }); } },
     { baris: [['narator', 'Yang bikin seram itu lupa. Catat sekali, nanti muncul di Tagihan mendatang.']], w: '#12295c', bunyi: () => [[.1, 'wus'], [2, 'ting']], f: layar('tagihan', ['Pengusirnya:', 'dicatat sekali'], 0, PUTIH, [34, 580, 732, 290], 860, 2) },
     { baris: [['narator', 'Malam berikutnya, Raka tidur pulas.'], ['narator', 'Hantunya pindah ke kamar sebelah.']], ekor: .8, bunyi: x => [[x.selesai(1), 'jreng']], f: (t, x) => { kamar({ malam: 1 }); tidur(t, 'tidur', 1); const u = t - x.mulai(1); if (u > 0) { g.globalAlpha = .9; const hx = 200 + u * 260, hy = 850 + Math.sin(t * 4) * 24; bentuk('#eef2ff', () => { g.moveTo(hx - 110, hy + 170); g.lineTo(hx - 110, hy); g.arc(hx, hy, 110, Math.PI, 0); g.lineTo(hx + 110, hy + 170); for (let i = 1; i < 7; i++) g.lineTo(hx + 110 - i * 36, hy + (i % 2 ? 130 : 170)); }); bulat(hx - 36, hy, 15, 22, '#12172e'); bulat(hx + 40, hy, 15, 22, '#12172e'); tulis('PAYLATER', hx, hy + 96, F(800, 34), '#d93636', 'center'); g.globalAlpha = 1; } } },
-    tamat('narator', ['Yang seram', 'itu lupa'], '#12295c', '#ffffff'),
+    tamat(['Yang seram', 'itu lupa'], '#12295c', '#ffffff'),
   ] },
   kuis: { gaya: 'kuis', adegan: [
     { baris: [['host', 'Wajib, atau bocor? Jawab sebelum tiga detik!']], bunyi: () => [[0, 'benar']], f: (t, x) => { sinar(t, '#7b3fe4', '#8b53ee'); judul(['Wajib', 'atau bocor?'], 330, 160, '#fff', t); orang(510, 1560, 1.3, 'host', { t, mulut: x.mulut('host'), rasa: 'senang', kanan: [-70, 0], kiri: [-90, -120 + Math.sin(t * 6) * 20] }); } },
@@ -75,28 +74,28 @@ const CERITA = {
     soal(2, ['Langganan yang', 'nggak pernah dibuka'], 'Langganan yang nggak pernah dibuka.', 'Bocor! Berhentiin hari ini juga.', 'BOCOR', '#d93636', 'salah'),
     soal(3, ['Kopi susu', 'tiap hari'], 'Kopi susu, setiap hari.', 'Tergantung! Masih masuk jatah jajan? Silakan.', 'TERGANTUNG', '#b06a00', 'benar'),
     { baris: [['host', 'Skor kamu berapa? Tulis di komentar!']], bunyi: () => [[0, 'benar']], f: (t, x) => { sinar(t, '#ff6a3d', '#ff7d55'); judul(['Skor kamu', 'berapa dari 3?'], 330, 150, '#2a0b00', t); orang(300, 1560, 1.15, 'host', { t, mulut: x.mulut('host'), rasa: 'senang', kanan: [-70, 0] }); dompet(770, 1180 + loncat(t), 1, { t, rasa: 'senang', kiri: [0, -120], kanan: [0, -120] }); } },
-    tamat('host', ['Bedain yang', 'wajib sama', 'yang bocor']),
+    tamat(['Bedain yang', 'wajib sama', 'yang bocor']),
   ] },
   alam: { gaya: 'alam', adegan: [
     { baris: [['narator', 'Tanggal dua puluh delapan. Anak kos mulai sulit ditemukan di alam bebas.']], awal: .5, f: t => { blok(0, 0, L, T, '#0a120b'); const x = 510 + Math.sin(t * .8) * 30; g.save(); g.beginPath(); g.arc(x - 170, 960, 330, 0, 7); g.moveTo(x + 500, 960); g.arc(x + 170, 960, 330, 0, 7); g.clip(); hutan(t); orang(540, 1450 + Math.sin(t * 1.5) * 30, 1.1, 'raka', { t, rasa: 'takut', lirik: Math.sin(t * 2) }); semak(1250, '#3f8a45', t, -40); g.restore(); judul(['Dunia satwa:', 'anak kos'], 300, 130, '#fff', t - .1); } },
     { baris: [['narator', 'Seekor gratis ongkir mendekat. Biasanya, ia langsung menerkam.']], bunyi: () => [[.6, 'pop'], [1, 'pop']], f: (t, x) => { hutan(t); label('Gratisus ongkirus', 80, 240, '#fff', '#22502a', 46); tulis('Jinak, tapi bikin dompet menipis', 84, 380, F(600, 44), '#1c3d22'); benda('paket', -160 + 470 * halus(t / 2.2), 1080 + loncat(t, t < 2 ? .7 : 0), 1.15, { t, ekor: 1, lirik: 1 }); orang(800, 1540, 1.1, 'raka', { t, potong: 1, rasa: 'kaget', lirik: -1, miring: -.06, kiri: [-60, 20], kanan: [-150, 20] }); blok(0, 1470, L, 450, '#3a7a3c'); semak(1430, '#3f8a45', t); } },
     { baris: [['narator', 'Tapi lihat. Ia mengecek jatah jajannya dulu.']], w: '#1f4a2a', bunyi: () => [[.1, 'wus'], [1.2, 'ting']], f: layar('jajan', ['Perilaku langka:', 'cek dulu'], 0, PUTIH, [66, 508, 596, 74], 1050, 1.2) },
     { baris: [['narator', 'Paketnya dilepas kembali ke alam. Sungguh evolusi yang luar biasa.']], ekor: .6, bunyi: x => [[x.selesai(0) - .2, 'benar']], f: t => { hutan(t); const u = halus(t / 3); benda('paket', 420 - u * 60, 900 - u * 250 + Math.sin(t * 3) * 16, 1 - u * .25, { t, ekor: 1, lirik: 1 }); orang(700, 1540, 1.15, 'raka', { t, potong: 1, rasa: 'senang', lirik: -1, kiri: [-110, -150 + Math.sin(t * 9) * 26] }); blok(0, 1470, L, 450, '#3a7a3c'); semak(1430, '#3f8a45', t); } },
-    tamat('narator', ['Spesies baru:', 'anak kos yang', 'cek dulu'], '#1f4a2a', '#ffffff'),
+    tamat(['Spesies baru:', 'anak kos yang', 'cek dulu'], '#1f4a2a', '#ffffff'),
   ] },
   bola: { gaya: 'bola', adegan: [
     { baris: [['komentator', 'Kopi susu menggiring bola! Oper ke gratis ongkir! Hoodie siap menembak!', 'Kopi susu menggiring bola! Oper ke gratis ongkir! Hudi siap menembak!']], bunyi: x => [[0, 'peluit'], [x.d * .36, 'tendang'], [x.d * .68, 'tendang']], f: (t, x) => { lapangan(t); papanSkor(0, 0); const p = [[230, 1010], [800, 930], [520, 1110]], u = t / x.d, i = u < .36 ? 0 : u < .68 ? 1 : 2, k = i ? halus((t - x.d * (i === 1 ? .36 : .68)) / .5) : 1, a = p[Math.max(0, i - 1)], b = p[i]; ['kopi', 'paket', 'hoodie'].forEach((n, j) => benda(n, p[j][0], p[j][1] + loncat(t + j, i === j ? 1 : .4), .85, { t, jahat: true, kaki: n !== 'paket', lirik: j ? -1 : 1 })); benda('bola', a[0] + (b[0] - a[0]) * k + 90, a[1] + (b[1] - a[1]) * k + 150 - Math.sin(k * Math.PI) * 120, .8, { t }); } },
     { baris: [['komentator', 'Tembak! Dan… DITEPIS! Penyelamatan gemilang dari si dompet!', 'Tembak! Dan, ditepis! Penyelamatan gemilang dari si dompet!']], ekor: .6, bunyi: x => [[.15, 'tendang'], [x.d * .3, 'cap'], [x.d * .32, 'sorak']], f: (t, x) => { lapangan(t); papanSkor(0, 0); gawang(); const s = x.d * .3, u = jepit((t - .15) / (s - .15)), v = t - s, l = halus(u); dompet(510 + 190 * l, 1080 - 60 * Math.sin(u * 3.14), 1.05, { t, aksesori: 'kiper', rasa: v > .2 ? 'senang' : 'marah', miring: v > .3 ? 0 : .5 * l, kiri: [-30, -190], kanan: [30, -190] }); const bx = v > 0 ? 830 + v * 500 : 200 + 630 * u, by = v > 0 ? 900 - v * 700 : 1650 - 750 * u; benda('bola', bx, by, v > 0 ? .9 : 1.6 - .7 * u, { t: t * 2 }); cap('DITEPIS!', 500, 560, v, '#1f8f4e', 140); } },
     { baris: [['komentator', 'Tayangan ulang. Harga dicek dulu, dan hasilnya: jangan dulu, deh!']], w: HIJAU, bunyi: () => [[.1, 'wus'], [1.6, 'cap']], f: layar('cek', ['Tayangan ulang:', 'cek sebelum beli'], 0, PUTIH, [36, 890, 728, 166], 1000, 1.6) },
     { baris: [['komentator', 'Peluit panjang! Satu kosong, untuk dompet!']], ekor: .5, bunyi: () => [[0, 'peluit'], [.3, 'sorak']], f: t => { lapangan(t); papanSkor(1, 0); dompet(510, 1000 + loncat(t, 2), 1.5, { t, aksesori: 'kiper', rasa: 'senang', kiri: [-10, -190], kanan: [10, -190] }); for (let i = 0; i < 40; i++) { g.save(); g.translate((i * 397) % 1080, ((i * 613 + t * 420) % 1700) + 100); g.rotate(t * 4 + i); blok(-12, -8, 24, 16, [LIME, ORANYE, KUNING, '#fff'][i % 4]); g.restore(); } } },
-    tamat('komentator', ['Jaga gawang,', 'jaga dompet'], '#c9f24b'),
+    tamat(['Jaga gawang,', 'jaga dompet'], '#c9f24b'),
   ] },
   pasangan: { gaya: 'pasangan', adegan: [
     { baris: [['dinda', 'Ih, filmnya lagi seru!']], ekor: .7, bunyi: x => [[x.selesai(0) + .25, 'klik']], f: (t, x) => { const mati = t > x.selesai(0) + .25; if (mati) return gelapGulita(t, x, 'kaget'); sofa(t, x, 'senang', 'senang'); judul(['Malam minggu,', 'berdua'], 260, 130, '#5b2a1c', t + .2); } },
     { baris: [['dinda', 'Kamu udah beli token listrik, kan?', 'Kamu udah beli token listrik, kan?'], ['raka', 'Lho… kirain kamu.', 'Lho. Kirain kamu.', { jeda: .5 }]], ekor: .9, bunyi: x => [[x.selesai(0) + .1, 'tik'], [x.selesai(1) + .1, 'jangkrik']], f: (t, x) => gelapGulita(t, x, x.bicara('dinda') ? 'biasa' : 'kaget') },
     { baris: [['dinda', 'Sekarang tagihannya kelihatan di HP kami berdua.', 'Sekarang, tagihannya kelihatan di ha pe kami berdua.']], w: '#073b40', bunyi: () => [[.1, 'wus'], [1.2, 'ting']], f: layar('tagihan', ['Satu buku,', 'dua HP'], 0, PUTIH, [34, 722, 732, 140], 1000, 1.2) },
     { baris: [['raka', 'Token udah aku beli, ya.'], ['dinda', 'Iya, udah kelihatan. Tumben!']], ekor: .8, bunyi: x => [[x.mulai(1), 'ting']], f: (t, x) => { sofa(t, x, 'senang', 'senang'); judul(['Nyala terus'], 300, 140, '#5b2a1c', t); } },
-    tamat('pembaca', ['Nggak ada lagi', '"kirain kamu"'], '#ffd9c9', '#5b1d0a'),
+    tamat(['Nggak ada lagi', '"kirain kamu"'], '#ffd9c9', '#5b1d0a'),
   ] },
   ibu: { gaya: 'ibu', adegan: [
     { baris: [['ibu', 'Dek, kue Bu Sri tulisannya apa, ya? Catatannya hilang.']], f: (t, x) => { dapur(false); berdua(t, x, 'sedih', 'biasa'); judul(['Usaha kue', 'punya Ibu'], 260, 130, '#7d1f48', t + .2); } },
@@ -104,7 +103,7 @@ const CERITA = {
     { baris: [['dinda', 'Notanya dikirim lewat WhatsApp, sekalian kode QRIS.', 'Notanya dikirim lewat watsap, sekalian kode kris.']], w: '#12295c', bunyi: () => [[.1, 'wus'], [1.2, 'pop']], f: layar('nota', ['Nota + QRIS,', 'tinggal kirim'], 0, PUTIH, [36, 428, 728, 118], 1040, 1.2) },
     { baris: [['ibu', 'Lho, untungnya kelihatan!']], w: '#d3e0fa', ekor: .8, bunyi: () => [[.1, 'wus'], [.7, 'ting']], f: layar('usaha', ['Untung bulan ini,', 'langsung ketemu'], 0, '#10234e', [44, 180, 470, 170], 930, .7, 820) },
     { baris: [['dinda', 'Untungnya buat Ibu jalan-jalan, ya.'], ['ibu', 'Buat beli oven aja, Dek.', 'Buat beli oven aja, Dek.']], ekor: .9, f: (t, x) => { dapur(); berdua(t, x, 'senang', 'senang'); const u = t - x.mulai(1); if (u > .3) { const n = pegas(u - .3); g.save(); g.translate(300, 470); g.scale(n, n); kotak(-200, -170, 400, 300, 40, '#fff'); kotak(-130, -120, 260, 200, 20, '#4a5162'); kotak(-104, -70, 208, 124, 14, '#ffb35c'); [-80, 0, 80].forEach(q => bulat(q, -96, 10, 10, '#fff')); bulat(-60, 164, 24, 18, '#fff'); bulat(-20, 205, 13, 10, '#fff'); g.restore(); } } },
-    tamat('pembaca', ['Kuenya manis,', 'catatannya', 'rapi'], '#f9c6d8', '#5c1233'),
+    tamat(['Kuenya manis,', 'catatannya', 'rapi'], '#f9c6d8', '#5c1233', 'untung'),
   ] },
 };
 function sinar(t, a, b) { blok(0, 0, L, T, a); for (let i = 0; i < 12; i++) { g.save(); g.translate(510, 1100); g.rotate(i * .5236 + t * .25); bentuk(b, () => { g.moveTo(0, 0); g.lineTo(1700, -190); g.lineTo(1700, 190); }); g.restore(); } }

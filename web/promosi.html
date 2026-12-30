@@ -217,6 +217,7 @@
           pendek: 'Lima motor antre, mana yang remnya bunyi? Catat plat nomor, keluhan, tahap, dan biayanya di Catatan usaha Dompet Keluarga.' },
       ];
 
+      const SLOGAN = tema => `Biar ${tema === 'usaha' ? 'untung' : 'gaji'} nggak cuma numpang lewat`;
       const $ = s => document.querySelector(s);
       const simpanan = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('promosi_' + k)); localStorage.setItem('promosi_' + k, JSON.stringify(v)); } catch (e) { /* mode privat */ } return null; };
       const st = { media: 'ig', ukuran: 'feed', tema: '' };
@@ -227,7 +228,7 @@
       function teks(k, m = st.media) {
         const kunci = k.id + '-' + m;
         if (kunci in suntingan) return suntingan[kunci];
-        const muda = k.tema === 'muda', coba = (muda ? 'Coba dulu, nggak perlu akun: ' : 'Coba tanpa akun: ') + TAUTAN, bio = muda ? 'Link di bio.' : 'Tautannya ada di bio.';
+        const muda = k.tema === 'muda', coba = SLOGAN(k.tema) + '.\n' + TAUTAN, bio = SLOGAN(k.tema) + '. ' + (muda ? 'Link di bio.' : 'Tautannya ada di bio.');
         if (m === 'ig') return k.isi + '\n\n' + bio + '\n\n' + TAGAR[k.tema];
         if (m === 'tt') return k.pendek + '\n\n' + bio + '\n\n' + TAGAR[k.tema];
         if (m === 'fb') return k.isi + '\n\n' + coba;
@@ -308,7 +309,7 @@
       };
 
       /** Satu gambar promosi di kanvas baru. Tepi atas & bawah Story dikosongkan karena tertutup tombol aplikasinya. */
-      function lukis(s, ukuran) {
+      function lukis(s, ukuran, tema = (KONTEN.find(k => k.slide.includes(s)) || {}).tema) {
         const [, L, T] = UKURAN[ukuran], story = ukuran === 'story', kecil = ukuran === 'kotak', x = 80, lebar = L - 160;
         const c = document.createElement('canvas'); c.width = L; c.height = T;
         const g = c.getContext('2d'), [latar, teksnya, redup] = W[s.w];
@@ -316,7 +317,7 @@
         let y = story ? 230 : kecil ? 56 : 70;
         g.save(); g.beginPath(); g.roundRect(x, y, 60, 60, 16); g.clip(); g.drawImage(gambar.ikon, x, y, 60, 60); g.restore();
         tulis(g, 'Dompet Keluarga', x + 78, y + 42, FONT(800, 34), teksnya);
-        tulis(g, 'Coba tanpa akun', L - x, y + 41, FONT(600, 30), redup, 'right');
+        tulis(g, SLOGAN(tema), L - x, y + 41, FONT(600, 27), redup, 'right');
         y += kecil ? 112 : 136;
         let px = kecil ? 80 : 98, baris;
         for (;; px -= 4) { g.font = FONT(800, px); g.letterSpacing = (-px * .025) + 'px'; baris = pecah(g, s.h, lebar); if ((baris.length <= (kecil ? 2 : 3) && baris.every(b => g.measureText(b).width <= lebar)) || px <= 56) break; }

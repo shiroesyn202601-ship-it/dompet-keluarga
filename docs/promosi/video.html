@@ -61,12 +61,14 @@ function balon(s, y, kanan, t, nama) {
 }
 const pil = (s, y, t, latar, c) => { if (t <= 0) return; g.font = F(700, 38); const w = g.measureText(s).width + 64, n = pegas(t, .4); g.save(); g.translate(L / 2 - 20, y); g.scale(n, n); kotak(-w / 2, -38, w, 76, 38, latar); tulis(s, 0, 14, F(700, 38), c, 'center'); g.restore(); };
 
-/** Penutup semua video. */
-const penutup = (kalimat, w = LIME, c = '#14210a') => ({ d: 3, w, f: t => {
+/** Penutup semua video. apa: yang tidak lagi numpang lewat ('gaji' atau 'untung' untuk usaha). */
+const SLOGAN = apa => `Biar ${apa} nggak cuma numpang lewat`;
+const penutup = (kalimat, w = LIME, c = '#14210a', apa = 'gaji') => ({ d: 3, w, f: t => {
   const n = pegas(t, .5); g.save(); g.translate(170, 500); g.scale(n, n); g.beginPath(); g.roundRect(-90, -90, 180, 180, 46); g.clip(); g.drawImage(gambar.ikon, -90, -90, 180, 180); g.restore();
   const y = judul(kalimat, 650, 122, c, t - .15);
-  tulis('Dompet Keluarga', 80, y + 82, F(700, 50), c); tulis('Coba dulu, nggak perlu akun', 80, y + 146, F(500, 44), c);
-  const m = pegas(t - .7, .5); if (t > .7) { g.save(); g.translate(80, y + 262); g.scale(m, m); g.font = F(800, 54); const lw = g.measureText('bit.ly/dompet-keluarga').width + 90; kotak(0, -62, lw, 124, 62, c); tulis('bit.ly/dompet-keluarga', 45, 19, F(800, 54), w); g.restore(); }
+  g.globalAlpha = jepit((t - .2) / .3); tulis('Dompet Keluarga', 290, 518, F(800, 56), c); g.globalAlpha = jepit((t - .4) / .3);
+  tulis(`Biar ${apa} nggak cuma`, 80, y + 88, F(700, 66), c); tulis('numpang lewat.', 80, y + 168, F(700, 66), c); g.globalAlpha = 1;
+  const m = pegas(t - .7, .5); if (t > .7) { g.save(); g.translate(80, y + 290); g.scale(m, m); g.font = F(800, 54); const lw = g.measureText('bit.ly/dompet-keluarga').width + 90; kotak(0, -62, lw, 124, 62, c); tulis('bit.ly/dompet-keluarga', 45, 19, F(800, 54), w); g.restore(); }
 }, bunyi: [[0, 'wus'], [.7, 'ting']] });
 
 const JAJAN = [['Kopi susu', 28e3], ['Ojol, telat dikit', 19e3], ['Checkout jam 1 pagi', 349e3], ['Nongkrong', 120e3], ['Langganan yang lupa', 54e3], ['Paylater jatuh tempo', 640e3]];
@@ -132,7 +134,7 @@ const VIDEO = {
     { d: 1.8, w: ORANYE, f: t => { judul(['Catatannya', 'di chat.', 'Semua.'], 600, 200, '#2a0b00', t); }, bunyi: [[0, 'bas']] },
     { d: 3.6, w: '#12295c', f: t => { judul(['Pesanan, DP, sisa bayar', 'jadi satu tempat'], 230, 120, PUTIH, t); hp('hariibu', 560, 760, t - .1); }, bunyi: [[.1, 'wus']] },
     { d: 3.8, w: '#d3e0fa', f: t => { judul(['Dan kelihatan', 'untungnya berapa'], 230, 130, '#10234e', t); hp('usaha', 580, 760, t - .1); kaca('usaha', [44, 180, 470, 170], 900, 800, t - 1.2, -.03); }, bunyi: [[.1, 'wus'], [1.2, 'ting']] },
-    penutup(['Side hustle,', 'main rapi']),
+    penutup(['Side hustle,', 'main rapi'], LIME, '#14210a', 'untung'),
   ],
 };
 const durasi = id => VIDEO[id].reduce((a, x) => a + x.d, 0);
