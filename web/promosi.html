@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- Halaman kerja pemilik aplikasi: tidak ditautkan dari aplikasi dan tidak masuk hasil pencarian. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Bahan promosi · Dompet Keluarga</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="ikon/favicon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --isi: #eef0f4; --text: #10151c; --muted: #596372; --garis: #dfe3ea; --utama: #0e7c86; --di-utama: #fff; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0b0c10; --card: #16181f; --isi: #20232c; --text: #eef1f6; --muted: #a2abba; --garis: #2b2f3a; --utama: #3cc4c9; --di-utama: #04282b; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.55 'Plus Jakarta Sans', system-ui, sans-serif; }
+      button, textarea { font: inherit; color: inherit; }
+      button, .tombol { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--isi); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+      button:disabled { opacity: .55; cursor: wait; }
+      :focus-visible { outline: 3px solid color-mix(in srgb, var(--utama) 55%, transparent); outline-offset: 2px; }
+      .lebar { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+      header { padding: 32px 0 20px; }
+      h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+      header p { margin: 0; max-width: 62ch; color: var(--muted); }
+      .atur { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--garis); padding: 10px 0; }
+      .atur .lebar { display: grid; gap: 8px; }
+      .baris { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; padding: 3px; margin: -3px; }
+      .baris::-webkit-scrollbar { display: none; }
+      .baris button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); }
+      .baris button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+      .baris .sekat { flex: none; width: 1px; height: 22px; margin: 0 6px; background: var(--garis); }
+      .petunjuk { margin: 18px 0 4px; color: var(--muted); max-width: 70ch; }
+      .konten { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--garis); }
+      .slide { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: flex-start; }
+      .slide img { flex: none; width: 100%; height: auto; border-radius: 14px; scroll-snap-align: start; background: var(--isi); }
+      .konten.banyak .slide img { width: 88%; }
+      .konten[data-ukuran="story"] .slide { max-width: 300px; }
+      .ket { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+      .konten h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
+      .sudah { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); cursor: pointer; }
+      .sudah input { width: 20px; height: 20px; accent-color: var(--utama); }
+      .konten.selesai .slide { opacity: .5; }
+      textarea { display: block; width: 100%; min-height: 250px; padding: 14px; border: 1px solid var(--garis); border-radius: 14px; background: var(--card); resize: vertical; font-size: 16px; line-height: 1.5; }
+      .hitung { margin: 6px 0 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .hitung.lewat { color: #d02f2f; font-weight: 700; }
+      .aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+      .aksi .utama { background: var(--utama); color: var(--di-utama); }
+      #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; z-index: 9; }
+      footer { padding: 28px 0 60px; color: var(--muted); }
+      footer h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+      footer li { margin-bottom: 6px; max-width: 70ch; }
+      @media (max-width: 760px) { .konten { grid-template-columns: minmax(0, 1fr); gap: 16px; } .konten[data-ukuran="story"] .slide { max-width: 250px; } textarea { min-height: 210px; } }
+    </style>
+  </head>
+  <body>
+    <header><div class="lebar">
+      <h1>Bahan promosi Dompet Keluarga</h1>
+      <p>Pilih media sosialnya, lalu bagikan. Ukuran gambar dan teksnya menyesuaikan sendiri.</p>
+    </div></header>
+    <div class="atur"><div class="lebar">
+      <div class="baris" id="pilih-media" role="group" aria-label="Media sosial"></div>
+      <div class="baris"><span role="group" aria-label="Ukuran gambar" id="pilih-ukuran" style="display:contents"></span><span class="sekat"></span><span role="group" aria-label="Tema konten" id="pilih-tema" style="display:contents"></span></div>
+    </div></div>
+    <main class="lebar"><p class="petunjuk" id="petunjuk"></p><div id="daftar"></div></main>
+    <footer><div class="lebar">
+      <h2>Sebelum posting</h2>
+      <ul>
+        <li>Pasang tautan aplikasi di bio Instagram dan TikTok, karena tautan di keterangan foto tidak bisa diketuk di sana.</li>
+        <li>Semua angka dan nama di gambar adalah data contoh dari mode coba.</li>
+        <li>Tulis "gratis dicoba", jangan "gratis selamanya". Setelah masa gratis, versi penuh dibeli sekali bayar per buku.</li>
+        <li>Jangan tambahkan testimoni atau jumlah pengguna kecuali memang ada dan orangnya sudah mengizinkan.</li>
+      </ul>
+    </div></footer>
+    <div id="toast" role="status" hidden></div>
+
+    <script src="promosi-gambar.js"></script>
+    <script>
+      'use strict';
+      const TAUTAN = 'https://shiroesyn202601-ship-it.github.io/dompet-keluarga/';
+      const UKURAN = { feed: ['Feed 4:5', 1080, 1350], story: ['Story 9:16', 1080, 1920], kotak: ['Kotak 1:1', 1080, 1080] };
+      // buka: halaman untuk menulis posting. Gambar tidak bisa ikut lewat tautan, jadi harus dilampirkan sendiri.
+      const MEDIA = {
+        ig: { nama: 'Instagram', ukuran: 'feed', maks: 2200, buka: () => 'https://www.instagram.com/' },
+        fb: { nama: 'Facebook', ukuran: 'feed', maks: 5000, buka: (t, l) => 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(l) },
+        wa: { nama: 'WhatsApp', ukuran: 'story', maks: 700, buka: t => 'https://wa.me/?text=' + encodeURIComponent(t) },
+        tt: { nama: 'TikTok', ukuran: 'story', maks: 2200, buka: () => 'https://www.tiktok.com/upload' },
+        x: { nama: 'X', ukuran: 'kotak', maks: 280, buka: t => 'https://x.com/intent/post?text=' + encodeURIComponent(t) },
+        th: { nama: 'Threads', ukuran: 'feed', maks: 500, buka: t => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(t) },
+      };
+      const TEMA = { '': 'Semua', keluarga: 'Keluarga', usaha: 'Usaha' };
+      const TAGAR = { keluarga: '#DompetKeluarga #KeuanganKeluarga #AturUang #CatatanKeuangan #TipsKeuangan', usaha: '#DompetKeluarga #UMKM #UsahaKecil #CatatanUsaha #JualanOnline' };
+
+      // Warna gambar: [latar, tulisan, tulisan redup]
+      const W = { hijau: ['#073b40', '#ffffff', '#a9d6d5'], muda: ['#cdebe8', '#08363a', '#2f6266'], kuning: ['#f7b23b', '#2a1b00', '#5e4210'], navy: ['#12295c', '#ffffff', '#b3c5ee'], langit: ['#d3e0fa', '#10234e', '#40558a'] };
+
+      // isi: teks panjang (Instagram, Facebook). pendek: untuk WhatsApp, TikTok, X, dan Threads.
+      const KONTEN = [
+        { id: 'gaji', tema: 'keluarga', judul: 'Perkenalan',
+          slide: [{ w: 'hijau', h: 'Gaji masuk tanggal\u00a01. Tanggal\u00a015 ke mana?', s: 'Catat berdua dari HP masing-masing. Angkanya langsung sama.', o: ['hp', 'beranda'] }],
+          isi: 'Gaji masuk tanggal 1. Tanggal 15 sudah bertanya, "Uangnya ke mana, ya?"\n\nDi Dompet Keluarga, Anda dan pasangan mencatat dari HP masing-masing. Saldonya langsung sama, dan kelihatan siapa mencatat apa.\n\nTidak ada iklan dan tidak ada langganan. Bisa dicoba dulu dengan data contoh, tanpa akun.',
+          pendek: 'Gaji masuk tanggal 1. Tanggal 15 ke mana? Di Dompet Keluarga, suami istri mencatat dari HP masing-masing dan angkanya langsung sama.' },
+        { id: 'aman', tema: 'keluarga', judul: 'Aman dibelanjakan per hari',
+          slide: [{ w: 'muda', h: 'Hari ini boleh belanja berapa?', s: 'Dihitung sampai gajian, sudah dikurangi tagihan.', o: ['struk', 'Contoh hitungan', [['Sisa uang', '3.200.000'], ['Tagihan listrik', '-450.000'], ['SPP sekolah', '-650.000'], ['Sisa 14 hari lagi', ': 14']], ['Aman per hari', 'Rp150.000']] }],
+          isi: 'Saldo masih 3,2 juta. Kelihatannya aman, padahal listrik dan SPP belum dibayar.\n\nDompet Keluarga mengurangi dulu tagihan yang belum dibayar, lalu membaginya sampai hari gajian. Hasilnya satu angka: berapa yang aman dibelanjakan hari ini.\n\nContoh: 3.200.000 dikurangi listrik 450.000 dan SPP 650.000, dibagi 14 hari, jadi Rp150.000 per hari.',
+          pendek: 'Hari ini boleh belanja berapa? Dompet Keluarga menghitungnya sampai gajian, sudah dikurangi tagihan yang belum dibayar.' },
+        { id: 'cara', tema: 'keluarga', judul: 'Tiga cara mencatat (4 gambar)',
+          slide: [
+            { w: 'kuning', h: 'Malas mencatat? Coba tiga cara ini.', s: 'Geser, pilih yang paling cocok.', o: ['chat', [['saya', 'Tadi belanja apa saja?'], ['lain', 'Lupa…']]] },
+            { w: 'hijau', h: 'Ucapkan saja', s: 'Dua belanja sekaligus juga bisa.', o: ['chat', [['saya', '"Makan siang 35 ribu pakai tunai, parkir 5 ribu"'], ['lain', 'Makan siang  Rp35.000'], ['lain', 'Parkir  Rp5.000']]] },
+            { w: 'muda', h: 'Foto struknya', s: 'Nominal, kategori, dan tanggal terbaca dari foto.', o: ['struk', 'Toko contoh', [['Beras 5 kg', '74.000'], ['Minyak goreng', '36.000'], ['Telur 1 kg', '29.000']], ['Total', 'Rp139.000']] },
+            { w: 'kuning', h: 'Ketik singkat', s: 'Paham rb, jt, goceng, dan ceban.', o: ['chat', [['saya', 'bakso 25rb gopay'], ['lain', 'Makan & minum\nRp25.000 dari GoPay']]] }],
+          isi: 'Mencatat pengeluaran sering berhenti di hari ketiga karena repot. Coba pilih satu cara:\n\n1. Ucapkan: "makan siang 35 ribu pakai tunai, parkir 5 ribu". Dua-duanya tercatat.\n2. Foto struknya. Nominal, kategori, dan tanggalnya terbaca.\n3. Ketik singkat: bakso 25rb gopay.\n\nAnda tim ucap, foto, atau ketik?',
+          pendek: 'Malas mencatat pengeluaran? Ucapkan, foto struknya, atau ketik "bakso 25rb gopay". Dompet Keluarga mengisi sisanya. Anda tim yang mana?' },
+        { id: 'wajib', tema: 'keluarga', judul: 'Uang orang tua bukan boros',
+          slide: [{ w: 'kuning', h: 'Kirim uang ke orang tua itu bukan boros.', s: 'Tandai sebagai pengeluaran wajib, dan aplikasi tidak menegur Anda karenanya.', o: ['kartu', 'Pengeluaran wajib', [['Uang bulanan orang tua', 'Rp1.000.000'], ['Nafkah istri', 'Rp2.500.000'], ['Cicilan rumah', 'Rp1.800.000']]] }],
+          isi: 'Uang bulanan orang tua. Nafkah istri. Cicilan rumah.\n\nItu kewajiban, jadi jangan disamakan dengan jajan kopi. Di Dompet Keluarga, kategori seperti ini bisa ditandai sebagai pengeluaran wajib. Tetap tercatat di laporan, tetapi tidak pernah dihitung boros.',
+          pendek: 'Kirim uang ke orang tua itu bukan boros. Di Dompet Keluarga, kategori wajib tetap tercatat di laporan, tetapi tidak pernah dihitung boros.' },
+        { id: 'cekbeli', tema: 'keluarga', judul: 'Cek sebelum beli',
+          slide: [{ w: 'muda', h: 'Sepatu 1,2\u00a0juta. Beli sekarang?', s: 'Tanya dulu ke catatan keuangan sendiri.', o: ['vonis', 'sepatu 1,2jt', [['Aman', '#16804a'], ['Harus berhemat', '#a86400'], ['Jangan dulu', '#c23434']]] }],
+          isi: 'Sudah masuk keranjang, tinggal bayar. Tahan sebentar.\n\nDi Dompet Keluarga, ketik barang dan harganya, misalnya "sepatu 1,2jt". Aplikasi melihat sisa anggaran, tagihan yang belum dibayar, dan kebiasaan belanja Anda, lalu menjawab: aman, harus berhemat, atau jangan dulu.\n\nKalau jawabannya jangan dulu, barangnya bisa dijadikan target tabungan.',
+          pendek: 'Sepatu 1,2 juta, beli sekarang? Ketik di Dompet Keluarga, dan jawabannya keluar dari catatan Anda sendiri: aman, harus berhemat, atau jangan dulu.' },
+        { id: 'drive', tema: 'keluarga', judul: 'Data di Google Drive sendiri',
+          slide: [{ w: 'hijau', h: 'Catatan keuangan Anda ada di Google Drive Anda.', s: 'Bisa dibuka di Google Sheets kapan saja.', o: ['lembar', [['Tanggal', 'Kategori', 'Jumlah'], ['1 Des', 'Gaji', '9.500.000'], ['2 Des', 'Belanja dapur', '320.000'], ['3 Des', 'Listrik', '450.000'], ['4 Des', 'Bensin', '50.000']]] }],
+          isi: 'Sebelum memakai aplikasi keuangan, tanyakan satu hal: datanya disimpan di mana?\n\nCatatan di Dompet Keluarga tersimpan sebagai spreadsheet di Google Drive Anda sendiri. Bisa dibuka di Google Sheets, bisa diunduh ke Excel, dan hanya Anda serta orang yang Anda undang yang bisa membukanya.',
+          pendek: 'Catatan keuangan Anda disimpan di mana? Di Dompet Keluarga: di Google Drive Anda sendiri, sebagai spreadsheet yang bisa dibuka kapan saja.' },
+        { id: 'mulai', tema: 'keluarga', judul: 'Cara mulai (4 gambar)',
+          slide: [
+            { w: 'muda', h: 'Mulai mencatat berdua dalam 3\u00a0langkah', s: 'Tidak perlu unduh dari Play Store.', o: ['hp', 'beranda'] },
+            { w: 'hijau', h: '1. Masuk dengan Google', s: 'Spreadsheet-nya dibuatkan di Google Drive Anda.', o: ['kartu', 'Google Drive', [['Dompet Keluarga', 'Spreadsheet']]] },
+            { w: 'kuning', h: '2. Pilih dompet, isi saldonya', s: 'Boleh dikira-kira dulu.', o: ['kartu', 'Saldo awal', [['Tunai', 'Rp300.000'], ['Rekening bank', 'Rp4.500.000'], ['Dompet digital', 'Rp150.000']]] },
+            { w: 'muda', h: '3. Undang pasangan', s: 'Kirim tautannya lewat WhatsApp.', o: ['chat', [['saya', 'Yuk catat keuangan bareng, ini tautannya'], ['lain', 'Oke, aku yang catat belanja dapur']]] }],
+          isi: 'Cara mulai mencatat keuangan berdua:\n\n1. Buka tautannya, lalu masuk dengan akun Google.\n2. Pilih dompet yang dipakai dan isi saldonya. Boleh dikira-kira.\n3. Undang pasangan lewat WhatsApp.\n\nBisa dipakai di Android dan iPhone, langsung dari browser. Ada masa gratis untuk mencoba. Setelah itu cukup sekali bayar, tanpa langganan.',
+          pendek: 'Mulai mencatat keuangan berdua: masuk dengan Google, isi saldo, undang pasangan. Bisa di Android dan iPhone, langsung dari browser.' },
+        { id: 'untung', tema: 'usaha', judul: 'Laci penuh belum tentu untung',
+          slide: [{ w: 'navy', h: 'Laci penuh belum tentu untung.', s: 'Untung baru kelihatan setelah dikurangi belanja stok dan biaya.', o: ['struk', 'Contoh satu bulan', [['Penjualan', '9.860.000'], ['Belanja stok', '-3.900.000'], ['Gaji, sewa, listrik', '-2.647.000']], ['Untung', 'Rp3.313.000']] }],
+          isi: 'Jualan ramai, laci penuh, tetapi akhir bulan bingung uangnya habis ke mana.\n\nDi Catatan usaha Dompet Keluarga, untung dihitung dari penjualan dikurangi belanja stok dan biaya. Uang yang diambil untuk keperluan rumah dicatat terpisah, jadi tidak mengacaukan hitungan untung.',
+          pendek: 'Laci penuh belum tentu untung. Catatan usaha di Dompet Keluarga menghitung penjualan dikurangi belanja stok dan biaya, terpisah dari uang rumah.' },
+        { id: 'hariibu', tema: 'usaha', judul: 'Pesanan kue dengan isian sendiri',
+          slide: [{ w: 'langit', h: 'Nama ibu, kata mutiara, rasa kue. Dicatat sekali, tidak tertukar.', s: 'Pesanan, DP, dan sisa bayarnya di satu tempat.', o: ['hp', 'hariibu'] }],
+          isi: 'Pesanan kue Hari Ibu sedang ramai. Yang satu minta red velvet, yang satu titip kata mutiara, yang lain sudah DP tetapi lupa dicatat.\n\nDi Catatan usaha, tiap jenis pesanan punya isiannya sendiri: nama ibu, kata mutiara, rasa, nama pengirim. DP dan sisa bayarnya ikut tercatat, dan tahapannya kelihatan dari dibuat sampai selesai.\n\nIsiannya bisa Anda atur sesuai jualan Anda.',
+          pendek: 'Terima pesanan kue? Catat nama ibu, kata mutiara, rasa, DP, dan sisa bayarnya di satu tempat. Isiannya bisa diatur sesuai jualan Anda.' },
+        { id: 'pulsa', tema: 'usaha', judul: 'Jualan pulsa dan token',
+          slide: [{ w: 'navy', h: 'Jual pulsa, nomornya langsung tercatat.', s: 'Ada juga paket data, token listrik, dan e-wallet.', o: ['hp', 'pulsa'] }],
+          isi: 'Pelanggan bertanya, "Kemarin saya isi ke nomor yang mana, ya?"\n\nDi Catatan usaha untuk Pulsa & tagihan, nomor telepon, provider, dan nominal dicatat bersama penjualannya. Tinggal cari nomornya. Pelanggan langganan? Ketuk "Isi seperti pesanan terakhir".\n\nAplikasi ini untuk mencatat penjualan. Pengisian pulsanya tetap lewat aplikasi atau agen yang biasa Anda pakai.',
+          pendek: 'Jualan pulsa? Catat nomor, provider, nominal, dan harga jualnya di satu form. Kalau pelanggan bertanya, tinggal cari nomornya.' },
+        { id: 'nota', tema: 'usaha', judul: 'Nota dan QRIS lewat WhatsApp',
+          slide: [{ w: 'langit', h: 'Nota dan QRIS, jadi satu gambar.', s: 'Tinggal kirim ke WhatsApp pelanggan.', o: ['nota', 'nota'] }],
+          isi: 'Kirim total, lalu kirim nomor rekening, lalu kirim QRIS, lalu ditanya lagi, "Totalnya berapa, Kak?"\n\nDi Catatan usaha, nota dan gambar QRIS Anda menjadi satu gambar: isi pesanan, DP yang sudah masuk, dan sisa yang harus dibayar. Tinggal kirim lewat WhatsApp.\n\nQRIS pada gambar ini hanya contoh.',
+          pendek: 'Nota dan QRIS jadi satu gambar, tinggal kirim ke WhatsApp pelanggan. Total, DP, dan sisa bayarnya sudah tertulis. (QRIS di gambar hanya contoh.)' },
+        { id: 'kasbon', tema: 'usaha', judul: 'Catatan kasbon',
+          slide: [{ w: 'kuning', h: '"Nanti saya bayar, ya."', s: 'Catat namanya, jumlahnya, dan tanggal janjinya.', o: ['kartu', 'Kasbon pelanggan', [['Rina, janji Sabtu', 'Rp150.000'], ['Warung Bu Tini, janji Senin', 'Rp320.000'], ['Pak Joko, janji tanggal 5', 'Rp85.000']]] }],
+          isi: '"Nanti saya bayar, ya." Kalimat pendek yang sering terlupakan kedua belah pihak.\n\nDi Catatan usaha, kasbon dicatat lengkap dengan nama, jumlah, dan tanggal janji bayarnya. Yang jatuh tempo muncul di Beranda. Utang Anda ke pemasok juga tercatat, supaya tidak ikut terlewat.',
+          pendek: '"Nanti saya bayar, ya." Catat nama, jumlah, dan tanggal janjinya di Dompet Keluarga. Yang jatuh tempo muncul di Beranda.' },
+        { id: 'bengkel', tema: 'usaha', judul: 'Servis di bengkel',
+          slide: [{ w: 'navy', h: 'Plat nomor, keluhan, biaya. Satu catatan per motor.', s: 'Dari antre sampai siap diambil.', o: ['kartu', 'Servis kendaraan', [['Plat nomor', 'B 0000 XX'], ['Kilometer', '18.500'], ['Keluhan', 'Rem bunyi'], ['Tahap', 'Dikerjakan'], ['Total', 'Rp185.000']]] }],
+          isi: 'Lima motor antre. Mana yang remnya bunyi, mana yang cuma ganti oli?\n\nDi Catatan usaha untuk bengkel, tiap servis punya plat nomor, kilometer, keluhan, dan catatan montir. Tahapannya jelas: antre, dikerjakan, siap diambil, selesai. Catatan montir tidak ikut tampil di nota pelanggan.',
+          pendek: 'Lima motor antre, mana yang remnya bunyi? Catat plat nomor, keluhan, tahap, dan biayanya di Catatan usaha Dompet Keluarga.' },
+      ];
+
+      const $ = s => document.querySelector(s);
+      const simpanan = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('promosi_' + k)); localStorage.setItem('promosi_' + k, JSON.stringify(v)); } catch (e) { /* mode privat */ } return null; };
+      const st = { media: 'ig', ukuran: 'feed', tema: '' };
+      const sudah = new Set(simpanan('sudah') || []);
+      const suntingan = {}; // teks yang diubah pengguna: { 'id-media': teks }
+
+      const tautan = k => TAUTAN + 'tentang.html' + (k.tema === 'usaha' ? '#usaha' : '');
+      function teks(k, m = st.media) {
+        const kunci = k.id + '-' + m;
+        if (kunci in suntingan) return suntingan[kunci];
+        const coba = 'Coba tanpa akun: ' + tautan(k);
+        if (m === 'ig') return k.isi + '\n\nTautannya ada di bio.\n\n' + TAGAR[k.tema];
+        if (m === 'tt') return k.pendek + '\n\nTautannya ada di bio.\n\n' + TAGAR[k.tema];
+        if (m === 'fb') return k.isi + '\n\n' + coba;
+        if (m === 'x') return k.pendek + '\n\n' + tautan(k);
+        return k.pendek + '\n\n' + coba;
+      }
+
+      // ---------- Menggambar ----------
+      const FONT = (tebal, px) => `${tebal} ${px}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      const gambar = {};
+      const siap = Promise.all([
+        ...Object.keys(GAMBAR).map(k => new Promise((ok, gagal) => { const i = new Image(); i.onload = () => { gambar[k] = i; ok(); }; i.onerror = gagal; i.src = GAMBAR[k]; })),
+        ...[500, 600, 700, 800].map(t => document.fonts.load(FONT(t, 40), 'Aa').catch(() => {})),
+      ]);
+
+      function pecah(g, isi, lebar) {
+        return isi.split('\n').flatMap(par => {
+          const baris = []; let kini = '';
+          par.split(' ').forEach(kata => { const c = kini ? kini + ' ' + kata : kata; if (kini && g.measureText(c).width > lebar) { baris.push(kini); kini = kata; } else kini = c; });
+          return baris.concat(kini);
+        });
+      }
+      const kotak = (g, x, y, w, h, r, warna) => { g.fillStyle = warna; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+      function tulis(g, isi, x, y, font, warna, rata = 'left') { g.font = font; g.fillStyle = warna; g.textAlign = rata; g.fillText(isi, x, y); g.textAlign = 'left'; }
+      function bayang(g, f) { g.save(); g.shadowColor = 'rgba(4,20,30,.24)'; g.shadowBlur = 44; g.shadowOffsetY = 18; f(); g.restore(); }
+      /** Label di kiri & nilai di kanan; label dipecah kalau tidak muat. Hasil: tinggi baris. */
+      function pasangan(g, a, b, x, y, w, px, gambarkan) {
+        g.font = FONT(700, px); const lb = g.measureText(b).width;
+        g.font = FONT(500, px); const baris = pecah(g, a, w - lb - 40);
+        if (gambarkan) { baris.forEach((t, i) => tulis(g, t, x, y + i * px * 1.3, FONT(500, px), '#46505e')); tulis(g, b, x + w, y, FONT(700, px), '#10151c', 'right'); }
+        return baris.length * px * 1.3;
+      }
+
+      // Benda utama tiap gambar. Dipanggil dua kali: mengukur tinggi (gambarkan=false), lalu menggambar. Lebarnya selalu 920.
+      const BENDA = {
+        struk(g, y, on, judul, baris, total) {
+          const x = 110, w = 700, m = 56; let t = y + 100;
+          const isi = nyata => { t = y + 100; if (nyata) tulis(g, judul, x + w / 2, t, FONT(700, 34), '#46505e', 'center'); t += 84; baris.forEach(([a, b]) => { t += pasangan(g, a, b, x + m, t, w - 2 * m, 36, nyata) + 22; }); t += 14; if (nyata) { g.strokeStyle = '#b9c1cc'; g.lineWidth = 3; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(x + m, t - 32); g.lineTo(x + w - m, t - 32); g.stroke(); g.setLineDash([]); tulis(g, total[0], x + m, t + 38, FONT(800, 42), '#10151c'); tulis(g, total[1], x + w - m, t + 38, FONT(800, 46), '#10151c', 'right'); } t += 110; };
+          isi(false); const h = t - y;
+          if (on) { bayang(g, () => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y + 18); for (let i = 0; i < 20; i++) { g.lineTo(x + (i + .5) * w / 20, y); g.lineTo(x + (i + 1) * w / 20, y + 18); } g.lineTo(x + w, y + h - 18); for (let i = 20; i > 0; i--) { g.lineTo(x + (i - .5) * w / 20, y + h); g.lineTo(x + (i - 1) * w / 20, y + h - 18); } g.closePath(); g.fill(); }); isi(true); }
+          return h;
+        },
+        kartu(g, y, on, judul, baris) {
+          const w = 920, m = 52; let t;
+          const isi = nyata => { t = y + 88; if (nyata) tulis(g, judul, m, t, FONT(800, 42), '#10151c'); t += 38; baris.forEach(([a, b]) => { if (nyata) { g.fillStyle = '#e3e7ed'; g.fillRect(m, t, w - 2 * m, 3); } t += 64; t += pasangan(g, a, b, m, t, w - 2 * m, 37, nyata) - 18; }); t += 34; };
+          isi(false); const h = t - y;
+          if (on) { bayang(g, () => kotak(g, 0, y, w, h, 40, '#fff')); isi(true); }
+          return h;
+        },
+        chat(g, y, on, balon) {
+          let t = y;
+          balon.forEach(([dari, isi]) => {
+            g.font = FONT(600, 42); const baris = pecah(g, isi, 610), w = Math.max(...baris.map(b => g.measureText(b).width)) + 88, h = baris.length * 58 + 56, x = dari === 'saya' ? 920 - w : 0;
+            if (on) { bayang(g, () => { g.fillStyle = dari === 'saya' ? '#d6f7d0' : '#fff'; g.beginPath(); g.roundRect(x, t, w, h, dari === 'saya' ? [38, 38, 8, 38] : [38, 38, 38, 8]); g.fill(); }); baris.forEach((b, i) => tulis(g, b, x + 44, t + 72 + i * 58, FONT(600, 42), '#10151c')); }
+            t += h + 30;
+          });
+          return t - 30 - y;
+        },
+        vonis(g, y, on, cari, pilihan) {
+          if (on) {
+            bayang(g, () => kotak(g, 0, y, 920, 126, 63, '#fff'));
+            g.strokeStyle = '#46505e'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(68, y + 58, 20, 0, 7); g.moveTo(83, y + 73); g.lineTo(98, y + 88); g.stroke();
+            tulis(g, cari, 130, y + 78, FONT(700, 46), '#10151c');
+            pilihan.forEach(([n, warna], i) => { const t = y + 170 + i * 142; kotak(g, 0, t, 920, 118, 30, warna); tulis(g, n, 50, t + 76, FONT(800, 48), '#fff'); });
+          }
+          return 170 + pilihan.length * 142 - 24;
+        },
+        lembar(g, y, on, baris) {
+          const kol = [0, 240, 620, 920], t = 96, h = baris.length * t;
+          if (on) {
+            bayang(g, () => kotak(g, 0, y, 920, h, 18, '#fff'));
+            g.save(); g.beginPath(); g.roundRect(0, y, 920, h, 18); g.clip(); g.fillStyle = '#188a4f'; g.fillRect(0, y, 920, t);
+            baris.forEach((b, i) => { if (i) { g.fillStyle = '#dbe0e7'; g.fillRect(0, y + i * t, 920, 2); } b.forEach((s, k) => tulis(g, s, k === 2 ? 890 : kol[k] + 32, y + i * t + 61, FONT(i ? 600 : 800, 36), i ? '#10151c' : '#fff', k === 2 ? 'right' : 'left')); });
+            g.fillStyle = '#dbe0e7'; g.fillRect(kol[1], y + t, 2, h); g.fillRect(kol[2], y + t, 2, h); g.restore();
+          }
+          return h;
+        },
+      };
+
+      /** Satu gambar promosi di kanvas baru. Tepi atas & bawah Story dikosongkan karena tertutup tombol aplikasinya. */
+      function lukis(s, ukuran) {
+        const [, L, T] = UKURAN[ukuran], story = ukuran === 'story', kecil = ukuran === 'kotak', x = 80, lebar = L - 160;
+        const c = document.createElement('canvas'); c.width = L; c.height = T;
+        const g = c.getContext('2d'), [latar, teksnya, redup] = W[s.w];
+        g.fillStyle = latar; g.fillRect(0, 0, L, T);
+        let y = story ? 230 : kecil ? 56 : 70;
+        g.save(); g.beginPath(); g.roundRect(x, y, 60, 60, 16); g.clip(); g.drawImage(gambar.ikon, x, y, 60, 60); g.restore();
+        tulis(g, 'Dompet Keluarga', x + 78, y + 42, FONT(800, 34), teksnya);
+        tulis(g, 'Coba tanpa akun', L - x, y + 41, FONT(600, 30), redup, 'right');
+        y += kecil ? 112 : 136;
+        let px = kecil ? 80 : 98, baris;
+        for (;; px -= 4) { g.font = FONT(800, px); g.letterSpacing = (-px * .025) + 'px'; baris = pecah(g, s.h, lebar); if ((baris.length <= (kecil ? 2 : 3) && baris.every(b => g.measureText(b).width <= lebar)) || px <= 56) break; }
+        // Judul diratakan: lebarnya dipersempit selama jumlah barisnya tetap, supaya tidak ada satu kata sendirian.
+        for (let l = lebar - 20; l > lebar * .5; l -= 20) { const c2 = pecah(g, s.h, l); if (c2.length > baris.length || c2.some(b => g.measureText(b).width > lebar)) break; baris = c2; }
+        baris.forEach((b, i) => tulis(g, b, x, y + px * .8 + i * px * 1.1, FONT(800, px), teksnya));
+        g.letterSpacing = '0px';
+        y += baris.length * px * 1.1 + 22;
+        if (!kecil) { g.font = FONT(500, 38); pecah(g, s.s, lebar).forEach(b => { tulis(g, b, x, y + 34, FONT(500, 38), redup); y += 52; }); }
+        y += kecil ? 24 : 40;
+        const [jenis, ...arg] = s.o, bawah = T - (story ? 330 : 70);
+        if (jenis === 'hp') { // menembus tepi bawah
+          const img = gambar[arg[0]], w = story ? 760 : 700, px0 = (L - w) / 2, b = 18, t = (w - 2 * b) * img.height / img.width;
+          bayang(g, () => kotak(g, px0, y, w, t + 2 * b, 84, '#0b0c10'));
+          g.save(); g.beginPath(); g.roundRect(px0 + b, y + b, w - 2 * b, t, 68); g.clip(); g.drawImage(img, px0 + b, y + b, w - 2 * b, t); g.restore();
+        } else if (jenis === 'nota') {
+          const img = gambar[arg[0]], t = bawah - y, w = Math.min(700, t * img.width / img.height), h = w * img.height / img.width, nx = (L - w) / 2, ny = y + (t - h) / 2;
+          bayang(g, () => kotak(g, nx, ny, w, h, 10, '#fff')); g.drawImage(img, nx, ny, w, h);
+        } else {
+          const h = BENDA[jenis](g, 0, false, ...arg), ruang = bawah - y, skala = Math.min(1, ruang / h);
+          g.save(); g.translate(x + lebar * (1 - skala) / 2, y + (ruang - h * skala) / 2); g.scale(skala, skala); BENDA[jenis](g, 0, true, ...arg); g.restore();
+        }
+        return c;
+      }
+      const jadiBerkas = (k, s, i) => new Promise((ok, gagal) => lukis(s, st.ukuran).toBlob(b => (b ? ok(new File([b], `dompet-keluarga-${k.id}-${st.ukuran}${k.slide.length > 1 ? '-' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' })) : gagal(new Error('Gambar tidak bisa dibuat.'))), 'image/jpeg', .93));
+
+      // ---------- Halaman ----------
+      let waktuToast;
+      function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(waktuToast); waktuToast = setTimeout(() => { e.hidden = true; }, 3500); }
+      async function salin(t) {
+        try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* browser lama: cara di bawah */ }
+        const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
+      }
+      const bisaBagi = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
+      const kontenTampil = () => KONTEN.filter(k => !st.tema || k.tema === st.tema);
+      const chip = (nama, nilai, label) => `<button type="button" data-pilih="${nama}" data-v="${nilai}" aria-pressed="${st[nama] === nilai}">${label}</button>`;
+
+      function gambarPilihan() {
+        $('#pilih-media').innerHTML = Object.keys(MEDIA).map(m => chip('media', m, MEDIA[m].nama)).join('');
+        $('#pilih-ukuran').innerHTML = Object.keys(UKURAN).map(u => chip('ukuran', u, UKURAN[u][0])).join('');
+        $('#pilih-tema').innerHTML = Object.keys(TEMA).map(t => chip('tema', t, TEMA[t])).join('');
+        $('#petunjuk').textContent = bisaBagi ? 'Ketuk Bagikan, lalu pilih aplikasinya. Teksnya ikut disalin, jadi tinggal ditempel kalau tidak terisi sendiri.' : 'Di komputer: unduh gambarnya, salin teksnya, lalu unggah di media sosial. Kalau dibuka di HP, ada tombol Bagikan yang langsung mengirim keduanya.';
+      }
+      function hitung(kartu, t) { const h = kartu.querySelector('.hitung'), m = MEDIA[st.media], n = [...t].length; h.textContent = `${n} dari ${m.maks} huruf`; h.classList.toggle('lewat', n > m.maks); }
+
+      const pengamat = new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { pengamat.unobserve(e.target); tampilkan(e.target); } }), { rootMargin: '600px' });
+      let urut = 0;
+      async function tampilkan(kartu) {
+        const k = KONTEN.find(x => x.id === kartu.dataset.id), giliran = urut;
+        await siap;
+        for (const [i, img] of [...kartu.querySelectorAll('.slide img')].entries()) {
+          const b = await jadiBerkas(k, k.slide[i], i);
+          if (giliran !== urut) return; // ukuran sudah diganti
+          img.src = URL.createObjectURL(b); img.onload = () => URL.revokeObjectURL(img.src);
+        }
+      }
+      function gambarDaftar() {
+        urut++; pengamat.disconnect();
+        const m = MEDIA[st.media], [, L, T] = UKURAN[st.ukuran];
+        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ${k.slide.length > 1 ? 'banyak' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
+          <div><div class="slide" ${k.slide.length > 1 ? `tabindex="0" role="group" aria-label="${k.slide.length} gambar, geser ke samping"` : ''}>${k.slide.map(s => `<img width="${L}" height="${T}" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
+            ${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
+          <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><p class="hitung"></p>
+            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">Bagikan</button>' : ''}<button type="button" class="${bisaBagi ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
+            <label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></article>`).join('');
+        document.querySelectorAll('.konten').forEach(el => { const t = teks(KONTEN.find(k => k.id === el.dataset.id)); el.querySelector('textarea').value = t; hitung(el, t); pengamat.observe(el); });
+      }
+
+      document.addEventListener('click', async e => {
+        const p = e.target.closest('[data-pilih]');
+        if (p) {
+          st[p.dataset.pilih] = p.dataset.v;
+          if (p.dataset.pilih === 'media') st.ukuran = MEDIA[st.media].ukuran;
+          gambarPilihan(); gambarDaftar();
+          const b = document.querySelector(`[data-pilih="${p.dataset.pilih}"][data-v="${p.dataset.v}"]`); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' });
+          return;
+        }
+        const b = e.target.closest('[data-aksi]');
+        if (!b) return;
+        const kartu = b.closest('.konten'), k = KONTEN.find(x => x.id === kartu.dataset.id), t = kartu.querySelector('textarea').value, aksi = b.dataset.aksi;
+        if (aksi === 'salin') return toast(await salin(t) ? 'Teks disalin' : 'Tidak bisa menyalin. Tekan lama teksnya.');
+        if (aksi === 'buka') { salin(t); window.open(MEDIA[st.media].buka(t, tautan(k)), '_blank', 'noopener'); return toast('Teks disalin. Lampirkan gambarnya di sana.'); }
+        b.disabled = true;
+        try {
+          await siap;
+          const berkas = await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
+          if (aksi === 'bagikan') { await salin(t); await navigator.share({ files: berkas, text: t }); } else {
+            for (const f of berkas) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); await new Promise(o => setTimeout(o, 350)); }
+            toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
+          }
+        } catch (err) { if (err.name !== 'AbortError') toast('Belum berhasil. Coba Unduh gambar, lalu unggah sendiri.'); }
+        b.disabled = false;
+      });
+      document.addEventListener('input', e => {
+        const kartu = e.target.closest('.konten'); if (!kartu || e.target.tagName !== 'TEXTAREA') return;
+        suntingan[kartu.dataset.id + '-' + st.media] = e.target.value; hitung(kartu, e.target.value);
+      });
+      document.addEventListener('change', e => {
+        if (e.target.type !== 'checkbox') return;
+        const kartu = e.target.closest('.konten'), kunci = kartu.dataset.id + '-' + st.media;
+        sudah[e.target.checked ? 'add' : 'delete'](kunci); simpanan('sudah', [...sudah]); kartu.classList.toggle('selesai', e.target.checked);
+      });
+      gambarPilihan(); gambarDaftar();
+    </script>
+  </body>
+</html>
