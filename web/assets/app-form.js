@@ -1243,7 +1243,6 @@ const FITUR = [
   ['🔠', T('Ukuran tampilan'), 'ukuran huruf besar font size zoom', 'tab', 'lainnya'],
   ['🔒', T('Kunci aplikasi'), 'kunci pin sidik jari wajah lock fingerprint', 'atur-kunci'],
   ['👁', T('Sembunyikan nominal'), 'samar sembunyi privasi hide privacy', 'samar'],
-  ['🧭', T('Urutan & isi menu'), 'urutan menu bawah navigasi halaman tambah kurangi sembunyikan menu navigation order', 'atur-menu'],
   ['⚡', T('Pintasan di Beranda'), 'pintasan shortcut tombol beranda', 'atur-pintasan'],
   ['🐷', T('Tambah tabungan'), 'tabungan target menabung savings goal', 'tambah-tabungan'],
   ['🤝', T('Catat utang / piutang'), 'utang piutang pinjam hutang debt loan', 'tambah-utang'],

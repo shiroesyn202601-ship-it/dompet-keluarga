@@ -214,20 +214,17 @@ document.addEventListener('click', e => {
   if (Date.now() < abaikanKlikSampai) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 
-// ---------- Tahan tombol ＋: menu di luar halaman 1 ----------
-// Ketuk biasa = catat transaksi. Ditahan (atau langsung diseret ke atas) = laci berisi menu halaman 2 dan seterusnya:
+// ---------- Tahan tombol ＋: menu lainnya ----------
+// Ketuk biasa = catat transaksi. Ditahan (atau langsung diseret ke atas) = laci berisi menu yang tidak ada di bar bawah:
 // seret jari ke menu lalu lepas untuk membukanya. Dilepas tanpa menyeret → laci tetap terbuka dan menunya bisa diketuk.
 
 const LAMA_TAHAN_TAMBAH = 300;
 let tahanTambah = null; // { id, x0, y0, timer, geser } selama jari menekan ＋
 let laciMenu = null;    // { el, tombol: [tombol menu asli], pilih: indeks yang disorot, -1 = tidak ada }
 
-/** Sudah ada di form catat (ketuk ＋), jadi tidak diulang di laci. */
-const BUKAN_LACI = ['cepat-struk', 'cepat-suara', 'cepat-transfer'];
-const menuLaci = () => [...document.querySelectorAll('#nav-geser .nav-hal')].slice(1).flatMap(h => [...h.querySelectorAll('button:not(.hanya-lebar)')])
-  .filter(b => !BUKAN_LACI.includes(b.dataset.aksi));
+const menuLaci = () => [...document.querySelectorAll('#nav-isi .nav-lain > button:not(.hanya-lebar)')];
 /** Layar lebar memakai sidebar yang sudah menampilkan semua menu, jadi laci tidak diperlukan. */
-const navSidebar = () => getComputedStyle($('#nav-geser')).display === 'contents';
+const navSidebar = () => getComputedStyle($('#nav-isi')).display === 'contents';
 
 /**
  * Posisi n menu berbentuk kipas di atas ＋ (titik 0,0), lengkung terdekat diisi dulu → [{ x, y }].
@@ -1589,7 +1586,6 @@ document.addEventListener('input', e => {
 });
 
 if (ukuranDipilih()) document.documentElement.dataset.ukuran = ukuranDipilih();
-terapkanUrutanMenu();
 // Dimulai setelah semua skrip (termasuk muda.js yang menambah fitur ke AKSI, PINTASAN, render) selesai dimuat.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai);
 else mulai();

@@ -278,27 +278,23 @@ function siapkanModeBuku() {
   if (mode === modeMenu) return;
   modeMenu = mode;
   if (usaha) pasangMenuUsaha();
-  else terapkanUrutanMenu();
+  else pasangMenu(MENU_KELUARGA);
 }
 
 function pasangMenuUsaha() {
-  const geser = $('#nav-geser');
-  if (!geser) return;
-  daftarMenu(); // tombol menu Keluarga disimpan dulu sebelum diganti
-  const lebar = [...geser.querySelectorAll('.nav-hal > .hanya-lebar')];
   const f = U().fitur;
   const semua = [['beranda', 'rumah', T('Beranda')], ['riwayat', 'riwayat', T('Riwayat')], ['pelanggan', 'orang', T('Pelanggan')], ['laporan', 'laporan', T('Laporan')],
     f.pesanan && ['pesanan', 'pesanan', esc(sebutan())], f.kasbon && ['kasbon', 'tangan', T('Kasbon')], ['qris', 'qr', T('QRIS')], ['lainnya', 'gear', T('Pengaturan')]].filter(Boolean);
-  const hal = bagiMenu(semua).map(isi => {
-    const el = document.createElement('div');
-    el.className = 'nav-hal isi-' + isi.length;
-    const tombol = isi.map(([tab, ikon, label]) => `<button type="button" data-aksi="tab" data-tab="${tab}" ${tab === 'lainnya' ? 'class="nav-bawah"' : ''}>${svg(ikon)}${label}</button>`);
-    const kiri = Math.ceil(isi.length / 2);
-    el.innerHTML = tombol.slice(0, kiri).join('') + '<span class="nav-celah" aria-hidden="true"></span>' + tombol.slice(kiri).join('');
-    return el;
+  const tombol = semua.map(([tab, ikon, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.aksi = 'tab';
+    b.dataset.tab = tab;
+    if (tab === 'lainnya') b.className = 'nav-bawah';
+    b.innerHTML = svg(ikon) + label;
+    return b;
   });
-  geser.replaceChildren(...hal);
-  hal[hal.length - 1].append(...lebar);
+  pasangMenu(tombol);
 }
 
 // ---------- Beranda ----------

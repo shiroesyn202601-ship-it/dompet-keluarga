@@ -678,92 +678,17 @@ async function pilihDanHubungkan(idFile) {
   }
 }
 
-// Navigasi bawah HP: beberapa halaman menu yang digeser kiri/kanan (styles.css → .nav-geser), ＋ tetap di tengah.
-// Hanya bergeser oleh jari: membuka menu dari mana pun tidak memindahkan halamannya. Digeser lagi saat sudah mentok di halaman terakhir →
-// kembali ke halaman pertama (dan sebaliknya), jadi menu berputar.
-function aturGeserNav() {
-  const geser = $('#nav-geser');
-  if (!geser) return;
-  if (!geser.dataset.siap) {
-    geser.dataset.siap = '1';
-    let awal = null;
-    geser.addEventListener('touchstart', e => {
-      const t = e.touches[0];
-      awal = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, kiri: geser.scrollLeft } : null;
-    }, { passive: true });
-    geser.addEventListener('touchend', e => {
-      if (!awal) return;
-      const t = e.changedTouches[0], dx = t.clientX - awal.x, dy = t.clientY - awal.y;
-      const maks = geser.scrollWidth - geser.clientWidth;
-      if (maks > 0 && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0 && awal.kiri >= maks - 2) geser.scrollTo({ left: 0, behavior: 'smooth' });
-        else if (dx > 0 && awal.kiri <= 2) geser.scrollTo({ left: maks, behavior: 'smooth' });
-      }
-      awal = null;
-    }, { passive: true });
-  }
-}
-
-// Menu bawah bisa diatur sendiri (Pengaturan → Urutan & isi menu), disimpan di HP ini (dk_menu) sebagai daftar halaman:
-// [[kunci, …], …], tiap halaman 1–4 menu di kiri & kanan ＋. Menu yang tidak ada di daftar disembunyikan.
-// Di layar lebar isi & urutan yang sama dipakai sidebar.
-const kunciMenu = b => b.dataset.tab || b.dataset.aksi;
-const tombolMenu = () => [...document.querySelectorAll('#nav-geser .nav-hal > button:not(.hanya-lebar)')];
-const ISI_HALAMAN_MENU = 4, MAKS_HALAMAN_MENU = 8;
-const MENU_TETAP = 'beranda'; // tidak bisa dibuang: Pengaturan (⚙️) selalu bisa dicapai dari sini
-let MENU_ADA = null;   // { kunci: tombol } semua menu yang bisa dipasang, termasuk yang sedang disembunyikan
-let MENU_AWAL = null;  // susunan bawaan
-function daftarMenu() {
-  if (MENU_ADA) return MENU_ADA;
-  MENU_ADA = {};
-  tombolMenu().forEach(b => { MENU_ADA[kunciMenu(b)] = b; });
-  const bawaan = Object.keys(MENU_ADA);
-  // Pintasan Beranda juga bisa dijadikan menu, kecuali yang sudah punya menu sendiri atau sama dengan tombol ＋.
-  const sudah = bawaan.concat('kalender', 'buka-kebiasaan', 'tambah-trx');
-  Object.keys(PINTASAN).filter(pintasanAda).forEach(k => {
-    const [ikon, label, aksi] = PINTASAN[k];
-    if (sudah.includes(aksi)) return;
-    const b = document.createElement('button');
-    b.dataset.aksi = aksi;
-    if (aksi === 'bandingkan') b.dataset.tab = aksi; // punya halaman sendiri: ditandai aktif saat dibuka
-    b.innerHTML = svg(ikon) + label;
-    MENU_ADA[aksi] = b;
-  });
-  MENU_AWAL = bagiMenu(bawaan).concat([['bandingkan']]);
-  return MENU_ADA;
-}
-const bagiMenu = daftar => Array.from({ length: Math.ceil(daftar.length / ISI_HALAMAN_MENU) }, (_, i) => daftar.slice(i * ISI_HALAMAN_MENU, (i + 1) * ISI_HALAMAN_MENU));
-/** Susunan menu yang dipakai (salinan, boleh diubah). Bisa memuat halaman kosong yang baru ditambah. */
-function halamanMenu() {
-  const ada = daftarMenu();
-  let p = null;
-  try { p = JSON.parse(bacaHp('dk_menu')); } catch (e) { /* abaikan */ }
-  if (!Array.isArray(p) || !p.length) return MENU_AWAL.map(h => h.slice());
-  // Simpanan lama: satu daftar urutan tanpa halaman, semua menu selalu tampil.
-  if (!Array.isArray(p[0])) p = bagiMenu(p.concat(MENU_AWAL.flat().filter(k => !p.includes(k))));
-  const terpakai = new Set();
-  const hasil = p.filter(Array.isArray).slice(0, MAKS_HALAMAN_MENU).map(h =>
-    h.filter(k => Object.prototype.hasOwnProperty.call(ada, k) && !terpakai.has(k) && terpakai.add(k)).slice(0, ISI_HALAMAN_MENU));
-  if (!hasil.some(h => h.includes(MENU_TETAP))) hasil.unshift([MENU_TETAP]);
-  return hasil;
-}
-function terapkanUrutanMenu() {
-  const geser = $('#nav-geser');
-  if (!geser) return;
-  const ada = daftarMenu();
-  const tambahan = [...geser.querySelectorAll('.nav-hal > .hanya-lebar')];
-  const hal = halamanMenu().filter(h => h.length).map(isi => {
-    const el = document.createElement('div');
-    el.className = 'nav-hal isi-' + isi.length;
-    const celah = document.createElement('span');
-    celah.className = 'nav-celah';
-    celah.setAttribute('aria-hidden', 'true');
-    const tombol = isi.map(k => ada[k]), kiri = Math.ceil(isi.length / 2);
-    el.append(...tombol.slice(0, kiri), celah, ...tombol.slice(kiri));
-    return el;
-  });
-  geser.replaceChildren(...hal);
-  hal[hal.length - 1].append(...tambahan);
+// Navigasi bawah HP: 4 menu utama dengan ＋ di tengah; menu lainnya muncul saat ＋ ditahan (app-fitur.js → bukaLaciMenu).
+// Di layar lebar semuanya tampil sebagai sidebar.
+const MENU_UTAMA = 4;
+/** Menu buku Keluarga (tombol asli dari index.html), dipasang lagi saat kembali dari buku Usaha. */
+const MENU_KELUARGA = [...document.querySelectorAll('#nav-isi button:not(.hanya-lebar)')];
+/** Pasang tombol menu: 4 pertama di bar bawah, sisanya di laci ＋. */
+function pasangMenu(tombol) {
+  const utama = $('#nav-isi .nav-utama'), lain = $('#nav-isi .nav-lain');
+  const celah = utama.querySelector('.nav-celah'), lebar = lain.querySelectorAll('.hanya-lebar');
+  utama.replaceChildren(...tombol.slice(0, MENU_UTAMA / 2), celah, ...tombol.slice(MENU_UTAMA / 2, MENU_UTAMA));
+  lain.replaceChildren(...tombol.slice(MENU_UTAMA), ...lebar);
 }
 
 function render() {
@@ -781,7 +706,6 @@ function render() {
   document.body.classList.toggle('catat-terkunci', terkunciBayar()); // tombol + tampil nonaktif (lihat styles.css)
   kelompokkanBagian();
   document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('aktif', b.dataset.tab === S.tab));
-  aturGeserNav();
   simpanPosisi();
   if (!usaha) setTimeout(cekPengingat, 500); // overlay pengingat catatan yang jatuh tempo hari ini
   if (!usaha) setTimeout(() => { if (typeof cekKilasBalik === 'function') cekKilasBalik(); }, 900); // kilas balik awal periode
@@ -828,13 +752,11 @@ const POSISI_BERLAKU_MS = 60 * 60 * 1000;
 function simpanPosisi() {
   try { localStorage.setItem('dk_posisi', JSON.stringify({ tab: S.tab, bulan: S.bulan, tahun: S.tahun, waktu: Date.now() })); } catch (e) { /* mode privat */ }
 }
-/** Keluar: masuk berikutnya mulai lagi dari Beranda, dengan menu bawah di halaman pertama. */
+/** Keluar: masuk berikutnya mulai lagi dari Beranda. */
 function keHalamanAwal() {
   S.tab = 'beranda';
   S.pilih = null;
   try { localStorage.removeItem('dk_posisi'); } catch (e) { /* mode privat */ }
-  const geser = $('#nav-geser');
-  if (geser) geser.scrollLeft = 0;
 }
 function pulihkanPosisi() {
   try {
