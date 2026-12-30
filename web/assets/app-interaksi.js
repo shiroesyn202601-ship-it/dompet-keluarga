@@ -895,94 +895,131 @@ function nilaiRapor(r) {
   return { huruf: 'D', label: T('Perlu perhatian'), rasio, kelas: 'd' };
 }
 
+/*
+ * Tiap slide Rapor = satu poster warna rata, dan datanya sendiri yang jadi gambar (tanpa hiasan):
+ * layar yang terisi pengeluaran, peta kotak kategori, kalender bulatan, dua batang raksasa, huruf nilai sepenuh layar.
+ * Ukuran memakai var(--u) = 1% lebar panggung. Tiap slide: { s: suasana (warna, lihat .kilas-slide di styles.css), h: isi }.
+ */
+/** Ukuran huruf (satuan --u) supaya kata terpanjang muat selebar panggung. */
+const muatKilas = (kata, maks, lebar = 88) => Math.min(maks, lebar / (Math.max(1, ...kata.map(x => String(x).length)) * .62)).toFixed(1);
+const persenKilas = (a, b) => (b ? Math.round(a / b * 100) : 0);
+/** Kategori terbesar untuk peta kotak: 4 teratas + gabungan sisanya. */
+function bagianKategori(r) {
+  const semua = Object.keys(r.kategori).map(n => ({ n, v: r.kategori[n], ikon: ikonKategori(n, TIPE.KELUAR), nama: namaT(n) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  if (semua.length <= 5) return semua;
+  return semua.slice(0, 4).concat({ n: '', v: semua.slice(4).reduce((a, x) => a + x.v, 0), ikon: '', nama: T('{n} kategori lain', { n: semua.length - 4 }) });
+}
+/** Peta kotak: baris berisi 1 / 2 / 2 kotak, luasnya mengikuti jumlahnya (ada batas bawah supaya tulisannya tetap terbaca). → [{ x, y, w, h, d, i }] dalam 0–1. */
+function petaKotak(daftar) {
+  const baris = [daftar.slice(0, 1), daftar.slice(1, 3), daftar.slice(3, 5)].filter(b => b.length);
+  const jml = b => b.reduce((a, x) => a + x.v, 0);
+  const total = jml(daftar) || 1;
+  const tinggi = baris.map((b, n) => Math.max(n ? .2 : .32, jml(b) / total));
+  const jumlahTinggi = tinggi.reduce((a, x) => a + x, 0);
+  const hasil = [];
+  let y = 0, i = 0;
+  baris.forEach((b, n) => {
+    const h = tinggi[n] / jumlahTinggi;
+    const kiri = b.length > 1 ? Math.min(.62, Math.max(.38, b[0].v / jml(b))) : 1;
+    b.forEach((d, m) => hasil.push({ x: m ? kiri : 0, y, w: m ? 1 - kiri : kiri, h, d, i: i++ }));
+    y += h;
+  });
+  return hasil;
+}
+
 function slideKilas(k) {
   const r = ringkasBulan(k);
-  const sebelum = ringkasBulan(bulanSebelum(k));
-  const top = Object.keys(r.kategori).map(n => ({ n, v: r.kategori[n] })).sort((a, b) => b.v - a.v);
-  const nama = namaPendek(S.data.user);
+  const lalu = bulanSebelum(k), sebelum = ringkasBulan(lalu);
+  const rentang = SERVER.rentangPeriode(k, S.data.mulaiPeriode || 1);
+  const tgl = (iso, opsi) => keTanggal(iso).toLocaleDateString(LOKAL, opsi);
+  const penuh = (S.data.mulaiPeriode || 1) === 1; // periode = bulan kalender
+  const bulanPendek = b => tgl(SERVER.rentangPeriode(b, S.data.mulaiPeriode || 1).akhir, { month: 'short' });
+  const peta = bagianKategori(r);
   const slide = [];
-  slide.push(`<div class="kilas-isi tengah" data-suasana="buka"><span class="kilas-emoji">📒</span><small>${T('Rapor Keuangan Keluarga')}</small>
-    <h2>${esc(namaBulan(k))}</h2><p>${T('Halo {nama}, saatnya terima rapor: ke mana uang keluarga pergi bulan itu 👀', { nama: esc(nama) })}</p></div>`);
-  slide.push(`<div class="kilas-isi" data-suasana="total"><small>${T('Total pengeluaran')}</small><div class="kilas-angka keluar">${rp(r.keluar)}</div>
-    <div class="kilas-baris"><span>${T('💰 Pemasukan')}</span><b>${rp(r.masuk)}</b></div>
-    <div class="kilas-baris"><span>${r.masuk >= r.keluar ? T('🟢 Sisa') : T('🔴 Minus')}</span><b>${rp(Math.abs(r.masuk - r.keluar))}</b></div></div>`);
-  if (top.length) {
-    slide.push(`<div class="kilas-isi" data-suasana="top"><small>${T('Paling banyak untuk')}</small>
-      <div class="kilas-ilus">${ilus(ikonKategori(top[0].n, TIPE.KELUAR))}</div>
-      <h2>${esc(namaT(top[0].n))}</h2><p><b>${rp(top[0].v)}</b> · ${T('{persen}% dari pengeluaran', { persen: r.keluar ? Math.round(top[0].v / r.keluar * 100) : 0 })}</p>
-      ${top.slice(1, 4).map((x, i) => `<div class="kilas-baris"><span>${i + 2}. ${esc(namaT(x.n))}</span><b>${rp(x.v)}</b></div>`).join('')}</div>`);
+
+  // 1. Sampul: bulan sebesar layar; garis di bawah = porsi tiap kategori (dibuka di slide berikutnya).
+  const judul = penuh ? [tgl(rentang.awal, { month: 'short' }), String(rentang.awal).slice(0, 4)] : [tgl(rentang.awal, { day: 'numeric', month: 'short' }), tgl(rentang.akhir, { day: 'numeric', month: 'short' })];
+  slide.push({ s: 'buka', h: `<div class="kl-atas"><small>${T('Rapor Keuangan Keluarga')}</small></div>
+    <h2 class="kl-raksasa" style="--f:${muatKilas(judul, 47)}" aria-label="${esc(namaBulan(k))}">${judul.map(x => `<span>${esc(x)}</span>`).join('')}</h2>
+    <p class="kl-teks">${T('Halo {nama}, ini cerita uang keluarga bulan itu.', { nama: esc(namaPendek(S.data.user)) })}</p>
+    <div class="kl-garis" aria-hidden="true">${peta.map((x, i) => `<i class="w${i}" style="flex-grow:${x.v}"></i>`).join('')}</div>` });
+
+  // 2. Seluruh layar = pemasukan; yang terisi = pengeluaran.
+  const sisa = r.masuk - r.keluar;
+  const isi = r.masuk ? Math.min(1, r.keluar / r.masuk) : 1;
+  const angkaKeluar = formatAngka(r.keluar) || '0';
+  const ketSisa = !r.masuk ? '' : `<span>${sisa >= 0 ? T('Sisa') : T('Minus')}</span><b>${rp(Math.abs(sisa))}</b>`;
+  const longgar = r.masuk && 1 - isi >= .1;
+  slide.push({ s: 'total', h: `<div class="kl-atas"><div class="kl-dua"><span>${T('Pemasukan')}</span><b>${r.masuk ? rp(r.masuk) : T('Belum dicatat')}</b></div></div>
+    <div class="kl-tangki"><div class="kl-isi" style="--t:${(isi * 100).toFixed(1)}%">
+      ${longgar ? `<div class="kl-dua sisa">${ketSisa}</div>` : ''}
+      <div class="kl-bawah"><small>${T('Total pengeluaran')}</small><b class="kl-angka" style="--f:${muatKilas([angkaKeluar], 24)}"><i>Rp</i>${angkaKeluar}</b>
+        ${ketSisa && !longgar ? `<div class="kl-dua">${ketSisa}</div>` : ''}
+        ${r.masuk ? `<p class="kl-teks">${T('{persen}% dari pemasukan', { persen: persenKilas(r.keluar, r.masuk) })}</p>` : ''}</div>
+    </div></div>` });
+
+  // 3. Peta kotak: makin besar kotaknya, makin banyak uangnya.
+  if (peta.length) {
+    slide.push({ s: 'peta', h: `<div class="kl-atas"><h2>${T('Uangnya ke mana?')}</h2></div>
+      <div class="kl-peta">${petaKotak(peta).map(({ x, y, w, h, d, i }) => `<div class="w${i} ${h < .24 ? 'pendek' : ''}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;width:${(w * 100).toFixed(2)}%;height:${(h * 100).toFixed(2)}%;--i:${i}">
+        <div><strong>${persenKilas(d.v, r.keluar)}%</strong><span>${esc(d.nama)}</span><small>${rp(d.v)}</small></div>${i === 0 ? `<em aria-hidden="true">${ilus(d.ikon)}</em>` : ''}</div>`).join('')}</div>` });
   }
-  // Naik/turun tanpa pengeluaran wajib (nafkah, kiriman orang tua): itu bukan pemborosan.
+
+  // 4. Kalender: bulatan sebesar pengeluaran hari itu (di luar pengeluaran wajib, sama dengan "hari tanpa belanja").
+  const jejak = S.data.jejak || {};
+  const hari = [];
+  for (let x = rentang.awal; x <= rentang.akhir; x = geserHari(x, 1)) hari.push({ x, v: (jejak[x] || {}).k || 0 });
+  const puncak = hari.reduce((a, h) => (h.v > a.v ? h : a), hari[0]);
+  if (puncak && puncak.v > 0 && hari.filter(h => h.v > 0).length >= 4) {
+    const geser = (keTanggal(rentang.awal).getDay() + 6) % 7; // Senin lebih dulu
+    const tanpa = hariTanpaBelanja(k);
+    slide.push({ s: 'hari', h: `<div class="kl-atas"><small>${T('Belanja paling besar')}</small><h2>${esc(tgl(puncak.x, { weekday: 'long', day: 'numeric', month: 'short' }))}</h2><b class="kl-sedang">${rp(puncak.v)}</b></div>
+      <div class="kl-kalender" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map(i => `<small>${esc(new Date(2024, 0, 1 + i).toLocaleDateString(LOKAL, { weekday: 'short' }))}</small>`).join('')}
+        ${hari.map((h, i) => `<span ${i ? '' : `style="grid-column:${geser + 1}"`}><i class="${h === puncak ? 'puncak' : h.v ? '' : 'nol'}" style="--d:${h.v ? Math.max(18, Math.sqrt(h.v / puncak.v) * 100).toFixed(0) : 10}%;--i:${i}"></i></span>`).join('')}</div>
+      <div class="kl-bawah">${tanpa ? `<b class="kl-sedang">${T('{n} hari tanpa belanja', { n: tanpa })}</b>` : ''}<p class="kl-teks">${wajibDipakai(r) ? T('Makin besar bulatannya, makin banyak belanjanya. Pengeluaran wajib tidak dihitung.') : T('Makin besar bulatannya, makin banyak belanjanya.')}</p></div>` });
+  }
+
+  // 5. Dua batang raksasa. Naik/turun tanpa pengeluaran wajib (nafkah, kiriman orang tua): itu bukan pemborosan.
   const wajib = namaKategoriWajib();
   const kiniB = r.keluar - jumlahWajib(r, wajib), laluB = sebelum.keluar - jumlahWajib(sebelum, wajib);
   if (laluB > 0 && kiniB > 0) {
-    const p = Math.round((kiniB - laluB) / laluB * 100);
-    slide.push(`<div class="kilas-isi tengah" data-suasana="${p > 0 ? 'naik' : p < 0 ? 'hemat' : 'sama'}"><span class="kilas-emoji">${p > 0 ? '📈' : p < 0 ? '📉' : '⚖️'}</span>
-      <small>${T('Dibanding {bulan}', { bulan: esc(namaBulan(bulanSebelum(k))) })}${wajib.size && (kiniB !== r.keluar || laluB !== sebelum.keluar) ? ' · ' + T('tanpa pengeluaran wajib') : ''}</small>
-      <div class="kilas-angka ${p > 0 ? 'keluar' : 'masuk'}">${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)}%</div>
-      <p>${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: rp(kiniB - laluB) })
-        : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya. Mantap! 🎉', { jumlah: rp(laluB - kiniB) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>`);
+    const p = Math.round((kiniB - laluB) / laluB * 100), maks = Math.max(kiniB, laluB);
+    const teksP = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%';
+    const batang = (b, v, kelas) => `<div class="${kelas}" style="--t:${Math.max(22, v / maks * 100).toFixed(1)}%"><span>${esc(bulanPendek(b))}</span><b>${rpPendek(v)}</b></div>`;
+    slide.push({ s: p > 0 ? 'naik' : p < 0 ? 'hemat' : 'sama', h: `<div class="kl-atas"><small>${T('Dibanding {bulan}', { bulan: esc(namaBulan(lalu)) })}${wajib.size && (kiniB !== r.keluar || laluB !== sebelum.keluar) ? ' · ' + T('tanpa pengeluaran wajib') : ''}</small>
+        <b class="kl-angka" style="--f:${muatKilas([teksP], 30)}">${teksP}</b>
+        <p class="kl-teks">${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: rp(kiniB - laluB) })
+          : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya.', { jumlah: rp(laluB - kiniB) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>
+      <div class="kl-batang">${batang(lalu, laluB, 'lalu')}${batang(k, kiniB, 'kini')}</div>` });
   }
+
+  // 6. Julukan: satu kata satu baris.
+  if (r.keluar || r.masuk) {
+    const ps = personaBulan(r), kata = ps.nama.split(' ').filter(x => x !== '&');
+    const f = Math.min(muatKilas(kata, 25), 88 / kata.length).toFixed(1);
+    slide.push({ s: 'julukan', h: `<div class="kl-atas"><small>${T('Julukan Anda bulan itu')}</small><h2 class="kl-raksasa" style="--f:${f}">${kata.map(x => `<span>${esc(x)}</span>`).join('')}</h2><p class="kl-teks">${esc(ps.ket)}${ps.emoji !== '🏆' && wajibDipakai(r) ? ' ' + T('di luar pengeluaran wajib') : ''}</p></div>
+      <div class="kl-ilus" aria-hidden="true">${ilus(ps.emoji)}</div>` });
+  }
+
+  // 7. Nilai sepenuh layar + penggaris A–D.
   const nilai = nilaiRapor(r), rasio = nilai.rasio;
-  slide.push(`<div class="kilas-isi tengah" data-suasana="rapor-${nilai.kelas}"><small>${T('Nilai rapor')}</small>
-    <span class="nilai-rapor ${nilai.kelas}" aria-label="${T('Nilai {huruf}', { huruf: nilai.huruf })}">${nilai.huruf}</span>
-    <h2>${rasio === null ? T('Terus mencatat!') : rasio >= 20 ? T('Keuangan sehat!') : rasio >= 0 ? T('Masih aman') : T('Bulan yang berat')}</h2>
-    <p>${rasio === null ? T('Catat pemasukan juga supaya rangkumannya lengkap.')
-      : rasio >= 20 ? T('{persen}% pemasukan berhasil disisihkan. Pertahankan!', { persen: rasio })
-      : rasio >= 0 ? T('Tersisa {persen}% pemasukan. Coba targetkan 20% bulan ini.', { persen: rasio })
-      : T('Pengeluaran melebihi pemasukan. Pasang anggaran supaya bulan ini lebih terkendali.')}</p>
-    <div class="kilas-aksi">
-      <button type="button" class="btn btn-hapus" data-aksi="kilas-bagikan">${T('📤 Bagikan')}</button>
-      <button type="button" class="btn btn-utama" data-aksi="kilas-tutup">${T('Mulai bulan ini 💪')}</button>
-    </div></div>`);
+  slide.push({ s: 'rapor-' + nilai.kelas, h: `<b class="kl-huruf" aria-label="${T('Nilai {huruf}', { huruf: nilai.huruf })}">${nilai.huruf}</b>
+    <div class="kl-bawah">
+      ${rasio === null ? '' : `<div class="kl-skala" aria-hidden="true" style="--x:${(Math.min(35, Math.max(-10, rasio)) + 10) / 45 * 100}%"><i></i>${[['D', 10], ['C', 10], ['B', 10], ['A', 15]].map(([h, l]) => `<span class="${h === nilai.huruf ? 'aktif' : ''}" style="flex-grow:${l}">${h}</span>`).join('')}</div>`}
+      <h2>${rasio === null ? T('Terus mencatat!') : rasio >= 20 ? T('Keuangan sehat!') : rasio >= 0 ? T('Masih aman') : T('Bulan yang berat')}</h2>
+      <p class="kl-teks">${rasio === null ? T('Catat pemasukan juga supaya rangkumannya lengkap.')
+        : rasio >= 20 ? T('{persen}% pemasukan berhasil disisihkan. Pertahankan!', { persen: rasio })
+        : rasio >= 0 ? T('Tersisa {persen}% pemasukan. Coba targetkan 20% bulan ini.', { persen: rasio })
+        : T('Pengeluaran melebihi pemasukan. Pasang anggaran supaya bulan ini lebih terkendali.')}</p>
+      <div class="kilas-aksi">
+        <button type="button" data-aksi="kilas-bagikan">${T('Bagikan')}</button>
+        <button type="button" class="utama" data-aksi="kilas-tutup">${T('Mulai bulan ini')}</button>
+      </div></div>` });
   return slide;
 }
+const wajibDipakai = r => jumlahWajib(r, namaKategoriWajib()) > 0;
 
-/*
- * Dekorasi slide Rapor: ilustrasi SVG bertema isi slide (uang & koin, batang grafik, panah, tunas, gelombang…),
- * bentuk tegas warna tema + aksen suasana (--k-1/--k-2), ditaruh di tepi layar supaya angka di tengah tetap terbaca.
- * Kanvas 390×844 (rasio HP), di-"slice" mengikuti layar. Tiap bentuk dibungkus <g> posisi + <g> animasi supaya
- * transform CSS (melayang/putar/jatuh) tidak menimpa posisinya.
- */
-const BENTUK_KILAS = {
-  uang: '<rect x="-46" y="-26" width="92" height="52" rx="8" class="d-uang"/><rect x="-38" y="-18" width="76" height="36" rx="4" class="d-garis"/><circle r="11" class="d-tengah"/>',
-  koin: '<circle r="20" class="d2"/><circle r="14" class="d-garis-gelap"/><text y="5" text-anchor="middle" class="d-rp">Rp</text>',
-  kilau: '<path d="M0-14C2-4 4-2 14 0C4 2 2 4 0 14C-2 4-4 2-14 0C-4-2-2-4 0-14Z" class="dw"/>',
-  cincin: '<circle r="60" class="d-cincin"/><circle r="92" class="d-cincin tipis"/><circle r="124" class="d-cincin tipis"/>',
-  titik: Array.from({ length: 5 }, (_, b) => Array.from({ length: 5 }, (_, k) => `<circle cx="${k * 14}" cy="${b * 14}" r="2.2" class="dw redup"/>`).join('')).join(''),
-  panah: '<path d="M-10 30V-6H-24L0-32L24-6H10V30Z" class="d1"/>',
-  daun: '<path d="M0 30C0 10 0-4 0-12" class="d-batang"/><path d="M0-4C-22-6-30-22-28-34C-12-32 0-22 0-4Z" class="d2"/><path d="M0 6C20 2 30-12 30-24C14-24 2-14 0 6Z" class="d1"/>',
-  ledakan: (() => { // bintang 16 sudut
-    let d = '';
-    for (let i = 0; i < 32; i++) { const r = i % 2 ? 38 : 56, a = Math.PI * i / 16; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }
-    return `<path d="${d}Z" class="d2"/>`;
-  })(),
-  segitiga: '<path d="M0-22L22 16H-22Z" class="d1"/><path d="M0-6V4" class="d-garis-gelap tebal"/><circle cy="10" r="2" class="d-tengah-gelap"/>',
-};
-const pasangBentuk = (b, x, y, opsi = {}) => `<g transform="translate(${x} ${y}) rotate(${opsi.r || 0}) scale(${opsi.s || 1})"><g class="ag ${opsi.a || ''}" style="animation-delay:${opsi.t || 0}s">${BENTUK_KILAS[b]}</g></g>`;
-function dekorKilas(s) {
-  const B = pasangBentuk;
-  const kilau = [[70, 96], [340, 210], [26, 730], [362, 650], [250, 806], [180, 40]].map(([x, y], i) => B('kilau', x, y, { a: 'kerlip', t: i * .6, s: .7 + (i % 3) * .3 })).join('');
-  const isi = {
-    buka: B('cincin', 372, 70) + B('uang', 70, 150, { r: -18, a: 'melayang' }) + B('uang', 320, 730, { r: 14, a: 'melayang', t: 1.2 })
-      + B('koin', 300, 175, { a: 'melayang', t: .6 }) + B('koin', 76, 700, { s: 1.3, a: 'melayang', t: 1.8 }) + B('titik', 24, 560) + B('titik', 300, 40),
-    total: [[40, -.2, -20], [150, 1.4, 10], [262, .7, -8], [352, 2.1, 22]].map(([x, t, r]) => B('uang', x, -60, { r, a: 'jatuh', t, s: .8 })).join('')
-      + B('koin', 330, 120, { a: 'melayang' }) + B('koin', 60, 760, { s: 1.4, a: 'melayang', t: .9 }) + B('titik', 290, 680),
-    top: [0, 1, 2, 3, 4].map(i => `<rect x="${22 + i * 72}" y="${844 - [80, 130, 60, 165, 105][i]}" width="54" height="${[80, 130, 60, 165, 105][i] + 20}" rx="12" class="${i === 3 ? 'd1 batang-tumbuh sorot' : 'd-batang-latar batang-tumbuh'}" style="animation-delay:${i * .12}s"/>`).join('')
-      + B('ledakan', 340, 110, { s: .9, a: 'putar' }) + B('titik', 30, 60),
-    julukan: B('ledakan', 64, 120, { s: 1.1, a: 'putar' }) + B('ledakan', 340, 740, { s: 1.5, a: 'putar', t: 2 }) + B('cincin', 360, 160, { s: .6 })
-      + B('koin', 300, 90, { a: 'melayang' }) + B('titik', 26, 640),
-    naik: '<path d="M-10 760L80 690L150 720L250 600L330 560L410 470" class="d-garis-naik"/>' + B('panah', 340, 150, { a: 'melayang' })
-      + B('panah', 60, 130, { s: .6, a: 'melayang', t: 1 }) + B('segitiga', 300, 420 + 300, { s: 1.2 }) + B('titik', 26, 40),
-    hemat: B('daun', 60, 790, { s: 1.8, a: 'goyang' }) + B('daun', 340, 800, { s: 1.3, a: 'goyang', t: 1 }) + B('daun', 200, 830, { s: .9, a: 'goyang', t: .5 })
-      + [0, 1, 2, 3].map(i => B('koin', 320, 690 - i * 16, { s: 1.1 })).join('') + B('cincin', 30, 60, { s: .8 }),
-    sama: [600, 650, 700].map((y, i) => `<path d="M-20 ${y}q50 -36 100 0t100 0t100 0t100 0t100 0" class="d-gelombang" style="animation-delay:${i * .4}s"/>`).join('')
-      + B('koin', 320, 130, { a: 'melayang' }) + B('cincin', 40, 80, { s: .7 }),
-  };
-  const rapor = B('cincin', 360, 60, { s: .8 }) + B('koin', 60, 140, { a: 'melayang' }) + B('uang', 320, 760, { r: -12, a: 'melayang', t: 1 }) + B('titik', 24, 700);
-  return `<svg class="kilas-dekor" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${isi[s] || rapor}${kilau}</svg>`;
-}
-
+const LAMA_KILAS = 6000; // ms per slide (sama dengan animasi jalan-kilas di styles.css)
 function bukaKilasBalik(k) {
   const slide = slideKilas(k);
   let el = $('#kilas');
@@ -994,18 +1031,17 @@ function bukaKilasBalik(k) {
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', T('Rapor Keuangan Keluarga'));
     document.body.appendChild(el);
+    // Tahan layar = jeda (untuk membaca); dilepas = lanjut dari sisa waktunya, tanpa pindah slide.
+    el.addEventListener('pointerdown', e => { if (e.target.closest('.kilas-zona')) jedaKilas(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(j => el.addEventListener(j, lanjutKilas));
+    el.addEventListener('contextmenu', e => e.preventDefault());
   }
-  el.innerHTML = `
+  el.innerHTML = `<div class="kilas-panggung">
+    ${slide.map((x, i) => `<section class="kilas-slide" data-i="${i}" data-suasana="${x.s}">${x.h}</section>`).join('')}
     <div class="kilas-bar">${slide.map(() => '<i><b></b></i>').join('')}</div>
-    <button type="button" class="kilas-x" data-aksi="kilas-tutup" aria-label="${T('Tutup')}">✕</button>
-    <div class="kilas-panggung">${slide.map((h, i) => {
-      // Latar tiap slide mengikuti suasananya (data-suasana di isi slide); slide bagus diberi konfeti.
-      const s = (h.match(/data-suasana="([\w-]+)"/) || [])[1] || 'buka';
-      const konfeti = /^(hemat|rapor-a)$/.test(s) ? `<div class="kilas-konfeti" aria-hidden="true">${'<i></i>'.repeat(14)}</div>` : '';
-      return `<section class="kilas-slide" data-i="${i}" data-suasana="${s}">${dekorKilas(s)}${konfeti}${h}</section>`;
-    }).join('')}</div>
     <button type="button" class="kilas-zona kiri" data-aksi="kilas-mundur" aria-label="${T('Sebelumnya')}"></button>
-    <button type="button" class="kilas-zona kanan" data-aksi="kilas-maju" aria-label="${T('Berikutnya')}"></button>`;
+    <button type="button" class="kilas-zona kanan" data-aksi="kilas-maju" aria-label="${T('Berikutnya')}"></button>
+    <button type="button" class="kilas-x" data-aksi="kilas-tutup" aria-label="${T('Tutup')}"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>`;
   el.hidden = false;
   document.body.style.overflow = 'hidden';
   kilas = { k, i: -1, n: slide.length, timer: 0 };
@@ -1015,15 +1051,45 @@ function bukaKilasBalik(k) {
 function keSlideKilas(i) {
   if (!kilas) return;
   if (i >= kilas.n) return; // slide terakhir tetap tampil sampai ditutup
+  const dari = kilas.i;
   kilas.i = Math.max(0, i);
   const el = $('#kilas');
-  el.querySelectorAll('.kilas-slide').forEach((s, n) => s.classList.toggle('aktif', n === kilas.i));
+  el.classList.remove('jeda');
+  if (kilas.i !== dari) {
+    // Slide baru menyapu di atas slide lama yang diam, jadi tulisan keduanya tidak pernah bertumpuk.
+    el.querySelectorAll('.kilas-slide').forEach((s, n) => {
+      s.classList.toggle('aktif', n === kilas.i);
+      s.classList.toggle('tadi', n === dari);
+      s.classList.toggle('mundur', n === kilas.i && kilas.i < dari);
+    });
+    el.dataset.suasana = el.querySelectorAll('.kilas-slide')[kilas.i].dataset.suasana; // warna bar & tombol tutup
+  }
   el.querySelectorAll('.kilas-bar i').forEach((b, n) => {
     b.className = n < kilas.i ? 'lewat' : n === kilas.i ? 'jalan' : '';
   });
   clearTimeout(kilas.timer);
-  if (kilas.i < kilas.n - 1) kilas.timer = setTimeout(() => keSlideKilas(kilas.i + 1), 5000);
+  kilas.sisa = LAMA_KILAS;
+  kilas.mulai = Date.now();
+  kilas.jeda = 0;
+  if (kilas.i < kilas.n - 1) kilas.timer = setTimeout(() => keSlideKilas(kilas.i + 1), LAMA_KILAS);
 }
+function jedaKilas() {
+  if (!kilas || kilas.jeda) return;
+  clearTimeout(kilas.timer);
+  kilas.jeda = Date.now();
+  kilas.sisa -= kilas.jeda - kilas.mulai;
+  $('#kilas').classList.add('jeda');
+}
+function lanjutKilas() {
+  if (!kilas || !kilas.jeda) return;
+  if (Date.now() - kilas.jeda > 300) kilas.abaikan = Date.now() + 60; // ini menahan, bukan mengetuk
+  kilas.jeda = 0;
+  kilas.mulai = Date.now();
+  $('#kilas').classList.remove('jeda');
+  clearTimeout(kilas.timer);
+  if (kilas.i < kilas.n - 1) kilas.timer = setTimeout(() => keSlideKilas(kilas.i + 1), Math.max(300, kilas.sisa));
+}
+const ketukKilas = arah => { if (kilas && !(kilas.abaikan > Date.now())) keSlideKilas(kilas.i + arah); };
 
 function tutupKilasBalik() {
   if (!kilas) return;
@@ -1035,8 +1101,8 @@ function tutupKilasBalik() {
 }
 
 Object.assign(AKSI, {
-  'kilas-maju': () => keSlideKilas(kilas ? kilas.i + 1 : 0),
-  'kilas-mundur': () => keSlideKilas(kilas ? kilas.i - 1 : 0),
+  'kilas-maju': () => ketukKilas(1),
+  'kilas-mundur': () => ketukKilas(-1),
   'kilas-tutup': () => tutupKilasBalik(),
   'kilas-bagikan': async () => {
     const k = kilas && kilas.k;

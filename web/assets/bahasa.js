@@ -48,7 +48,7 @@ const KAMUS_SANTAI = {
   'Batas periode ini sudah terlewati': 'Waduh, batas periode ini udah kelewat',
   'Aman dibelanjakan <b>{jumlah}/hari</b> · {n} hari lagi': 'Aman jajan <b>{jumlah}/hari</b> · {n} hari lagi',
   'Belum ada tabungan. Buat tabungan dengan target (mis. dana darurat, liburan) atau tanpa batas.': 'Belum ada tabungan. Yuk bikin satu: dana darurat, liburan, atau apa aja yang kamu impikan ✨',
-  'Hemat {jumlah} dari bulan sebelumnya. Mantap! 🎉': 'Hemat {jumlah} dari bulan sebelumnya. Keren banget! 🎉',
+  'Hemat {jumlah} dari bulan sebelumnya.': 'Hemat {jumlah} dari bulan sebelumnya. Keren banget!',
   'Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.': 'Pengeluaran naik {jumlah}. Coba intip kategori yang bengkak, ya 👀',
   // Fitur kebiasaan, insight Beranda, dan cek sebelum beli (muda.js)
   'Cek sebelum beli': 'Bisa beli nggak?',
