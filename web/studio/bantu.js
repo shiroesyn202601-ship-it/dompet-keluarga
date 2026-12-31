@@ -13,7 +13,9 @@ const BANTU = (() => {
 - Jangan menghakimi atau menakut-nakuti. Pengeluaran wajib seperti kos, listrik, cicilan, sekolah, dan obat tidak pernah disebut boros.
 - Jangan mengarang data, survei, atau kutipan tokoh. Angka hitungan harus benar dan jelas contohnya.
 - Pembukanya bikin penasaran dalam satu kalimat, dan penutupnya mengajak pembaca bercerita.`;
-  const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
+  // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
+  const MAKS_PILIHAN = 40;
+  const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) });
   const perintahTopik = (bidang, bentuk, lama = []) => `Cari 8 topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang ${bidang || 'uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil'}.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
@@ -75,7 +77,13 @@ ${GAYA}`;
       dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI) })), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
   /** Merapikan cerita dari AI: yang tidak dikenal atau tidak masuk akal dibuang supaya tetap bisa disusun. */
-  function rapikanCerita(j, K) {
+  function rapikanCerita(j, K, P) {
+    const slug = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), cari = (daftar, v) => { const s = slug(v); return !s ? '' : daftar[s] ? s : Object.keys(daftar).find(k => slug(daftar[k].nama) === s || (daftar[k].alias || []).some(a => slug(a) === s)) || ''; };
+    if (P && j.musik && !P.MUSIK.includes(j.musik.tema)) j.musik.tema = P.MUSIK.includes(slug(j.musik.tema)) ? slug(j.musik.tema) : 'santai';
+    (j.adegan || []).forEach(a => {
+      (a.objek || []).forEach(o => { o.pakai = cari(K.objek, o.pakai); if (o.dipegang) o.dipegang = cari(K.objek, o.dipegang); }); (a.dialog || []).forEach(q => { const s = cari(K.objek, q.siapa); q.siapa = s && HIDUP.includes(K.objek[s].jenis) ? s : 'narator'; });
+      if (a.latar) a.latar.id = cari(K.latar, a.latar.id) || 'polos'; if (P) a.bunyi = (a.bunyi || []).filter(b => P.BUNYI.includes(b.nama));
+    });
     (j.adegan || []).forEach(a => {
       a.objek = (a.objek || []).filter((o, i, q) => K.objek[o.pakai] && q.findIndex(z => z.pakai === o.pakai) === i); a.dialog = (a.dialog || []).filter(q => q.ucap && q.ucap.trim()); a.teks_layar = (a.teks_layar || []).filter(x => x.teks && x.teks.trim()); const l = K.latar[a.latar && a.latar.id]; if (l && !l.waktu.includes(a.latar.waktu)) a.latar.waktu = l.waktu[0];
       a.objek.forEach(o => { const k = K.objek[o.pakai]; if (!o.dipegang || !a.objek.some(z => z.pakai === o.dipegang && K.objek[z.pakai].jenis === 'orang')) delete o.dipegang; if (o.sudut && !k.sudut[o.sudut]) delete o.sudut; if (!HIDUP.includes(k.jenis)) delete o.emosi; else if (o.emosi && !(k.sudut[o.sudut || 'depan'] || []).includes(o.emosi)) delete o.emosi; });

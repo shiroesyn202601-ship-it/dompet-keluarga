@@ -146,7 +146,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
       }
       else if (caraBaru === 'json') { let q; try { q = await tambahCerita(teksBaru); } catch (e) { if (e.tolak) $('#b-pesan').innerHTML = pesan(e.tolak.slice(0, 8), 'tolak'); throw e; } teksBaru = ''; if (q.length > 1) { dipilih = new Set(q.map(z => z.id)); saring = 'Semua'; saringStatus = ''; gambarDaftar(); return kabar(`${q.length} video disusun`); } x = q[0]; }
       else if (caraBaru === 'ide') {
-        if (!ideBaru.trim()) throw Error('Tulis idenya dulu, atau tekan Carikan ide.'); lapor('Gemini sedang menulis ceritanya…'); const h = await api({ aksi: 'tulisAI', perintah: BANTU.panduanCerita(KATALOG, P, { ide: ideBaru, detik: detikBaru }), skema: BANTU.skemaCerita(KATALOG, P) }), teks = JSON.stringify(BANTU.rapikanCerita(h.hasil, KATALOG), null, 2);
+        if (!ideBaru.trim()) throw Error('Tulis idenya dulu, atau tekan Carikan ide.'); lapor('Gemini sedang menulis ceritanya…'); const h = await api({ aksi: 'tulisAI', perintah: BANTU.panduanCerita(KATALOG, P, { ide: ideBaru, detik: detikBaru }), skema: BANTU.skemaCerita(KATALOG, P) }), teks = JSON.stringify(BANTU.rapikanCerita(h.hasil, KATALOG, P), null, 2);
         try { [x] = await tambahCerita(teks); } catch (e) { if (!e.tolak) throw e; teksBaru = teks; caraBaru = 'json'; dialogBaru(); $('#b-pesan').innerHTML = pesan(e.tolak.slice(0, 8), 'tolak'); return 'tetap'; } ideBaru = ''; topikBaru = [];
       }
       else { const j = caraBaru === 'contoh' ? await ambilContoh() : videoKosong(); x = await tambahKarya('video', j.judul, j); }

@@ -2469,6 +2469,7 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak) {
         break; // modelnya yang penuh, bukan kuncinya: langsung ke model berikutnya
       } else {
         console.warn('AI: ' + kode + ' ' + teks.slice(0, 300));
+        if (/schema/i.test(teks)) throw new Error('Permintaan dari studio ditolak Gemini. Ini kesalahan di studio, bukan di topik Anda. (' + kode + ')');
         throw new Error(pesanTolak + ' (' + kode + ')');
       }
     }
