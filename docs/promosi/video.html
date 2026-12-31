@@ -8,7 +8,7 @@
 <script src="sulih-data.js"></script>
 <script>
 'use strict';
-const g = document.getElementById('k').getContext('2d', { willReadFrequently: true });
+let g = document.getElementById('k').getContext('2d', { willReadFrequently: true });
 const gambar = {};
 const siap = Promise.all([...Object.keys(GAMBAR).map(k => new Promise(ok => { const i = new Image(); i.onload = () => { gambar[k] = i; ok(); }; i.src = GAMBAR[k]; })),
   ...[500, 600, 700, 800].map(t => document.fonts.load(`${t} 40px "Plus Jakarta Sans"`, 'Aa'))]);

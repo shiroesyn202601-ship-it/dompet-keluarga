@@ -1,0 +1,111 @@
+// Penolong studio konten yang tidak bergantung pada layar: keterangan suara, area aman platform, panduan dan skema untuk AI, pemeriksaan sebelum unduh, dan cadangan.
+const BANTU = (() => {
+  // Sifat suara dari dokumentasi Gemini (speech generation), diterjemahkan. W wanita, P pria.
+  const KET = { Zephyr: 'W cerah', Puck: 'P ceria', Charon: 'P informatif', Kore: 'W tegas', Fenrir: 'P bersemangat', Leda: 'W muda', Orus: 'P tegas', Aoede: 'W ringan', Callirrhoe: 'W santai', Autonoe: 'W cerah', Enceladus: 'P berdesah', Iapetus: 'P jernih', Umbriel: 'P santai', Algieba: 'P halus', Despina: 'W halus', Erinome: 'W jernih', Algenib: 'P serak', Rasalgethi: 'P informatif', Laomedeia: 'W ceria', Achernar: 'W lembut', Alnilam: 'P tegas', Schedar: 'P rata', Gacrux: 'W matang', Pulcherrima: 'W lugas', Achird: 'P ramah', Zubenelgenubi: 'P kasual', Vindemiatrix: 'W lemah lembut', Sadachbia: 'P hidup', Sadaltager: 'P berwawasan', Sulafat: 'W hangat' };
+  const suara = v => { const k = KET[v]; return k ? `${v}, ${k[0] === 'W' ? 'wanita' : 'pria'}, ${k.slice(2)}` : v; };
+  /** Bagian yang tertutup tombol dan tulisan aplikasi, dalam piksel 1080 × 1920: [atas, bawah, kiri, kanan]. Angkanya dari panduan iklan tiap platform. */
+  const ZONA = { tiktok: ['TikTok', 240, 660, 120, 120], reels: ['Reels', 269, 672, 65, 120], shorts: ['Shorts', 288, 672, 48, 192] };
+
+  // ---------- Aturan isi, dipakai semua permintaan ke AI ----------
+  const GAYA = `Aturan isi:
+- Bahasa Indonesia sehari-hari yang hangat, untuk anak muda. Kalimat pendek. Tanpa emoji.
+- Isinya benar-benar berguna atau lucu, bukan iklan. Jangan menyebut aplikasi, unduh, atau promosi, kecuali diminta.
+- Jangan menghakimi atau menakut-nakuti. Pengeluaran wajib seperti kos, listrik, cicilan, sekolah, dan obat tidak pernah disebut boros.
+- Jangan mengarang data, survei, atau kutipan tokoh. Angka hitungan harus benar dan jelas contohnya.
+- Pembukanya bikin penasaran dalam satu kalimat, dan penutupnya mengajak pembaca bercerita.`;
+  const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
+  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) });
+  const perintahTopik = (bidang, bentuk, lama = []) => `Cari 8 topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang ${bidang || 'uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil'}.
+Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
+Buat beragam: tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu.${lama.length ? `\nJangan mengulang: ${lama.join('; ')}.` : ''}\n${GAYA}`;
+
+  // ---------- Cerita video ----------
+  const HIDUP = ['orang', 'hewan', 'benda_hidup'];
+  function panduanCerita(K, P, { ide = '', detik = 30 } = {}) {
+    const objek = Object.entries(K.objek), nama = f => objek.filter(([, o]) => f(o)).map(([k, o]) => (k === o.nama.toLowerCase() ? k : `${k} (${o.nama})`)).join(', ');
+    return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
+
+Balas hanya dengan JSON, tanpa penjelasan.
+
+{
+  "judul": "...",
+  "cerita": "ringkasan satu atau dua kalimat",
+  "musik": { "tema": "pasangan" },
+  "adegan": [
+    {
+      "judul": "nama adegan",
+      "latar": { "id": "kamar-kos", "waktu": "malam" },
+      "kamera": { "jarak": "sedang", "gerak": "dorong-masuk" },
+      "objek": [
+        { "pakai": "dinda", "x": 0.35, "sudut": "serong", "hadap": "kanan", "emosi": "senang", "masuk": "diam", "gerak": "napas" },
+        { "pakai": "hp", "dipegang": "dinda" }
+      ],
+      "dialog": [{ "siapa": "dinda", "ucap": "...", "intonasi": "berbisik, gemas", "emosi": "senang" }],
+      "teks_layar": [{ "teks": "23.47", "letak": "atas" }],
+      "bunyi": [{ "nama": "ting", "detik": 0.2 }],
+      "transisi_keluar": { "jenis": "sapu-atas" }
+    }
+  ],
+  "unggahan": { "teks": "teks postingan, akhiri dengan: (Cerita rekaan. Suaranya dibuat dengan AI.)", "tagar": ["#..."] }
+}
+
+Yang boleh dipakai (tulis persis, jangan membuat nama baru):
+- Tokoh yang bisa bicara: ${nama(o => HIDUP.includes(o.jenis))}, dan "narator" (tidak terlihat).
+- Benda: ${nama(o => !HIDUP.includes(o.jenis))}.
+- Latar: ${Object.entries(K.latar).map(([k, l]) => `${k} (${l.waktu.join('/')})`).join(', ')}.
+- Emosi: ${P.EMOSI.join(', ')}.
+- Sudut: depan, serong, samping, belakang untuk orang; depan untuk benda.
+- Jarak kamera: ${P.JARAK.join(', ')}. Gerak kamera: ${P.KAMERA.join(', ')}.
+- Cara masuk: ${P.MASUK.join(', ')}. Gerak: ${P.GERAK.join(', ')}.
+- Transisi: ${P.TRANSISI.join(', ')}. Letak teks: ${P.LETAK.join(', ')}.
+- Musik: ${P.MUSIK.join(', ')}.
+- Bunyi: ${P.BUNYI.join(', ')}.
+
+Susunan:
+- ${detik <= 20 ? '3' : detik <= 35 ? '4 sampai 5' : '5 sampai 7'} adegan, total sekitar ${Math.round(detik * 2.2)} kata yang diucapkan. Paling banyak 3 objek dan 3 kalimat per adegan.
+- Kalimat pertama terdengar sebelum detik pertama dan langsung bikin penasaran.
+- x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
+- Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan untuk penonton.
+${GAYA}`;
+  }
+  function skemaCerita(K, P) {
+    const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
+    return O({ judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
+      objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
+      dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI) })), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
+  }
+  /** Merapikan cerita dari AI: yang tidak dikenal atau tidak masuk akal dibuang supaya tetap bisa disusun. */
+  function rapikanCerita(j, K) {
+    (j.adegan || []).forEach(a => {
+      a.objek = (a.objek || []).filter((o, i, q) => K.objek[o.pakai] && q.findIndex(z => z.pakai === o.pakai) === i); a.dialog = (a.dialog || []).filter(q => q.ucap && q.ucap.trim()); a.teks_layar = (a.teks_layar || []).filter(x => x.teks && x.teks.trim()); const l = K.latar[a.latar && a.latar.id]; if (l && !l.waktu.includes(a.latar.waktu)) a.latar.waktu = l.waktu[0];
+      a.objek.forEach(o => { const k = K.objek[o.pakai]; if (!o.dipegang || !a.objek.some(z => z.pakai === o.dipegang && K.objek[z.pakai].jenis === 'orang')) delete o.dipegang; if (o.sudut && !k.sudut[o.sudut]) delete o.sudut; if (!HIDUP.includes(k.jenis)) delete o.emosi; else if (o.emosi && !(k.sudut[o.sudut || 'depan'] || []).includes(o.emosi)) delete o.emosi; });
+      a.dialog.forEach(q => { const k = K.objek[q.siapa], o = a.objek.find(z => z.pakai === q.siapa); if (k && q.emosi && !(k.sudut[(o && o.sudut) || 'depan'] || []).includes(q.emosi)) delete q.emosi; });
+    }); if (Array.isArray(j.adegan)) j.adegan = j.adegan.filter(a => a.objek.length || a.dialog.length || a.teks_layar.length); return j;
+  }
+
+  // ---------- Pemeriksaan sebelum unduh ----------
+  /** [lolos, pesan, saran] untuk tiap hal yang memengaruhi hasil postingan. */
+  function cek({ rencana: r, waktu, durasi, belum, teks }) {
+    const s = r.adegan[0], w = waktu[0], awal = Math.min(...(w ? w.dialog.map(d => d[0]) : []), ...s.teks_layar.map(x => x.mulai), 99), d = durasi.toFixed(0);
+    return [[awal <= 1.2, awal <= 1.2 ? 'Pembukanya langsung mulai' : awal > 90 ? 'Adegan pertama tidak punya dialog atau tulisan' : `Kalimat pertama baru muncul di detik ${awal.toFixed(1).replace('.', ',')}`, 'Mulai sebelum detik pertama supaya tidak dilewati.'],
+      [!belum, belum ? `${belum} kalimat belum ada suaranya` : 'Semua kalimat ada suaranya', 'Tanpa suara, kalimatnya hanya tampil sebagai teks.'],
+      [durasi >= 8 && durasi <= 60, `Durasi ${d} detik`, durasi > 60 ? 'Lebih dari semenit. Pertimbangkan dibagi dua.' : 'Terlalu singkat untuk satu cerita.'],
+      [!!(teks || '').trim(), (teks || '').trim() ? 'Teks postingan sudah ada' : 'Teks postingan masih kosong', 'Isi di tab Posting.'],
+      [/\bAI\b/.test(teks || '') || !r.adegan.some(a => a.dialog.length), /\bAI\b/.test(teks || '') ? 'Sudah menyebut suara buatan AI' : 'Belum menyebut suara buatan AI', 'Tambahkan di teks postingan: (Suaranya dibuat dengan AI.)']];
+  }
+
+  // ---------- Cadangan ----------
+  // Berkas: 'DKSTUDIO1' + panjang kepala (u32) + kepala JSON + semua rekaman 16 bit berurutan.
+  const TANDA = 'DKSTUDIO1', ke16 = f => Int16Array.from(f, v => Math.max(-32768, Math.min(32767, Math.round(v * 32767)))), keF = q => Float32Array.from(q, v => v / 32767);
+  function bungkus({ karya, suara, gambar }) {
+    const isi = [], taruh = f => { const q = ke16(f); isi.push(q); return q.length; }, kepala = { dibuat: new Date().toISOString(), karya, gambar, suara: suara.map(x => ({ kunci: x.kunci, sumber: x.sumber, dibuat: x.dibuat, n: taruh(x.asal), ...(x.lama && { lama: { sumber: x.lama.sumber, dibuat: x.lama.dibuat, n: taruh(x.lama.asal) } }) })) };
+    const k = new TextEncoder().encode(JSON.stringify(kepala)), n = new Uint32Array([k.length]); return new Blob([TANDA, new Uint8Array(n.buffer), k, ...isi], { type: 'application/octet-stream' });
+  }
+  async function buka(blob) {
+    const b = await blob.arrayBuffer(), a = TANDA.length; if (new TextDecoder().decode(b.slice(0, a)) !== TANDA) throw Error('Ini bukan berkas cadangan studio.'); const n = new DataView(b).getUint32(a, true); let h, letak = a + 4 + n; try { h = JSON.parse(new TextDecoder().decode(b.slice(a + 4, letak))); } catch (e) { throw Error('Berkas cadangannya rusak.'); }
+    const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
+    return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
+  }
+  return { suara, ZONA, GAYA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, rapikanCerita, cek, bungkus, buka };
+})();
+if (typeof module !== 'undefined') module.exports = BANTU;
