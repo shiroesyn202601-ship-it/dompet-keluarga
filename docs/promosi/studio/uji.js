@@ -1,6 +1,6 @@
 // Uji periksa.js tanpa jaringan. Pakai: node uji.js
-const fs = require('fs'), path = require('path'), assert = require('assert'), { periksa, tandaSuara, suaraLama, AKAR, SUARA, BUNYI, MUSIK } = require('./periksa.js');
-const baca = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), katalog = JSON.parse(baca('katalog.json')), opsi = { suara: suaraLama() }, lengkap = JSON.parse(baca('contoh/lengkap.json')), cek = (j, o = {}, k = katalog) => periksa(j, k, { ...opsi, ...o }), salin = structuredClone;
+const fs = require('fs'), path = require('path'), assert = require('assert'), { periksa, tandaSuara, suaraLama, AKAR, KATALOG, SUARA, BUNYI, MUSIK } = require('./periksa.js');
+const baca = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), katalog = JSON.parse(fs.readFileSync(KATALOG, 'utf8')), opsi = { suara: suaraLama() }, lengkap = JSON.parse(baca('../../../web/studio/contoh.json')), cek = (j, o = {}, k = katalog) => periksa(j, k, { ...opsi, ...o }), salin = structuredClone;
 let n = 0; const uji = (nama, f) => { f(); n++; console.log('ok', nama); };
 
 uji('katalog menunjuk kode yang benar-benar ada', () => { [...Object.values(katalog.objek), ...Object.values(katalog.latar)].forEach(x => { const isi = fs.readFileSync(path.join(AKAR, x.berkas), 'utf8'), [, nama, arg] = /^(?:\w+\.)?(\w+)\((?:'(\w+)')?/.exec(x.fungsi); assert(new RegExp(arg ? `\\b${arg}\\b` : `(function ${nama}\\b|const ${nama} =|\\b${nama}\\(|, ${nama} =)`).test(isi), x.nama); }); });

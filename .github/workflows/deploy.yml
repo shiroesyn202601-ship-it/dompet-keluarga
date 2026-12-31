@@ -29,7 +29,7 @@ jobs:
       # Salah ketik di JavaScript langsung ketahuan (termasuk kode bot, yang juga JavaScript).
       - name: Cek sintaks
         run: |
-          for f in web/assets/*.js web/sw.js .github/*.js; do node --check "$f" || exit 1; done
+          for f in web/assets/*.js web/studio/*.js web/sw.js .github/*.js; do node --check "$f" || exit 1; done
           cp bot/Kode.gs /tmp/Kode.js && node --check /tmp/Kode.js
       - name: Cek kamus bahasa
         run: node .github/cek-bahasa.js

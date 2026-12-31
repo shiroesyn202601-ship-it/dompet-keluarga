@@ -1,14 +1,14 @@
 // JSON cerita → video. Gambar digambar kode, suara dari Gemini TTS dengan kunci gratis (dibaca sulih.py, tidak pernah dicetak).
-// Pakai: node buat.js contoh/lengkap.json [--bisu] [--lembar]
+// Pakai: node buat.js ../../../web/studio/contoh.json [--bisu] [--lembar]
 //   --bisu   tanpa memanggil Gemini: panjang dialog dikira-kira, untuk mengoreksi gambar dulu
 //   --lembar hanya membuat lembar contoh bingkai (lembar.jpg), tanpa video
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync, execFileSync } = require('child_process');
-const { periksa, tandaSuara, suaraLama } = require('./periksa.js'), { buka: bukaPanggung } = require('./panggung.js'), pw = require('playwright-core');
+const { periksa, tandaSuara, suaraLama, KATALOG } = require('./periksa.js'), { buka: bukaPanggung } = require('./panggung.js'), pw = require('playwright-core');
 const WAV = process.env.SULIH_WAV || 'D:/alat-suara/wav', PY = process.env.SULIH_PYTHON || 'D:/alat-suara/venv/Scripts/python.exe', KUNCI = process.env.GEMINI_BERKAS_KUNCI || 'D:/alat-suara/kunci-gemini.txt';
 const arg = process.argv.slice(2), bisu = arg.includes('--bisu'), lembar = arg.includes('--lembar'), berkas = arg.find(x => !x.startsWith('--')), henti = s => { console.error(s); process.exit(1); };
 (async () => {
   if (!berkas || !fs.existsSync(berkas)) henti('Pakai: node buat.js <cerita.json> [--bisu] [--lembar]');
-  const h = periksa(fs.readFileSync(berkas, 'utf8'), JSON.parse(fs.readFileSync(path.join(__dirname, 'katalog.json'), 'utf8')), { suara: suaraLama(), adaSuara: u => fs.existsSync(path.join(WAV, tandaSuara(u) + '.wav')) });
+  const h = periksa(fs.readFileSync(berkas, 'utf8'), JSON.parse(fs.readFileSync(KATALOG, 'utf8')), { suara: suaraLama(), adaSuara: u => fs.existsSync(path.join(WAV, tandaSuara(u) + '.wav')) });
   if (h.status === 'ditolak') henti('Ditolak. Jalankan node periksa.js untuk melihat yang harus diperbaiki.');
   const r = h.rencana, kurang = [...h.generate.gambar.filter(x => x.prioritas === 'dipakai').map(x => `${x.nama}, ${x.sudut}: ${x.emosi.join(', ')}`), ...h.generate.latar.map(x => `Latar ${x.nama}, ${x.waktu}`)]; if (kurang.length) henti('Masih ada yang harus digambar dulu:\n  - ' + kurang.join('\n  - '));
   const keluar = path.join(__dirname, 'hasil', r.id); fs.mkdirSync(keluar, { recursive: true });

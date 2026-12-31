@@ -1,6 +1,6 @@
 // Menggambar rencana.json bingkai demi bingkai di panggung ../video.html. Dimuat setelah stok.js.
 const PERENDER = (() => {
-  const TAHAN = document.createElement('canvas'); TAHAN.width = L; TAHAN.height = T; const foto = TAHAN.getContext('2d'); let R;
+  const TAHAN = document.createElement('canvas'); TAHAN.width = L; TAHAN.height = TG; const foto = TAHAN.getContext('2d'); let R;
   /** Menyusun waktu sebenarnya: panjang dialog mengikuti rekaman suara kalau sudah ada. suara: { kunci: { d, a } } */
   function siapkan(rencana, suara = {}) {
     let awal = 0; R = { ...rencana, adegan: rencana.adegan.map(s => {
@@ -14,7 +14,7 @@ const PERENDER = (() => {
     const sumber = q && !aku && s.objek.find(z => z !== x && (z.siapa === q.siapa || z.siapa === q.dari)), arah = x.hadap === 'kiri' ? -1 : 1, lirik = sumber ? Math.sign(sumber.x - x.x) * arah * (sudut === 'depan' ? .9 : .5) : 0;
     const o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
     if (orangKah && (pegangan || kini)) { const A = STOK.TANGAN, ke = A[rasa] || A.biasa, dari = A[(lalu ? lalu.emosi : x.emosi) || 'biasa'] || A.biasa, n = kini ? halus((t - kini.t0 + .08) / .28) : 1; o.tangan = [0, 1].map(i => [0, 1].map(j => dari[i][j] + (ke[i][j] - dari[i][j]) * n)); if (pegangan) o.tangan[1] = [104, 24 + Math.sin(t * 2) * 5]; }
-    let px = x.x * L, py = x.y * T, sk = x.ukuran, r = 0; const m = halus(t / .5);
+    let px = x.x * L, py = x.y * TG, sk = x.ukuran, r = 0; const m = halus(t / .5);
     if (x.masuk === 'dari-kiri') px -= (1 - m) * 1000; else if (x.masuk === 'dari-kanan') px += (1 - m) * 1000; else if (x.masuk === 'dari-bawah') py += (1 - m) * 1300; else if (x.masuk === 'jatuh') py -= (1 - pegas(t, .7)) * 1500; else if (x.masuk === 'muncul') sk *= pegas(t, .5);
     if (x.gerak === 'loncat') py -= Math.abs(Math.sin(t * 6.5)) * (aku || t < 1.2 ? 46 : 10); else if (x.gerak === 'ayun') r = Math.sin(t * 2.4) * .035; else if (x.gerak === 'jalan') { py -= Math.abs(Math.sin(t * 7)) * 16; px += (t - s.d / 2) * 60 * arah; } else if (x.gerak === 'bergetar' && t % 1.3 < .4) r = Math.sin(t * 70) * .05;
     if (q && q.dari === x.siapa) { r += Math.sin(t * 46) * .012; px += Math.sin(t * 60) * 5; }
@@ -33,7 +33,7 @@ const PERENDER = (() => {
   function lukis(t) {
     const n = R.adegan.length; let i = R.adegan.findIndex(s => t < s.awal + s.d); if (i < 0) i = n - 1; const s = R.adegan[i], u = t - s.awal, tr = i ? R.adegan[i - 1].transisi_keluar : { durasi: 0 }; g.setTransform(1, 0, 0, 1, 0, 0);
     if (!i || u >= tr.durasi) return adegan(s, u); const lama = R.adegan[i - 1], p = halus(u / tr.durasi);
-    if (tr.jenis === 'sapu-atas' || tr.jenis === 'sapu-kiri' || tr.jenis === 'lingkaran') { adegan(s, u); foto.drawImage(g.canvas, 0, 0); adegan(lama, lama.d - .001); g.save(); g.beginPath(); if (tr.jenis === 'lingkaran') g.arc(L / 2, 1000, 1250 * p, 0, 7); else if (tr.jenis === 'sapu-atas') g.rect(0, T * (1 - p), L, T); else g.rect(L * (1 - p), 0, L, T); g.clip(); g.drawImage(TAHAN, tr.jenis === 'sapu-kiri' ? L * (1 - p) * .35 : 0, tr.jenis === 'sapu-atas' ? T * (1 - p) * .35 : 0); g.restore(); return; }
+    if (tr.jenis === 'sapu-atas' || tr.jenis === 'sapu-kiri' || tr.jenis === 'lingkaran') { adegan(s, u); foto.drawImage(g.canvas, 0, 0); adegan(lama, lama.d - .001); g.save(); g.beginPath(); if (tr.jenis === 'lingkaran') g.arc(L / 2, 1000, 1250 * p, 0, 7); else if (tr.jenis === 'sapu-atas') g.rect(0, TG * (1 - p), L, TG); else g.rect(L * (1 - p), 0, L, TG); g.clip(); g.drawImage(TAHAN, tr.jenis === 'sapu-kiri' ? L * (1 - p) * .35 : 0, tr.jenis === 'sapu-atas' ? TG * (1 - p) * .35 : 0); g.restore(); return; }
     adegan(lama, lama.d - .001); foto.drawImage(g.canvas, 0, 0); adegan(s, u); g.save(); g.globalAlpha = 1 - (tr.jenis === 'pudar' ? u / tr.durasi : p); if (tr.jenis === 'zoom') { const z = 1 + p * .5; g.translate(L / 2, 1100); g.scale(z, z); g.translate(-L / 2, -1100); } g.drawImage(TAHAN, 0, 0); g.restore();
   }
   const bunyi = () => R.adegan.flatMap((s, i) => [...(i && !['potong', 'pudar'].includes(R.adegan[i - 1].transisi_keluar.jenis) ? [[s.awal, 'ganti']] : []), ...s.bunyi.map(b => { const q = s.dialog[b.dialog]; return [s.awal + (q ? q.t0 + (b.saat === 'selesai' ? q.d : 0) : b.detik), b.nama]; })]).sort((a, b) => a[0] - b[0]);

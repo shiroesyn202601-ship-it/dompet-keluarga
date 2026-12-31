@@ -4,6 +4,7 @@
  *     Pilihan disimpan di HP / komputer ini (localStorage 'dk_admin_tampilan'); bawaan mengikuti lebar layar.
  *   - Pengajuan: kartu hero pendapatan, ringkasan per status (sekaligus filter), pencarian, kartu pengajuan + foto bukti,
  *     tombol Aktifkan / Tolak (dengan alasan) / Nonaktifkan, dan riwayat transaksi per buku.
+ *   - Buat konten dan Kunci AI (hanya tampilan Web): membuka studio.html.
  *   - Pengaturan penjualan: kapan ditagih, menu Versi penuh, harga, rekening tujuan (masing-masing boleh punya satu QRIS).
  *   - Setiap permintaan ke bot menampilkan garis progres di atas layar; tombol yang sedang bekerja menampilkan putaran + teks.
  * Semua data ada di bot (bot/Kode.gs → apiLisensi_); bot hanya melayani akun Google pemilik bot (atau ADMIN_EMAIL).
@@ -60,6 +61,7 @@
     tambah: ik('<path d="M12 5v14M5 12h14"/>'),
     sampah: ik('<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>'),
     unggah: ik('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'),
+    kunci: ik('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>'),
     salin: ik('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
   };
   const IKON_STATUS = { menunggu: IKON.jam, aktif: IKON.cek, nonaktif: IKON.larang, ditolak: IKON.silang, '': IKON.semua };
@@ -261,6 +263,8 @@
       <button class="nav-item ${layar === 'pengajuan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengajuan">${IKON.kotakMasuk}<span class="teks">Pengajuan</span>${lencana}</button>
       <button class="nav-item ${layar === 'masukan' ? 'aktif' : ''}" data-aksi="ke" data-layar="masukan">${IKON.pesan}<span class="teks">Masukan</span>${lencanaMasukan}</button>
       <button class="nav-item ${layar === 'pengaturan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengaturan">${IKON.atur}<span class="teks">Pengaturan penjualan</span></button>
+      <a class="nav-item" href="studio.html" title="Buat konten">${IKON.gambar}<span class="teks">Buat konten</span></a>
+      <a class="nav-item" href="studio.html#kunci" title="Kunci AI">${IKON.kunci}<span class="teks">Kunci AI</span></a>
       ${info.sheet ? `<a class="nav-item" href="${esc(info.sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Spreadsheet</span></a>` : ''}
       <div class="bawah">
         ${pilihMode()}

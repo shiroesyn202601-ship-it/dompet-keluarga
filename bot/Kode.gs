@@ -2252,7 +2252,112 @@ function apiLisensi_(b) {
   if (b.aksi === 'fotoFile') return { foto: fotoFile_(String(b.foto || '')) };
   if (b.aksi === 'daftarMasukan') return { masukan: semuaMasukan_(), emoji: EMOJI_MASUKAN };
   if (b.aksi === 'balasMasukan') return balasMasukan_(b, akun.email);
+  if (b.aksi === 'kunciAI') return { kunci: kunciAIPublik_() };
+  if (b.aksi === 'aturKunciAI') return aturKunciAI_(b);
+  if (b.aksi === 'suaraAI') return suaraAI_(b.baris);
   throw new Error('Aksi tidak dikenal.');
+}
+
+// ----------------------------------------------------------------------
+// Studio konten (web/studio.html): kunci Gemini milik admin dan pembuatan suara tokoh.
+// Kunci hanya ada di Script Property AI_KUNCI: [{ nama, kunci, habis: { model: tanggal }, tolak }]. Halaman hanya menerima 4 huruf terakhirnya.
+// ----------------------------------------------------------------------
+
+const MODEL_SUARA_AI = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+/** Jatah gratis Gemini dihitung per hari waktu Pasifik. */
+const hariGemini_ = () => Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
+
+function kunciAI_() {
+  try { return JSON.parse(properti_('AI_KUNCI') || '[]'); } catch (e) { return []; }
+}
+
+function kunciAIPublik_() {
+  const hari = hariGemini_();
+  return kunciAI_().map(k => ({ nama: k.nama, akhir: k.kunci.slice(-4), tolak: !!k.tolak,
+    sisa: MODEL_SUARA_AI.filter(m => (k.habis || {})[m] !== hari).length, model: MODEL_SUARA_AI.length }));
+}
+
+/** Mengubah daftar kunci dengan pengaman, supaya dua permintaan bersamaan tidak saling menimpa. */
+function ubahKunciAI_(f) {
+  const gembok = LockService.getScriptLock();
+  gembok.waitLock(10000);
+  try {
+    isiProperti_ = null; // baca ulang isi terbaru
+    const daftar = kunciAI_();
+    const hasil = f(daftar) || daftar;
+    simpanProp_('AI_KUNCI', JSON.stringify(hasil));
+  } finally {
+    gembok.releaseLock();
+  }
+}
+
+function aturKunciAI_(b) {
+  if (b.cara === 'tambah') {
+    const kunci = String(b.kunci || '').trim();
+    if (!/^[\w.-]{20,200}$/.test(kunci)) throw new Error('Kunci API tidak valid. Salin lagi dari Google AI Studio.');
+    if (kunciAI_().some(k => k.kunci === kunci)) throw new Error('Kunci ini sudah ada di daftar.');
+    if (kunciAI_().length >= 20) throw new Error('Paling banyak 20 kunci.');
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': kunci }, muteHttpExceptions: true });
+    const kode = res.getResponseCode();
+    if (kode === 400 || kode === 401 || kode === 403) throw new Error('Kunci ditolak Google. Periksa lagi, lalu tempel ulang.');
+    if (kode !== 200) throw new Error('Google belum bisa mengecek kunci ini (' + kode + '). Coba lagi sebentar.');
+    ubahKunciAI_(d => { d.push({ nama: String(b.nama || '').trim().slice(0, 30) || 'Kunci ' + (d.length + 1), kunci }); });
+  } else {
+    // Nomor urut dicocokkan dengan 4 huruf terakhirnya, supaya tidak salah kunci kalau daftarnya sudah berubah di tab lain.
+    ubahKunciAI_(d => {
+      const i = Number(b.i);
+      if (!d[i] || d[i].kunci.slice(-4) !== String(b.akhir)) throw new Error('Daftar kunci sudah berubah. Muat ulang halaman ini.');
+      const x = d.splice(i, 1)[0];
+      if (b.cara === 'pindah') d.splice(Math.max(0, Math.min(d.length, Number(b.ke) || 0)), 0, x);
+      else if (b.cara !== 'hapus') throw new Error('Aksi tidak dikenal.');
+    });
+  }
+  return { kunci: kunciAIPublik_() };
+}
+
+/**
+ * Satu rekaman berisi beberapa kalimat berurutan (paling banyak dua suara). Mulai dari kunci paling atas; kalau jatahnya habis,
+ * pekerjaan yang sama dilanjutkan kunci berikutnya. Model utama dicoba di semua kunci dulu, baru model ringan.
+ */
+function suaraAI_(baris) {
+  const isi = (Array.isArray(baris) ? baris : []).map(x => ({ ucap: String(x.ucap || '').trim().slice(0, 600), gaya: String(x.gaya || '').slice(0, 500), suara: String(x.suara || '') }));
+  const suara = isi.map(x => x.suara).filter((x, i, a) => a.indexOf(x) === i).sort();
+  if (!isi.length || isi.length > 12 || suara.length > 2 || isi.some(x => !x.ucap || !/^[A-Za-z]{2,30}$/.test(x.suara))) throw new Error('Kalimat untuk suara AI tidak valid.');
+  if (!kunciAI_().length) throw new Error('Belum ada kunci AI. Tambahkan dulu di menu Kunci AI.');
+  const kirim = model => JSON.stringify({
+    model, response_format: { type: 'audio' },
+    input: [{ type: 'user_input', content: isi.map(x => ({ type: 'text', text: x.ucap + ' <long pause>',
+      annotations: [Object.assign({ type: 'speech_metadata', style: x.gaya }, suara.length > 1 ? { speaker: x.suara } : {})] })) }],
+    generation_config: { speech_config: suara.length > 1 ? { speakers: suara.map(v => ({ speaker: v, voice: v })) } : [{ voice: suara[0] }] },
+  });
+  const hari = hariGemini_(), tandai = (kunci, f) => ubahKunciAI_(d => { d.filter(k => k.kunci === kunci).forEach(f); });
+  let sibuk = false;
+  for (const model of MODEL_SUARA_AI) {
+    for (const k of kunciAI_()) {
+      if (k.tolak || (k.habis || {})[model] === hari) continue;
+      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': k.kunci }, payload: kirim(model), muteHttpExceptions: true,
+      });
+      const kode = res.getResponseCode(), teks = res.getContentText();
+      if (kode === 200) {
+        let audio = '';
+        (JSON.parse(teks).steps || []).filter(s => s.type === 'model_output').forEach(s => (s.content || []).forEach(c => { if (c.type === 'audio' && c.data) audio = c.data; }));
+        if (audio) return { audio, ringan: model !== MODEL_SUARA_AI[0], nama: k.nama, kunci: kunciAIPublik_() };
+        sibuk = true;
+      } else if (kode === 429) {
+        if (/per ?day/i.test(teks)) tandai(k.kunci, x => { x.habis = Object.assign({}, x.habis, { [model]: hari }); });
+        else sibuk = true;
+      } else if (kode === 401 || kode === 403 || (kode === 400 && /api key/i.test(teks))) {
+        tandai(k.kunci, x => { x.tolak = true; });
+      } else if (kode >= 500) {
+        sibuk = true;
+      } else {
+        console.warn('suara AI: ' + kode + ' ' + teks.slice(0, 300));
+        throw new Error('Gemini tidak bisa membuat kalimat ini (' + kode + '). Ubah kalimatnya, lalu coba lagi.');
+      }
+    }
+  }
+  throw new Error(sibuk ? 'Gemini sedang sibuk. Tunggu semenit, lalu coba lagi.' : 'Jatah gratis semua kunci sudah habis hari ini. Jatah baru terbuka sekitar pukul 15.00 WIB, atau tambah kunci dari akun Google lain.');
 }
 
 /** Pembeli mengirim bukti transfer untuk buku `b.id`. Akun pengirim harus bisa membuka spreadsheet itu. */

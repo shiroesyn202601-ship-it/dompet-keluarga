@@ -1,7 +1,7 @@
 // Postingan halus untuk promosi.html: cerita sehari-hari, tanpa fitur dan tanpa tautan. Nama aplikasi hanya kecil di gambar terakhir.
 // Tiap gambar dirancang di bidang 1080 x 1350, lalu ditaruh di tengah ukuran yang dipilih; latarnya memenuhi seluruh gambar.
 let g; // kanvas yang sedang digambar, dipakai juga oleh promosi-tokoh.js
-const jepit = v => Math.max(0, Math.min(1, v));
+const jepit = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const HALUS = (() => {
   const TANGAN = px => `400 ${px}px "Patrick Hand", cursive`, KETIK = (px, b = 400) => `${b} ${px}px "Courier Prime", monospace`, BUKU = (px, b = 400, m = '') => `${m} ${b} ${px}px "Newsreader", serif`, BIASA = (px, b = 600) => `${b} ${px}px "Plus Jakarta Sans", sans-serif`;
   const t = (isi, x, y, font, warna, rata = 'left') => { g.font = font; g.fillStyle = warna; g.textAlign = rata; g.fillText(isi, x, y); g.textAlign = 'left'; };

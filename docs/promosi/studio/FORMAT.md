@@ -1,11 +1,13 @@
 # JSON cerita untuk video
 
+Cara termudah: halaman admin, menu **Buat konten**, lalu tempel JSON-nya (`web/studio.html`). Mesin gambar, pemeriksa, dan pustakanya sama dengan perintah di bawah, semuanya di `web/studio/`.
+
 ```
-node periksa.js contoh/lengkap.json         # periksa dan isi yang kosong
-node buat.js contoh/lengkap.json --lembar   # lembar contoh bingkai saja
-node buat.js contoh/lengkap.json --bisu     # video tanpa suara tokoh, untuk mengoreksi gambar
-node buat.js contoh/lengkap.json            # video lengkap
-node uji.js && node uji-gambar.js           # uji
+node periksa.js ../../../web/studio/contoh.json         # periksa dan isi yang kosong
+node buat.js ../../../web/studio/contoh.json --lembar   # lembar contoh bingkai saja
+node buat.js ../../../web/studio/contoh.json --bisu     # video tanpa suara tokoh, untuk mengoreksi gambar
+node buat.js ../../../web/studio/contoh.json            # video lengkap
+node uji.js && node uji-gambar.js && node uji-suara.js && node uji-bot.js && node uji-halaman.js   # uji
 ```
 
 Hasilnya masuk ke `hasil/<id>/`: videonya, `lembar.jpg`, `sampul.jpg`, `teks.txt`, `rencana.json` (semua kolom sudah terisi), dan `generate.json` (gambar dan suara yang belum ada).
@@ -51,6 +53,6 @@ Suara dari luar layar (`"di_luar_layar": true`) boleh diberi `"dari": "lemari-ba
 
 ## Library
 
-`katalog.json` mencatat objek dan latar yang sudah bisa digambar; gambarnya ada di `stok.js`. Orang dan sweater punya sudut depan, serong, samping, dan belakang dengan 15 emosi. Benda lama baru punya sudut depan. Hadap kiri dicerminkan dari hadap kanan.
+`web/studio/katalog.json` mencatat objek dan latar yang sudah bisa digambar; gambarnya ada di `web/studio/stok.js`. Orang dan sweater punya sudut depan, serong, samping, dan belakang dengan 15 emosi. Benda lama baru punya sudut depan. Hadap kiri dicerminkan dari hadap kanan.
 
-Objek baru ditambahkan sebagai fungsi di `stok.js`, lalu dicatat di `katalog.json`. Setelah itu semua cerita bisa memakainya.
+Objek baru ditambahkan sebagai fungsi di `web/studio/stok.js`, lalu dicatat di `web/studio/katalog.json`. Setelah itu semua cerita bisa memakainya.
