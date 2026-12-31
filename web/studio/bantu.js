@@ -19,7 +19,25 @@ const BANTU = (() => {
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) });
-  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang ${bidang || 'uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil'}.
+  /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
+  const perintahIde = (topik, bentuk, lama, n) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
+
+"${topik}"
+
+Topik itu yang paling penting. Kalau ada petunjuk lain di bawah yang berbenturan dengannya, ikuti topiknya.
+- Kenali dulu apa yang diminta topik: tips, rumus, hitungan, langkah, daftar, perbandingan, fakta, atau cerita. Semua ide harus memberikan hal itu, bukan sekadar menyebut katanya.
+- Tiap ide membahas satu pokok nyata yang berbeda dari dalam topik. Topik tentang rumus: tiap ide satu rumus yang berbeda, lengkap dengan cara menghitungnya. Topik tentang tips: tiap ide satu cara yang bisa langsung dilakukan. Topik tentang cerita atau situasi: tiap ide satu kejadian.
+- "judul" paling banyak 9 kata. Pokoknya langsung terbaca, sehingga orang yang hanya melihat judulnya tahu isinya dan tahu itu bagian dari topik. Untuk topik rumus, "Rumus Dana Darurat: Pengeluaran Dikali Enam" benar, sedangkan "Dompetku Menangis Tiap Malam" salah karena rumusnya tidak terlihat.
+- "isi" satu atau dua kalimat yang langsung menyebut pokoknya secara lengkap: rumusnya beserta contoh angka yang hitungannya benar, langkahnya, faktanya, atau kejadiannya. Jangan menulis "kamu akan tahu cara..." tanpa menyebut caranya.
+- Tokoh, drama, dan lelucon hanya cara menyampaikan. Jangan jadikan pokok idenya, kecuali topiknya memang meminta cerita.
+- Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
+${sudahAda(lama)}
+${akun(topik)}
+
+${aturan()}
+
+Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
+  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
 Judulnya memakai kejadian yang khusus, bukan topik umum. Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
 ${sudahAda(lama)}
@@ -34,11 +52,20 @@ ${akun('')}
 
 ${aturan()}`;
 
+  /** Untuk ide dari Buat banyak: pokok topiknya harus sampai ke hasil akhir, tidak hilang di balik ceritanya. */
+  const pokok = (topik, video) => (topik ? `
+
+PALING PENTING. Topik dari pengguna: "${topik}". Pokok idenya wajib disampaikan dengan jelas dan utuh, mengalahkan petunjuk bercerita di atas kalau berbenturan.
+- Rumus atau hitungan: ${video ? 'tokoh mengucapkan rumusnya dan menghitung satu contoh angka sampai hasilnya, dan rumusnya tampil di teks_layar (boleh sampai 8 kata, boleh di dua adegan)' : 'tulis rumusnya, lalu hitung satu contoh angka sampai hasilnya, misalnya dengan slide rumus atau tabel'}. Periksa lagi hitungannya.
+- Tips atau langkah: caranya disebut langkah demi langkah sampai bisa langsung ditiru${video ? ', lewat percakapan tokohnya' : ''}.
+- Cerita atau situasi: kejadiannya tetap tentang topik itu.
+Penonton yang tidak tahu apa-apa harus bisa menyebutkan lagi isinya setelah selesai${video ? ' menonton. Ceritanya hanya pembungkus' : ' membaca'}.` : '');
+
   // ---------- Cerita video ----------
   const HIDUP = ['orang', 'hewan', 'benda_hidup'];
   /** Tokoh yang gambarnya tidak punya semua emosi → { kode: [emosi yang ada] }, supaya AI tidak memilih yang belum digambar. */
   const emosiTerbatas = (K, P) => Object.fromEntries(Object.entries(K.objek).filter(([, o]) => HIDUP.includes(o.jenis)).map(([k, o]) => [k, P.EMOSI.filter(e => ((o.sudut || {}).depan || []).includes(e))]).filter(([, q]) => q.length && q.length < P.EMOSI.length));
-  function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [] } = {}) {
+  function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [], topik = '' } = {}) {
     const narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n');
     return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
 
@@ -111,7 +138,7 @@ Susunan:
 - teks_layar paling banyak satu per adegan, paling banyak 5 kata, dan tidak mengulang ucapan. Pakai letak "atas"; ruang di bawah kepala dipakai teks dialog.
 - Letak tokoh: dua tokoh x .28 dan .74, tiga tokoh x .2, .5, .8, sendirian .5 (atau .34 kalau ada benda di sebelahnya). Paling banyak tiga tokoh per adegan.
 - Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton.
-${aturan()}${ide ? `
+${aturan()}${pokok(topik, true)}${ide ? `
 
 Sekarang tulis ceritanya. Idenya: ${ide}` : ''}`;
   }
@@ -200,7 +227,7 @@ ${bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')}
 ${bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n')}
 - rasa: ${P.EMOSI.join(', ')}.
 - latar: ${Object.keys(K.latar).join(', ')}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
-  const perintahGambar = (K, P, { ide = '', n = 5, resep = '', lama = [] } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
+  const perintahGambar = (K, P, { ide = '', n = 5, resep = '', lama = [], topik = '' } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
 
@@ -214,7 +241,7 @@ ${resep ? `\n${alur(resep)}\n` : ''}${sudahAda(lama)}
 ${bahanSlide(K, P)}
 
 Susunan: ${n < 2 ? 'satu slide yang langsung lengkap isinya.' : `slide pertama sampul${n > 2 ? ', slide terakhir penutup' : ''}. Isinya bertahap: tiap slide membuat orang ingin menggeser ke berikutnya. Beragamkan jenisnya, dan ganti ekspresi tokohnya.`} Tiap slide harus benar-benar memberi sesuatu: contoh nyata, hitungan, langkah, atau cerita.
-${aturan()}`;
+${aturan()}${pokok(topik)}`;
   const perintahSlide = (K, P, { asal, teks, arahan }) => `Tulis ulang satu slide dari postingan gambar geser dalam bentuk JSON.
 Isi sekarang: ${JSON.stringify(asal || { teks })}${asal && teks.length ? `\nTulisan yang tampil: ${JSON.stringify(teks)}` : ''}
 Permintaannya: ${arahan.trim() || 'buat lebih menarik dan lebih jelas, dengan arti yang sama'}
