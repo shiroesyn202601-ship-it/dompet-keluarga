@@ -1,0 +1,10 @@
+{
+  "cerita": "Kopi membela diri di depan Ibu.",
+  "pemeran": { "kakek": { "jenis": "orang" } },
+  "adegan": [
+    { "latar": "dapur", "dialog": [{ "siapa": "ibu", "ucap": "Kamu lagi, kamu lagi!", "intonasi": "kesal" }, { "siapa": "kopi", "ucap": "Aku cuma dua puluh ribu, Bu..." }] },
+    { "objek": ["kulkas", "panci presto"], "dialog": [{ "siapa": "kulkas", "ucap": "Aku saksinya.", "emosi": "banga" }], "transisi_keluar": "meleleh", "bunyi": ["tring"] },
+    { "latar": "pasar malam", "dialog": [{ "siapa": "kakek", "ucap": "Sudah, sudah. Es teh saja.", "emosi": "hepi" }], "musik_latar": "dangdut" },
+    { "teks_layar": ["Tim kopi atau tim teh?"] }
+  ]
+}

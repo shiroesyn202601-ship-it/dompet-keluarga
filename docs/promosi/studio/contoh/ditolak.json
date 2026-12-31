@@ -1,0 +1,8 @@
+{
+  "judul": "Contoh yang ditolak",
+  "adegan": [
+    { "latar": "dapur", "dialog": [{ "siapa": "ibu", "ucap": "" }, { "ucap": "Siapa yang ngomong ini?" }] },
+    { "dialog": [{ "siapa": "dnda", "ucap": "Namaku salah ketik." }, { "siapa": "naga", "ucap": "Aku belum dikenalkan." }] },
+    {}
+  ]
+}

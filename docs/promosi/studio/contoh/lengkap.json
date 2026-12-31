@@ -1,0 +1,84 @@
+{
+  "versi": 1,
+  "id": "sweater-lemari",
+  "judul": "Sweater yang belum dipamitin",
+  "cerita": "Dinda mau beli sweater diskon tengah malam. Sweater lamanya di lemari, yang baru dipakai sekali, angkat bicara. Besoknya sweater itu akhirnya diajak jalan.",
+  "pesan": "Kadang yang kita cari sudah ada di lemari. Tidak menyalahkan orang yang belanja.",
+  "format": { "lebar": 1080, "tinggi": 1920, "fps": 30, "durasi_maks": 45 },
+  "gaya": { "gambar": "kartun 2D", "sumber_gambar": "campur", "palet": ["#0e7c86", "#062a2e", "#f5a524", "#cdebec"], "takarir": true },
+  "musik": { "tema": "pasangan", "volume": 0.35 },
+  "pemeran": {
+    "dinda": { "objek": "dinda", "suara": { "nama": "Leda", "gaya": "Indonesian voice actor in a funny animated ad, native Jakarta accent, young woman in her twenties, casual, lively", "laju": 1.12 } },
+    "sweater": { "objek": "sweater-rajut", "jenis": "benda_hidup", "nama": "Sweater", "ciri": "living cream knitted sweater with teal stripes, floppy sleeves used as arms, a gentle face on the chest, slightly dusty shoulders", "suara": { "nama": "Umbriel", "gaya": "Indonesian voice actor in a funny animated ad, native Jakarta accent, a talking old sweater, soft, polite, a little wounded", "laju": 1.06 } },
+    "raka": { "objek": "raka" }
+  },
+  "adegan": [
+    {
+      "id": "diskon", "judul": "Dinda hampir checkout", "durasi": "auto",
+      "latar": { "id": "kamar-kos", "waktu": "malam" },
+      "kamera": { "jarak": "sedang", "gerak": "dorong-masuk" },
+      "objek": [
+        { "pakai": "dinda", "x": 0.4, "y": 0.82, "ukuran": 1.1, "lapis": 2, "sudut": "serong", "hadap": "kanan", "emosi": "senang", "masuk": "diam", "gerak": "napas" },
+        { "pakai": "hp", "x": 0.62, "y": 0.62, "ukuran": 0.8, "lapis": 3, "sudut": "belakang", "masuk": "muncul", "gerak": "bergetar" }
+      ],
+      "dialog": [{ "siapa": "dinda", "ucap": "Diskon tujuh puluh persen! Lucu banget sweaternya.", "intonasi": "gembira, setengah berbisik karena sudah malam", "emosi": "senang", "jeda_sebelum": 0.3 }],
+      "teks_layar": [{ "teks": "23.47", "letak": "atas", "mulai": 0.2, "durasi": 2 }],
+      "bunyi": [{ "nama": "ting", "detik": 0.2 }],
+      "transisi_keluar": { "jenis": "potong", "durasi": 0 }
+    },
+    {
+      "id": "suara-lemari", "judul": "Ada yang bicara dari lemari", "durasi": "auto",
+      "latar": { "id": "kamar-kos", "waktu": "malam" },
+      "kamera": { "jarak": "jauh", "gerak": "diam" },
+      "objek": [
+        { "pakai": "lemari-baju", "jenis": "benda", "ciri": "tall wooden wardrobe, one door slightly open, warm brown", "x": 0.76, "y": 0.84, "ukuran": 1.5, "lapis": 1, "sudut": "serong", "hadap": "kiri" },
+        { "pakai": "dinda", "x": 0.28, "y": 0.82, "ukuran": 1, "lapis": 2, "sudut": "belakang", "hadap": "kanan", "gerak": "diam" }
+      ],
+      "dialog": [
+        { "siapa": "sweater", "ucap": "Ehem. Yang ini juga lucu, lho.", "intonasi": "sopan, berdeham pelan", "emosi": "malu", "di_luar_layar": true },
+        { "siapa": "dinda", "ucap": "Siapa itu?!", "intonasi": "kaget, napas tertahan", "emosi": "kaget", "sudut": "depan", "jeda_sebelum": 0.5 }
+      ],
+      "bunyi": [{ "nama": "jreng", "dialog": 1, "saat": "mulai" }],
+      "transisi_keluar": { "jenis": "sapu-atas", "durasi": 0.24 }
+    },
+    {
+      "id": "pengakuan", "judul": "Sweater mengaku", "durasi": "auto",
+      "latar": { "id": "dalam-lemari", "nama": "Dalam lemari", "ciri": "inside of a wooden wardrobe, a few clothes on hangers, soft light coming from the open door", "waktu": "malam" },
+      "kamera": { "jarak": "dekat", "gerak": "diam" },
+      "objek": [
+        { "pakai": "sweater", "x": 0.64, "y": 0.8, "ukuran": 1.3, "lapis": 2, "sudut": "depan", "emosi": "sedih", "gerak": "ayun" },
+        { "pakai": "dinda", "x": 0.2, "y": 0.86, "ukuran": 0.9, "lapis": 3, "sudut": "samping", "hadap": "kanan", "emosi": "malu" }
+      ],
+      "dialog": [
+        { "siapa": "sweater", "ucap": "Aku. Dibeli waktu diskon juga. Baru dipakai sekali.", "intonasi": "pelan, sedih tapi tidak menuduh", "emosi": "sedih" },
+        { "siapa": "dinda", "ucap": "Waktu kondangan itu, ya?", "intonasi": "malu, menebak", "emosi": "malu" },
+        { "siapa": "sweater", "ucap": "Bukan. Waktu mal-nya kedinginan.", "intonasi": "datar, lucu", "emosi": "biasa", "jeda_sebelum": 0.6 }
+      ],
+      "bunyi": [{ "nama": "detak", "dialog": 2, "saat": "mulai" }],
+      "transisi_keluar": { "jenis": "pudar", "durasi": 0.4 }
+    },
+    {
+      "id": "jalan-jalan", "judul": "Akhirnya diajak jalan", "durasi": "auto",
+      "latar": { "id": "kafe", "waktu": "siang" },
+      "kamera": { "jarak": "sedang", "gerak": "geser-kanan" },
+      "objek": [
+        { "pakai": "sweater", "x": 0.3, "y": 0.8, "ukuran": 1.1, "lapis": 2, "sudut": "serong", "hadap": "kanan", "emosi": "senang", "masuk": "dari-kiri", "gerak": "loncat" },
+        { "pakai": "raka", "x": 0.74, "y": 0.82, "ukuran": 1, "lapis": 2, "sudut": "serong", "hadap": "kiri", "emosi": "biasa" }
+      ],
+      "dialog": [
+        { "siapa": "raka", "ucap": "Wah, sweater baru?", "intonasi": "santai, tertarik", "emosi": "senang" },
+        { "siapa": "sweater", "ucap": "Lama. Baru kenalan.", "intonasi": "bangga, tersenyum", "emosi": "senang", "jeda_sebelum": 0.3 }
+      ],
+      "bunyi": [{ "nama": "benar", "dialog": 1, "saat": "selesai" }],
+      "transisi_keluar": { "jenis": "zoom", "durasi": 0.3 }
+    },
+    {
+      "id": "penutup", "judul": "Pertanyaan penutup", "durasi": 3,
+      "latar": { "id": "polos", "warna": "#0e7c86" },
+      "objek": [{ "pakai": "sweater", "x": 0.5, "y": 0.86, "ukuran": 1.1, "sudut": "depan", "emosi": "senang", "masuk": "muncul", "gerak": "ayun" }],
+      "teks_layar": [{ "teks": "Siapa yang nunggu di lemarimu?", "letak": "tengah", "mulai": 0.2 }],
+      "bunyi": [{ "nama": "pop", "detik": 0.2 }]
+    }
+  ],
+  "unggahan": { "teks": "Ada yang sudah lama nunggu diajak keluar.\n\nBaju apa di lemarimu yang baru dipakai sekali?\n\n(Cerita rekaan. Suaranya dibuat dengan AI.)", "tagar": ["#ceritalucu", "#kartunindonesia"] }
+}
