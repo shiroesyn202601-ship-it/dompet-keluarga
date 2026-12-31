@@ -61,13 +61,13 @@ label.kolom { display: block; font-size: 13.5px; font-weight: 700; } label.kolom
 
 dialog { border: 0; border-radius: 22px; background: var(--card); color: var(--text); width: 640px; max-width: calc(100vw - 40px); padding: 26px; } dialog::backdrop { background: rgba(6,20,22,.55); } dialog form { display: grid; gap: 18px; } dialog .kaki { display: flex; gap: 10px; align-items: center; } dialog .kaki span { flex: 1; font-size: 14px; color: var(--muted); }
 .cara { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; } .cara button { padding: 14px; border-radius: 14px; background: var(--card-2); border: 2px solid transparent; text-align: left; font-weight: 700; } .cara small { display: block; font-weight: 500; color: var(--muted); font-size: 13.5px; margin-top: 2px; } .cara button[aria-pressed=true] { border-color: var(--primary); background: var(--soft); }
-#kabar { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #062a2e; color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; z-index: 9; }
+#kabar { position: fixed; bottom: 46px; left: 50%; transform: translateX(-50%); background: #062a2e; color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; z-index: 9; }
 #sempit { display: none; }
 @media (max-width: 1099px) { body > :not(#sempit) { display: none !important; } #sempit { display: grid; place-content: center; gap: 8px; padding: 32px; text-align: center; height: 100vh; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Tambahan setelah rancangan */
-#layar { height: 100%; }
+body { display: flex; flex-direction: column; } #layar { flex: 1; min-height: 0; }
 .karya { position: relative; } .karya > button { display: block; width: 100%; text-align: left; } .karya .aksi { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; } .karya:hover .aksi, .karya:focus-within .aksi { opacity: 1; } .aksi .ikon { background: var(--card); width: 36px; height: 36px; }
 .karya canvas { background: var(--card-2); }
 .hampa { max-width: 620px; padding: 40px 0; display: grid; gap: 14px; justify-items: start; } .hampa h2 { font-size: 22px; }
@@ -91,11 +91,21 @@ input[type=file] { display: none; } .btn { cursor: pointer; } .btn.kecil-btn { m
 @media (max-width: 1099px) { #sempit a { color: var(--primary); } }
 .atas .tengah { display: flex; align-items: center; gap: 4px; }
 
+/* Bilah status di bawah: kemajuan pembuatan suara, diklik untuk rinciannya */
+#bilah { flex: none; height: 30px; border-top: 1px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; } #bilah button { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px; color: var(--muted); } #bilah button:hover { background: var(--card-2); color: var(--text); } #bilah svg { width: 15px; height: 15px; }
+#bilah[data-jenis=kerja] { background: var(--primary); border-color: var(--primary); } #bilah[data-jenis=kerja] button { color: var(--on); } #bilah[data-jenis=kerja] button:hover { background: rgba(0,0,0,.12); } #bilah[data-jenis=galat] { background: var(--bad-bg); } #bilah[data-jenis=galat] button { color: var(--bad); } #bilah[data-jenis=selesai] button { color: var(--ok); }
+.pusar { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: pusar .8s linear infinite; } @keyframes pusar { to { transform: rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .pusar { animation-duration: 4s; } }
+
+/* Kotak "Suara video" */
+dialog:has(#daftar-suara) { width: 820px; } .kepala-suara { display: flex; align-items: center; gap: 8px; } .kepala-suara h1 { flex: 1; }
+#daftar-suara { display: grid; gap: 8px; max-height: 56vh; overflow: auto; } .baris-suara { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--card-2); } .baris-suara small { color: var(--muted); font-size: 13px; } .baris-suara p { font-weight: 600; } .baris-suara .btn { background: var(--card); } .baris-suara .ikon:hover:not(:disabled) { background: var(--card); }
+.baris-suara[data-kini="1"] { box-shadow: inset 0 0 0 2px var(--primary); } .baris-suara .tanda[aria-pressed=true] { background: var(--primary); color: var(--on); }
+
 /* Sidebar: disalin dari admin.html, harus tetap sama (diuji uji-halaman.js samping) */
 :root { --primary-soft: var(--soft); --on-status: #fff; --hero-2: #0b4f55; --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .05); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --on-status: #0b0c10; --hero-2: #0e4c52; --shadow: none; } } :root[data-theme=dark] { --on-status: #0b0c10; --hero-2: #0e4c52; --shadow: none; }
 button, .nav-item { letter-spacing: normal; } svg.ik { width: 22px; height: 22px; }
-.samping { display: flex; flex-direction: column; gap: 4px; height: 100vh; padding: 20px 14px; background: var(--card); border-right: 1px solid var(--line); }
+.samping { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 20px 14px; background: var(--card); border-right: 1px solid var(--line); }
 .ikon-btn { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--text); background: var(--card);
         border: 1px solid var(--line); flex: none; }
 .ikon-btn:hover { background: var(--card-2); }
