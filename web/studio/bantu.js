@@ -29,8 +29,10 @@ ${aturan()}`;
 
   // ---------- Cerita video ----------
   const HIDUP = ['orang', 'hewan', 'benda_hidup'];
+  /** Tokoh yang gambarnya tidak punya semua emosi → { kode: [emosi yang ada] }, supaya AI tidak memilih yang belum digambar. */
+  const emosiTerbatas = (K, P) => Object.fromEntries(Object.entries(K.objek).filter(([, o]) => HIDUP.includes(o.jenis)).map(([k, o]) => [k, P.EMOSI.filter(e => ((o.sudut || {}).depan || []).includes(e))]).filter(([, q]) => q.length && q.length < P.EMOSI.length));
   function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [] } = {}) {
-    const narator = PD.urai('tokoh').narator;
+    const narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n');
     return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan.
@@ -71,7 +73,7 @@ ${sudahAda(lama)}
 Yang boleh dipakai. Tulis kodenya persis, jangan membuat kode baru. Keterangan setelah "=" menjelaskan sifat atau kegunaannya.
 
 Tokoh yang bisa bicara (sifatnya harus terasa dari ucapannya):
-${bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')}
+${tokoh}
 narator = ${narator || 'tidak terlihat, hanya suaranya'}
 
 Benda (tidak bisa bicara):
@@ -82,7 +84,7 @@ ${bahan(K.latar, 'latar', () => true, '\n')}
 Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'siang').join(', ')}. Hanya ada malam: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'malam').join(', ')}. Yang lain bisa siang atau malam.
 
 Pilihan lain:
-- Emosi: ${P.EMOSI.join(', ')}.
+- Emosi: ${P.EMOSI.join(', ')}.${Object.keys(terbatas).length ? ' Tokoh yang bertanda [emosi hanya: ...] cuma punya gambar untuk emosi itu, jadi "emosi" di objek dan dialognya harus salah satunya. Perasaan lain cukup ditulis di "intonasi".' : ''}
 - Sudut: depan, serong, samping, belakang untuk orang; depan untuk benda.
 - Jarak kamera: ${P.JARAK.join(', ')}. Gerak kamera: ${P.KAMERA.join(', ')}.
 - Cara masuk: ${P.MASUK.join(', ')}. Gerak: ${P.GERAK.join(', ')}.

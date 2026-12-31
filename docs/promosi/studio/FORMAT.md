@@ -41,7 +41,7 @@ Selain itu boleh kosong. Lihat `contoh/bolong.json` untuk isian paling sedikit d
 | Objek atau latar baru | Masuk daftar yang harus digambar; video belum bisa dibuat sampai gambarnya ada |
 | Nama objek mirip yang sudah ada, tanpa `ciri` | Ditolak, karena kemungkinan salah ketik |
 | Benda biasa yang bicara | Dibuatkan versi hidup |
-| Emosi baru | Masuk daftar yang harus digambar; video belum bisa dibuat sampai gambarnya ada |
+| Emosi baru | Tokoh dari pustaka memakai emosi terdekat yang gambarnya ada, dan dicatat di daftar isian otomatis. Emosi yang tidak dikenal atau tokoh baru masuk daftar yang harus digambar; video belum bisa dibuat sampai gambarnya ada |
 | Transisi, gerak, musik, atau bunyi baru | Dipakai pengganti, dan pilihannya ditampilkan |
 | Kolom tidak dikenal | Diabaikan dan dicatat |
 
