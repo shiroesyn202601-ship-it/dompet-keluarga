@@ -142,6 +142,9 @@ input[type=file] { display: none; } .btn { cursor: pointer; } .btn.kecil-btn { m
 .menu.e-menu { position: fixed; right: auto; width: 230px; z-index: 6; } .e-menu button { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 14px; } .e-menu kbd { font: 500 12.5px inherit; font-family: inherit; color: var(--muted); } .e-menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 8px; }
 #e-uk { width: auto; } @media (max-height: 820px) { .e-hal canvas, .e-tambah { height: 60px; } .e-rel button { padding: 6px 2px; } .e-gulung { padding-top: 14px; } } @media (max-width: 1300px) { .kerja.e { grid-template-columns: 76px 280px minmax(0, 1fr); } }
 
+#e-json { font: 12.5px/1.6 Consolas, "Cascadia Mono", monospace; white-space: pre; overflow: auto; height: 46vh; } .e-panel .galat:empty { display: none; } .e-panel button.e-kode { border: 0; background: none; font: 600 12px Consolas, "Cascadia Mono", monospace; padding: 5px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; } .e-panel button.e-kode:hover { text-decoration: underline; }
+.awan { max-width: 340px; background: none; color: var(--muted); } .btn.awan { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .awan:empty { display: none !important; } .awan.oke { color: var(--ok); } .awan.putus { color: var(--warn); background: var(--warn-bg); }
+
 /* Pustaka */
 .alat .pilih small { font-weight: 600; opacity: .7; } .rak { margin-top: 22px; } .rak h2 { margin-bottom: 12px; } #bahan-hampa { margin-top: 24px; }
 .bahan-kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; } .bahan-kisi.bunyi { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }

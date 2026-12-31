@@ -1,0 +1,42 @@
+/**
+ * Menyimpan JSON konten dan foto unggahan ke Drive lewat bot (studioDaftar/Ambil/Simpan/Hapus), dan mengambil yang dibuat di laptop lain.
+ * Browser tetap menyimpan salinannya sendiri, jadi menyunting tidak menunggu internet. Rekaman suara tidak ikut.
+ * Tiap catatan menyimpan `awan`: waktu ubah versi Drive yang terakhir sama. diubah !== awan berarti ada perubahan yang belum terkirim.
+ */
+const AWAN = al => {
+  const { simpanan, salinan, aset } = al, KUNCI = 'dk_studio_hapus'; let antrean = Promise.resolve(), keadaan = ['', ''], tunda = 0, terakhir = 0;
+  const lapor = (jenis, pesan) => { keadaan = [jenis, pesan]; al.status(jenis, pesan); }, api = isi => al.api(isi, true);
+  const dihapus = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch (e) { return []; } }, catatHapus = q => { try { localStorage.setItem(KUNCI, JSON.stringify(q)); } catch (e) { /* mode privat */ } };
+  const waktu = x => x.diubah || x.dibuat || 1, isiKarya = x => { const { awan, ...y } = salinan(x); return y; };
+  async function tandai(id, w) { al.karya().filter(x => x.id === id).concat(al.ini() && al.ini().id === id ? [al.ini()] : []).forEach(x => { x.awan = w; }); const r = await simpanan('karya', 'get', id); if (r) { r.awan = w; await simpanan('karya', 'put', r); } }
+  async function ambilKarya(id) { if (al.ini() && al.ini().id === id) return; const h = await api({ aksi: 'studioAmbil', jenis: 'karya', id }), x = h.isi; if (!x || !['video', 'gambar'].includes(x.jenis) || !x.isi) return; const y = { ...x, id, nama: String(x.nama || 'Tanpa nama'), diubah: h.diubah, awan: h.diubah }; await simpanan('karya', 'put', y); al.setKarya(al.karya().filter(z => z.id !== id).concat(y)); return true; }
+  /** Diubah di dua laptop: versi di sini jadi konten sendiri, versi Drive tetap dengan nama aslinya. Tidak ada yang hilang. */
+  async function pisah(x) { const id = crypto.randomUUID(), nama = x.nama + ' (versi laptop ini)', y = { ...isiKarya(x), id, nama }, i = al.ini(); if (i && i.id === x.id) { i.id = id; i.nama = nama; delete i.awan; al.namaBaru(); } await simpanan('karya', 'delete', x.id); await simpanan('karya', 'put', y); al.setKarya(al.karya().filter(z => z.id !== x.id).concat(y)); await kirimKarya(y); al.kabar(`"${x.nama}" juga diubah di laptop lain. Dua-duanya disimpan.`); }
+  async function kirimKarya(x) { const w = waktu(x), h = await api({ aksi: 'studioSimpan', jenis: 'karya', id: x.id, nama: x.nama, diubah: w, dasar: x.awan || 0, isi: isiKarya(x) }); if (h.bentrok) { await pisah(x); return ambilKarya(x.id); } await tandai(x.id, w); }
+  async function gantiKode(lama, baru) { const x = await aset.ganti(lama, baru); for (const z of al.karya()) if (aset.tukar(z.isi, lama, baru)) { z.diubah = Date.now(); await simpanan('karya', 'put', salinan(z)); } const i = al.ini(); if (i && aset.tukar(i.isi, lama, baru)) al.kodeBerubah(); return x; }
+  async function ambilGambar(id) { const h = await api({ aksi: 'studioAmbil', jenis: 'gambar', id }); await aset.pasang({ id, nama: h.nama, data: h.isi, dibuat: h.diubah, diubah: h.diubah, awan: h.diubah }); return true; }
+  async function kirimGambar(x) { const w = waktu(x), h = await api({ aksi: 'studioSimpan', jenis: 'gambar', id: x.id, nama: x.nama, diubah: w, dasar: x.awan || 0, isi: x.data }); if (h.bentrok) { const y = await gantiKode(x.id, aset.kodeBaru(x.id)); await kirimGambar(y); return ambilGambar(x.id); } const y = aset.ambil(x.id); if (y) { y.awan = w; await simpanan('gambar', 'put', y); } }
+  async function jalankan() {
+    if (!al.token()) return lapor('putus', 'Belum tersimpan ke Drive. Masuk lagi untuk melanjutkan.'); lapor('jalan', 'Menyamakan dengan Drive…'); let berubah = false;
+    for (const [jenis, id] of dihapus()) { await api({ aksi: 'studioHapus', jenis, id }); catatHapus(dihapus().filter(z => z[1] !== id || z[0] !== jenis)); }
+    const semua = (await api({ aksi: 'studioDaftar' })).studio || [], di = j => new Map(semua.filter(x => x.jenis === j && !dihapus().some(z => z[0] === j && z[1] === x.id)).map(x => [x.id, x]));
+    // Satu yang gagal tidak menahan yang lain; tiga kali gagal berarti sambungannya yang bermasalah
+    const galat = [], coba = async (f, x) => { try { return await f(x); } catch (e) { galat.push(e); if (galat.length > 2) throw e; } };
+    // Foto yang dihapus di laptop lain tetap disimpan selama masih dipakai konten di sini
+    const karyaJauh = di('karya'), terpakai = k => al.karya().some(z => !(karyaJauh.get(z.id) || {}).hapus && aset.dipakaiDi(z.isi, k));
+    // Foto dulu, supaya konten yang memakainya langsung lengkap
+    for (const [jenis, lokal, ambil, kirim, buang] of [['gambar', aset.daftar, ambilGambar, kirimGambar, x => aset.hapus(x.id)], ['karya', al.karya, ambilKarya, kirimKarya, x => al.buangLokal(x.id)]]) {
+      const jauh = di(jenis), punya = new Map(lokal().map(x => [x.id, x]));
+      for (const s of jauh.values()) { const x = punya.get(s.id); if (s.hapus) { if (x && jenis === 'gambar' && terpakai(x.id)) x.awan = 0; else if (x && x.awan && waktu(x) === x.awan && !(al.ini() && al.ini().id === x.id)) { await buang(x); berubah = true; } } else if (!x || (s.diubah !== x.awan && waktu(x) === x.awan)) berubah = (await coba(ambil, s.id)) || berubah; }
+      for (const x of [...lokal()]) { const s = jauh.get(x.id); if (waktu(x) !== x.awan || (!s && punya.has(x.id))) berubah = (await coba(kirim, !s || s.hapus ? { ...x, awan: 0 } : x)) || berubah; }
+    }
+    if (berubah) al.segarkan(); if (galat.length) throw galat[0];
+    terakhir = Date.now(); lapor('oke', 'Tersimpan di Drive');
+  }
+  /** Semua pekerjaan berurutan, satu per satu. */
+  const sinkron = () => (antrean = antrean.then(jalankan).catch(e => lapor('putus', 'Belum tersimpan ke Drive. ' + e.message)));
+  const kirimNanti = () => { clearTimeout(tunda); tunda = setTimeout(() => { const i = al.ini(); if (!i) return sinkron(); antrean = antrean.then(async () => { if (al.ini() !== i || waktu(i) === i.awan) return; if (!al.token()) return lapor('putus', 'Tersimpan di browser ini saja. Masuk lagi untuk menyimpan ke Drive.'); lapor('jalan', 'Menyimpan ke Drive…'); await kirimKarya(salinan(i)); lapor('oke', waktu(i) === i.awan ? 'Tersimpan di Drive' : 'Menyimpan…'); }).catch(e => lapor('putus', 'Tersimpan di browser ini saja. ' + e.message)); }, 3000); };
+  const hapus = (jenis, ids) => { catatHapus([...dihapus(), ...ids.map(id => [jenis, id])]); return sinkron(); }, batalHapus = ids => catatHapus(dihapus().filter(z => !ids.includes(z[1])));
+  addEventListener('online', sinkron);
+  return { sinkron, kirimNanti, hapus, batalHapus, gantiKode, keadaan: () => keadaan, basi: () => Date.now() - terakhir > 30000 };
+};

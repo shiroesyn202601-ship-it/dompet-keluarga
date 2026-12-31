@@ -2256,6 +2256,10 @@ function apiLisensi_(b) {
   if (b.aksi === 'aturKunciAI') return aturKunciAI_(b);
   if (b.aksi === 'suaraAI') return suaraAI_(b.baris);
   if (b.aksi === 'tulisAI') return tulisAI_(b.perintah, b.skema);
+  if (b.aksi === 'studioDaftar') return { studio: studioDaftar_() };
+  if (b.aksi === 'studioAmbil') return studioAmbil_(b);
+  if (b.aksi === 'studioSimpan') return studioSimpan_(b);
+  if (b.aksi === 'studioHapus') return studioHapus_(b);
   throw new Error('Aksi tidak dikenal.');
 }
 
@@ -2334,6 +2338,88 @@ function suaraAI_(baris) {
   });
   const h = panggilAI_(MODEL_SUARA_AI, kirim, 'audio', 'Gemini tidak bisa membuat kalimat ini. Ubah kalimatnya, lalu coba lagi.');
   return { audio: h.hasil, ringan: h.ringan, nama: h.nama, kunci: h.kunci };
+}
+
+// ---------- Simpanan studio konten di Drive ----------
+// Folder "Dompet keluarga/Admin/Studio konten". Satu konten = satu berkas JSON, satu foto unggahan = satu berkas gambar.
+// Kunci, jenis, dan waktu ubahnya dicatat di appProperties; nama berkasnya hanya supaya mudah dikenali di Drive.
+const URL_DRIVE = 'https://www.googleapis.com/drive/v3/files', URL_UNGGAH = 'https://www.googleapis.com/upload/drive/v3/files';
+
+function folderStudio_() {
+  let id = properti_('STUDIO_FOLDER');
+  if (masihAda_(id)) return id;
+  id = buatFolder_('Studio konten', folderAdmin_());
+  simpanProp_('STUDIO_FOLDER', id);
+  return id;
+}
+
+/** Semua isi studio: [{ jenis: 'karya' | 'gambar', id, diubah, hapus, berkas }]. hapus: ada di Sampah Drive, supaya laptop lain ikut menghapusnya. */
+function studioDaftar_() {
+  const semua = [], q = encodeURIComponent("'" + folderStudio_() + "' in parents");
+  let lanjut = '';
+  do {
+    const h = apiPemilik_(URL_DRIVE + '?q=' + q + '&pageSize=1000&fields=nextPageToken,files(id,trashed,appProperties)' + (lanjut ? '&pageToken=' + encodeURIComponent(lanjut) : ''));
+    (h.files || []).forEach(f => { const a = f.appProperties || {}; if (a.kunci) semua.push({ jenis: a.jenis, id: a.kunci, diubah: Number(a.diubah) || 0, hapus: !!f.trashed, berkas: f.id }); });
+    lanjut = h.nextPageToken || '';
+  } while (lanjut);
+  const hidup = {}; // yang dihapus lalu disimpan lagi punya dua berkas: yang hidup yang dipakai
+  semua.forEach(x => { if (!x.hapus) hidup[x.jenis + x.id] = true; });
+  return semua.filter(x => !x.hapus || !hidup[x.jenis + x.id]);
+}
+
+function studioCari_(jenis, id) {
+  if (['karya', 'gambar'].indexOf(jenis) < 0 || !/^[\w-]{1,64}$/.test(String(id))) throw new Error('Isi studio tidak valid.');
+  const q = "'" + folderStudio_() + "' in parents and trashed = false and appProperties has { key='kunci' and value='" + id + "' } and appProperties has { key='jenis' and value='" + jenis + "' }";
+  return (apiPemilik_(URL_DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id,mimeType,appProperties)').files || [])[0];
+}
+
+/** Isi satu konten (objek) atau satu foto (data URL). */
+function studioAmbil_(b) {
+  const f = studioCari_(b.jenis, b.id);
+  if (!f) throw new Error('Isinya sudah tidak ada di Drive.');
+  const res = UrlFetchApp.fetch(URL_DRIVE + '/' + f.id + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('Drive belum bisa dibaca (' + res.getResponseCode() + '). Coba lagi sebentar.');
+  const diubah = Number(f.appProperties.diubah) || 0;
+  if (b.jenis === 'karya') return { isi: JSON.parse(res.getContentText('UTF-8')), diubah };
+  return { isi: 'data:' + f.mimeType + ';base64,' + Utilities.base64Encode(res.getBlob().getBytes()), nama: f.appProperties.nama || b.id, diubah };
+}
+
+/**
+ * Menyimpan satu konten atau foto. dasar: waktu ubah versi Drive yang terakhir dilihat pengirim. Kalau versi di Drive bukan itu,
+ * berarti ada laptop lain yang mengubahnya; tidak ditimpa, dan pengirim diberi tahu lewat { bentrok: true }.
+ */
+function studioSimpan_(b) {
+  const foto = b.jenis === 'gambar', diubah = Number(b.diubah), nama = String(b.nama || '').replace(/[\\/:*?"<>|\n]/g, ' ').trim().slice(0, 80) || 'Tanpa nama';
+  if (!diubah) throw new Error('Isi studio tidak valid.');
+  let mime = 'application/json', isi;
+  if (foto) {
+    const m = String(b.isi).match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) throw new Error('Gambarnya tidak valid.');
+    if (m[2].length > 1.2e7) throw new Error('Gambarnya terlalu besar.');
+    mime = 'image/' + m[1]; isi = Utilities.base64Decode(m[2]);
+  } else {
+    const teks = b.isi && typeof b.isi === 'object' ? JSON.stringify(b.isi) : '';
+    if (!teks || teks.length > 5e6) throw new Error('Isi studio tidak valid.');
+    isi = Utilities.newBlob(teks).getBytes();
+  }
+  const ada = studioCari_(b.jenis, b.id), kini = ada ? Number(ada.appProperties.diubah) || 0 : 0;
+  if (ada && kini === diubah) return { diubah };
+  if (ada && kini !== (Number(b.dasar) || 0)) return { bentrok: true, diubah: kini };
+  const batas = 'dk' + Utilities.getUuid().replace(/-/g, ''), meta = { name: foto ? b.id + '.' + mime.slice(6).replace('jpeg', 'jpg') : nama + '.json', mimeType: mime, appProperties: { kunci: String(b.id), jenis: b.jenis, diubah: String(diubah), nama: nama.slice(0, 30) } };
+  if (!ada) meta.parents = [folderStudio_()];
+  apiPemilik_(URL_UNGGAH + (ada ? '/' + ada.id : '') + '?uploadType=multipart&fields=id', {
+    method: ada ? 'patch' : 'post', contentType: 'multipart/related; boundary=' + batas,
+    payload: Utilities.newBlob('--' + batas + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + batas + '\r\nContent-Type: ' + mime + '\r\n\r\n').getBytes()
+      .concat(isi, Utilities.newBlob('\r\n--' + batas + '--').getBytes()),
+  });
+  return { diubah };
+}
+
+/** Memindahkan ke Sampah Drive; masih bisa dipulihkan dari Drive selama 30 hari. */
+function studioHapus_(b) {
+  const f = studioCari_(b.jenis, b.id);
+  if (f) apiPemilik_(URL_DRIVE + '/' + f.id, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ trashed: true }) });
+  return { terhapus: !!f };
 }
 
 /** Menulis dengan Gemini gratis. Hasilnya JSON sesuai skema; halaman studio yang memeriksa dan menyusunnya. */

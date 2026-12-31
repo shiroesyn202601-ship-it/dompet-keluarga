@@ -183,5 +183,5 @@ const SUSUN = (() => {
   }
   /** Id gambar unggahan yang dipakai sebuah konten. */
   const gambarDipakai = isi => [...new Set(isi.slide.flatMap(s => [(s.latar || {}).gambar, ...(s.unsur || []).map(u => u.gambar)]).filter(Boolean))];
-  return { UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, foto, muatFoto, lukis, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
+  return { UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, lupaUkuran: id => ukuran.delete(id), foto, muatFoto, lukis, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
 })();
