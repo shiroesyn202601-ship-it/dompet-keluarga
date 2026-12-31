@@ -1,7 +1,7 @@
 /**
  * Buku panduan yang ikut dikirim setiap kali AI menulis topik, cerita video, atau isi gambar.
  * Tiap bagian bisa diubah di studio (menu titik tiga → Panduan AI). Yang disimpan hanya bagian yang diubah, jadi bawaan yang lain tetap mengikuti versi terbaru.
- * Bagian tokoh, benda, dan latar berbentuk "kode: keterangan" per baris; bagian resep dipisah judul "## Nama".
+ * Bagian tokoh, data, benda, dan latar berbentuk "kode: keterangan" per baris; bagian hubungan "a > b: a bagi b | b bagi a", jadi kedua arah selalu cocok; bagian resep dipisah judul "## Nama".
  */
 const PANDUAN = (() => {
   const BAWAAN = {
@@ -84,6 +84,129 @@ motor-tua: motor tua. Batuk-batuk tapi setia, lebih murah dirawat daripada digan
 sepatu-baru: sepatu baru. Merasa hidup pemiliknya akan berubah karenanya, sampai sepatu berikutnya datang.
 toa-heboh: pengeras suara kampung. Semua hal diumumkan keras-keras, termasuk rahasia saldo orang.
 narator: tidak terlihat. Tenang dan sedikit jail, seperti narator film dokumenter yang mengamati kebiasaan manusia.`,
+    data: `dinda: staf administrasi kantor | lajang, pacaran dengan Raka | kos Bu Sri | tabungan darurat pertamanya, tapi keranjang belanja selalu menang
+raka: karyawan baru toko elektronik | lajang, pacaran dengan Dinda | kontrakan berdua dengan Teman | melamar Dinda, padahal tabungannya belum ada
+ibu: ibu rumah tangga, menerima pesanan kue | menikah dengan Bapak | rumah keluarga | melihat Dinda mandiri dan uang belanja cukup sampai akhir bulan
+bapak: pegawai kelurahan, sebentar lagi pensiun | menikah dengan Ibu | rumah keluarga | pensiun tanpa utang
+penyiar: pembaca berita TV | menikah, satu anak | apartemen dekat studio | berita yang lebih penting dari harga cabai
+reporter: reporter lapangan TV | lajang | kos dekat studio | naik jadi penyiar
+host: pembawa acara kuis TV | duda, belum menikah lagi | apartemen dekat studio | penonton yang tidak bisa menebak
+pembela: pengacara | lajang | rumah sendiri, masih mencicil | tidak pernah kalah berdebat
+nina: staf keuangan, sekantor dengan Dinda | baru menikah, belum punya anak | rumah kontrakan bersama suaminya | uang muka rumah pertama
+sri: pemilik warung dan kos | janda, anaknya sudah merantau | rumah di belakang warung | semua utang warung lunas
+teman: penjaga toko baju, kerja sif | lajang | kontrakan berdua dengan Raka | nongkrong tiap malam tanpa terlihat bokek
+nenek: dulu penjual jamu | menikah dengan Kakek | rumah keluarga, kamar belakang | mewariskan simpanan rahasianya pada cucu yang tepat
+kakek: pensiunan masinis | menikah dengan Nenek | rumah keluarga, kamar belakang | menemukan tempat Nenek menyimpan uang
+bimo: murid kelas tiga SD | anak-anak | rumah keluarga | sepeda baru dari uang jajannya sendiri
+kiki: belum sekolah | anak-anak | rumah Bu Dokter | mainan yang baru saja dilihatnya
+jono: pengemudi ojol | menikah, satu anak balita | kontrakan di belakang warung Bu Sri | melunasi cicilan motornya
+udin: penjual bakso keliling | menikah, dua anak sekolah | kontrakan dekat pasar | punya kios sendiri
+bos: kepala kantor Dinda dan Nina | menikah, anaknya kuliah | rumah di perumahan | target kantor tercapai tanpa menaikkan gaji
+guru: guru SD, wali kelas Bimo | menikah, dua anak | sebelah rumah keluarga Dinda | muridnya paham uang sejak kecil
+dokter: dokter umum di klinik | menikah, ibunya Kiki | rumah sendiri | pasiennya berhenti cemas soal uang
+tani: petani padi | menikah, ayahnya Maya | desa | panen bagus dan Maya sering pulang
+maya: kreator konten | lajang | apartemen sewaan | terlihat sukses di depan pengikutnya dan keluarganya
+dompet: Dinda | tas Dinda
+kucing: Bu Sri | teras kos
+kopi: Dinda, dibeli tiap pagi | meja kerja Dinda
+hoodie: belum dibeli, diincar Dinda | keranjang belanja di HP Dinda
+paket: Dinda | depan pintu kos
+helm: Bang Jono | motor Bang Jono
+uang: berpindah-pindah, biasanya gaji Dinda | dompet
+laci: Bu Sri | warung
+sweater-rajut: Dinda | lemari kos
+ayam-jago: Bu Guru | halaman sebelah rumah keluarga
+kambing: Pak Tani | kandang di desa
+burung-hantu: hewan liar | dahan depan kos
+semut: hewan liar | dapur kos
+celengan-pigi: Bimo | kamar Bimo
+paylater: Dinda | HP Dinda
+tagihan: datang ke siapa saja | bawah pintu
+weker: Raka | samping kasur Raka
+meteran-bawel: Bu Sri | dinding luar kos
+atm-galak: bank | dekat kantor Dinda
+kalkulator-jujur: Bu Sri | meja warung
+receh: Bimo | kolong sofa rumah keluarga
+emas-kalem: Nenek | dalam brankas
+brankas-tua: Kakek | kamar belakang rumah keluarga
+struk-panjang: Dinda | saku tas Dinda
+amplop-rapi: Ibu | laci dapur rumah keluarga
+diskon-licik: toko | etalase dan layar HP
+keranjang-rakus: toko | swalayan
+kulkas-lapar: Bu Sri, dipakai penghuni kos | dapur kos
+galon-haus: Raka dan Teman | kontrakan Raka
+gas-melon: Ibu | dapur rumah keluarga
+mi-sakti: Raka | dapur kontrakan Raka
+beras-setia: Ibu | dapur rumah keluarga
+cabai-pedas: pedagang sayur | pasar
+bakso-gembul: Mang Udin | gerobak bakso
+lampu-ide: Raka | kontrakan Raka
+ac-dingin: kantor Pak Bos | kantor Dinda
+bantal-malas: Raka | kasur Raka
+ember-bocor: Bu Sri | kamar mandi kos
+payung-siaga: Nina | tas kerja Nina
+pot-sabar: Nenek | teras rumah keluarga
+gembok-teguh: Nina | kotak tabungan Nina
+hp-cerewet: Dinda | tangan Dinda
+kalender-tua: Bu Sri | dinding warung
+buku-ingat: Ibu | meja dapur rumah keluarga
+motor-tua: Bapak | garasi rumah keluarga
+sepatu-baru: Maya | rak sepatu Maya
+toa-heboh: kelurahan, dipegang Bapak | pos ronda`,
+    hubungan: `raka > dinda: pacar | pacar
+ibu > dinda: ibu kandung, dipanggil "Bu" | anak pertama
+bapak > dinda: ayah kandung, dipanggil "Pak" | anak pertama
+bimo > dinda: adik kandung | kakak kandung, dipanggil "Kak"
+bapak > ibu: suami, dipanggil "Pak" | istri, dipanggil "Bu"
+ibu > bimo: ibu kandung, dipanggil "Bu" | anak bungsu
+bapak > bimo: ayah kandung, dipanggil "Pak" | anak bungsu
+kakek > nenek: suami | istri
+nenek > ibu: ibu kandung | anak kandung
+kakek > ibu: ayah kandung | anak kandung
+nenek > bapak: ibu mertua | menantu
+kakek > bapak: ayah mertua | menantu
+nenek > dinda: nenek dari pihak Ibu, dipanggil "Nek" | cucu
+kakek > dinda: kakek dari pihak Ibu, dipanggil "Kek" | cucu
+nenek > bimo: nenek dari pihak Ibu, dipanggil "Nek" | cucu
+kakek > bimo: kakek dari pihak Ibu, dipanggil "Kek" | cucu
+tani > bapak: adik kandung | kakak kandung, dipanggil "Mas"
+tani > ibu: adik ipar | kakak ipar, dipanggil "Mbak"
+tani > maya: ayah kandung, dipanggil "Pak" | anak tunggal
+tani > dinda: paman, dipanggil "Paklik" | keponakan
+tani > bimo: paman, dipanggil "Paklik" | keponakan
+maya > dinda: sepupu | sepupu
+maya > bimo: sepupu, dipanggil "Kak" | sepupu
+maya > bapak: keponakan | paman, dipanggil "Pakde"
+maya > ibu: keponakan suami | bibi, dipanggil "Bude"
+dokter > raka: kakak kandung, dipanggil "Kak" | adik kandung
+dokter > kiki: ibu kandung, dipanggil "Bunda" | anak tunggal
+kiki > raka: keponakan | paman, dipanggil "Om"
+kiki > dinda: keponakan pacar | pacar pamannya, dipanggil "Tante"
+raka > ibu: pacar anaknya | ibu pacar, dipanggil "Bu"
+raka > bapak: pacar anaknya | ayah pacar, dipanggil "Pak"
+raka > bimo: pacar kakaknya, dipanggil "Bang" | adik pacar
+teman > raka: sahabat dan teman serumah | sahabat dan teman serumah
+teman > dinda: sahabat pacar | pacar sahabatnya
+nina > dinda: teman kantor terdekat | teman kantor terdekat
+bos > dinda: atasan, dipanggil "Pak" | bawahan
+bos > nina: atasan, dipanggil "Pak" | bawahan
+pembela > nina: kakak kandung, dipanggil "Kak" | adik kandung
+sri > dinda: ibu kos, dipanggil "Bu Sri" | penghuni kos
+sri > jono: pemilik kontrakan dan warung langganan, dipanggil "Bu Sri" | penyewa, sering berutang kopi
+sri > udin: pemilik warung tempatnya mangkal, dipanggil "Bu Sri" | pedagang yang mangkal di depan warung
+jono > dinda: ojol langganan, dipanggil "Bang" | penumpang langganan, dipanggil "Mbak"
+jono > udin: teman mengobrol | teman mengobrol, dipanggil "Mang"
+udin > raka: penjual bakso langganan, dipanggil "Mang" | pembeli yang sering berutang
+guru > bimo: wali kelas, dipanggil "Bu Guru" | murid
+guru > ibu: tetangga sebelah rumah | tetangga sebelah rumah
+penyiar > reporter: rekan kerja senior | rekan kerja junior
+host > penyiar: rekan satu stasiun TV | rekan satu stasiun TV
+dompet > paket: musuh bebuyutan | musuh bebuyutan
+dompet > paylater: penentang utama | penggoda yang dicurigai
+hoodie > sweater-rajut: calon pengganti | pendahulu yang terlupakan
+diskon-licik > keranjang-rakus: teman bersekongkol | teman bersekongkol
+emas-kalem > brankas-tua: penghuni | pelindung
+kalkulator-jujur > laci: rekan kerja di warung | rekan kerja di warung`,
     benda: `hp: pusat godaan: keranjang belanja, notifikasi, saldo, chat. Hampir selalu dipegang.
 kartu-atm: tarik tunai, takut mengecek saldo
 mesin-atm: momen menegangkan melihat saldo
@@ -559,14 +682,24 @@ Kenapa berhasil: angkanya khusus, tiap adegan menambah kejutan, caranya (tunggu 
 - Jangan memakai nama merek, toko, bank, atau orang sungguhan.
 - Pembukanya bikin penasaran dalam satu kalimat, dan penutupnya mengajak pembaca bercerita.`,
   };
-  const BAGIAN = [['akun', 'Akun', 'Siapa penontonnya dan seperti apa suasana akunnya.'], ['tokoh', 'Tokoh', 'Satu tokoh satu baris: kode, titik dua, lalu sifat dan cara bicaranya.'], ['benda', 'Benda', 'Satu benda satu baris: kode, titik dua, lalu cocok untuk apa. Foto unggahan ikut di sini.'], ['latar', 'Latar', 'Satu tempat satu baris: kode, titik dua, lalu cocok untuk apa.'], ['cerita', 'Cara bercerita', 'Yang membuat ceritanya enak ditonton.'], ['resep', 'Resep', 'Alur siap pakai. Tiap resep diawali "## Nama" dan muncul sebagai pilihan di Konten baru.'], ['contoh', 'Contoh', 'Satu cerita yang hasilnya Anda suka, sebagai patokan mutu.'], ['aturan', 'Aturan', 'Yang wajib dan yang dilarang.'], ['promosi', 'Promosi', 'Hanya dikirim kalau idenya menyebut promosi, iklan, atau Dompet Keluarga.']];
+  const BAGIAN = [['akun', 'Akun', 'Siapa penontonnya dan seperti apa suasana akunnya.'], ['tokoh', 'Tokoh', 'Satu tokoh satu baris: kode, titik dua, lalu sifat dan cara bicaranya.'], ['data', 'Data tokoh', 'Orang: kode, titik dua, lalu pekerjaan | status | tempat tinggal | keinginan. Hewan dan benda: kode, titik dua, lalu pemilik | tempat. Tampil juga di Pustaka.'], ['hubungan', 'Hubungan', 'Satu pasangan satu baris: "ibu > bimo: ibu kandung | anak bungsu" berarti Ibu adalah ibu kandung Bimo, dan Bimo anak bungsu Ibu. Tampil juga di Pustaka.'], ['benda', 'Benda', 'Satu benda satu baris: kode, titik dua, lalu cocok untuk apa. Foto unggahan ikut di sini.'], ['latar', 'Latar', 'Satu tempat satu baris: kode, titik dua, lalu cocok untuk apa.'], ['cerita', 'Cara bercerita', 'Yang membuat ceritanya enak ditonton.'], ['resep', 'Resep', 'Alur siap pakai. Tiap resep diawali "## Nama" dan muncul sebagai pilihan di Konten baru.'], ['contoh', 'Contoh', 'Satu cerita yang hasilnya Anda suka, sebagai patokan mutu.'], ['aturan', 'Aturan', 'Yang wajib dan yang dilarang.'], ['promosi', 'Promosi', 'Hanya dikirim kalau idenya menyebut promosi, iklan, atau Dompet Keluarga.']];
   let ubahan = {};
   const isi = b => (typeof ubahan[b] === 'string' ? ubahan[b] : BAWAAN[b]), rapi = s => String(s).replace(/\r/g, '').trim();
   /** Hanya bagian yang berbeda dari bawaan yang disimpan. */
   const setel = u => { ubahan = {}; Object.keys(BAWAAN).forEach(b => { if (u && typeof u[b] === 'string' && rapi(u[b]) !== BAWAAN[b]) ubahan[b] = rapi(u[b]); }); return { ...ubahan }; };
   /** "kode: keterangan" per baris → { kode: keterangan }. */
   const urai = b => Object.fromEntries(isi(b).split('\n').map(x => /^\s*([\w-]+)\s*:\s*(.+?)\s*$/.exec(x)).filter(Boolean).map(m => [m[1].toLowerCase(), m[2]]));
+  /** Data tetap satu tokoh: [[label, isi]]. Orang dan bukan orang punya kolom yang berbeda. */
+  const KOLOM = { orang: ['Pekerjaan', 'Status', 'Tinggal di', 'Keinginan'], lain: ['Pemilik', 'Tempat'] };
+  const data = (kode, orang) => { const q = (urai('data')[kode] || '').split('|').map(x => x.trim()); return KOLOM[orang ? 'orang' : 'lain'].map((n, i) => [n, q[i] || '']); };
+  /** Semua hubungan: [a, b, a bagi b, b bagi a]. Kalau sisi kedua kosong, sebutannya sama untuk keduanya. */
+  const BARIS_HUBUNGAN = /^\s*([\w-]+)\s*>\s*([\w-]+)\s*:\s*([^|]+?)\s*(?:\|\s*(.+?)\s*)?$/;
+  const semuaHubungan = () => isi('hubungan').split('\n').map(x => BARIS_HUBUNGAN.exec(x)).filter(Boolean).map(m => [m[1].toLowerCase(), m[2].toLowerCase(), m[3], m[4] || m[3]]);
+  /** Orang di sekitar satu tokoh: [[kode, perannya bagi tokoh ini]]. */
+  const hubungan = kode => semuaHubungan().filter(x => x[0] === kode || x[1] === kode).map(([a, b, ab, ba]) => (b === kode ? [a, ab] : [b, ba]));
+  /** Baris hubungan pertama yang bentuk atau kodenya salah, atau kosong kalau semuanya benar. */
+  const hubunganSalah = ada => isi('hubungan').split('\n').find(x => { const m = BARIS_HUBUNGAN.exec(x); return x.trim() && !(m && ada(m[1].toLowerCase()) && ada(m[2].toLowerCase())); }) || '';
   const resep = () => isi('resep').split(/^##\s*/m).slice(1).map(x => { const [n, ...q] = x.split('\n'); return [n.trim(), q.join('\n').trim()]; }).filter(x => x[0] && x[1]);
-  return { BAWAAN, BAGIAN, isi, setel, urai, resep, ubahan: () => ({ ...ubahan }) };
+  return { BAWAAN, BAGIAN, isi, setel, urai, data, hubungan, semuaHubungan, hubunganSalah, resep, ubahan: () => ({ ...ubahan }) };
 })();
 if (typeof module !== 'undefined') module.exports = PANDUAN;

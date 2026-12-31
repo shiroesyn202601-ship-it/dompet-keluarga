@@ -15,6 +15,17 @@ const BANTU = (() => {
   const alur = nama => { const q = PD.resep(), x = q.find(z => z[0] === nama); return !q.length ? '' : x ? `Pakai alur ini, "${x[0]}":\n${x[1]}` : `Pilih satu alur yang paling cocok dengan idenya, lalu ikuti:\n${q.map(z => `${z[0]}\n${z[1]}`).join('\n\n')}`; };
   /** Daftar bahan beserta keterangannya: "kode = keterangan". */
   const bahan = (o, bagian, f, pisah) => { const ket = PD.urai(bagian); return Object.entries(o).filter(([, x]) => f(x)).map(([k, x]) => k + (ket[k] ? ' = ' + ket[k] : x.nama && x.nama.toLowerCase().replace(/ /g, '-') !== k ? ` (${x.nama}${x.sumber === 'unggahan' ? ', foto unggahan' : ''})` : '')).join(pisah); };
+  /** Data dan hubungan tokoh, supaya pekerjaan, status, dan keluarganya sama di semua cerita. */
+  const dataTokoh = () => `Data tetap tokoh. Orang: pekerjaan | status | tempat tinggal | keinginan. Hewan dan benda: pemilik | tempat.
+${PD.isi('data')}
+
+Hubungan tokoh. "a > b: x | y" berarti a adalah x bagi b, dan b adalah y bagi a. "dipanggil" adalah sapaan yang dipakai lawan bicaranya.
+${PD.isi('hubungan')}
+
+Memakai data dan hubungan itu:
+- Jangan bertentangan dengannya. Jangan mengarang pasangan, anak, saudara, atau pekerjaan lain. Tokoh yang hubungannya tidak tertulis bukan keluarga, dan boleh baru bertemu.
+- Pakai sapaan yang tertulis, dan pilih tokoh yang hubungannya cocok dengan idenya. Pertengkaran soal uang rumah tangga, misalnya, untuk Ibu dan Bapak, bukan Dinda dan Raka yang belum menikah.
+- Ini latar, bukan isi cerita: jangan dijelaskan ke penonton, cukup terasa dari ucapannya. Kalau idenya jelas meminta yang lain, ikuti idenya.`;
   // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
@@ -109,6 +120,8 @@ Yang boleh dipakai. Tulis kodenya persis, jangan membuat kode baru. Keterangan s
 Tokoh yang bisa bicara (sifatnya harus terasa dari ucapannya):
 ${tokoh}
 narator = ${narator || 'tidak terlihat, hanya suaranya'}
+
+${dataTokoh()}
 
 Benda (tidak bisa bicara):
 ${bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n')}
@@ -278,6 +291,8 @@ Cara bercerita:
 ${PD.isi('cerita')}
 ${resep ? `\n${alur(resep)}\n` : ''}${sudahAda(lama)}
 ${bahanSlide(K, P)}
+
+${dataTokoh()}
 
 Susunan: ${n < 2 ? 'satu slide yang langsung lengkap isinya.' : `slide pertama sampul${n > 2 ? ', slide terakhir penutup' : ''}. Isinya bertahap: tiap slide membuat orang ingin menggeser ke berikutnya. Beragamkan jenisnya, dan ganti ekspresi tokohnya.`} Tiap slide harus benar-benar memberi sesuatu: contoh nyata, hitungan, langkah, atau cerita.
 ${aturan()}${pokok(topik)}`;

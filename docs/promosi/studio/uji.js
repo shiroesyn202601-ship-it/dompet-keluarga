@@ -12,6 +12,14 @@ uji('tokoh Pustaka lengkap: 40 tokoh, tiap suara ada pemerannya, tiap tokoh ada 
   const G = require('../../../web/studio/pemeran.js').SUARA, PD = require('../../../web/studio/panduan.js').urai('tokoh'), T = Object.entries(katalog.objek).filter(([, o]) => ['orang', 'hewan', 'benda_hidup'].includes(o.jenis));
   assert(T.length >= 40 && T.filter(([, o]) => o.jenis === 'orang').length >= 22); T.forEach(([id, o]) => { assert(o.profil.rupa && o.ciri && PD[id], id); if (o.suara) assert(SUARA.includes(G[o.suara][0]), id); });
 });
+uji('data dan hubungan tokoh lengkap, kodenya benar, dan ikut ke perintah AI', () => {
+  const PD = require('../../../web/studio/panduan.js'), B = require('../../../web/studio/bantu.js'), P = require('../../../web/studio/periksa.js'), T = Object.entries(katalog.objek).filter(([, o]) => ['orang', 'hewan', 'benda_hidup'].includes(o.jenis)), H = PD.semuaHubungan();
+  T.forEach(([id, o]) => { PD.data(id, o.jenis === 'orang').forEach(([n, s]) => assert(s, id + ': ' + n)); if (o.jenis === 'orang') assert(PD.hubungan(id).length, id + ' belum punya hubungan'); }); Object.keys(PD.urai('data')).forEach(k => assert(katalog.objek[k], k));
+  assert.strictEqual(PD.hubunganSalah(k => !!katalog.objek[k]), ''); assert.strictEqual(new Set(H.map(x => [x[0], x[1]].sort().join())).size, H.length, 'pasangan ditulis dua kali'); assert(H.every(x => x[0] !== x[1]));
+  assert.deepStrictEqual(PD.hubungan('dinda').find(x => x[0] === 'bimo'), ['bimo', 'adik kandung']); assert.match(PD.hubungan('bimo').find(x => x[0] === 'dinda')[1], /^kakak kandung/);
+  const t = B.panduanCerita(katalog, P, { ide: 'x'.repeat(500), lama: Array(30).fill('x'.repeat(120)) }); assert(t.includes('bapak > ibu: suami')); assert(t.length < 58000, 'perintah terlalu panjang: ' + t.length); console.log('   panjang perintah cerita ' + t.length);
+  PD.setel({ hubungan: 'ibu > naga: teman' }); assert.match(PD.hubunganSalah(k => !!katalog.objek[k]), /naga/); PD.setel({});
+});
 uji('contoh bolong diisi otomatis', () => { const h = cek(JSON.parse(baca('contoh/bolong.json'))), a = h.rencana.adegan; assert.strictEqual(h.status, 'perlu-generate'); assert.strictEqual(a[0].dialog[0].emosi, 'marah'); assert.strictEqual(a[1].latar.id, 'dapur'); assert.strictEqual(a[2].latar.waktu, 'malam'); assert.strictEqual(a[2].dialog[0].suara.nama, 'Algenib'); assert.strictEqual(h.rencana.pemeran.kulkas.jenis, 'benda_hidup'); });
 uji('contoh ditolak menyebut tempatnya', () => { const h = cek(JSON.parse(baca('contoh/ditolak.json'))); assert.strictEqual(h.status, 'ditolak'); assert(!h.rencana && !h.generate); assert.deepStrictEqual(h.tolak.map(x => x.di), ['adegan[0].dialog[0].ucap', 'adegan[0].dialog[1].siapa', 'adegan[1].dialog[0].siapa', 'adegan[1].dialog[1].siapa', 'adegan[2]']); });
 uji('skema AI cukup ringkas untuk Gemini, dan nama yang meleset dicocokkan', () => {
