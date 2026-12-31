@@ -2260,6 +2260,20 @@ function apiLisensi_(b) {
   if (b.aksi === 'studioAmbil') return studioAmbil_(b);
   if (b.aksi === 'studioSimpan') return studioSimpan_(b);
   if (b.aksi === 'studioHapus') return studioHapus_(b);
+  if (b.aksi === 'galeriDaftar') return galeriPublik_();
+  if (b.aksi === 'galeriMulai') return { folder: buatFolder_(String(b.nama || 'Konten').replace(/[\\/:*?"<>|\n]/g, ' ').trim().slice(0, 80) || 'Konten', folderGaleri_()) };
+  if (b.aksi === 'galeriKirim') return galeriKirim_(b);
+  if (b.aksi === 'galeriSelesai') return galeriSelesai_(b.item || {});
+  if (b.aksi === 'galeriSampul') return galeriSampul_(b.ids);
+  if (b.aksi === 'galeriAmbil') return galeriAmbil_(b);
+  if (b.aksi === 'galeriUbah') return galeriUbah_(b);
+  if (b.aksi === 'galeriHapus') return galeriHapus_(b);
+  if (b.aksi === 'galeriPosting') return galeriPosting_(b);
+  if (b.aksi === 'galeriLanjut') return galeriLanjut_(b);
+  if (b.aksi === 'sosmed') return { sosmed: sosmedPublik_() };
+  if (b.aksi === 'sosmedAtur') return sosmedAtur_(b);
+  if (b.aksi === 'sosmedMulai') return sosmedMulai_(b);
+  if (b.aksi === 'sosmedTukar') return sosmedTukar_(b);
   throw new Error('Aksi tidak dikenal.');
 }
 
@@ -3605,4 +3619,393 @@ function tglPanjang_(iso) {
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const d = keTanggal_(iso);
   return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + NAMA_BULAN[d.getMonth()];
+}
+
+// ----------------------------------------------------------------------
+// Galeri konten (web/studio/galeri.js): hasil render di Drive, akun sosial media, dan posting.
+// Folder "Dompet keluarga/Admin/Galeri konten": satu konten = satu folder. Daftarnya ada di berkas galeri.json di folder yang sama:
+// [{ id, karya, nama, jenis, uk, durasi, ai, teks, dibuat, folder, kecil, berkas: [{ id, nama, mime, ukuran }], posting: { youtube: { status, waktu, url, galat, ... } } }]
+// ----------------------------------------------------------------------
+const POTONG_GALERI = 24 * 262144; // Drive dan YouTube minta kelipatan 256 KB
+const KODE_DRIVE = /^[\w-]{10,100}$/;
+
+function folderGaleri_() {
+  let id = properti_('GALERI_FOLDER');
+  if (masihAda_(id)) return id;
+  id = buatFolder_('Galeri konten', folderAdmin_());
+  simpanProp_('GALERI_FOLDER', id);
+  return id;
+}
+
+/** Hanya "tidak ditemukan" yang dianggap kosong. Gangguan lain dilempar, supaya daftar yang ada tidak tertimpa daftar kosong. */
+function bacaGaleri_() {
+  const id = properti_('GALERI_INDEKS');
+  if (!id) return [];
+  try { return apiPemilik_(URL_DRIVE + '/' + id + '?alt=media').daftar || []; } catch (e) { if (e.status === 404) return []; throw e; }
+}
+
+/** Mengubah daftar dengan pengaman, supaya dua permintaan bersamaan tidak saling menimpa. */
+function ubahGaleri_(f) {
+  const gembok = LockService.getScriptLock();
+  gembok.waitLock(20000);
+  try {
+    isiProperti_ = null;
+    const daftar = bacaGaleri_(), hasil = f(daftar), isi = JSON.stringify({ daftar });
+    let id = properti_('GALERI_INDEKS');
+    const kirim = () => apiPemilik_(URL_UNGGAH + '/' + id + '?uploadType=media&fields=id', { method: 'patch', contentType: 'application/json', payload: isi });
+    const baru = () => { id = apiPemilik_(URL_DRIVE + '?fields=id', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ name: 'galeri.json', mimeType: 'application/json', parents: [folderGaleri_()] }) }).id; simpanProp_('GALERI_INDEKS', id); };
+    if (!id) baru();
+    try { kirim(); } catch (e) { if (e.status !== 404) throw e; baru(); kirim(); }
+    return hasil;
+  } finally {
+    gembok.releaseLock();
+  }
+}
+
+function cariGaleri_(daftar, id) {
+  const x = daftar.filter(z => z.id === String(id))[0];
+  if (!x) throw new Error('Konten ini sudah tidak ada di galeri.');
+  return x;
+}
+
+const buangBerkas_ = id => { try { apiPemilik_(URL_DRIVE + '/' + id, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ trashed: true }) }); } catch (e) { if (e.status !== 404) throw e; } };
+const galeriPublik_ = () => ({ galeri: bacaGaleri_(), sosmed: sosmedPublik_(), folder: 'https://drive.google.com/drive/folders/' + folderGaleri_() });
+
+/**
+ * Satu potongan berkas ke Drive. Potongan pertama membuka sesi unggah (uri), berikutnya memakai sesi yang sama.
+ * Tanpa isi: menanyakan sampai mana yang sudah diterima, dipakai setelah sambungan terputus. Hasil: { uri, lanjut } atau { id }.
+ */
+function galeriKirim_(b) {
+  const total = Number(b.total), dari = Number(b.dari) || 0, mime = String(b.mime);
+  if (!(total > 0 && total < 5e8) || !/^(video\/mp4|image\/jpeg|text\/plain)$/.test(mime)) throw new Error('Berkas galeri tidak valid.');
+  let uri = String(b.uri || '');
+  if (uri && !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/.test(uri)) throw new Error('Sesi unggah tidak valid.');
+  if (!uri) {
+    if (!KODE_DRIVE.test(b.folder)) throw new Error('Folder galeri tidak valid.');
+    uri = bukaUnggah_(URL_UNGGAH + '?uploadType=resumable&fields=id', ScriptApp.getOAuthToken(), { name: String(b.nama).replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 100), mimeType: mime, parents: [b.folder] }, mime, total);
+  }
+  const isi = b.isi ? Utilities.base64Decode(String(b.isi)) : null;
+  const h = kirimPotong_(uri, isi, mime, dari, isi ? dari + isi.length : 0, total);
+  return h.isi ? { id: h.isi.id } : { uri, lanjut: h.lanjut };
+}
+
+const kepala_ = (res, nama) => { const k = res.getAllHeaders(), n = Object.keys(k).filter(x => x.toLowerCase() === nama)[0]; return n ? String([].concat(k[n])[0]) : ''; };
+
+/** Membuka sesi unggah bertahap (Drive dan YouTube memakai cara yang sama). */
+function bukaUnggah_(url, token, meta, mime, total) {
+  const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(total) } });
+  const uri = kepala_(res, 'location');
+  if (res.getResponseCode() !== 200 || !uri) throw new Error('Google menolak unggahannya: ' + pesanJauh_(res));
+  return uri;
+}
+
+/** isi: byte atau Blob; null berarti hanya bertanya. Hasil: { isi } kalau selesai, { lanjut } kalau masih kurang. */
+function kirimPotong_(uri, isi, mime, dari, sampai, total) {
+  const res = UrlFetchApp.fetch(uri, { method: 'put', contentType: mime, payload: isi || '', followRedirects: false, muteHttpExceptions: true,
+    headers: { 'Content-Range': isi ? 'bytes ' + dari + '-' + (sampai - 1) + '/' + total : 'bytes */' + total } });
+  const kode = res.getResponseCode();
+  if (kode === 200 || kode === 201) return { isi: JSON.parse(res.getContentText()) };
+  if (kode === 308) { const m = kepala_(res, 'range').match(/-(\d+)$/); return { lanjut: m ? Number(m[1]) + 1 : 0 }; }
+  throw new Error('Unggahan terputus: ' + pesanJauh_(res));
+}
+
+/** Sebagian isi berkas Drive, dari byte `dari` sampai sebelum `sampai`. */
+function potongDrive_(id, dari, sampai) {
+  const res = UrlFetchApp.fetch(URL_DRIVE + '/' + id + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + dari + '-' + (sampai - 1) }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw new Error(res.getResponseCode() === 404 ? 'Berkasnya sudah tidak ada di Drive.' : 'Drive belum bisa dibaca (' + res.getResponseCode() + '). Coba lagi sebentar.');
+  return res.getBlob();
+}
+
+/** Mencatat hasil render setelah semua berkasnya terkirim. Render lama dari konten yang sama diganti, kecuali sudah pernah diposting. */
+function galeriSelesai_(x) {
+  const berkas = (Array.isArray(x.berkas) ? x.berkas : []).map(f => ({ id: String(f.id), nama: String(f.nama).slice(0, 100), mime: String(f.mime), ukuran: Number(f.ukuran) || 0 }));
+  if (['video', 'gambar'].indexOf(x.jenis) < 0 || !berkas.length || berkas.length > 40 || !berkas.every(f => KODE_DRIVE.test(f.id)) || !KODE_DRIVE.test(x.folder) || !KODE_DRIVE.test(x.kecil)) throw new Error('Isi galeri tidak valid.');
+  const item = { id: Utilities.getUuid(), karya: String(x.karya || '').slice(0, 64), nama: String(x.nama || 'Tanpa nama').slice(0, 80), jenis: x.jenis, uk: x.uk === 'story' ? 'story' : 'feed', durasi: Number(x.durasi) || 0, ai: !!x.ai,
+    teks: String(x.teks || '').slice(0, 5000), dibuat: Date.now(), folder: x.folder, kecil: x.kecil, berkas, posting: {} };
+  const lama = ubahGaleri_(d => {
+    const ganti = d.filter(z => z.karya && z.karya === item.karya && !Object.keys(z.posting || {}).length);
+    ganti.forEach(z => d.splice(d.indexOf(z), 1));
+    d.unshift(item);
+    return ganti;
+  });
+  lama.forEach(z => buangBerkas_(z.folder));
+  return { item, diganti: lama.map(z => z.id) };
+}
+
+/** Gambar kecil untuk daftar: { id berkas: data URL }. */
+function galeriSampul_(ids) {
+  const q = (Array.isArray(ids) ? ids : []).map(String).filter(x => KODE_DRIVE.test(x)).slice(0, 40), sampul = {};
+  if (!q.length) return { sampul };
+  UrlFetchApp.fetchAll(q.map(id => ({ url: URL_DRIVE + '/' + id + '?alt=media', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true })))
+    .forEach((r, i) => { if (r.getResponseCode() === 200) sampul[q[i]] = 'data:image/jpeg;base64,' + Utilities.base64Encode(r.getBlob().getBytes()); });
+  return { sampul };
+}
+
+function galeriAmbil_(b) {
+  const dari = Number(b.dari) || 0, total = Number(b.total);
+  if (!KODE_DRIVE.test(b.berkas) || !(total > dari)) throw new Error('Berkas galeri tidak valid.');
+  return { isi: Utilities.base64Encode(potongDrive_(b.berkas, dari, Math.min(total, dari + POTONG_GALERI)).getBytes()) };
+}
+
+/** Teks postingan, atau tanda "diunggah sendiri" untuk satu media sosial. */
+function galeriUbah_(b) {
+  return { item: ubahGaleri_(d => {
+    const x = cariGaleri_(d, b.id);
+    if (typeof b.teks === 'string') x.teks = b.teks.slice(0, 5000);
+    if (b.sendiri && SOSMED[b.sendiri]) x.posting[b.sendiri] = { status: 'sendiri', waktu: Date.now() };
+    if (b.lupakan && (x.posting[b.lupakan] || {}).status !== 'terbit') delete x.posting[b.lupakan];
+    return x;
+  }) };
+}
+
+function galeriHapus_(b) {
+  // Folder render yang dibatalkan belum tercatat di daftar; hanya boleh folder di dalam galeri
+  if (b.folder) { if (KODE_DRIVE.test(b.folder) && (apiPemilik_(URL_DRIVE + '/' + b.folder + '?fields=parents').parents || []).indexOf(folderGaleri_()) >= 0) buangBerkas_(b.folder); return {}; }
+  const ids = [].concat(b.ids || []).map(String);
+  ubahGaleri_(d => { const q = d.filter(x => ids.indexOf(x.id) >= 0); q.forEach(x => d.splice(d.indexOf(x), 1)); return q; }).forEach(x => buangBerkas_(x.folder));
+  return {};
+}
+
+// ---------- Akun sosial media ----------
+// Script Property SOSMED_<media>: { id, rahasia, token, segar, habis, dibuat, akun, nomor, putus }. Halaman hanya menerima id aplikasi dan nama akunnya.
+const SOSMED = {
+  youtube: { nama: 'YouTube', masuk: 'https://accounts.google.com/o/oauth2/v2/auth', tukar: 'https://oauth2.googleapis.com/token', izin: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', lain: { access_type: 'offline', prompt: 'consent select_account' } },
+  instagram: { nama: 'Instagram', masuk: 'https://www.instagram.com/oauth/authorize', tukar: 'https://api.instagram.com/oauth/access_token', izin: 'instagram_business_basic,instagram_business_content_publish',
+    api: 'https://graph.instagram.com', versi: '/v27.0', awalan: 'ig', saya: 'user_id,username', buat: '/media', terbit: '/media_publish', status: 'status_code', galat: 'status', teks: 'caption', ai: 'is_ai_generated', video: 'REELS', maksTeks: 2200 },
+  threads: { nama: 'Threads', masuk: 'https://threads.com/oauth/authorize', tukar: 'https://graph.threads.com/oauth/access_token', izin: 'threads_basic,threads_content_publish',
+    api: 'https://graph.threads.com', versi: '/v1.0', awalan: 'th', saya: 'id,username', buat: '/threads', terbit: '/threads_publish', status: 'status', galat: 'error_message', teks: 'text', ai: 'is_made_with_ai', video: 'VIDEO', maksTeks: 500 },
+  tiktok: { nama: 'TikTok', masuk: 'https://www.tiktok.com/v2/auth/authorize/', tukar: 'https://open.tiktokapis.com/v2/oauth/token/', izin: 'user.info.basic,video.upload', kunciId: 'client_key' },
+};
+const sosmed_ = ke => { if (!SOSMED[ke]) throw new Error('Media sosial tidak dikenal.'); try { return JSON.parse(properti_('SOSMED_' + ke) || '{}'); } catch (e) { return {}; } };
+const simpanSosmed_ = (ke, x) => simpanProp_('SOSMED_' + ke, JSON.stringify(x));
+
+function sosmedPublik_() {
+  const h = { kunciDrive: String(properti_('SOSMED_KUNCI_DRIVE') || '').slice(-4) };
+  Object.keys(SOSMED).forEach(ke => {
+    const x = sosmed_(ke), tersambung = !!x.token && !x.putus && !(SOSMED[ke].awalan && x.habis < Date.now());
+    h[ke] = { id: x.id || '', siap: !!(x.id && x.rahasia), tersambung, ulang: !!x.token && !tersambung, akun: x.akun || '' };
+  });
+  return h;
+}
+
+function sosmedAtur_(b) {
+  const teks = s => String(s || '').trim();
+  if (b.cara === 'kunciDrive') {
+    const k = teks(b.kunci);
+    if (k && !/^[\w.-]{20,200}$/.test(k)) throw new Error('Kunci API tidak valid. Salin lagi dari Google Cloud.');
+    simpanProp_('SOSMED_KUNCI_DRIVE', k);
+  } else if (b.cara === 'putus') {
+    const x = sosmed_(b.ke);
+    simpanSosmed_(b.ke, { id: x.id, rahasia: x.rahasia });
+  } else {
+    const x = sosmed_(b.ke), id = teks(b.id), rahasia = teks(b.rahasia) || (id === x.id ? x.rahasia : '');
+    if (!/^[\w.-]{6,200}$/.test(id) || !/^[\w.-]{8,200}$/.test(rahasia || '')) throw new Error('ID atau rahasianya tidak valid. Salin lagi, pastikan tidak ada yang terpotong.');
+    simpanSosmed_(b.ke, id === x.id ? Object.assign(x, { rahasia }) : { id, rahasia });
+  }
+  return { sosmed: sosmedPublik_() };
+}
+
+const formulir_ = x => Object.keys(x).map(k => k + '=' + encodeURIComponent(x[k])).join('&');
+const periksaKembali_ = s => { if (!/^(https:\/\/[\w.-]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)\/([\w./-]*\/)?studio\.html$/.test(s)) throw new Error('Alamat halaman tidak valid.'); return s; };
+
+/** Alamat halaman izin milik media sosialnya. tanda: dibuat halaman studio, dicocokkan lagi saat kembali. */
+function sosmedMulai_(b) {
+  const a = sosmed_(b.ke), s = SOSMED[b.ke];
+  if (!a.id || !a.rahasia) throw new Error('Simpan dulu ID dan rahasia aplikasinya.');
+  if (!/^[\w-]{16,80}$/.test(b.tanda)) throw new Error('Permintaan tidak valid.');
+  return { alamat: s.masuk + '?' + formulir_(Object.assign({ [s.kunciId || 'client_id']: a.id, redirect_uri: periksaKembali_(b.kembali), response_type: 'code', scope: s.izin, state: b.tanda }, s.lain)) };
+}
+
+/** Pesan galat dari server media sosial, dipendekkan. */
+function pesanJauh_(res) {
+  const teks = res.getContentText();
+  try {
+    const j = JSON.parse(teks), e = j.error || j;
+    const s = (typeof e === 'object' ? e.error_user_msg || e.message || e.code : '') || j.error_description || j.error_message || (typeof e === 'string' ? e : '');
+    if (s) return String(s).slice(0, 300) + ' (' + res.getResponseCode() + ')';
+  } catch (e) { /* bukan JSON */ }
+  return 'kode ' + res.getResponseCode();
+}
+
+/** Memanggil API media sosial. isi: dikirim sebagai formulir (POST), atau JSON kalau opsi.json. */
+function jauh_(url, isi, opsi) {
+  const o = { muteHttpExceptions: true, headers: {} };
+  if (isi) { o.method = 'post'; if (opsi && opsi.json) { o.contentType = 'application/json; charset=UTF-8'; o.payload = JSON.stringify(isi); } else { o.contentType = 'application/x-www-form-urlencoded'; o.payload = formulir_(isi); } }
+  if (opsi && opsi.token) o.headers.Authorization = 'Bearer ' + opsi.token;
+  const res = UrlFetchApp.fetch(url, o);
+  let j = {};
+  try { j = JSON.parse(res.getContentText()); } catch (e) { /* ditangani di bawah */ }
+  // TikTok selalu menyertakan error; yang berhasil kodenya "ok"
+  if (res.getResponseCode() >= 300 || (j.error && !(j.error.code === 'ok'))) { const e = new Error(pesanJauh_(res)); e.kode = (j.error && (j.error.code || j.error)) || res.getResponseCode(); throw e; }
+  return j;
+}
+
+/** Menukar kode dari halaman izin dengan token, lalu membaca nama akunnya. */
+function sosmedTukar_(b) {
+  const ke = b.ke, a = sosmed_(ke), s = SOSMED[ke], kode = String(b.kode || '').replace(/#_$/, ''), kini = Date.now();
+  const j = jauh_(s.tukar, { [s.kunciId || 'client_id']: a.id, client_secret: a.rahasia, grant_type: 'authorization_code', redirect_uri: periksaKembali_(b.kembali), code: kode });
+  const x = { id: a.id, rahasia: a.rahasia, dibuat: kini };
+  if (s.awalan) {
+    const pendek = j.access_token || ((j.data || [])[0] || {}).access_token;
+    const p = jauh_(s.api + '/access_token?' + formulir_({ grant_type: s.awalan + '_exchange_token', client_secret: a.rahasia, access_token: pendek }));
+    x.token = p.access_token; x.habis = kini + (p.expires_in || 5184000) * 1000;
+    const saya = jauh_(s.api + s.versi + '/me?' + formulir_({ fields: s.saya, access_token: x.token }));
+    x.nomor = String(saya.user_id || saya.id); x.akun = '@' + saya.username;
+  } else {
+    x.token = j.access_token; x.segar = j.refresh_token; x.habis = kini + (j.expires_in || 3600) * 1000;
+    if (!x.segar) throw new Error(s.nama + ' tidak memberi izin jangka panjang. Coba sambungkan lagi.');
+    if (ke === 'youtube') {
+      if (String(j.scope || '').indexOf('youtube.upload') < 0) throw new Error('Izin mengunggah video belum dicentang. Sambungkan lagi, lalu centang semua izinnya.');
+      const kanal = (jauh_('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', null, { token: x.token }).items || [])[0];
+      if (!kanal) throw new Error('Akun Google ini belum punya kanal YouTube.');
+      x.akun = kanal.snippet.title;
+    } else {
+      x.nomor = j.open_id;
+      try { x.akun = jauh_('https://open.tiktokapis.com/v2/user/info/?fields=display_name', null, { token: x.token }).data.user.display_name; } catch (e) { x.akun = 'Akun TikTok'; }
+    }
+  }
+  simpanSosmed_(ke, x);
+  return { sosmed: sosmedPublik_() };
+}
+
+/** Akun dengan token yang masih berlaku; diperpanjang sendiri kalau perlu. */
+function akunSosmed_(ke) {
+  const s = SOSMED[ke], x = sosmed_(ke), kini = Date.now(), ulang = 'Sambungan ' + s.nama + ' sudah berakhir. Sambungkan lagi di menu Akun sosmed.';
+  if (!x.token) throw new Error(s.nama + ' belum disambungkan. Buka menu Akun sosmed.');
+  if (s.awalan) {
+    if (x.habis < kini) throw new Error(ulang);
+    // Token 60 hari; diperpanjang kalau tinggal sebulan. Gagal memperpanjang tidak masalah selama yang lama masih berlaku.
+    if (x.habis - kini < 30 * 864e5 && kini - x.dibuat > 864e5) try { const j = jauh_(s.api + '/refresh_access_token?' + formulir_({ grant_type: s.awalan + '_refresh_token', access_token: x.token })); Object.assign(x, { token: j.access_token, habis: kini + j.expires_in * 1000, dibuat: kini }); simpanSosmed_(ke, x); } catch (e) { console.warn('sosmed ' + ke + ': ' + e.message); }
+    return x;
+  }
+  if (x.habis - kini < 6e5) {
+    let j;
+    try { j = jauh_(s.tukar, { [s.kunciId || 'client_id']: x.id, client_secret: x.rahasia, grant_type: 'refresh_token', refresh_token: x.segar }); } catch (e) {
+      if (/invalid_grant|invalid_request/.test(String(e.kode))) { x.putus = true; simpanSosmed_(ke, x); throw new Error(ulang); }
+      throw e;
+    }
+    // TikTok mengganti refresh token setiap kali dipakai
+    Object.assign(x, { token: j.access_token, segar: j.refresh_token || x.segar, habis: kini + j.expires_in * 1000 });
+    simpanSosmed_(ke, x);
+  }
+  return x;
+}
+
+// ---------- Posting ----------
+const catatPosting_ = (id, ke, isi) => ubahGaleri_(d => { const x = cariGaleri_(d, id); x.posting = x.posting || {}; x.posting[ke] = Object.assign({}, x.posting[ke], isi); return x; });
+
+/** Memulai posting. Statusnya dicatat dulu, jadi permintaan yang terulang karena sambungan putus tidak memposting dua kali. */
+function galeriPosting_(b) {
+  const ke = b.ke, opsi = b.opsi || {};
+  if (!SOSMED[ke]) throw new Error('Media sosial tidak dikenal.');
+  let jalan = false;
+  const x = ubahGaleri_(d => {
+    const z = cariGaleri_(d, b.id), p = (z.posting = z.posting || {})[ke];
+    if (p && p.status === 'proses' && Date.now() - p.waktu < 6e5) { jalan = true; return z; }
+    z.posting[ke] = { status: 'proses', langkah: 'mulai', waktu: Date.now() };
+    return z;
+  });
+  return jalan ? { item: x } : langkahPosting_(x, ke, a => (SOSMED[ke].awalan ? mulaiMeta_ : { youtube: mulaiYoutube_, tiktok: mulaiTiktok_ }[ke])(x, a, ke, opsi));
+}
+
+/** Melanjutkan posting yang masih diproses media sosialnya. */
+function galeriLanjut_(b) {
+  const x = cariGaleri_(bacaGaleri_(), b.id), p = (x.posting || {})[b.ke];
+  if (!p || p.status !== 'proses') return { item: x };
+  // Terhenti di tengah jalan (mis. batas waktu Apps Script). Tidak diulang sendiri, karena bisa jadi sudah terkirim.
+  if (p.langkah === 'mulai') return Date.now() - p.waktu < 6e5 ? { item: x } : langkahPosting_(x, b.ke, () => { throw new Error('Terhenti di tengah jalan. Cek dulu di ' + SOSMED[b.ke].nama + ' apakah sudah masuk, baru ulangi.'); });
+  return langkahPosting_(x, b.ke, a => (SOSMED[b.ke].awalan ? lanjutMeta_ : lanjutTiktok_)(x, a, b.ke, p));
+}
+
+function langkahPosting_(x, ke, kerja) {
+  let hasil;
+  try { hasil = kerja(akunSosmed_(ke)); } catch (e) { hasil = { status: 'gagal', galat: e.message.slice(0, 400) }; }
+  if (SOSMED[ke].awalan && hasil.status !== 'proses' && !(x.posting[ke === 'threads' ? 'instagram' : 'threads'] || {}).langkah) x.berkas.forEach(f => { try { tutupBerkas_(f.id); } catch (e) { console.warn('tutup berkas: ' + e.message); } });
+  if (hasil.status !== 'proses') hasil.langkah = '';
+  return { item: catatPosting_(x.id, ke, hasil) };
+}
+
+function mulaiYoutube_(x, a, ke, opsi) {
+  const v = x.berkas.filter(f => f.mime === 'video/mp4')[0];
+  if (!v) throw new Error('YouTube hanya menerima video.');
+  const status = { privacyStatus: ['public', 'unlisted', 'private'].indexOf(opsi.siapa) >= 0 ? opsi.siapa : 'public', selfDeclaredMadeForKids: false };
+  if (opsi.ai) status.containsSyntheticMedia = true;
+  const uri = bukaUnggah_('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', a.token, { snippet: { title: x.nama.replace(/[<>]/g, '').slice(0, 100), description: x.teks.replace(/[<>]/g, ''), categoryId: '22' }, status }, v.mime, v.ukuran);
+  const besar = 16 * 1048576;
+  for (let n = 0; n < v.ukuran;) {
+    const sampai = Math.min(v.ukuran, n + besar), h = kirimPotong_(uri, potongDrive_(v.id, n, sampai), v.mime, n, sampai, v.ukuran);
+    if (h.isi) return { status: 'terbit', waktu: Date.now(), url: 'https://youtu.be/' + h.isi.id, siapa: (h.isi.status || {}).privacyStatus || status.privacyStatus };
+    if (!(h.lanjut > n)) throw new Error('YouTube tidak menerima lanjutan videonya. Coba lagi.');
+    n = h.lanjut;
+  }
+  throw new Error('YouTube belum mengonfirmasi videonya. Cek dulu di YouTube Studio.');
+}
+
+/** Instagram dan Threads mengambil sendiri berkasnya lewat tautan, jadi berkasnya dibuka sebentar lalu ditutup lagi setelah posting. */
+const bukaBerkas_ = id => apiPemilik_(URL_DRIVE + '/' + id + '/permissions?fields=id', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ role: 'reader', type: 'anyone' }) });
+const tutupBerkas_ = id => { try { apiPemilik_(URL_DRIVE + '/' + id + '/permissions/anyoneWithLink', { method: 'delete' }); } catch (e) { if (e.status !== 404) throw e; } };
+function tautanBerkas_(f) {
+  const kunci = properti_('SOSMED_KUNCI_DRIVE');
+  if (kunci) return URL_DRIVE + '/' + f.id + '?alt=media&key=' + kunci;
+  return f.mime === 'video/mp4' ? 'https://drive.usercontent.google.com/download?id=' + f.id + '&export=download&confirm=t' : 'https://lh3.googleusercontent.com/d/' + f.id + '=w1080';
+}
+
+function mulaiMeta_(x, a, ke, opsi) {
+  const s = SOSMED[ke], video = x.jenis === 'video', gambar = x.berkas.filter(f => f.mime === 'image/jpeg'), v = x.berkas.filter(f => f.mime === 'video/mp4')[0], cerita = ke === 'instagram' && !video && x.uk === 'story';
+  if (!video && !cerita && gambar.length > 20) throw new Error(s.nama + ' menerima paling banyak 20 slide.');
+  (video ? x.berkas : gambar).forEach(f => { if (f.mime !== 'text/plain') bukaBerkas_(f.id); });
+  const jenis = isi => (ke === 'threads' ? Object.assign({ media_type: 'IMAGE' }, isi) : isi), umum = Object.assign({ [s.teks]: potongTeks_(x.teks, s.maksTeks) }, opsi.ai ? { [s.ai]: 'true' } : {});
+  const buat = isi => jauh_(s.api + s.versi + '/' + a.nomor + s.buat, Object.assign(isi, { access_token: a.token })).id;
+  let wadah, langkah = 'tunggu';
+  if (video) wadah = [buat(Object.assign({ media_type: s.video, video_url: tautanBerkas_(v) }, ke === 'instagram' && gambar[0] ? { cover_url: tautanBerkas_(gambar[0]) } : {}, umum))];
+  else if (cerita) wadah = gambar.map(f => buat({ media_type: 'STORIES', image_url: tautanBerkas_(f) }));
+  else if (gambar.length === 1) wadah = [buat(jenis(Object.assign({ image_url: tautanBerkas_(gambar[0]) }, umum)))];
+  else { wadah = gambar.map(f => buat(jenis({ image_url: tautanBerkas_(f), is_carousel_item: 'true' }))); langkah = 'anak'; }
+  return lanjutMeta_(x, a, ke, { langkah, wadah, umum });
+}
+
+function lanjutMeta_(x, a, ke, p) {
+  const s = SOSMED[ke], dasar = s.api + s.versi + '/', baca = (id, kolom) => jauh_(dasar + id + '?' + formulir_({ fields: kolom, access_token: a.token }));
+  const keadaan = p.wadah.map(id => baca(id, s.status + ',' + s.galat)), rusak = keadaan.filter(k => ['ERROR', 'EXPIRED'].indexOf(k[s.status]) >= 0)[0];
+  if (rusak) throw new Error(s.nama + ' tidak bisa mengambil berkasnya' + (rusak[s.galat] ? ': ' + rusak[s.galat] : '') + (properti_('SOSMED_KUNCI_DRIVE') ? '' : '. Isi dulu kunci Google Drive di menu Akun sosmed.'));
+  if (keadaan.some(k => ['FINISHED', 'PUBLISHED'].indexOf(k[s.status]) < 0)) return { status: 'proses', langkah: p.langkah, wadah: p.wadah, umum: p.umum };
+  if (p.langkah === 'anak') {
+    const induk = jauh_(dasar + a.nomor + s.buat, Object.assign({ media_type: 'CAROUSEL', children: p.wadah.join(','), access_token: a.token }, p.umum)).id;
+    return { status: 'proses', langkah: 'tunggu', wadah: [induk], umum: p.umum };
+  }
+  // Yang sudah PUBLISHED dilewati, jadi langkah ini aman diulang kalau sambungannya putus setelah terbit
+  let akhir = '';
+  p.wadah.forEach((id, i) => { if (keadaan[i][s.status] === 'FINISHED') akhir = jauh_(dasar + a.nomor + s.terbit, { creation_id: id, access_token: a.token }).id; });
+  let url = '';
+  try { if (akhir) url = baca(akhir, 'permalink').permalink || ''; } catch (e) { /* tautannya saja yang tidak terbaca */ }
+  return { status: 'terbit', waktu: Date.now(), url: url || (ke === 'instagram' ? 'https://www.instagram.com/' + a.akun.slice(1) + '/' : 'https://www.threads.com/' + a.akun), wadah: [], umum: null };
+}
+
+/** Dipotong di spasi terakhir, tidak di tengah kata. */
+function potongTeks_(teks, maks) {
+  if (teks.length <= maks) return teks;
+  const s = teks.slice(0, maks - 1), i = s.lastIndexOf(' ');
+  return (i > maks / 2 ? s.slice(0, i) : s) + '…';
+}
+
+/** TikTok: video masuk ke kotak masuk aplikasi TikTok, lalu diselesaikan dari HP. Posting langsung ke publik butuh aplikasi yang diaudit TikTok. */
+function mulaiTiktok_(x, a) {
+  const v = x.berkas.filter(f => f.mime === 'video/mp4')[0], besar = 16 * 1048576;
+  if (!v) throw new Error('Gambar untuk TikTok diunggah sendiri dulu. TikTok hanya mau mengambil gambar dari situs yang terverifikasi.');
+  const n = Math.max(1, Math.floor(v.ukuran / besar)), potong = n === 1 ? v.ukuran : besar;
+  const d = jauh_('https://open.tiktokapis.com/v2/post/publish/inbox/video/init/', { source_info: { source: 'FILE_UPLOAD', video_size: v.ukuran, chunk_size: potong, total_chunk_count: n } }, { json: true, token: a.token }).data;
+  for (let i = 0; i < n; i++) {
+    const dari = i * potong, sampai = i === n - 1 ? v.ukuran : dari + potong;
+    const res = UrlFetchApp.fetch(d.upload_url, { method: 'put', contentType: v.mime, payload: potongDrive_(v.id, dari, sampai), headers: { 'Content-Range': 'bytes ' + dari + '-' + (sampai - 1) + '/' + v.ukuran }, muteHttpExceptions: true });
+    if (res.getResponseCode() >= 300) throw new Error('TikTok menolak videonya: ' + pesanJauh_(res));
+  }
+  return { status: 'proses', langkah: 'tunggu', nomor: d.publish_id };
+}
+
+function lanjutTiktok_(x, a, ke, p) {
+  const d = jauh_('https://open.tiktokapis.com/v2/post/publish/status/fetch/', { publish_id: p.nomor }, { json: true, token: a.token }).data;
+  if (d.status === 'FAILED') throw new Error('TikTok gagal memproses videonya: ' + (d.fail_reason || 'tanpa keterangan'));
+  if (['SEND_TO_USER_INBOX', 'PUBLISH_COMPLETE'].indexOf(d.status) < 0) return { status: 'proses' };
+  return { status: d.status === 'PUBLISH_COMPLETE' ? 'terbit' : 'draf', waktu: Date.now(), url: '' };
 }

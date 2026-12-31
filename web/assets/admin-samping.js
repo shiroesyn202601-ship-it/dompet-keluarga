@@ -10,6 +10,8 @@ const SAMPING = (() => {
     masukan: ik('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
     pengaturan: ik('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
     konten: ik('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'),
+    galeri: ik('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="m15 14 6 3.6-6 3.6z"/>'),
+    sosmed: ik('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
     pustaka: ik('<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><circle cx="17.25" cy="6.75" r="3.75"/><path d="M6.75 13.5 10.5 21H3z"/><path d="M14 14v7M17.25 16v3M20.5 13.5V21"/>'),
     kunci: ik('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>'),
     tabel: ik('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
@@ -37,7 +39,7 @@ const SAMPING = (() => {
     const admin = (k, nama, angka) => (diAdmin ? `<button ${kelas(k)} data-aksi="ke" data-layar="${k}">${isi(k, nama, angka)}</button>` : `<a class="nav-item" href="admin.html#${k}">${isi(k, nama, angka)}</a>`);
     const studio = (k, nama) => (diAdmin ? `<a class="nav-item" href="studio.html${k === 'konten' ? '' : '#' + k}">${isi(k, nama)}</a>` : `<button ${kelas(k)} data-ke="${k === 'konten' ? 'daftar' : k}">${isi(k, nama)}</button>`);
     return `<div class="merek"><img src="ikon/logo.svg" alt=""><div><b>Admin Lisensi</b><small>Dompet Keluarga</small></div></div>
-      ${admin('pengajuan', 'Pengajuan', menunggu)}${admin('masukan', 'Masukan', masukan)}${admin('pengaturan', 'Pengaturan penjualan')}${studio('konten', 'Buat konten')}${studio('pustaka', 'Pustaka')}${studio('kunci', 'Kunci AI')}
+      ${admin('pengajuan', 'Pengajuan', menunggu)}${admin('masukan', 'Masukan', masukan)}${admin('pengaturan', 'Pengaturan penjualan')}${studio('konten', 'Buat konten')}${studio('galeri', 'Galeri konten')}${studio('pustaka', 'Pustaka')}${studio('sosmed', 'Akun sosmed')}${studio('kunci', 'Kunci AI')}
       ${sheet ? `<a class="nav-item" href="${esc(sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Spreadsheet</span></a>` : ''}
       <div class="bawah">${pilihTampilan(true)}
         <div class="kartu-akun"><span class="avatar">${esc((email[0] || '?').toUpperCase())}</span><span class="isi"><b title="${esc(email)}">${esc(email)}</b><small>Admin</small></span>

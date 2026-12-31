@@ -8,6 +8,7 @@
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://www.gstatic.com;
       font-src 'self' data: https://fonts.gstatic.com;
       img-src 'self' data: blob:;
+      media-src 'self' blob:;
       connect-src 'self' https://*.googleapis.com https://accounts.google.com https://script.google.com https://script.googleusercontent.com;
       frame-src https://accounts.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,9 +23,10 @@
   <body>
     <main id="layar"></main>
     <footer id="bilah" hidden></footer>
+    <dialog id="rinci" aria-labelledby="r-nama"></dialog>
     <dialog id="kotak" aria-labelledby="jb"></dialog>
     <dialog id="lihat" aria-labelledby="l-nama"></dialog>
-    <div id="kabar" role="status" hidden></div>
+    <div id="kabar" role="status" popover="manual" hidden></div>
     <div id="sempit"><h1>Buka di laptop atau PC</h1><p class="muted">Buat konten butuh layar yang lebih lebar, minimal 1100 piksel.</p><p><a href="admin.html">Kembali ke halaman admin</a></p></div>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="assets/admin-awal.js"></script>
@@ -59,6 +61,7 @@
     <script src="studio/bantu.js"></script>
     <script src="studio/mp4-muxer.js"></script>
     <script src="studio/garis-waktu.js"></script>
+    <script src="studio/galeri.js"></script>
     <script src="studio/studio.js"></script>
   </body>
 </html>
