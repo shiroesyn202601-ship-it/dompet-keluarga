@@ -115,7 +115,7 @@
       <div class="foto"><img src="ikon/ikon-192.png" alt="" width="192" height="192"></div>
       <h1>Dompet Keluarga</h1>
       <ul class="angka" id="angka"></ul>
-      <div class="bawah"><p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></p>
+      <div class="bawah"><p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a><br><a href="promosi-2.html">Rencana konten setahun →</a></p>
         <div class="menu"><button type="button" id="semua" data-menu aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Unduh semua</span></button><div class="pilihan" hidden><button type="button" id="semua-video">Semua video</button><button type="button" id="semua-gambar">Semua gambar</button></div></div></div>
     </header>
     <main class="lebar"><div class="tab" id="tab" role="group" aria-label="Tema konten"></div><div class="grid" id="daftar"></div></main>
@@ -144,6 +144,7 @@
     <script src="promosi-tokoh.js"></script>
     <script src="promosi-halus.js"></script>
     <script src="promosi-cerita.js"></script>
+    <script src="promosi-zip.js"></script>
     <script>
       'use strict';
       const TAUTAN = 'https://bit.ly/dompet-keluarga'; // mengarah ke tentang.html
@@ -521,18 +522,6 @@
       function unduh(f, nama = f.name) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 
       // ---------- Unduh semua (ZIP) ----------
-      const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
-      /** ZIP tanpa pemampatan (MP4 dan JPG sudah padat). berkas: [[jalur, Blob]] */
-      async function zip(berkas) {
-        const isi = [], daftar = [], kini = new Date(), jam = kini.getHours() << 11 | kini.getMinutes() << 5 | kini.getSeconds() >> 1, tgl = (kini.getFullYear() - 1980) << 9 | (kini.getMonth() + 1) << 5 | kini.getDate(); let letak = 0, panjang = 0;
-        const kepala = (ukuran, isian) => { const v = new DataView(new ArrayBuffer(ukuran)); let p = 0; isian.forEach(([b, n]) => { if (b === 2) v.setUint16(p, n, true); else v.setUint32(p, n, true); p += b; }); return v.buffer; };
-        for (const [jalur, blob] of berkas) {
-          const nama = new TextEncoder().encode(jalur), d = new Uint8Array(await blob.arrayBuffer()); let c = -1; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); c = ~c >>> 0;
-          const umum = [[2, 20], [2, 0x800], [2, 0], [2, jam], [2, tgl], [4, c], [4, d.length], [4, d.length], [2, nama.length], [2, 0]]; // 0x800: nama berkas UTF-8
-          isi.push(kepala(30, [[4, 0x04034b50], ...umum]), nama, blob); daftar.push(kepala(46, [[4, 0x02014b50], [2, 20], ...umum, [2, 0], [2, 0], [2, 0], [4, 0], [4, letak]]), nama); letak += 30 + nama.length + d.length; panjang += 46 + nama.length;
-        }
-        return new Blob([...isi, ...daftar, kepala(22, [[4, 0x06054b50], [2, 0], [2, 0], [2, berkas.length], [2, berkas.length], [4, panjang], [4, letak], [2, 0]])], { type: 'application/zip' });
-      }
       const namaPos = k => String(KONTEN.indexOf(k) + 1).padStart(2, '0') + ' ' + k.judul.replace(/[\\/:*?"<>|]/g, '').trim();
       async function unduhSemua(nama, daftar, ambil) {
         const b = $('#semua'), t = b.querySelector('span'), label = t.textContent, berkas = []; tutupMenu(); b.disabled = true;

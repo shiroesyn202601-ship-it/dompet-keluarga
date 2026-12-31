@@ -237,4 +237,5 @@
       'Dua puluh empat foto, tiga hari menunggu, satu jilbab hitam. Lalu datang rezeki 40 biji.\n\nObrolannya rekaan, sabarnya beneran.\n\nChat pembeli paling ajaib yang pernah kamu terima, apa?', '24 foto, tiga hari menunggu, satu jilbab hitam. Buat yang jualan: chat pembeli paling ajaib yang pernah kamu terima, apa?'),
   ];
   HALUS.KONTEN.unshift(...DAFTAR);
+  HALUS.CERITA = { B, ISI, di, rata }; // dipakai juga oleh promosi-rencana.js
 })();

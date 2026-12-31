@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- Halaman kerja pemilik aplikasi: tidak ditautkan dari aplikasi dan tidak masuk hasil pencarian. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Rencana konten 2027 · Dompet Keluarga</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="ikon/favicon-32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f5f8; --card: #fff; --isi: #eceff4; --text: #10151c; --muted: #596372; --garis: #dce1e9; --utama: #0e7c86; --di-utama: #fff; --simpan: #2f8fc9; --komedi: #ee6a2c; --cerita: #5b4bb0; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0b0c10; --card: #16181f; --isi: #20232c; --text: #eef1f6; --muted: #a2abba; --garis: #2b2f3a; --utama: #3cc4c9; --di-utama: #04282b; --simpan: #6bbdec; --komedi: #ff8f58; --cerita: #a598f0; } }
+      * { box-sizing: border-box; } [hidden] { display: none !important; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.55 'Plus Jakarta Sans', system-ui, sans-serif; }
+      button, textarea, select { font: inherit; color: inherit; }
+      button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--isi); font-weight: 700; font-size: 14px; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      :focus-visible { outline: 3px solid color-mix(in srgb, var(--utama) 60%, transparent); outline-offset: 2px; }
+      a { color: var(--utama); font-weight: 700; } h1, h2, h3, p { margin: 0; } h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+      .lebar { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+      .utama { background: var(--utama); color: var(--di-utama); }
+      .r-simpan { --w: var(--simpan); } .r-komedi { --w: var(--komedi); } .r-cerita { --w: var(--cerita); }
+      .tanda { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; } .tanda::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--w); } .tanda.story::before { border-radius: 50%; background: none; border: 2.5px solid var(--w); }
+      .petak { position: relative; display: block; padding: 0; border-radius: 10px; overflow: hidden; background: var(--isi); aspect-ratio: 4 / 5; min-height: 0; width: 100%; } .petak img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+      header.lebar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding-top: 36px; padding-bottom: 24px; flex-wrap: wrap; } h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; } header p { max-width: 58ch; margin-top: 6px; color: var(--muted); }
+      .menu { position: relative; } .menu > button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .pilihan { position: absolute; z-index: 6; right: 0; top: calc(100% + 6px); width: 280px; padding: 6px; border: 1px solid var(--garis); border-radius: 14px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 0, 0, .2); } .pilihan button { width: 100%; padding: 8px 12px; text-align: left; background: none; border-radius: 9px; } .pilihan button:hover { background: var(--isi); } .pilihan small { display: block; font-weight: 500; font-size: 13px; color: var(--muted); }
+      .dekat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+      .dekat > button { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 14px; border-radius: 18px; background: var(--card); text-align: left; font-weight: 500; } .dekat > button:hover { box-shadow: 0 0 0 2px var(--garis); } .dekat b { display: block; font-size: 17px; line-height: 1.3; margin: 2px 0; } .dekat small { font-size: 13px; color: var(--muted); }
+      .tab { position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: 1px solid var(--garis); } .tab > div { display: flex; gap: 28px; } .tab button { padding: 0; min-height: 50px; border-radius: 0; background: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; font-size: 15px; } .tab button[aria-selected="true"] { color: var(--text); border-color: var(--text); }
+      main.lebar { padding-top: 24px; padding-bottom: 72px; }
+
+      /* Kalender */
+      .bulan { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; } .bulan h2 { min-width: 190px; font-size: 22px; font-weight: 800; } .bulan button { width: 44px; padding: 0; display: grid; place-items: center; background: none; } .bulan button:hover:not(:disabled) { background: var(--isi); } .arti { display: flex; gap: 6px 18px; margin-left: auto; flex-wrap: wrap; color: var(--muted); }
+      .namahari, .baris { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .namahari { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 8px; }
+      .pekan { margin-top: 10px; padding: 14px 8px 8px; border-radius: 18px; background: var(--card); } .pekan > div:first-child { padding: 0 8px 12px; } .pekan h3 { font-size: 16px; font-weight: 800; } .pekan h3 span, .tahap li h3 span { margin-right: 6px; } .pekan h3 span { color: var(--muted); font-weight: 600; } .pekan p { color: var(--muted); font-size: 14px; max-width: 80ch; }
+      .hari { min-width: 0; min-height: 60px; padding: 6px; border-radius: 12px; } .hari > span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; } .hari.libur > span { color: #c9303a; } @media (prefers-color-scheme: dark) { .hari.libur > span { color: #ff8a8a; } } .hari.kini { background: color-mix(in srgb, var(--utama) 14%, transparent); } .hari.kini > span { color: var(--utama); } .hari small { display: block; font-size: 11px; line-height: 1.3; color: var(--muted); }
+      .kartu { display: block; width: 100%; min-height: 0; padding: 0; background: none; text-align: left; border-radius: 10px; margin-bottom: 6px; } .kartu .petak { border-bottom: 5px solid var(--w); } .kartu > span:last-child { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; } .kartu.story .petak { width: 46px; aspect-ratio: 9 / 16; border: 3px solid var(--w); border-radius: 12px; } .kartu.story { display: flex; align-items: center; gap: 8px; } .kartu.story > span:last-child { margin: 0; font-size: 12px; color: var(--muted); }
+      .pasang::after { content: '✓'; position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #16804a; color: #fff; font: 800 12px/1 system-ui; }
+
+      /* Materi */
+      .bagian { margin-bottom: 40px; } .bagian > h2 { font-size: 20px; font-weight: 800; } .bagian > p { color: var(--muted); max-width: 68ch; margin: 4px 0 16px; }
+      .tiga { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 760px; } .tiga .petak { border-radius: 0; } .banyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .banyak.s .petak { aspect-ratio: 9 / 16; } .petak:hover img { filter: brightness(.9); }
+      /* Urutan */
+      .tahap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 40px; padding: 28px 0; border-top: 1px solid var(--garis); } .tahap:first-of-type { border: 0; padding-top: 8px; } .tahap h2 { font-size: 21px; font-weight: 800; } .tahap > div:first-child p { margin-top: 8px; color: var(--muted); } .tahap ol { list-style: none; margin: 0; padding: 0; } .tahap li { padding: 0 0 22px; } .tahap li h3 { font-size: 16px; } .tahap li h3 span { color: var(--muted); font-weight: 600; } .tahap li > p { color: var(--muted); max-width: 64ch; margin: 2px 0 8px; }
+      .isi3 { display: grid; gap: 2px; } .isi3 button { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 40px; padding: 6px 10px; margin: 0 -10px; background: none; text-align: left; font-weight: 600; } .isi3 button:hover { background: var(--isi); }
+      table { width: 100%; border-collapse: collapse; } .geser { overflow-x: auto; background: var(--card); border-radius: 18px; padding: 6px 20px; } th, td { text-align: left; vertical-align: top; padding: 13px 20px 13px 0; border-bottom: 1px solid var(--garis); min-width: 150px; } tr:last-child td { border: 0; } th { font-size: 13px; color: var(--muted); }
+      .panduan { max-width: 70ch; } .panduan h2 { font-size: 19px; font-weight: 800; margin: 32px 0 8px; } .panduan h2:first-child { margin-top: 0; } .panduan li { margin-bottom: 8px; } .panduan ol, .panduan ul { padding-left: 22px; margin: 0; }
+
+      /* Detail */
+      dialog { color: var(--text); } #detail { width: min(1080px, calc(100vw - 48px)); height: min(780px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 20px; background: var(--card); overflow: hidden; } #detail::backdrop { background: rgba(6, 7, 10, .72); }
+      .konten { display: grid; grid-template-columns: minmax(0, 1fr) 410px; height: 100%; } .panggung { position: relative; container-type: size; display: grid; place-items: center; background: var(--isi); min-height: 0; }
+      .slide { display: flex; width: min(100cqw - 128px, (100cqh - 88px) * var(--rasio)); aspect-ratio: var(--rasio); border-radius: 14px; background: #0d0c16; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; box-shadow: 0 10px 36px rgba(0, 0, 0, .2); } .slide::-webkit-scrollbar { display: none; } .slide img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; scroll-snap-stop: always; }
+      .nomor { position: absolute; bottom: 12px; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; } .panah { position: absolute; top: calc(50% - 22px); width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--card); } .panah.kiri { left: 10px; } .panah.kanan { right: 10px; }
+      .rinci { display: flex; flex-direction: column; min-height: 0; } .kepala { display: flex; align-items: flex-start; gap: 8px; padding: 18px 12px 12px 22px; } .kepala > div { flex: 1; min-width: 0; } .kepala h2 { font-size: 20px; font-weight: 800; margin-top: 4px; } .kepala button { width: 44px; padding: 0; display: grid; place-items: center; background: none; }
+      .gulung { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 20px; } .gulung h3 { font-size: 13px; color: var(--muted); margin: 14px 0 2px; } .gulung h3:first-child { margin-top: 0; }
+      .atur { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; } .atur h3 { margin: 0; } .dua { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--isi); } .dua button { min-height: 38px; padding: 0 12px; border-radius: 9px; background: none; font-size: 13px; color: var(--muted); } .dua button[aria-pressed="true"] { background: var(--card); color: var(--text); }
+      textarea { display: block; width: 100%; min-height: 150px; padding: 12px 14px; border: 1px solid var(--garis); border-radius: 12px; background: var(--bg); resize: vertical; line-height: 1.5; }
+      .kaki { padding: 10px 22px 18px; border-top: 1px solid var(--garis); } .kaki label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; } .kaki input { width: 20px; height: 20px; accent-color: #16804a; } .aksi { display: flex; gap: 8px; } .aksi button { flex: 1; min-height: 48px; padding: 0 8px; }
+      .toast { position: fixed; z-index: 9; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; }
+
+      @media (max-width: 760px) {
+        .lebar { padding-left: 16px; padding-right: 16px; } header.lebar { padding-top: 22px; padding-bottom: 18px; } h1 { font-size: 23px; } .pilihan { right: auto; left: 0; } .dekat { grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; } .dekat > button { padding: 10px; grid-template-columns: 60px minmax(0, 1fr); }
+        .tab > div { gap: 0; justify-content: space-between; } main.lebar { padding-top: 16px; } .bulan h2 { min-width: 0; flex: 1; font-size: 20px; } .arti { margin: 0; width: 100%; }
+        .namahari, .baris { gap: 2px; } .namahari { padding: 0 4px; } .namahari, .hari > span { text-align: center; } .pekan { padding: 12px 4px 6px; margin-left: -8px; margin-right: -8px; } .hari { padding: 4px 2px; min-height: 48px; } .hari small, .kartu > span:last-child { display: none; } .kartu .petak { border-radius: 7px; border-bottom-width: 4px; } .kartu.story { justify-content: center; min-height: 44px; } .kartu.story .petak { width: 30px; border-radius: 8px; border-width: 2px; } .pasang::after { width: 16px; height: 16px; font-size: 10px; top: 2px; left: 2px; }
+        .tiga { gap: 2px; margin: 0 -16px; } .banyak { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tahap { grid-template-columns: 1fr; } .geser { padding: 4px 14px; }
+        #detail { width: 100vw; height: 100dvh; border-radius: 0; } .konten { display: flex; flex-direction: column; overflow-y: auto; } .rinci { display: contents; } .konten > *, .rinci > * { flex: none; } .kepala { order: -1; position: sticky; top: 0; z-index: 2; background: var(--card); padding: 10px 6px 10px 16px; } .kepala h2 { font-size: 17px; } .panggung { container-type: inline-size; padding: 14px 0 38px; } .slide { width: min(100cqw - 32px, 58dvh * var(--rasio)); } .gulung { overflow: visible; padding: 16px 16px 20px; } textarea { font-size: 16px; } .kaki { position: sticky; bottom: 0; background: var(--card); padding: 4px 16px calc(12px + env(safe-area-inset-bottom)); }
+      }
+      @media (hover: none) { .panah { display: none; } }
+    </style>
+  </head>
+  <body>
+    <header class="lebar">
+      <div><h1>Rencana konten 2027</h1><p id="ringkas"></p></div>
+      <div class="menu"><button type="button" class="utama" id="unduh" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Unduh paket</span></button><div class="pilihan" id="paket" hidden></div></div>
+    </header>
+    <div class="lebar dekat" id="dekat"></div>
+    <nav class="tab"><div class="lebar" role="tablist" aria-label="Bagian rencana"><button type="button" role="tab" data-tab="kalender">Kalender</button><button type="button" role="tab" data-tab="materi">Materi</button><button type="button" role="tab" data-tab="urutan">Urutan</button><button type="button" role="tab" data-tab="cara">Cara pakai</button></div></nav>
+    <main class="lebar">
+      <section id="kalender" role="tabpanel"></section>
+      <section id="materi" role="tabpanel" hidden></section>
+      <section id="urutan" role="tabpanel" hidden></section>
+      <section id="cara" role="tabpanel" class="panduan" hidden>
+        <h2>Sekali duduk, tinggal dua bulan</h2>
+        <ol>
+          <li>Tekan <b>Unduh paket</b>, pilih <b>75 hari ke depan</b>. Isinya satu folder untuk tiap jadwal, bernama tanggalnya, lengkap dengan gambar dan teksnya.</li>
+          <li>Buka Meta Business Suite di komputer, sambungkan akun Instagram dan Facebook.</li>
+          <li>Buat postingan, unggah gambar dari satu folder sesuai nomornya, tempel isi <b>teks.txt</b>, lalu jadwalkan sesuai tanggal dan jam di nama foldernya.</li>
+          <li>Folder berakhiran <b>STORY</b> dijadwalkan sebagai story. Folder lain sebagai postingan biasa.</li>
+          <li>Ulangi sebelum jadwalnya habis. Pasang pengingat di minggu ke-9.</li>
+        </ol>
+        <p style="margin-top:12px">Menurut beberapa panduan, batas menjadwalkan di Instagram dan Meta Business Suite sekitar 75 hari. Kalau di akun Anda lebih pendek, jadwalkan sampai batas yang muncul saja.</p>
+        <h2>Yang tidak bisa ditinggal sepenuhnya</h2>
+        <ul>
+          <li><b>Komentar dan pesan.</b> Postingan bisa jalan sendiri, tetapi balasan tidak. Sisihkan 10 menit dua kali seminggu, terutama Senin setelah cerita tayang. Itu yang membuat akun benar-benar terasa ada orangnya.</li>
+          <li><b>Stiker story</b> seperti polling biasanya perlu dipasang sendiri dari HP. Tanpa stiker, kartunya tetap masuk akal.</li>
+          <li><b>Kabar duka atau bencana besar.</b> Tunda dulu postingan komedi di hari itu.</li>
+        </ul>
+        <h2>Kenapa Selasa, Kamis, dan Minggu</h2>
+        <p>Studi 9,6 juta postingan dari Buffer menempatkan Selasa, Rabu, dan Kamis sebagai hari terbaik, sedangkan Jumat dan Sabtu paling lemah. Minggu malam adalah pilihan kami untuk cerita bersambung, karena orang sedang santai di rumah. Jam 19.30 juga titik awal, karena hasil studi soal jam berbeda-beda. Setelah 4 minggu, lihat jam ramai di Insight akun Anda, lalu geser bila perlu.</p>
+        <h2>Setiap 4 minggu, lihat tiga angka</h2>
+        <ul>
+          <li><b>Simpan</b> untuk postingan Selasa, <b>kirim</b> untuk Kamis, <b>komentar</b> untuk Minggu.</li>
+          <li>Bandingkan dengan postingan Anda sendiri, bukan dengan akun lain.</li>
+          <li>Tiga teratas layak dibuatkan lanjutannya. Yang paling bawah dilewati di putaran berikutnya.</li>
+        </ul>
+        <h2>Supaya tetap jujur</h2>
+        <ul>
+          <li>Ceritanya rekaan, dan itu tertulis di teksnya. Jangan dihapus.</li>
+          <li>Hanya satu postingan per putaran yang menyebut aplikasi. Sisanya biarkan bersih, jangan ditambahi ajakan mengunduh.</li>
+          <li>Pasang tautan <b>bit.ly/dompet-keluarga</b> di bio saja.</li>
+        </ul>
+        <p style="margin-top:28px"><a href="promosi.html">← Bahan promosi sebelumnya</a></p>
+      </section>
+    </main>
+    <dialog id="detail" aria-labelledby="judul-detail"><div id="isi-detail" style="height:100%"></div><div class="toast" role="status" hidden></div></dialog>
+    <div class="toast" role="status" hidden></div>
+
+    <script src="promosi-tokoh.js"></script>
+    <script src="promosi-halus.js"></script>
+    <script src="promosi-cerita.js"></script>
+    <script src="promosi-rencana.js"></script>
+    <script src="promosi-kalender.js"></script>
+    <script src="promosi-zip.js"></script>
+    <script>
+      'use strict';
+      const $ = s => document.querySelector(s), R = RENCANA, UKURAN = { feed: [1080, 1350], story: [1080, 1920] };
+      const IKON = { kiri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', kanan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', tutup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>' };
+      const aman = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const KUNCI = 'dk-rencana-terpasang'; let terpasang; try { terpasang = new Set(JSON.parse(localStorage.getItem(KUNCI) || '[]')); } catch (e) { terpasang = new Set(); }
+      const tanda = x => R.kunci(x.d) + (x.k.story ? 's' : 'p');
+      const hariIni = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+      const siap = Promise.all(HALUS.FONT.map(f => document.fonts.load(f))).catch(() => {});
+
+      // ---------- Gambar ----------
+      const lukis = (k, i, putaran, ukuran) => { SIAP.warnai(putaran); return HALUS.lukis(k.slide[i], ...UKURAN[ukuran], null, false); };
+      const jadi = (c, mutu = .92) => new Promise((ok, gagal) => c.toBlob(b => (b ? ok(b) : gagal(new Error('Gambar tidak bisa dibuat.'))), 'image/jpeg', mutu));
+      const kecil = {}; // sampul kecil, disimpan per postingan dan warna
+      const sampulKecil = (k, putaran) => kecil[k.id + putaran % 4] || (kecil[k.id + putaran % 4] = siap.then(() => { const u = k.story ? 'story' : 'feed', a = lukis(k, 0, putaran, u), c = document.createElement('canvas'); c.width = 400; c.height = 400 * a.height / a.width; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, c.width, c.height); return jadi(c, .85); }).then(b => URL.createObjectURL(b)));
+      const pengamat = new IntersectionObserver(a => a.forEach(e => { if (!e.isIntersecting) return; pengamat.unobserve(e.target); const [id, p] = e.target.dataset.sampul.split('|'); sampulKecil(R.cari(id), +p).then(u => { e.target.src = u; }); }), { rootMargin: '500px' });
+      const gbr = (k, putaran = 0) => `<img alt="" data-sampul="${k.id}|${putaran}">`;
+      const amati = el => el.querySelectorAll('[data-sampul]:not([src])').forEach(i => pengamat.observe(i));
+
+      // ---------- Kalender ----------
+      const batas = d => (d < R.MULAI ? R.MULAI : d > R.AKHIR ? R.AKHIR : d);
+      let bulan = (() => { const d = batas(hariIni); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+      const buka = x => `data-tgl="${R.kunci(x.d)}" data-id="${x.k.id}"`;
+      const tombolKartu = x => `<button type="button" class="kartu r-${x.k.rubrik} ${x.k.story ? 'story' : ''}" ${buka(x)} aria-label="${R.tulis(x.d)}: ${aman(x.k.judul)}, ${x.k.story ? 'story' : R.RUBRIK[x.k.rubrik].nama}"><span class="petak ${terpasang.has(tanda(x)) ? 'pasang' : ''}">${gbr(x.k, x.putaran)}</span><span>${x.k.story ? 'Story' : aman(x.k.judul)}</span></button>`;
+      function gambarKalender() {
+        const akhir = new Date(bulan.getFullYear(), bulan.getMonth() + 1, 0), pekan = [];
+        for (let d = R.tambah(bulan, -((bulan.getDay() + 6) % 7)); d <= akhir; d = R.tambah(d, 7)) {
+          const m = R.mingguKe(d), sel = Array.from({ length: 7 }, (_, i) => R.tambah(d, i));
+          const kepala = m < 0 ? '<h3>Persiapan</h3><p>Unduh paket dan pasang jadwalnya. Postingan pertama tayang Selasa, 5 Januari.</p>' : `<h3><span>Minggu ${m + 1}</span> ${R.MINGGU[m % 12][0]}${m >= 12 ? ` <span>putaran ${Math.floor(m / 12) + 1}</span>` : ''}</h3><p>${m < 12 ? R.MINGGU[m][1] : 'Materi minggu ' + (m % 12 + 1) + ' tayang lagi dengan warna dan kalimat pembuka yang berbeda.'}</p>`;
+          pekan.push(`<div class="pekan"><div>${kepala}</div><div class="baris">${sel.map(h => { if (h.getMonth() !== bulan.getMonth()) return '<div class="hari"></div>'; const l = R.LIBUR[R.kunci(h)]; return `<div class="hari ${l && !l.startsWith('Perkiraan') ? 'libur' : ''} ${R.beda(h, hariIni) === 0 ? 'kini' : ''}"><span ${l ? `title="${l}"` : ''}>${h.getDate()}</span>${R.hari(h).map(tombolKartu).join('')}${l ? `<small>${l}</small>` : ''}</div>`; }).join('')}</div></div>`);
+        }
+        $('#kalender').innerHTML = `<div class="bulan"><h2 aria-live="polite">${R.BULAN[bulan.getMonth()]} ${bulan.getFullYear()}</h2><button type="button" data-bulan="-1" aria-label="Bulan sebelumnya" ${bulan <= new Date(2027, 0, 1) ? 'disabled' : ''}>${IKON.kiri}</button><button type="button" data-bulan="1" aria-label="Bulan berikutnya" ${akhir >= R.AKHIR ? 'disabled' : ''}>${IKON.kanan}</button><div class="arti">${Object.keys(R.RUBRIK).map(r => `<span class="tanda r-${r}">${R.RUBRIK[r].hari}: ${R.RUBRIK[r].nama}</span>`).join('')}<span class="tanda story" style="--w:var(--muted)">Story bulanan</span></div></div><div class="namahari">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => `<span>${h}</span>`).join('')}</div>${pekan.join('')}`;
+        amati($('#kalender'));
+      }
+      $('#kalender').addEventListener('click', e => { const b = e.target.closest('[data-bulan]'); if (!b) return; bulan = new Date(bulan.getFullYear(), bulan.getMonth() + +b.dataset.bulan, 1); gambarKalender(); const n = $(`[data-bulan="${b.dataset.bulan}"]`); (n.disabled ? $('[data-bulan]:not(:disabled)') : n).focus(); });
+
+      // ---------- Hari ini & berikutnya ----------
+      function gambarDekat() {
+        const depan = R.rentang(batas(hariIni), R.tambah(batas(hariIni), 14)).slice(0, 2);
+        $('#dekat').innerHTML = depan.map(x => { const n = R.beda(x.d, hariIni); return `<button type="button" class="r-${x.k.rubrik}" ${buka(x)}><span class="petak">${gbr(x.k, x.putaran)}</span><span><small>${n === 0 ? 'Hari ini' : n === 1 ? 'Besok' : R.tulis(x.d)}, pukul ${x.jam}</small><b>${aman(x.k.judul)}</b><span class="tanda ${x.k.story ? 'story' : ''}">${x.k.story ? 'Story' : R.RUBRIK[x.k.rubrik].nama}</span></span></button>`; }).join(''); amati($('#dekat'));
+      }
+
+      // ---------- Materi ----------
+      const petak = k => `<button type="button" class="petak" data-id="${k.id}" aria-label="${aman(k.judul)}">${gbr(k)}</button>`;
+      const pertama = id => R.rentang(R.MULAI, R.AKHIR).find(x => x.k.id === id);
+      function gambarMateri() {
+        $('#materi').innerHTML = `<div class="bagian"><h2>36 postingan utama</h2><p>Susunannya sama dengan yang akan terlihat di profil Instagram: tiap baris satu minggu, tiap kolom satu warna. Tidak menyebut tanggal atau tahun, jadi bisa diputar terus.</p><div class="tiga">${SIAP.URUT.map(u => [...u].reverse().map(id => petak(R.cari(id))).join('')).join('')}</div></div>
+          <div class="bagian"><h2>8 kartu story bulanan</h2><p>Dipakai di tanggal yang sama tiap bulan, sepanjang tahun.</p><div class="banyak s">${SIAP.KARTU.map(petak).join('')}</div></div>
+          <div class="bagian"><h2>5 postingan musiman</h2><p>Puasa, buka bersama, THR, Lebaran, dan akhir tahun. Dipakai lagi tahun depan dengan tanggal yang disesuaikan.</p><div class="banyak">${SIAP.MUSIMAN.map(petak).join('')}</div></div>`; amati($('#materi'));
+      }
+
+      // ---------- Urutan ----------
+      function gambarUrutan() {
+        const putaran = [0, 1, 2, 3, 4].map(p => { const a = R.tambah(R.MULAI, p * 84), b = R.tambah(a, 83); return [a, b > R.AKHIR ? R.AKHIR : b]; }), pendek = d => `${d.getDate()} ${R.BULAN[d.getMonth()]}`;
+        $('#urutan').innerHTML = R.TAHAP.map(([j, p], t) => `<div class="tahap"><div><h2>${j}</h2><p>${p}</p></div><ol>${[0, 1, 2, 3].map(i => { const m = t * 4 + i; return `<li><h3><span>Minggu ${m + 1}</span> ${R.MINGGU[m][0]}</h3><p>${R.MINGGU[m][1]}</p><div class="isi3">${SIAP.URUT[m].map(id => { const k = R.cari(id); return `<button type="button" class="r-${k.rubrik}" data-id="${id}"><span class="tanda">${R.RUBRIK[k.rubrik].hari}</span><span>${aman(k.judul)}</span></button>`; }).join('')}</div></li>`; }).join('')}</ol></div>`).join('') +
+          `<div class="bagian" style="padding-top:28px;border-top:1px solid var(--garis)"><h2>Yang bisa diulang</h2><p>Semua materi di halaman ini boleh diunggah lagi. Bedanya hanya seberapa sering.</p><div class="geser"><table><thead><tr><th>Materi</th><th>Diulang tiap</th><th>Yang berubah</th></tr></thead><tbody>
+            <tr><td><b>8 kartu story</b></td><td>Bulan, di tanggal yang sama</td><td>Warnanya, tiap 12 minggu</td></tr>
+            <tr><td><b>Simpan</b> dan <b>Komedi</b></td><td>12 minggu</td><td>Warna dan kalimat pembuka, otomatis</td></tr>
+            <tr><td><b>Cerita Raka & Dinda</b></td><td>12 minggu, harus berurutan dari episode 1</td><td>Warna sampul dan kalimat pembuka, otomatis</td></tr>
+            <tr><td><b>5 postingan musiman</b></td><td>Tahun</td><td>Tanggal tayangnya</td></tr></tbody></table></div></div>
+          <div class="bagian"><h2>Setahun penuh</h2><p>Jarak antara tayang pertama dan tayang ulang sekitar tiga bulan.</p><div class="geser"><table><thead><tr><th>Putaran</th><th>Tanggal</th><th>Yang perlu diingat</th></tr></thead><tbody>${putaran.map(([a, b], i) => `<tr><td><b>Putaran ${i + 1}</b></td><td>${pendek(a)} sampai ${pendek(b)}</td><td>${['Puasa, THR, dan Lebaran masuk di sini. Selama puasa jamnya digeser ke 20.30.', 'Iduladha 17 Mei. Tidak ada postingan khusus, jadwal tetap jalan.', 'Tahun ajaran baru dan 17 Agustus. Lihat tiga postingan terbaik, buat lanjutannya bila sempat.', 'Waktu yang baik untuk menulis musim 3 Raka & Dinda.', 'Sebulan terakhir, ditutup dengan Lima pertanyaan akhir tahun.'][i]}</td></tr>`).join('')}</tbody></table></div></div>`;
+      }
+
+      // ---------- Detail ----------
+      const detail = $('#detail'); let kini, atur = { ukuran: 'feed', pendek: false }, urut = 0, pemicu;
+      const halus = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+      function nomor() { const s = detail.querySelector('.slide'); if (!s) return; const n = s.children.length, i = Math.round(s.scrollLeft / (s.clientWidth || 1)); detail.querySelector('.nomor').textContent = n > 1 ? `${i + 1}/${n}` : ''; detail.querySelector('.panah.kiri').hidden = i <= 0; detail.querySelector('.panah.kanan').hidden = i >= n - 1; }
+      async function gambarSlide() {
+        const g = ++urut, x = kini, s = detail.querySelector('.slide'), lama = [...s.children].map(i => i.src), [L, T] = UKURAN[atur.ukuran]; detail.querySelector('.konten').style.setProperty('--rasio', `${L}/${T}`);
+        await siap; for (const [i, img] of [...s.children].entries()) { const b = await jadi(lukis(x.k, i, x.putaran, atur.ukuran), .9); if (g !== urut) return; if (lama[i]) URL.revokeObjectURL(lama[i]); img.src = URL.createObjectURL(b); } nomor();
+      }
+      const isiTeks = () => { detail.querySelector('textarea').value = R.teks(kini, atur.pendek); };
+      function bukaDetail(x, dari) {
+        kini = x; pemicu = dari; atur = { ukuran: x.k.story ? 'story' : 'feed', pendek: false }; const r = R.RUBRIK[x.k.rubrik], k = x.k;
+        $('#isi-detail').innerHTML = `<article class="konten"><div class="panggung"><div class="slide" tabindex="0" role="group" aria-label="${k.slide.length} gambar">${k.slide.map(s => `<img alt="${aman(s.h)}">`).join('')}</div><p class="nomor"></p><button type="button" class="panah kiri" data-geser="-1" aria-label="Gambar sebelumnya" hidden>${IKON.kiri}</button><button type="button" class="panah kanan" data-geser="1" aria-label="Gambar berikutnya" hidden>${IKON.kanan}</button></div>
+          <div class="rinci"><div class="kepala r-${k.rubrik}"><div><span class="tanda ${k.story ? 'story' : ''}">${k.story ? 'Story bulanan' : r.nama}</span><h2 id="judul-detail">${aman(k.judul)}</h2></div><button type="button" data-tutup aria-label="Tutup">${IKON.tutup}</button></div>
+          <div class="gulung"><h3>Tayang</h3><p>${R.tulis(x.d)}, pukul ${x.jam}</p><h3>Bahas apa</h3><p>${R.BAHAS[k.id]}</p><h3>Kenapa di sini</h3><p>${R.kenapa(x)}</p>${k.stiker ? `<h3>Stiker</h3><p>${aman(k.stiker)}</p>` : ''}
+            ${k.story ? '' : '<div class="atur"><h3>Ukuran gambar</h3><div class="dua" data-atur="ukuran"><button type="button" data-n="feed" aria-pressed="true">Feed 4:5</button><button type="button" data-n="story" aria-pressed="false">Tinggi 9:16</button></div></div>'}
+            <div class="atur"><h3><label for="teks">Teks</label></h3>${k.story ? '' : '<div class="dua" data-atur="pendek"><button type="button" data-n="" aria-pressed="true">Instagram</button><button type="button" data-n="1" aria-pressed="false">Pendek</button></div>'}</div><textarea id="teks" spellcheck="false"></textarea></div>
+          <div class="kaki"><label><input type="checkbox" ${terpasang.has(tanda(x)) ? 'checked' : ''}> Sudah dijadwalkan</label><div class="aksi"><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="unduh">Unduh</button>${bisaBagi ? '<button type="button" class="utama" data-aksi="bagi">Bagikan</button>' : ''}</div></div></div></article>`;
+        isiTeks(); detail.querySelector('.slide').addEventListener('scroll', nomor, { passive: true }); detail.showModal(); document.documentElement.style.overflow = 'hidden'; history.pushState({ detail: 1 }, ''); nomor(); gambarSlide();
+      }
+      const bisaBagi = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
+      let waktu; function toast(t) { const e = [...document.querySelectorAll('.toast')].find(x => !!x.closest('dialog') === detail.open); e.textContent = t; e.hidden = false; clearTimeout(waktu); waktu = setTimeout(() => document.querySelectorAll('.toast').forEach(x => { x.hidden = true; }), 3500); }
+      async function salin(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = detail.querySelector('textarea'); a.select(); return document.execCommand('copy'); } }
+      function simpanBerkas(b, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+      const bersih = s => s.replace(/[\\/:*?"<>|!]/g, '').replace(/\.+$/, '').trim(), semuaGambar = async (x, ukuran) => { await siap; const f = []; for (let i = 0; i < x.k.slide.length; i++) f.push(await jadi(lukis(x.k, i, x.putaran, ukuran))); return f; };
+      detail.addEventListener('click', async e => {
+        if (e.target === detail || e.target.closest('[data-tutup]')) return detail.close();
+        const g = e.target.closest('[data-geser]'); if (g) { const s = detail.querySelector('.slide'); return s.scrollBy({ left: +g.dataset.geser * s.clientWidth, behavior: halus() }); }
+        const p = e.target.closest('.dua button'); if (p) { const w = p.parentElement; w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === p))); if (w.dataset.atur === 'ukuran') { atur.ukuran = p.dataset.n; gambarSlide(); } else { atur.pendek = !!p.dataset.n; isiTeks(); } return; }
+        const b = e.target.closest('[data-aksi]'); if (!b) return; const t = detail.querySelector('textarea').value, x = kini;
+        if (b.dataset.aksi === 'salin') return toast(await salin(t) ? 'Teks disalin' : 'Tidak bisa menyalin. Tekan lama teksnya.');
+        b.disabled = true;
+        try {
+          const f = await semuaGambar(x, atur.ukuran), nama = bersih(x.k.judul);
+          if (b.dataset.aksi === 'unduh') { if (f.length === 1) simpanBerkas(f[0], nama + '.jpg'); else simpanBerkas(await zip(f.map((v, i) => [`${nama}/${i + 1}.jpg`, v]).concat([[`${nama}/teks.txt`, new Blob([t])]])), nama + '.zip'); toast(f.length === 1 ? 'Gambar diunduh' : `${f.length} gambar dan teksnya dalam satu ZIP`); }
+          else { await salin(t); try { await navigator.share({ files: f.map((v, i) => new File([v], `${x.k.id}-${i + 1}.jpg`, { type: 'image/jpeg' })), text: t }); } catch (err) { if (err.name === 'NotAllowedError') toast('Sudah siap. Ketuk sekali lagi.'); else if (err.name !== 'AbortError') throw err; } }
+        } catch (err) { toast('Belum berhasil. Coba lagi.'); }
+        b.disabled = false;
+      });
+      detail.addEventListener('change', e => { if (e.target.type !== 'checkbox') return; terpasang[e.target.checked ? 'add' : 'delete'](tanda(kini)); try { localStorage.setItem(KUNCI, JSON.stringify([...terpasang])); } catch (err) { /* penyimpanan dimatikan */ } document.querySelectorAll(`#kalender [data-tgl="${R.kunci(kini.d)}"][data-id="${kini.k.id}"] .petak`).forEach(p => p.classList.toggle('pasang', e.target.checked)); });
+      detail.addEventListener('close', () => { urut++; detail.querySelectorAll('.slide img').forEach(i => i.src && URL.revokeObjectURL(i.src)); $('#isi-detail').replaceChildren(); document.documentElement.style.overflow = ''; if (pemicu && pemicu.isConnected) pemicu.focus({ preventScroll: true }); if (history.state && history.state.detail) history.back(); });
+      addEventListener('popstate', () => { if (detail.open && !(history.state && history.state.detail)) detail.close(); }); if (history.state && history.state.detail) history.replaceState(null, '');
+      addEventListener('resize', () => detail.open && nomor());
+      document.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b || detail.contains(b)) return; const x = b.dataset.tgl ? R.hari(new Date(...b.dataset.tgl.split('-').map((v, i) => +v - (i === 1)))).find(v => v.k.id === b.dataset.id) : pertama(b.dataset.id); if (x) bukaDetail(x, b); });
+
+      // ---------- Unduh paket ----------
+      const tujuh5 = () => { const a = batas(hariIni); return [a, batas(R.tambah(hariIni < R.MULAI ? R.MULAI : hariIni, 74))]; };
+      const PAKET = [['75 hari ke depan', tujuh5], ...[0, 1, 2, 3, 4].map(p => [`Putaran ${p + 1}`, () => [R.tambah(R.MULAI, p * 84), batas(R.tambah(R.MULAI, p * 84 + 83))]])];
+      $('#paket').innerHTML = PAKET.map(([n, f], i) => { const [a, b] = f(); return `<button type="button" data-paket="${i}">${n}<small>${R.tulis(a, 1)} sampai ${R.tulis(b, 1)}, ${R.rentang(a, b).length} jadwal</small></button>`; }).join('');
+      const tutupMenu = () => { $('#paket').hidden = true; $('#unduh').setAttribute('aria-expanded', 'false'); };
+      $('#unduh').addEventListener('click', () => { const p = $('#paket'); p.hidden = !p.hidden; $('#unduh').setAttribute('aria-expanded', String(!p.hidden)); });
+      document.addEventListener('click', e => { if (!e.target.closest('.menu')) tutupMenu(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#paket').hidden) { tutupMenu(); $('#unduh').focus(); } });
+      $('#paket').addEventListener('click', async e => {
+        const b = e.target.closest('[data-paket]'); if (!b) return; tutupMenu(); const [n, f] = PAKET[+b.dataset.paket], daftar = R.rentang(...f()), t = $('#unduh span'), berkas = [], akar = 'Konten ' + n; $('#unduh').disabled = true;
+        try {
+          for (const [i, x] of daftar.entries()) { t.textContent = `${i + 1} dari ${daftar.length}…`; const map = `${akar}/${R.kunci(x.d)} ${x.jam} ${bersih(x.k.judul)}${x.k.story ? ' STORY' : ''}`; (await semuaGambar(x, x.k.story ? 'story' : 'feed')).forEach((v, j) => berkas.push([`${map}/${String(j + 1).padStart(2, '0')}.jpg`, v])); berkas.push([`${map}/teks.txt`, new Blob([R.teks(x) + (x.k.stiker ? '\n\n[Stiker] ' + x.k.stiker : '')])]); }
+          berkas.push([`${akar}/JADWAL.txt`, new Blob([daftar.map(x => `${R.tulis(x.d)}  ${x.jam}  ${x.k.story ? 'Story' : R.RUBRIK[x.k.rubrik].nama}  ${x.k.judul}`).join('\r\n')])]);
+          t.textContent = 'Membungkus…'; simpanBerkas(await zip(berkas), akar + '.zip'); toast(`${daftar.length} jadwal dalam ${akar}.zip`);
+        } catch (err) { toast('Belum berhasil. Coba lagi di komputer.'); }
+        t.textContent = 'Unduh paket'; $('#unduh').disabled = false;
+      });
+
+      // ---------- Tab ----------
+      const GAMBAR = { materi: gambarMateri, urutan: gambarUrutan };
+      function pilihTab(n) { document.querySelectorAll('[data-tab]').forEach(b => { b.setAttribute('aria-selected', String(b.dataset.tab === n)); b.setAttribute('aria-controls', b.dataset.tab); }); document.querySelectorAll('[role=tabpanel]').forEach(s => { s.hidden = s.id !== n; }); if (GAMBAR[n]) { GAMBAR[n](); delete GAMBAR[n]; } }
+      document.querySelector('[role=tablist]').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; pilihTab(b.dataset.tab); const y = $('.tab').offsetTop; if (scrollY > y) scrollTo(0, y); });
+
+      $('#ringkas').textContent = `Semua sudah digambar: ${SIAP.SEMUA.length} materi, ${SIAP.SEMUA.reduce((n, k) => n + k.slide.length, 0)} gambar, untuk ${R.rentang(R.MULAI, R.AKHIR).length} jadwal tayang sampai Desember.`;
+      gambarDekat(); gambarKalender(); pilihTab('kalender');
+    </script>
+  </body>
+</html>
