@@ -61,7 +61,6 @@
     tambah: ik('<path d="M12 5v14M5 12h14"/>'),
     sampah: ik('<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>'),
     unggah: ik('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'),
-    kunci: ik('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>'),
     salin: ik('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
   };
   const IKON_STATUS = { menunggu: IKON.jam, aktif: IKON.cek, nonaktif: IKON.larang, ditolak: IKON.silang, '': IKON.semua };
@@ -72,7 +71,9 @@
   let galat = '';
   let sesiHabis = false; // token login habis / ditolak bot: kotak galat diberi tombol "Masuk lagi"
   const PESAN_SESI = 'Sesi login sudah habis. Masuk lagi untuk melanjutkan; layar ini tetap seperti semula.';
-  let layar = 'pengajuan'; // 'pengajuan' | 'pengaturan' | 'masukan'
+  // 'pengajuan' | 'pengaturan' | 'masukan'. Dari sidebar studio.html datang sebagai admin.html#layar (atau #akun).
+  let tujuan = location.hash.slice(1);
+  let layar = tujuan === 'masukan' ? 'masukan' : 'pengajuan';
   // Masukan pengguna (dari halaman Kebijakan Privasi → Kontak). null = belum dimuat.
   let masukan = null;
   let emojiMasukan = ['👍', '❤️', '🙏', '😄', '🔧', '✅', '👀', '🎉'];
@@ -258,19 +259,9 @@
     const nb = belumDibalas();
     const lencanaMasukan = nb ? `<span class="lencana">${nb}</span>` : '';
     // Sidebar (mode web)
-    $('#samping').innerHTML = `
-      <div class="merek"><img src="ikon/logo.svg" alt=""><div><b>Admin Lisensi</b><small>Dompet Keluarga</small></div></div>
-      <button class="nav-item ${layar === 'pengajuan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengajuan">${IKON.kotakMasuk}<span class="teks">Pengajuan</span>${lencana}</button>
-      <button class="nav-item ${layar === 'masukan' ? 'aktif' : ''}" data-aksi="ke" data-layar="masukan">${IKON.pesan}<span class="teks">Masukan</span>${lencanaMasukan}</button>
-      <button class="nav-item ${layar === 'pengaturan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengaturan">${IKON.atur}<span class="teks">Pengaturan penjualan</span></button>
-      <a class="nav-item" href="studio.html" title="Buat konten">${IKON.gambar}<span class="teks">Buat konten</span></a>
-      <a class="nav-item" href="studio.html#kunci" title="Kunci AI">${IKON.kunci}<span class="teks">Kunci AI</span></a>
-      ${info.sheet ? `<a class="nav-item" href="${esc(info.sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Spreadsheet</span></a>` : ''}
-      <div class="bawah">
-        ${pilihMode()}
-        <div class="kartu-akun"><span class="avatar">${inisial()}</span><span class="isi"><b title="${esc(info.admin)}">${esc(info.admin)}</b><small>Admin</small></span>
-          <button class="ikon-btn" data-aksi="akun" title="Akun" aria-label="Akun">${IKON.akun}</button></div>
-      </div>`;
+    const samping = { email: info.admin, sheet: info.sheet, menunggu: n, masukan: nb };
+    $('#samping').innerHTML = SAMPING.html(Object.assign({ aktif: layar, diAdmin: true }, dimuat ? samping : SAMPING.baca(GOOGLE.email())));
+    if (info.admin && masukan !== null) SAMPING.simpan(samping);
     // Kepala halaman
     const judul = layar === 'masukan' ? ['Masukan pengguna', masukan === null ? 'Memuat data…' : nb ? nb + ' belum dibalas' : 'Semua sudah dibalas']
       : layar === 'pengaturan' ? [tampilan === 'web' ? 'Pengaturan penjualan' : 'Pengaturan', 'Penjualan · berlaku untuk aplikasi & bot'] : ['Pengajuan aktivasi', !dimuat ? 'Memuat data…' : n ? n + ' menunggu konfirmasi' : 'Semua sudah diproses'];
@@ -304,7 +295,12 @@
       if (j.jual) jual = j.jual;
       galat = '';
       dimuat = true;
-      render();
+      const ke = tujuan;
+      tujuan = '';
+      if (ke) history.replaceState(null, '', location.pathname);
+      if (ke === 'pengaturan') bukaPengaturan();
+      else render();
+      if (ke === 'akun') bukaAkun();
     } catch (e) {
       if (e.sesi) return;
       if (/bukan admin/i.test(e.message)) return tampilMasuk(e.message);
@@ -965,7 +961,7 @@
     // Token hampir / baru saja habis: diperpanjang diam-diam saat halaman diketuk (seperti di aplikasi).
     const segar = GOOGLE.segarkanKalauPerlu && GOOGLE.segarkanKalauPerlu();
     if (segar) { const ok = await segar; if (ok && sesiHabis) { sesiHabis = false; galat = ''; } }
-    if (aksi === 'keluar') { GOOGLE.keluar(); daftar = []; info = { admin: '', sheet: '' }; dimuat = false; return tampilMasuk(''); }
+    if (aksi === 'keluar') { GOOGLE.keluar(); SAMPING.simpan(null); daftar = []; info = { admin: '', sheet: '' }; dimuat = false; return tampilMasuk(''); }
     if (aksi === 'muat') {
       if (layar === 'pengaturan') bacaForm();
       const pulih = sibuk(el);
