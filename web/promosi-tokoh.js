@@ -42,8 +42,9 @@ function orang(x, y, s, k, o = {}) {
   if (c.gaya !== 'hijab') { garis([[0, -300 + napas], [0, -254 + napas]], 74, gelap(c.kulit, .86)); if (c.kerah) garis([[-42, -266 + napas], [0, -222 + napas], [42, -266 + napas]], 16, c.kerah); }
   if (c.jas) { bentuk('#fff', () => { g.moveTo(-44, -270 + napas); g.lineTo(44, -270 + napas); g.lineTo(0, -110); }); bentuk(k === 'penyiar' ? '#d93636' : '#f7b23b', () => { g.moveTo(-14, -236 + napas); g.lineTo(14, -236 + napas); g.lineTo(20, -130); g.lineTo(0, -104); g.lineTo(-20, -130); }); garis([[-46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); garis([[46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); }
   if (c.hoodie) { garis([[-66, -262 + napas], [0, -206 + napas], [66, -262 + napas]], 34, gelap(c.baju, .8)); garis([[-24, -222 + napas], [-26, -160]], 6, '#fff'); garis([[24, -222 + napas], [26, -160]], 6, '#fff'); }
+  if (c.hias && c.hias.badan) c.hias.badan('depan', napas); // hiasan tokoh tambahan: studio/tokoh.js
   // kepala
-  g.save(); g.translate(0, -385 + napas - m * 5); g.rotate((o.angguk || 0) + Math.sin(t * 1.7 + k.length) * .025);
+  g.save(); g.translate(0, -385 + napas - m * 5); g.rotate((o.angguk || 0) + Math.sin(t * 1.7 + k.length) * .025); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } if (c.hias && c.hias.dasar) c.hias.dasar('depan', t);
   if (c.gaya === 'hijab') { bentuk(gelap(c.hijab, .86), () => { g.moveTo(-128, 0); g.quadraticCurveTo(-150, 150, -120, 200); g.quadraticCurveTo(0, 262, 120, 200); g.quadraticCurveTo(150, 150, 128, 0); }); bulat(0, -14, 140, 152, c.hijab); bulat(0, 6, 100, 112, c.kulit); garis([[-84, 66], [10, 170], [104, 128]], 14, gelap(c.hijab, .76)); } else {
     if (c.gaya === 'bob') bentuk(c.rambut, () => { g.ellipse(0, -20, 142, 148, 0, Math.PI, 0); g.lineTo(146, 92); g.quadraticCurveTo(110, 128, 70, 100); g.lineTo(-70, 100); g.quadraticCurveTo(-110, 128, -146, 92); });
     if (c.gaya === 'kuncir') { const a = Math.sin(t * 3) * 14; bentuk(c.rambut, () => { g.moveTo(90, -100); g.quadraticCurveTo(230, -120, 206 + a, 90); g.quadraticCurveTo(170 + a, 60, 110, -20); }); }
@@ -54,7 +55,7 @@ function orang(x, y, s, k, o = {}) {
     if (c.gaya === 'jambul') bentuk(c.rambut, () => { g.moveTo(-120, -22); g.quadraticCurveTo(-134, -120, -74, -136); g.quadraticCurveTo(-30, -226, 104, -178); g.quadraticCurveTo(142, -100, 118, -22); g.quadraticCurveTo(108, -84, 60, -90); g.quadraticCurveTo(-60, -70, -92, -92); g.quadraticCurveTo(-112, -60, -120, -22); });
     if (c.gaya === 'bob' || c.gaya === 'kuncir') bentuk(c.rambut, () => { g.moveTo(-120, 0); g.quadraticCurveTo(-136, -156, 0, -160); g.quadraticCurveTo(136, -156, 120, 0); g.quadraticCurveTo(110, -66, 50, -96); g.quadraticCurveTo(-40, -44, -100, -58); });
   }
-  wajah(k, Object.assign({}, o)); g.restore();
+  wajah(k, Object.assign({}, o)); if (c.hias && c.hias.kepala) c.hias.kepala('depan', t); g.restore();
   lengan(-1, o.kiri || [-14, 190]); const h = lengan(1, o.kanan || [14, 190]);
   if (c.mik && o.kanan) { garis([[h[0] - 6, h[1] + 44], [h[0] - 14, h[1] - 40]], 22, '#22252b'); bulat(h[0] - 16, h[1] - 60, 27, 32, '#4a505c'); bulat(h[0], h[1], 32, 28, c.kulit); }
   g.restore();

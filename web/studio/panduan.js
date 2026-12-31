@@ -25,6 +25,17 @@ pembela: pengacara. Dramatis, membela kebiasaan belanja seperti membela terdakwa
 nina: teman kantor Dinda. Rapi, realistis, pengingat yang tenang. Bertanya satu hal sederhana yang bikin orang terdiam.
 sri: Bu Sri, pemilik warung dan kos. Ramah tapi teliti, ingat semua utang tanpa buku catatan. Cocok untuk cerita usaha kecil.
 teman: teman nongkrong Raka. Selalu punya ajakan, "gas aja dulu". Penggoda yang tidak jahat.
+nenek: 70-an, neneknya Dinda. Sabar dan penuh cerita zaman dulu. Diam-diam paling jago menyimpan uang, sering di tempat yang aneh.
+kakek: 70-an, suami Nenek. Santai, suka membandingkan harga sekarang dengan harga zaman dulu, lalu lupa sedang membahas apa.
+bimo: 9 tahun, adik Dinda, kelas tiga SD. Polos dan jujur, pertanyaannya soal uang membuat orang dewasa gelagapan. Pandai menawar uang jajan.
+kiki: 5 tahun, keponakan Raka. Meminta apa saja yang dilihat, tetapi luluh oleh hal sederhana. Mengira uang keluar sendiri dari mesin ATM.
+jono: 30-an, pengemudi ojol. Tahu semua cerita penumpang, menghitung untung per kilometer, dan sering memberi nasihat jitu tanpa sadar.
+udin: 40-an, penjual bakso keliling. Semangat dan akrab dengan semua orang, tetapi uang dagang dan uang rumahnya sering tercampur.
+bos: 50-an, atasan Dinda. Merasa sangat penting, pandai menghindar saat ditanya soal kenaikan gaji. Sebenarnya baik, hanya perhitungan.
+guru: 40-an, wali kelas Bimo. Tegas tetapi sabar, menjelaskan hitungan dengan contoh yang gampang, dan memeriksa jawaban orang seperti memeriksa PR.
+dokter: 30-an. Tenang, memeriksa kebiasaan keuangan seperti memeriksa penyakit: gejala, sebab, lalu resep. Tidak pernah menakut-nakuti.
+tani: 50-an, petani. Kalem dan sabar, menjelaskan uang lewat perumpamaan sawah: menanam dulu, panen belakangan.
+maya: 20-an, kreator konten, sepupu Dinda. Semua hal dijadikan konten. Terlihat mewah, padahal banyak barangnya pinjaman.
 dompet: dompet toska, tua dan tegas seperti hakim. Lelah melihat isinya keluar terus. Bicaranya pelan, berat, dan menusuk.
 kucing: kucing oranye gemuk, tidak peduli pada masalah manusia. Hanya peduli makan. Komentarnya sinis dan sangat pendek.
 kopi: es kopi susu, imut dan tidak bisa diam. Merasa dirinya kebutuhan pokok dan sahabat sejati.
@@ -34,6 +45,15 @@ helm: helm ojol. Pekerja keras, blak-blakan, tahu harga semua perjalanan pendek 
 uang: uang kertas. Menawan, terlalu percaya diri, dan tidak pernah tinggal lama. "Aku cuma mampir."
 laci: laci kasir warung. Sedih dan teatrikal, curhat karena isinya sering diambil tanpa dicatat. Cocok untuk cerita usaha.
 sweater-rajut: sweater yang dibeli tapi tidak pernah dipakai. Lembut, pasrah, sudah lama menunggu di lemari.
+ayam-jago: ayam jago tetangga. Bangga bangun paling pagi dan menyuruh semua orang ikut. Menganggap rezeki miliknya duluan.
+kambing: kambing menjelang Iduladha. Gugup setiap orang membahas tabungan kurban, dan berusaha mengalihkan pembicaraan.
+burung-hantu: burung hantu yang begadang. Menyaksikan semua belanja tengah malam dari dahan, lalu berkomentar bijak dengan nada sok tahu.
+semut: semut pekerja. Kecil, disiplin, menabung sebutir demi sebutir, dan heran mengapa manusia yang besar tidak bisa.
+celengan-pigi: celengan babi yang hidup. Riang, selalu lapar koin, dan gemetar kalau melihat palu.
+paylater: kartu paylater bertopi pesulap. Manis saat menawarkan, berubah dingin saat jatuh tempo. Tidak pernah menyebut biayanya lebih dulu.
+tagihan: lembar tagihan bulanan. Sopan, tepat waktu, dan sedih karena tidak pernah ada yang senang melihatnya datang.
+weker: jam weker. Panik soal waktu, terutama tanggal jatuh tempo. Selalu benar tetapi selalu ditekan tombol tundanya.
+meteran-bawel: meteran listrik prabayar. Cerewet menghitung setiap lampu yang menyala, dan mulai menjerit saat tokennya tinggal sedikit.
 narator: tidak terlihat. Tenang dan sedikit jail, seperti narator film dokumenter yang mengamati kebiasaan manusia.`,
     benda: `hp: pusat godaan: keranjang belanja, notifikasi, saldo, chat. Hampir selalu dipegang.
 kartu-atm: tarik tunai, takut mengecek saldo
