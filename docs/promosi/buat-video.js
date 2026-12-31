@@ -1,19 +1,20 @@
 // Membuat ulang video promosi ke web/video/<id>.mp4 (+ sampul .jpg) dari panggung docs/promosi/video.html.
 // Butuh: ffmpeg, python + numpy, Google Chrome, dan playwright-core (npm i --no-save playwright-core).
 // Pakai: node docs/promosi/buat-video.js [id ...]
-// Video bercerita (cerita.js) juga butuh python yang punya supertonic + soundfile: isi SULIH_PYTHON, dan SULIH_WAV untuk folder suaranya.
+// Video bercerita (cerita.js) juga butuh python + soundfile (SULIH_PYTHON), folder suara (SULIH_WAV), dan berkas kunci Gemini di luar repo (GEMINI_BERKAS_KUNCI).
+// VIDEO_KELUAR: folder hasil lain, untuk contoh yang belum mau ditayangkan.
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
 const pw = require('playwright-core');
 const WAV = process.env.SULIH_WAV || path.join(os.tmpdir(), 'sulih-dompet');
-const KELUAR = path.join(__dirname, '..', '..', 'web', 'video');
+const KELUAR = process.env.VIDEO_KELUAR || path.join(__dirname, '..', '..', 'web', 'video');
 (async () => {
   fs.mkdirSync(KELUAR, { recursive: true });
   const browser = await pw.chromium.launch({ channel: 'chrome' });
   const buka = async () => { const p = await browser.newPage(); await p.goto(pathToFileURL(path.join(__dirname, 'video.html')).href); await p.evaluate(() => siap); return p; };
   { // suara dulu: panjang adegan mengikuti panjang kalimatnya
     const p = await buka(), naskah = await p.evaluate(() => naskah()); await p.close();
-    execFileSync(process.env.SULIH_PYTHON || 'python', [path.join(__dirname, 'sulih.py'), WAV, path.join(__dirname, 'sulih-data.js')], { input: JSON.stringify(naskah), stdio: ['pipe', 'inherit', 'inherit'] });
+    execFileSync(process.env.SULIH_PYTHON || 'python', [path.join(__dirname, 'sulih.py'), WAV, path.join(__dirname, 'sulih-data.js'), ...process.argv.slice(2)], { input: JSON.stringify(naskah), stdio: ['pipe', 'inherit', 'inherit'] });
   }
   const awal = await buka(), semua = await awal.evaluate(() => Object.keys(VIDEO).map(id => ({ id, dur: durasi(id), bunyi: bunyiVideo(id), gaya: window.CERITA_GAYA[id], vokal: vokalVideo(id).map(([t, k]) => [t, SULIH[k].b]) })));
   const pilih = process.argv.slice(2), sementara = fs.mkdtempSync(path.join(os.tmpdir(), 'promosi-'));

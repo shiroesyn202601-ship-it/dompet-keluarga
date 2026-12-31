@@ -1,7 +1,7 @@
 // Menyambungkan cerita.js & cerita2.js ke panggung video.html: panjang adegan, gerak bibir, takarir, dan daftar suaranya.
 const SPASI = .16; // jeda antarkalimat
 /** Semua kalimat yang harus disuarakan: [{ kunci, siapa, ucap }]. */
-const naskah = () => Object.entries(CERITA).flatMap(([id, v]) => v.adegan.flatMap((a, i) => a.baris.map((b, j) => ({ kunci: `${id}-${i}-${j}`, ucap: b[2] || b[1], suara: SUARA[b[0]] }))));
+const naskah = () => Object.entries(CERITA).flatMap(([id, v]) => v.adegan.flatMap((a, i) => a.baris.map((b, j) => ({ kunci: `${id}-${i}-${j}`, ucap: b[1], suara: SUARA[`${b[0]}@${id}`] || SUARA[b[0]] }))));
 /** Takarir kata per kata, paling banyak dua baris. */
 function takarir(s, u, d) {
   const kata = s.split(' '), jml = kata.reduce((a, k) => a + k.length + 1.5, 0), n = Math.ceil(jml / 36), bagian = [[]]; let lewat = 0, kini = 0;

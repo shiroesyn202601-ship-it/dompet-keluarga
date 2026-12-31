@@ -19,37 +19,50 @@
       button, .tombol { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--isi); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
       button:disabled { opacity: .55; cursor: wait; }
       :focus-visible { outline: 3px solid color-mix(in srgb, var(--utama) 55%, transparent); outline-offset: 2px; }
-      .lebar { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-      header { padding: 32px 0 20px; }
-      h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
-      header p { margin: 0; max-width: 62ch; color: var(--muted); }
-      .atur { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--garis); padding: 10px 0; }
-      .atur .lebar { display: grid; gap: 8px; }
-      .baris { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; padding: 3px; margin: -3px; }
-      .baris::-webkit-scrollbar { display: none; }
-      .baris button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); }
-      .baris button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-      .baris .sekat { flex: none; width: 1px; height: 22px; margin: 0 6px; background: var(--garis); }
-      .petunjuk { margin: 18px 0 4px; color: var(--muted); max-width: 70ch; }
-      .konten { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--garis); }
-      .slide { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: flex-start; }
-      .slide img, .slide video { flex: none; width: 100%; height: auto; border-radius: 14px; scroll-snap-align: start; background: var(--isi); }
-      .konten.banyak .slide img { width: 88%; }
-      .konten.film .slide video { width: 66%; aspect-ratio: 9 / 16; } .konten.film .slide img { width: 66%; }
-      .konten.film[data-ukuran] .slide { max-width: none; }
-      .konten[data-ukuran="story"] .slide { max-width: 300px; }
-      .ket { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-      .konten h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
-      .sudah { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); cursor: pointer; }
-      .sudah input { width: 20px; height: 20px; accent-color: var(--utama); }
-      .konten.selesai .slide { opacity: .5; }
-      textarea { display: block; width: 100%; min-height: 250px; padding: 14px; border: 1px solid var(--garis); border-radius: 14px; background: var(--card); resize: vertical; font-size: 16px; line-height: 1.5; }
-      .hitung { margin: 6px 0 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-      .hitung.lewat { color: #d02f2f; font-weight: 700; }
-      .aksi { display: flex; flex-wrap: wrap; gap: 8px; }
-      .aksi .utama { background: var(--utama); color: var(--di-utama); }
-      #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; z-index: 9; }
+      .lebar { max-width: 935px; margin: 0 auto; }
+      /* Kepala bergaya halaman profil */
+      .profil { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 48px; align-items: center; padding: 36px 24px 28px; }
+      .foto { width: 150px; height: 150px; border-radius: 50%; padding: 5px; border: 3px solid var(--utama); grid-row: span 3; }
+      .foto img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+      h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+      .angka { display: flex; gap: 32px; margin: 6px 0; padding: 0; list-style: none; } .angka b { font-weight: 800; }
+      .bio { margin: 0; } .bio a { color: var(--utama); font-weight: 700; text-decoration: none; } .bio a:hover { text-decoration: underline; }
+      .unduhan { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
+      .unduhan button { background: var(--utama); color: var(--di-utama); font-variant-numeric: tabular-nums; }
+      .tab { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-top: 1px solid var(--garis); }
+      .tab button { border-radius: 0; background: none; color: var(--muted); padding: 0 4px; min-height: 48px; border-top: 2px solid transparent; margin-top: -1px; } .tab button[aria-pressed="true"] { color: var(--text); border-top-color: var(--text); }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .petak { position: relative; display: block; width: 100%; min-height: 0; aspect-ratio: 3 / 4; padding: 0; border-radius: 0; overflow: hidden; background: var(--isi); }
+      .petak img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+      .petak svg, .petak i { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6)); }
+      .petak i { right: auto; left: 8px; display: grid; place-items: center; border-radius: 50%; background: #16804a; color: #fff; font: 800 13px/1 system-ui, sans-serif; filter: none; }
+      .petak:focus-visible { outline-offset: -4px; outline-color: #fff; box-shadow: inset 0 0 0 7px var(--utama); }
+      @media (hover: hover) { .petak:hover img { filter: brightness(.8); } }
+      /* Detail satu postingan */
+      dialog { color: var(--text); }
+      #detail { width: min(960px, calc(100vw - 144px)); height: min(820px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 14px; background: var(--card); overflow: visible; }
+      #detail::backdrop { background: rgba(0, 0, 0, .7); }
+      .konten { display: grid; grid-template-columns: auto minmax(0, 1fr); height: 100%; border-radius: 14px; overflow: hidden; }
+      .panggung { position: relative; height: min(820px, calc(100dvh - 48px)); aspect-ratio: var(--rasio); max-width: 56vw; background: #000; }
+      .slide { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .slide::-webkit-scrollbar { display: none; }
+      .slide > * { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; scroll-snap-stop: always; }
       .slide img { cursor: zoom-in; }
+      .nomor { position: absolute; top: 12px; right: 12px; margin: 0; padding: 3px 11px; border-radius: 99px; background: rgba(6, 7, 10, .72); color: #fff; font-weight: 700; font-size: 13px; pointer-events: none; } .nomor:empty { display: none; } .slide:not(:has(video)) + .nomor { top: auto; bottom: 12px; }
+      .bulat { position: absolute; z-index: 1; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(6, 7, 10, .72); color: #fff; } .bulat[hidden] { display: none; }
+      .bulat svg, .kepala svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .panggung .bulat { width: 40px; height: 40px; top: calc(50% - 20px); } .panggung .kiri { left: 10px; } .panggung .kanan { right: 10px; }
+      .rinci { display: flex; flex-direction: column; min-height: 0; }
+      .kepala { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--garis); } .kepala h2 { flex: 1; margin: 0; font-size: 17px; line-height: 1.3; font-weight: 800; }
+      .kepala button { flex: none; width: 44px; padding: 0; background: none; } .kepala button:disabled { opacity: .3; cursor: default; }
+      .gulung { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; display: grid; gap: 14px; align-content: start; }
+      .aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .aksi > * { padding: 0 8px; } .aksi .utama { grid-column: 1 / -1; min-height: 50px; font-size: 16px; background: var(--utama); color: var(--di-utama); }
+      .aksi > :last-child:nth-child(even):not(.utama) { grid-column: 1 / -1; }
+      .untuk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; color: var(--muted); } .untuk select { width: 100%; margin-top: 2px; }
+      textarea { display: block; width: 100%; padding: 14px; border: 1px solid var(--garis); border-radius: 12px; background: var(--bg); resize: none; overflow: hidden; font-size: 16px; line-height: 1.5; }
+      .hitung { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .hitung.lewat { color: #d02f2f; font-weight: 700; }
+      .ket { margin: 0; font-size: 13px; color: var(--muted); }
+      .sudah { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; } .sudah input { width: 20px; height: 20px; accent-color: var(--utama); }
+      .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; z-index: 9; }
       #penuh { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #06070a; color: #fff; overflow: hidden; }
       #penuh::backdrop { background: #06070a; }
       #penuh-isi { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
@@ -64,47 +77,29 @@
       #penuh-nomor { position: absolute; z-index: 1; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 5px 14px; border-radius: 99px; background: rgba(6, 7, 10, .72); font-weight: 700; font-size: 14px; }
       #penuh-nomor:empty { display: none; }
       @media (hover: none) { #penuh #penuh-kiri, #penuh #penuh-kanan { display: none; } }
-      footer { padding: 28px 0 60px; color: var(--muted); }
-      footer h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+      footer { padding: 28px 16px 60px; color: var(--muted); } summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: var(--text); } summary::after { content: '▾'; } [open] > summary::after { content: '▴'; }
       footer li { margin-bottom: 6px; max-width: 70ch; }
-      .atur-hp, .ukuran-hp, .lebih { display: none; }
-      select { font: inherit; font-weight: 700; color: var(--text); min-width: 0; min-height: 46px; padding: 0 30px 0 14px; border: 1px solid var(--garis); border-radius: 12px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b8594' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 11px no-repeat; }
-      /* HP: semua pilihan dalam satu baris yang ikut menempel, judul di atas video, teks diringkas, tombol dua kolom. */
+      select { font: inherit; font-size: 16px; font-weight: 700; color: var(--text); min-width: 0; min-height: 46px; padding: 0 30px 0 14px; border: 1px solid var(--garis); border-radius: 12px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b8594' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 11px no-repeat; }
       @media (max-width: 760px) {
-        header { padding: 20px 0 12px; } h1 { font-size: 24px; } header p { display: none; }
-        .atur { padding: 8px 0; } .atur .baris { display: none; }
-        .atur-hp { display: grid; grid-template-columns: 1.2fr 1.2fr .85fr; gap: 6px; } .atur-hp select { padding: 0 24px 0 10px; background-position: right 9px center; letter-spacing: -.01em; }
-        .petunjuk { margin: 14px 0 0; font-size: 14px; }
-        .ukuran-hp { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--muted); }
-        .konten { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; scroll-margin-top: 62px; }
-        .konten > div { display: contents; }
-        .konten h2 { order: -1; margin: 0; }
-        .konten .slide { margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; } .slide::-webkit-scrollbar { display: none; }
-        .konten .slide img, .konten.banyak .slide img { width: 78%; } .konten.film .slide video, .konten.film .slide img { width: 62%; }
-        .konten[data-ukuran="story"] .slide { max-width: none; } .konten[data-ukuran="story"] .slide img { width: 62%; }
-        .ket, .hitung { margin: 0; }
-        textarea { min-height: 0; height: 122px; overflow: hidden; resize: none; }
-        .ringkas textarea { -webkit-mask: linear-gradient(#000 55%, #0003); mask: linear-gradient(#000 55%, #0003); }
-        .kaki-teks { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -8px; }
-        .lebih { display: inline-flex; background: none; color: var(--utama); padding: 0 4px; }
-        .aksi { display: grid; grid-template-columns: 1fr 1fr; } .aksi > * { min-height: 48px; padding: 0 8px; } .aksi > :last-child:nth-child(even) { grid-column: 1 / -1; } .aksi .utama { grid-column: 1 / -1; min-height: 52px; font-size: 16px; }
-        .sudah { min-height: 48px; }
+        .profil { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 20px; padding: 20px 16px 16px; } .foto { width: 84px; height: 84px; padding: 3px; border-width: 2px; grid-row: span 2; }
+        h1 { font-size: 20px; } .angka { gap: 18px; margin: 2px 0; } .angka b { display: block; font-size: 17px; line-height: 1.2; } .angka li { font-size: 13px; } .bio { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; }
+        .unduhan { margin-top: 12px; } .unduhan button { padding: 0 6px; font-size: 13.5px; } .grid { gap: 2px; } .petak svg { width: 19px; height: 19px; top: 6px; right: 6px; } .petak i { width: 20px; height: 20px; top: 6px; left: 6px; }
+        #detail { width: 100vw; height: 100dvh; border-radius: 0; } .konten { display: block; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .panggung { width: 100%; max-width: none; height: auto; max-height: 64dvh; } .rinci { display: contents; } .gulung { overflow: visible; padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); }
+        .konten { display: flex; flex-direction: column; } .konten > *, .rinci > * { flex: none; } .kepala { order: -1; position: sticky; top: 0; z-index: 2; background: var(--card); padding: 4px 4px 4px 16px; }
       }
     </style>
   </head>
   <body>
-    <header><div class="lebar">
-      <h1>Bahan promosi Dompet Keluarga</h1>
-      <p>Pilih media sosialnya, lalu bagikan. Ukuran gambar dan teksnya menyesuaikan sendiri.</p>
-    </div></header>
-    <div class="atur"><div class="lebar">
-      <div class="atur-hp"><select id="hp-media" aria-label="Media sosial"></select><select id="hp-tema" aria-label="Tema konten"></select><select id="hp-lompat" aria-label="Lompat ke konten"></select></div>
-      <div class="baris" id="pilih-media" role="group" aria-label="Media sosial"></div>
-      <div class="baris"><span role="group" aria-label="Ukuran gambar" id="pilih-ukuran" style="display:contents"></span><span class="sekat"></span><span role="group" aria-label="Tema konten" id="pilih-tema" style="display:contents"></span></div>
-    </div></div>
-    <main class="lebar"><p class="petunjuk" id="petunjuk"></p><label class="ukuran-hp">Ukuran gambar <select id="hp-ukuran"></select></label><div id="daftar"></div></main>
-    <footer><div class="lebar">
-      <h2>Sebelum posting</h2>
+    <header class="lebar profil">
+      <div class="foto"><img src="ikon/ikon-192.png" alt="" width="192" height="192"></div>
+      <h1>Dompet Keluarga</h1>
+      <ul class="angka" id="angka"></ul>
+      <p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></p>
+      <div class="unduhan"><button type="button" id="semua-video">Unduh semua video</button><button type="button" id="semua-gambar">Unduh semua gambar</button></div>
+    </header>
+    <main class="lebar"><div class="tab" id="tab" role="group" aria-label="Tema konten"></div><div class="grid" id="daftar"></div></main>
+    <footer class="lebar"><details><summary>Baca sebelum posting</summary>
       <ul>
         <li>Pasang <b>bit.ly/dompet-keluarga</b> di bio Instagram dan TikTok, karena tautan di keterangan foto tidak bisa diketuk di sana.</li>
         <li>Musik di video dibuat sendiri, jadi bebas hak cipta. Di TikTok dan Reels, Anda boleh menambah lagu yang sedang ramai dan mengecilkan suara aslinya.</li>
@@ -114,7 +109,8 @@
         <li>Tulis "gratis dicoba", jangan "gratis selamanya". Setelah masa gratis, versi penuh dibeli sekali bayar per buku.</li>
         <li>Jangan tambahkan testimoni atau jumlah pengguna kecuali memang ada dan orangnya sudah mengizinkan.</li>
       </ul>
-    </div></footer>
+    </details></footer>
+    <dialog id="detail" aria-labelledby="detail-judul"><div id="detail-isi" style="height:100%"></div><div class="toast" role="status" hidden></div></dialog>
     <dialog id="penuh" aria-label="Gambar layar penuh">
       <button type="button" id="penuh-tutup" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       <button type="button" id="penuh-kiri" aria-label="Gambar sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -122,7 +118,7 @@
       <button type="button" id="penuh-kanan" aria-label="Gambar berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <p id="penuh-nomor" aria-live="polite"></p>
     </dialog>
-    <div id="toast" role="status" hidden></div>
+    <div class="toast" role="status" hidden></div>
 
     <script src="promosi-gambar.js"></script>
     <script>
@@ -240,7 +236,7 @@
           slide: [{ w: 'muda', h: 'Hari ini boleh belanja berapa?', s: 'Dihitung sampai gajian, sudah dikurangi tagihan.', o: ['struk', 'Contoh hitungan', [['Sisa uang', '3.200.000'], ['Tagihan listrik', '-450.000'], ['SPP sekolah', '-650.000'], ['Sisa 14 hari lagi', ': 14']], ['Aman per hari', 'Rp150.000']] }],
           isi: 'Saldo masih 3,2 juta. Kelihatannya aman, padahal listrik dan SPP belum dibayar.\n\nDompet Keluarga mengurangi dulu tagihan yang belum dibayar, lalu membaginya sampai hari gajian. Hasilnya satu angka: berapa yang aman dibelanjakan hari ini.\n\nContoh: 3.200.000 dikurangi listrik 450.000 dan SPP 650.000, dibagi 14 hari, jadi Rp150.000 per hari.',
           pendek: 'Hari ini boleh belanja berapa? Dompet Keluarga menghitungnya sampai gajian, sudah dikurangi tagihan yang belum dibayar.' },
-        { id: 'cara', tema: 'keluarga', judul: 'Tiga cara mencatat (4 gambar)',
+        { id: 'cara', tema: 'keluarga', judul: 'Tiga cara mencatat',
           slide: [
             { w: 'kuning', h: 'Malas mencatat? Coba tiga cara ini.', s: 'Geser, pilih yang paling cocok.', o: ['chat', [['saya', 'Tadi belanja apa saja?'], ['lain', 'Lupa…']]] },
             { w: 'hijau', h: 'Ucapkan saja', s: 'Dua belanja sekaligus juga bisa.', o: ['chat', [['saya', '"Makan siang 35 ribu pakai tunai, parkir 5 ribu"'], ['lain', 'Makan siang  Rp35.000'], ['lain', 'Parkir  Rp5.000']]] },
@@ -260,7 +256,7 @@
           slide: [{ w: 'hijau', h: 'Catatan keuangan Anda ada di Google Drive Anda.', s: 'Bisa dibuka di Google Sheets kapan saja.', o: ['lembar', [['Tanggal', 'Kategori', 'Jumlah'], ['1 Des', 'Gaji', '9.500.000'], ['2 Des', 'Belanja dapur', '320.000'], ['3 Des', 'Listrik', '450.000'], ['4 Des', 'Bensin', '50.000']]] }],
           isi: 'Sebelum memakai aplikasi keuangan, tanyakan satu hal: datanya disimpan di mana?\n\nCatatan di Dompet Keluarga tersimpan sebagai spreadsheet di Google Drive Anda sendiri. Bisa dibuka di Google Sheets, bisa diunduh ke Excel, dan hanya Anda serta orang yang Anda undang yang bisa membukanya.',
           pendek: 'Catatan keuangan Anda disimpan di mana? Di Dompet Keluarga: di Google Drive Anda sendiri, sebagai spreadsheet yang bisa dibuka kapan saja.' },
-        { id: 'mulai', tema: 'keluarga', judul: 'Cara mulai (4 gambar)',
+        { id: 'mulai', tema: 'keluarga', judul: 'Cara mulai',
           slide: [
             { w: 'muda', h: 'Mulai mencatat berdua dalam 3\u00a0langkah', s: 'Tidak perlu unduh dari Play Store.', o: ['hp', 'beranda'] },
             { w: 'hijau', h: '1. Masuk dengan Google', s: 'Spreadsheet-nya dibuatkan di Google Drive Anda.', o: ['kartu', 'Google Drive', [['Dompet Keluarga', 'Spreadsheet']]] },
@@ -419,83 +415,103 @@
         }
         return c;
       }
-      const jadiBerkas = (k, s, i) => new Promise((ok, gagal) => lukis(s, st.ukuran).toBlob(b => (b ? ok(new File([b], `dompet-keluarga-${k.id}-${st.ukuran}${k.slide.length > 1 ? '-' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' })) : gagal(new Error('Gambar tidak bisa dibuat.'))), 'image/jpeg', .93));
+      const jadiBerkas = (k, s, i, ukuran = st.ukuran) => new Promise((ok, gagal) => lukis(s, ukuran).toBlob(b => (b ? ok(new File([b], `dompet-keluarga-${k.id}-${ukuran}${k.slide.length > 1 ? '-' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' })) : gagal(new Error('Gambar tidak bisa dibuat.'))), 'image/jpeg', .93));
 
       // ---------- Halaman ----------
       let waktuToast;
-      function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(waktuToast); waktuToast = setTimeout(() => { e.hidden = true; }, 3500); }
+      function toast(t) { const e = [...document.querySelectorAll('.toast')].find(x => !!x.closest('dialog') === detail.open); e.textContent = t; e.hidden = false; clearTimeout(waktuToast); waktuToast = setTimeout(() => { document.querySelectorAll('.toast').forEach(x => { x.hidden = true; }); }, 3500); }
       async function salin(t) {
         try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* browser lama: cara di bawah */ }
-        const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
+        const a = document.createElement('textarea'); a.value = t; (detail.open ? detail : document.body).append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok;
       }
       const bisaBagi = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }));
       const kontenTampil = () => KONTEN.filter(k => !st.tema || k.tema === st.tema);
-      const chip = (nama, nilai, label) => `<button type="button" data-pilih="${nama}" data-v="${nilai}" aria-pressed="${st[nama] === nilai}">${label}</button>`;
+      const IKON = { video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>', banyak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 7v12a1 1 0 0 0 1 1h12v2H5a3 3 0 0 1-3-3V7z"/></svg>',
+        kiri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', kanan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', tutup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>' };
+      const pernah = k => Object.keys(MEDIA).some(m => sudah.has(k.id + '-' + m));
 
-      function gambarPilihan() {
-        $('#pilih-media').innerHTML = Object.keys(MEDIA).map(m => chip('media', m, MEDIA[m].nama)).join('');
-        $('#pilih-ukuran').innerHTML = Object.keys(UKURAN).map(u => chip('ukuran', u, UKURAN[u][0])).join('');
-        $('#pilih-tema').innerHTML = Object.keys(TEMA).map(t => chip('tema', t, TEMA[t])).join('');
-        const opsi = (nama, isi) => { $('#hp-' + nama).innerHTML = Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${isi[v]}</option>`).join(''); };
-        opsi('media', Object.fromEntries(Object.keys(MEDIA).map(m => [m, MEDIA[m].nama]))); opsi('ukuran', Object.fromEntries(Object.keys(UKURAN).map(u => [u, UKURAN[u][0]]))); opsi('tema', { ...TEMA, '': 'Semua' });
-        $('#hp-lompat').innerHTML = '<option value="">Cari</option>' + kontenTampil().map(k => `<option value="${k.id}">${sudah.has(k.id + '-' + st.media) ? '✓ ' : ''}${k.judul}${k.video ? ' (video)' : ''}</option>`).join('');
-        $('#petunjuk').textContent = bisaBagi ? 'Ketuk Bagikan, lalu pilih aplikasinya. Teksnya ikut disalin, jadi tinggal ditempel kalau tidak terisi sendiri.' : 'Di komputer: unduh gambarnya, salin teksnya, lalu unggah di media sosial. Kalau dibuka di HP, ada tombol Bagikan yang langsung mengirim keduanya.';
+      const pengamat = new IntersectionObserver(a => a.forEach(e => { if (!e.isIntersecting) return; pengamat.unobserve(e.target); const k = KONTEN.find(x => x.id === e.target.dataset.id); siap.then(() => jadiBerkas(k, k.slide[0], 0, 'feed')).then(b => pasang(e.target.querySelector('img'), b)); }), { rootMargin: '600px' });
+      function pasang(img, b) { img.src = URL.createObjectURL(b); img.onload = () => URL.revokeObjectURL(img.src); }
+      function gambarGrid() {
+        pengamat.disconnect();
+        $('#tab').innerHTML = Object.keys(TEMA).map(t => `<button type="button" data-tema="${t}" aria-pressed="${st.tema === t}">${TEMA[t]}</button>`).join('');
+        $('#daftar').innerHTML = kontenTampil().map(k => `<button type="button" class="petak" data-id="${k.id}" aria-label="${k.judul}${k.video ? ', video' : ''}${pernah(k) ? ', sudah diposting' : ''}"><img alt="" ${k.video ? `src="video/${k.video}.jpg" loading="lazy"` : ''}>${k.video ? IKON.video : k.slide.length > 1 ? IKON.banyak : ''}${pernah(k) ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('');
+        document.querySelectorAll('.petak').forEach(p => { if (!p.querySelector('img').hasAttribute('src')) pengamat.observe(p); });
       }
+
+      // ---------- Detail satu postingan ----------
+      const detail = $('#detail');
+      let kini, urut = 0; // kini: konten yang sedang dibuka
+      const tinggi = a => { a.style.height = 'auto'; a.style.height = a.scrollHeight + 2 + 'px'; };
       function hitung(kartu, t) { const h = kartu.querySelector('.hitung'), m = MEDIA[st.media], n = [...t].length; h.textContent = `${n} dari ${m.maks} huruf`; h.classList.toggle('lewat', n > m.maks); }
-
-      const pengamat = new IntersectionObserver(a => a.forEach(e => { if (e.isIntersecting) { pengamat.unobserve(e.target); tampilkan(e.target); } }), { rootMargin: '600px' });
-      let urut = 0;
-      async function tampilkan(kartu) {
-        const k = KONTEN.find(x => x.id === kartu.dataset.id), giliran = urut;
+      function nomorSlide() {
+        const s = detail.querySelector('.slide'), n = s.children.length, i = Math.round(s.scrollLeft / (s.clientWidth || 1)); detail.querySelector('.nomor').textContent = n > 1 ? `${i + 1}/${n}` : '';
+        detail.querySelector('.panggung .kiri').hidden = i <= 0; detail.querySelector('.panggung .kanan').hidden = i >= n - 1;
+        const v = s.querySelector('video'); if (v && i) v.pause();
+      }
+      const halus = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+      const geserSlide = arah => { const s = detail.querySelector('.slide'); s.scrollBy({ left: arah * s.clientWidth, behavior: halus() }); };
+      async function gambarDetail(k, ke = 0) {
+        const giliran = ++urut, m = MEDIA[st.media], [, L, T] = UKURAN[k.video ? 'story' : st.ukuran], daftar = kontenTampil(), i = daftar.indexOf(k), kunci = k.id + '-' + st.media; kini = k;
+        const pilihan = (nama, isi) => `<select data-atur="${nama}">${Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${nama === 'media' ? isi[v].nama : isi[v][0]}</option>`).join('')}</select>`;
+        $('#detail-isi').innerHTML = `<article class="konten" data-id="${k.id}" style="--rasio:${L}/${T}">
+          <div class="panggung"><div class="slide" tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}">${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img role="button" tabindex="0" title="Lihat layar penuh" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
+            <p class="nomor"></p><button type="button" class="bulat kiri" data-aksi="kiri" aria-label="Gambar sebelumnya" hidden>${IKON.kiri}</button><button type="button" class="bulat kanan" data-aksi="kanan" aria-label="Gambar berikutnya" hidden>${IKON.kanan}</button></div>
+          <div class="rinci"><div class="kepala"><h2 id="detail-judul">${k.judul}</h2><button type="button" data-aksi="sebelum" aria-label="Postingan sebelumnya" ${i > 0 ? '' : 'disabled'}>${IKON.kiri}</button><button type="button" data-aksi="sesudah" aria-label="Postingan berikutnya" ${i < daftar.length - 1 ? '' : 'disabled'}>${IKON.kanan}</button><button type="button" data-aksi="tutup" aria-label="Tutup">${IKON.tutup}</button></div>
+            <div class="gulung"><div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${bisaBagi && k.video ? '<button type="button" data-aksi="bagikan-gambar">Bagikan gambar</button>' : ''}${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
+              <div class="untuk"><label>Diposting ke${pilihan('media', MEDIA)}</label><label>Ukuran gambar${pilihan('ukuran', UKURAN)}</label></div>
+              <div><textarea rows="4" aria-label="Teks untuk ${m.nama}" spellcheck="false"></textarea><p class="hitung"></p></div>
+              ${k.suara ? '<p class="ket">Nyalakan label "Konten buatan AI" saat mengunggah videonya.</p>' : ''}
+              <label class="sudah"><input type="checkbox" ${sudah.has(kunci) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></div></article>`;
+        const kartu = detail.querySelector('.konten'), a = kartu.querySelector('textarea'), s = kartu.querySelector('.slide'); a.value = teks(k); hitung(kartu, a.value);
+        s.addEventListener('scroll', nomorSlide, { passive: true });
+        if (detail.open) { tinggi(a); s.scrollLeft = ke * s.clientWidth; nomorSlide(); }
         await siap;
-        for (const [i, img] of [...kartu.querySelectorAll('.slide img')].entries()) {
-          const b = await jadiBerkas(k, k.slide[i], i);
-          if (giliran !== urut) return; // ukuran sudah diganti
-          img.src = URL.createObjectURL(b); img.onload = () => URL.revokeObjectURL(img.src);
-        }
+        for (const [n, img] of [...s.querySelectorAll('img')].entries()) { const b = await jadiBerkas(k, k.slide[n], n); if (giliran !== urut) return; pasang(img, b); }
       }
-      function gambarDaftar() {
-        urut++; pengamat.disconnect();
-        const m = MEDIA[st.media], [, L, T] = UKURAN[st.ukuran];
-        $('#daftar').innerHTML = kontenTampil().map(k => `<article class="konten ringkas ${k.slide.length > 1 ? 'banyak' : ''} ${k.video ? 'film' : ''} ${sudah.has(k.id + '-' + st.media) ? 'selesai' : ''}" data-id="${k.id}" data-ukuran="${st.ukuran}">
-          <div><div class="slide" ${k.slide.length > 1 || k.video ? `tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}, geser ke samping"` : ''}>${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img width="${L}" height="${T}" role="button" tabindex="0" title="Lihat layar penuh" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
-            ${k.video ? `<p class="ket">Geser untuk melihat gambarnya.${k.suara ? ' Nyalakan label "Konten buatan AI" saat mengunggah videonya.' : ''}</p>` : ''}${k.slide.length > 1 ? `<p class="ket">${k.slide.length} gambar, geser ke samping. Unggah berurutan.</p>` : ''}</div>
-          <div><h2>${k.judul}</h2><textarea aria-label="Teks untuk ${m.nama}: ${k.judul}" spellcheck="false"></textarea><div class="kaki-teks"><p class="hitung"></p><button type="button" class="lebih" data-aksi="lebih" aria-expanded="false">Lihat semua</button></div>
-            <div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${bisaBagi && k.video ? '<button type="button" data-aksi="bagikan-gambar">Bagikan gambar</button>' : ''}<button type="button" data-aksi="salin">Salin teks</button>${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
-            <label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></article>`).join('');
-        document.querySelectorAll('.konten').forEach(el => { const t = teks(KONTEN.find(k => k.id === el.dataset.id)); el.querySelector('textarea').value = t; hitung(el, t); pengamat.observe(el); });
-      }
-
-      function pilih(nama, v) {
-        st[nama] = v;
-        if (nama === 'media') st.ukuran = MEDIA[st.media].ukuran;
-        // Tetap di konten yang sedang dilihat; ganti tema mulai dari atas daftar.
-        const kini = nama !== 'tema' && [...document.querySelectorAll('.konten')].find(k => k.getBoundingClientRect().bottom > 120), atas = kini && kini.getBoundingClientRect().top;
-        gambarPilihan(); gambarDaftar();
-        if (kini && atas < 62) scrollBy(0, document.querySelector(`[data-id="${kini.dataset.id}"]`).getBoundingClientRect().top - atas);
-        else if (nama === 'tema' && scrollY > $('main').offsetTop) $('.konten').scrollIntoView();
-      }
-      /** HP: teks dibuka penuh (tanpa gulungan di dalam gulungan) atau diringkas lagi. */
-      function bukaTeks(kartu, buka) {
-        const a = kartu.querySelector('textarea'), b = kartu.querySelector('.lebih'); if (!b.offsetParent) return;
-        kartu.classList.toggle('ringkas', !buka); a.style.height = ''; if (buka) a.style.height = a.scrollHeight + 4 + 'px';
-        b.textContent = buka ? 'Ringkas' : 'Lihat semua'; b.setAttribute('aria-expanded', buka);
+      function bukaDetail(k) {
+        gambarDetail(k); detail.showModal(); document.documentElement.style.overflow = 'hidden'; history.pushState({ detail: true }, ''); // tombol kembali di HP menutup detail, bukan meninggalkan halaman
+        tinggi(detail.querySelector('textarea')); nomorSlide();
       }
       const ambilVideo = async id => siapBagi[id] || (siapBagi[id] = await (async () => { const r = await fetch(`video/${id}.mp4`); if (!r.ok) throw new Error('Video tidak terunduh.'); return new File([await r.blob()], `dompet-keluarga-${id}.mp4`, { type: 'video/mp4' }); })());
-      document.addEventListener('focusin', e => { if (e.target.tagName === 'TEXTAREA') bukaTeks(e.target.closest('.konten'), true); });
-      document.addEventListener('play', e => { document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); }); }, true);
+      function unduh(f, nama = f.name) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 
-      document.addEventListener('click', async e => {
-        const p = e.target.closest('[data-pilih]');
-        if (p) {
-          pilih(p.dataset.pilih, p.dataset.v);
-          const b = document.querySelector(`[data-pilih="${p.dataset.pilih}"][data-v="${p.dataset.v}"]`); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' });
-          return;
+      // ---------- Unduh semua (ZIP) ----------
+      const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+      /** ZIP tanpa pemampatan (MP4 dan JPG sudah padat). berkas: [[jalur, Blob]] */
+      async function zip(berkas) {
+        const isi = [], daftar = [], kini = new Date(), jam = kini.getHours() << 11 | kini.getMinutes() << 5 | kini.getSeconds() >> 1, tgl = (kini.getFullYear() - 1980) << 9 | (kini.getMonth() + 1) << 5 | kini.getDate(); let letak = 0, panjang = 0;
+        const kepala = (ukuran, isian) => { const v = new DataView(new ArrayBuffer(ukuran)); let p = 0; isian.forEach(([b, n]) => { if (b === 2) v.setUint16(p, n, true); else v.setUint32(p, n, true); p += b; }); return v.buffer; };
+        for (const [jalur, blob] of berkas) {
+          const nama = new TextEncoder().encode(jalur), d = new Uint8Array(await blob.arrayBuffer()); let c = -1; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); c = ~c >>> 0;
+          const umum = [[2, 20], [2, 0x800], [2, 0], [2, jam], [2, tgl], [4, c], [4, d.length], [4, d.length], [2, nama.length], [2, 0]]; // 0x800: nama berkas UTF-8
+          isi.push(kepala(30, [[4, 0x04034b50], ...umum]), nama, blob); daftar.push(kepala(46, [[4, 0x02014b50], [2, 20], ...umum, [2, 0], [2, 0], [2, 0], [4, 0], [4, letak]]), nama); letak += 30 + nama.length + d.length; panjang += 46 + nama.length;
         }
+        return new Blob([...isi, ...daftar, kepala(22, [[4, 0x06054b50], [2, 0], [2, 0], [2, berkas.length], [2, berkas.length], [4, panjang], [4, letak], [2, 0]])], { type: 'application/zip' });
+      }
+      const namaPos = k => String(KONTEN.indexOf(k) + 1).padStart(2, '0') + ' ' + k.judul.replace(/[\\/:*?"<>|]/g, '').trim();
+      async function unduhSemua(b, nama, daftar, ambil) {
+        const label = b.textContent, berkas = []; b.disabled = true;
+        try {
+          for (const [i, k] of daftar.entries()) { b.textContent = `Menyiapkan ${i + 1} dari ${daftar.length}…`; berkas.push(...await ambil(k)); }
+          b.textContent = 'Membungkus ZIP…'; unduh(await zip(berkas), nama + '.zip'); toast(`${berkas.length} berkas dalam ${nama}.zip`);
+        } catch (e) { toast('Belum berhasil. Periksa internet, lalu coba lagi.'); }
+        b.textContent = label; b.disabled = false;
+      }
+      $('#semua-video').addEventListener('click', e => unduhSemua(e.currentTarget, 'Video Dompet Keluarga', KONTEN.filter(k => k.video), async k => [[`Video Dompet Keluarga/${namaPos(k)}.mp4`, await (siapBagi[k.video] || fetch(`video/${k.video}.mp4`).then(r => { if (!r.ok) throw new Error('Video tidak terunduh.'); return r.blob(); }))]]));
+      $('#semua-gambar').addEventListener('click', e => unduhSemua(e.currentTarget, 'Gambar Dompet Keluarga', KONTEN, async k => { await siap; const f = []; for (const [i, s] of k.slide.entries()) f.push([`Gambar Dompet Keluarga/${namaPos(k)}/${i + 1}.jpg`, await jadiBerkas(k, s, i, 'feed')]); return f; }));
+
+      $('#tab').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; st.tema = b.dataset.tema; gambarGrid(); $(`[data-tema="${st.tema}"]`).focus({ preventScroll: true }); if (scrollY > $('main').offsetTop) scrollTo(0, $('main').offsetTop); });
+      $('#daftar').addEventListener('click', e => { const p = e.target.closest('.petak'); if (p) bukaDetail(KONTEN.find(k => k.id === p.dataset.id)); });
+      detail.addEventListener('click', async e => {
+        if (e.target === detail) return detail.close(); // latar gelap
+        if (e.target.matches('.slide img')) return bukaPenuh(e.target);
         const b = e.target.closest('[data-aksi]');
         if (!b) return;
-        const kartu = b.closest('.konten'), k = KONTEN.find(x => x.id === kartu.dataset.id), t = kartu.querySelector('textarea').value, aksi = b.dataset.aksi;
-        if (aksi === 'lebih') { const buka = kartu.classList.contains('ringkas'); bukaTeks(kartu, buka); if (!buka) kartu.querySelector('.aksi').scrollIntoView({ block: 'nearest' }); return; }
+        const kartu = b.closest('.konten'), k = kini, t = kartu.querySelector('textarea').value, aksi = b.dataset.aksi;
+        if (aksi === 'tutup') return detail.close();
+        if (aksi === 'kiri' || aksi === 'kanan') return geserSlide(aksi === 'kiri' ? -1 : 1);
+        if (aksi === 'sebelum' || aksi === 'sesudah') { const d = kontenTampil(); gambarDetail(d[d.indexOf(k) + (aksi === 'sebelum' ? -1 : 1)]); const n = detail.querySelector(`[data-aksi="${aksi}"]`); (n.disabled ? detail.querySelector('[data-aksi="tutup"]') : n).focus(); return; }
         if (aksi === 'salin') return toast(await salin(t) ? 'Teks disalin' : 'Tidak bisa menyalin. Tekan lama teksnya.');
         if (aksi === 'buka') { salin(t); window.open(MEDIA[st.media].buka(t, TAUTAN), '_blank', 'noopener'); return toast('Teks disalin. Lampirkan gambarnya di sana.'); }
         b.disabled = true;
@@ -506,22 +522,25 @@
           if (film && !siapBagi[k.video]) { b.textContent = 'Menyiapkan video…'; await ambilVideo(k.video); }
           const berkas = film ? [siapBagi[k.video]] : await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
           if (bagi) { if (film) b.textContent = 'Bagikan video'; try { await navigator.share({ files: berkas, text: t }); } catch (err) { if (err.name !== 'NotAllowedError') throw err; if (film) b.textContent = 'Video siap, ketuk lagi'; toast('Sudah siap. Ketuk sekali lagi.'); } } else {
-            for (const f of berkas) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); await new Promise(o => setTimeout(o, 350)); }
+            for (const f of berkas) { unduh(f); await new Promise(o => setTimeout(o, 350)); }
             toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
           }
         } catch (err) { if (aksi === 'bagikan' && k.video) b.textContent = 'Bagikan video'; if (err.name !== 'AbortError') toast('Belum berhasil. Coba tombol Unduh, lalu unggah sendiri.'); }
         b.disabled = false;
       });
-      document.addEventListener('input', e => {
-        const kartu = e.target.closest('.konten'); if (!kartu || e.target.tagName !== 'TEXTAREA') return;
-        suntingan[kartu.dataset.id + '-' + st.media] = e.target.value; hitung(kartu, e.target.value); if (!kartu.classList.contains('ringkas')) bukaTeks(kartu, true);
+      detail.addEventListener('keydown', e => { if (e.target.matches('.slide img') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bukaPenuh(e.target); } });
+      detail.addEventListener('input', e => { if (e.target.tagName !== 'TEXTAREA') return; suntingan[kini.id + '-' + st.media] = e.target.value; hitung(e.target.closest('.konten'), e.target.value); tinggi(e.target); });
+      detail.addEventListener('change', e => {
+        if (e.target.dataset.atur) {
+          const nama = e.target.dataset.atur, s = detail.querySelector('.slide'), g = detail.querySelector('.gulung'), k = detail.querySelector('.konten'), letak = [g.scrollTop, k.scrollTop], ke = Math.round(s.scrollLeft / s.clientWidth);
+          st[nama] = e.target.value; if (nama === 'media') st.ukuran = MEDIA[st.media].ukuran;
+          gambarDetail(kini, ke); detail.querySelector('.gulung').scrollTop = letak[0]; detail.querySelector('.konten').scrollTop = letak[1]; detail.querySelector(`[data-atur="${nama}"]`).focus({ preventScroll: true });
+        } else if (e.target.type === 'checkbox') { sudah[e.target.checked ? 'add' : 'delete'](kini.id + '-' + st.media); simpanan('sudah', [...sudah]); }
       });
-      document.addEventListener('change', e => {
-        if (e.target.id === 'hp-lompat') { const k = document.querySelector(`.konten[data-id="${e.target.value}"]`); e.target.value = ''; if (k) k.scrollIntoView(); return; }
-        if (e.target.id.startsWith('hp-')) return pilih(e.target.id.slice(3), e.target.value);
-        if (e.target.type !== 'checkbox') return;
-        const kartu = e.target.closest('.konten'), kunci = kartu.dataset.id + '-' + st.media;
-        sudah[e.target.checked ? 'add' : 'delete'](kunci); simpanan('sudah', [...sudah]); kartu.classList.toggle('selesai', e.target.checked); gambarPilihan();
+      detail.addEventListener('close', () => {
+        const id = kini.id; urut++; $('#detail-isi').replaceChildren(); document.documentElement.style.overflow = '';
+        const p = $(`.petak[data-id="${id}"]`); if (p) { const ada = p.querySelector('i'); if (pernah(kini) && !ada) p.insertAdjacentHTML('beforeend', '<i aria-hidden="true">✓</i>'); else if (!pernah(kini) && ada) ada.remove(); p.focus({ preventScroll: true }); p.scrollIntoView({ block: 'nearest' }); }
+        if (history.state && history.state.detail) history.back();
       });
 
       // ---------- Gambar layar penuh ----------
@@ -531,36 +550,34 @@
         const t = n > 1 ? `${i + 1} / ${n}` : ''; if ($('#penuh-nomor').textContent !== t) $('#penuh-nomor').textContent = t;
         $('#penuh-kiri').hidden = i <= 0; $('#penuh-kanan').hidden = i >= n - 1;
       }
-      const geserPenuh = arah => isiPenuh.scrollBy({ left: arah * isiPenuh.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const geserPenuh = arah => isiPenuh.scrollBy({ left: arah * isiPenuh.clientWidth, behavior: halus() });
       async function bukaPenuh(img) {
-        const k = KONTEN.find(x => x.id === img.closest('.konten').dataset.id), ke = [...img.parentElement.querySelectorAll('img')].indexOf(img);
+        const k = kini, ke = [...img.parentElement.querySelectorAll('img')].indexOf(img);
         document.querySelectorAll('video').forEach(v => v.pause());
         await siap;
         if (penuh.open) return;
         const berkas = await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
         if (penuh.open) return;
         isiPenuh.replaceChildren(...berkas.map((f, i) => { const d = document.createElement('div'), g = new Image(); g.src = URL.createObjectURL(f); g.alt = k.slide[i].h; d.append(g); return d; }));
-        penuh.showModal(); document.documentElement.style.overflow = 'hidden';
-        history.pushState({ penuh: true }, ''); // tombol kembali di HP menutup gambar, bukan meninggalkan halaman
+        penuh.showModal();
+        history.pushState({ penuh: true }, '');
         isiPenuh.scrollLeft = ke * isiPenuh.clientWidth; nomorPenuh();
       }
       penuh.addEventListener('close', () => {
-        document.documentElement.style.overflow = '';
         isiPenuh.querySelectorAll('img').forEach(g => URL.revokeObjectURL(g.src)); isiPenuh.replaceChildren();
         if (history.state && history.state.penuh) history.back();
       });
-      addEventListener('popstate', () => { if (penuh.open) penuh.close(); });
-      if (history.state && history.state.penuh) history.replaceState(null, ''); // dimuat ulang saat gambar terbuka
+      addEventListener('popstate', e => { const s = e.state || {}; if (penuh.open && !s.penuh) penuh.close(); if (detail.open && !s.penuh && !s.detail) detail.close(); });
+      if (history.state && (history.state.penuh || history.state.detail)) history.replaceState(null, ''); // dimuat ulang saat detail terbuka
       isiPenuh.addEventListener('scroll', nomorPenuh, { passive: true });
       addEventListener('resize', () => { if (penuh.open) nomorPenuh(); });
       penuh.addEventListener('click', e => {
         if (e.target.closest('#penuh-kiri')) geserPenuh(-1); else if (e.target.closest('#penuh-kanan')) geserPenuh(1); else if (e.target.tagName !== 'IMG') penuh.close();
       });
       penuh.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); geserPenuh(e.key === 'ArrowLeft' ? -1 : 1); } });
-      $('#daftar').addEventListener('click', e => { if (e.target.matches('.slide img')) bukaPenuh(e.target); });
-      $('#daftar').addEventListener('keydown', e => { if (e.target.matches('.slide img') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bukaPenuh(e.target); } });
 
-      gambarPilihan(); gambarDaftar();
+      $('#angka').innerHTML = [[KONTEN.length, 'postingan'], [KONTEN.filter(k => k.video).length, 'video'], [KONTEN.reduce((n, k) => n + k.slide.length, 0), 'gambar']].map(([n, t]) => `<li><b>${n}</b> ${t}</li>`).join('');
+      gambarGrid();
     </script>
   </body>
 </html>
