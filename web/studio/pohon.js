@@ -1,0 +1,67 @@
+/**
+ * Penampil JSON berbentuk pohon: bagian bisa dibuka-tutup, dicari, dan diubah langsung (isi, nama kunci, tambah, salin, urutkan, hapus).
+ * POHON(tempat, data, { I, aman, terbuka: [jalur], berubah(data) }) → { data(), diubah(), bersih() }. Jalur = daftar kunci, mis. ['slide', 0, 'unsur'].
+ */
+const POHON = (tempat, awal, { I, aman, terbuka = [], berubah = () => {} }) => {
+  const K = j => JSON.stringify(j), wadah = v => v !== null && typeof v === 'object', isiDari = v => (Array.isArray(v) ? v.map((x, i) => [i, x]) : Object.entries(v)), WARNA = /^#[0-9a-f]{6}$/i;
+  let data = awal, dasar = K(awal), lalu = [], buka = new Set([[], ...terbuka].map(K)), cari = '', teks = false, sunting = null;
+  const di = j => j.reduce((o, k) => o[k], data), potong = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s);
+  /** Ringkasan bagian yang tertutup, supaya terlihat isinya apa tanpa dibuka. */
+  const ringkas = v => { const n = Array.isArray(v) ? v.length : Object.keys(v).length; if (Array.isArray(v)) return `${n} isi`; if (Array.isArray(v.unsur)) { const t = v.unsur.find(u => u && u.peran === 1) || v.unsur.find(u => u && u.jenis === 'teks'); return `${v.unsur.length} unsur` + (t ? ' · ' + potong(String(t.teks).replace(/\s+/g, ' '), 50) : ''); } const q = ['jenis', 'judul', 'teks', 'objek', 'gambar', 'bentuk', 'siapa', 'ucap', 'pakai', 'id', 'warna', 'nama'].map(k => v[k]).filter(x => typeof x === 'string' && x).slice(0, 2); return q.length ? potong(q.join(' · ').replace(/\s+/g, ' '), 60) : `${n} isi`; };
+  const semuaJalur = () => { const q = []; (function jalan(j, v) { if (!wadah(v)) return; q.push(K(j)); isiDari(v).forEach(([a, b]) => jalan([...j, a], b)); })([], data); return q; }, terbukaSemua = () => semuaJalur().every(z => buka.has(z));
+  const macam = v => (v === null ? 'kosong' : typeof v === 'string' ? 'teks' : typeof v === 'number' ? 'angka' : 'saklar');
+  const nilai = v => `${typeof v === 'string' && WARNA.test(v) ? `<input type="color" class="ph-warna" value="${v}" aria-label="Pilih warna">` : ''}<button type="button" class="ph-nilai ${macam(v)}" data-ph="${typeof v === 'boolean' ? 'balik' : 'isi'}" title="Klik untuk mengubah">${typeof v === 'string' ? (v ? aman(v) : '<i>kosong</i>') : String(v)}</button>`;
+  const tombol = (a, n, i) => `<button type="button" class="ikon" data-ph="${a}" title="${n}" aria-label="${n}">${i}</button>`;
+  const cocok = (k, v) => !cari || String(k).toLowerCase().includes(cari) || (wadah(v) ? isiDari(v).some(([a, b]) => cocok(a, b)) : String(v).toLowerCase().includes(cari));
+  function baris(j, v, induk) {
+    const k = j[j.length - 1], w = wadah(v), larik = Array.isArray(induk), kena = !!cari && String(k).toLowerCase().includes(cari), bk = w && (buka.has(K(j)) || (cari && !kena && cocok('', v)));
+    const kepala = `<div class="ph-baris" data-j="${aman(K(j))}" style="--d:${j.length}">${w ? `<button type="button" class="ph-lipat" data-ph="lipat" aria-expanded="${!!bk}" aria-label="${bk ? 'Tutup' : 'Buka'} ${aman(String(larik ? k + 1 : k ?? 'semua'))}">${I.kanan}</button>` : '<span class="ph-lipat"></span>'}${!j.length ? '<b class="ph-kunci">Semua</b>' : larik ? `<b class="ph-kunci nomor">${k + 1}</b>` : `<button type="button" class="ph-kunci" data-ph="kunci" title="Klik untuk mengganti nama">${aman(k)}</button>`}<span class="ph-isi">${w ? `<button type="button" class="ph-ringkas" data-ph="lipat" tabindex="-1">${aman(ringkas(v))}</button>` : nilai(v)}</span><span class="ph-alat">${w ? tombol('tambah', 'Tambah isi', I.tambah) : ''}${larik ? tombol('naik', 'Naikkan', I.atas) + tombol('turun', 'Turunkan', `<span class="ph-putar">${I.atas}</span>`) + tombol('salin', 'Gandakan', I.salin) : ''}${j.length ? tombol('hapus', 'Hapus', I.hapus) : ''}</span></div>`;
+    return kepala + (bk ? isiDari(v).filter(([a, b]) => kena || cocok(a, b)).map(([a, b]) => baris([...j, a], b, v)).join('') : '');
+  }
+  tempat.innerHTML = `<div class="ph-atas"><div class="pilih-dua" role="group" aria-label="Tampilan"><button type="button" data-ph="mode" data-m="" aria-pressed="true">Struktur</button><button type="button" data-ph="mode" data-m="1" aria-pressed="false">Teks</button></div><input class="isian ph-cari" type="search" placeholder="Cari kunci atau isi" aria-label="Cari di JSON"><button type="button" class="btn kecil-btn" data-ph="semua">Buka semua</button>${tombol('urung', 'Urungkan', I.urung)}${tombol('salinSemua', 'Salin semua', I.salin)}</div><div class="ph-kotak"></div>`;
+  const kotak = tempat.querySelector('.ph-kotak'), $p = s => tempat.querySelector(s), barisDi = j => [...kotak.querySelectorAll('.ph-baris')].find(b => b.dataset.j === K(j));
+  function gambar() {
+    const y = kotak.scrollTop; sunting = null;
+    if (teks) kotak.innerHTML = `<textarea class="isian ph-teks" spellcheck="false" aria-label="Teks JSON">${aman(JSON.stringify(data, null, 2))}</textarea><p class="galat ph-galat" role="alert"></p>`;
+    else kotak.innerHTML = cocok('', data) ? baris([], data) : '<p class="muted ph-hampa">Tidak ada yang cocok.</p>';
+    kotak.scrollTop = y; atas();
+  }
+  function atas() { tempat.querySelectorAll('[data-ph=mode]').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.m === teks)); $p('.ph-cari').hidden = $p('[data-ph=semua]').hidden = teks; $p('[data-ph=semua]').textContent = terbukaSemua() ? 'Tutup semua' : 'Buka semua'; $p('[data-ph=urung]').disabled = !lalu.length; }
+  const catat = () => { lalu.push(K(data)); if (lalu.length > 100) lalu.shift(); }, ganti = f => { catat(); f(); gambar(); berubah(data); };
+  /** Isi baru satu baris dipasang di tempat, supaya klik pada baris lain tidak meleset karena seluruh pohon digambar ulang. */
+  function pasang(j, v) { const o = di(j.slice(0, -1)), k = j[j.length - 1]; if (o[k] === v) return segar(j); catat(); o[k] = v; segar(j); berubah(data); }
+  function segar(j) { const b = barisDi(j); if (b) b.querySelector('.ph-isi').innerHTML = nilai(di(j)); for (let i = 0; i < j.length; i++) { const a = barisDi(j.slice(0, i)); if (a) a.querySelector('.ph-ringkas').textContent = ringkas(di(j.slice(0, i))); } atas(); }
+  /** Satu kotak isian. selesai(teks) mengembalikan pesan kalau isinya belum boleh dipakai. */
+  function ketik(el, isi, label, selesai, batal) {
+    el.innerHTML = `<textarea class="isian ph-ketik" rows="1" spellcheck="false" aria-label="${aman(label)}">${aman(isi)}</textarea><small class="galat" hidden></small>`; const t = el.firstChild, g = el.lastChild; let usai = false; const tinggi = () => { t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight + 2) + 'px'; }; t.oninput = tinggi; tinggi(); t.focus(); t.select();
+    const simpan = blur => { if (usai) return true; const p = selesai(t.value, () => { usai = true; }); if (!p) { usai = true; return true; } if (blur) { usai = true; batal(); return true; } g.textContent = p; g.hidden = false; return false; };
+    sunting = () => simpan(false); t.onblur = () => simpan(true); t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); simpan(false); } else if (e.key === 'Escape') { e.preventDefault(); usai = true; batal(); } };
+  }
+  const angka = s => { const n = Number(s.trim().replace(',', '.')); return s.trim() && Number.isFinite(n) ? n : null; }, tebak = s => { try { return JSON.parse(s); } catch (e) { return s; } };
+  const tukarKunci = (o, k, b) => { const q = Object.entries(o); q.forEach(([a]) => delete o[a]); q.forEach(([a, v]) => { o[a === k ? b : a] = v; }); };
+  const AKSI = {
+    lipat: j => { const k = K(j); if (buka.has(k)) buka.delete(k); else buka.add(k); gambar(); const b = barisDi(j); if (b) b.querySelector('.ph-lipat').focus(); },
+    semua: () => { buka = new Set(terbukaSemua() ? [K([])] : semuaJalur()); gambar(); },
+    mode: (j, b) => { teks = !!b.dataset.m; gambar(); }, balik: j => pasang(j, !di(j)),
+    isi: (j, b) => { const v = di(j), el = b.closest('.ph-isi'), k = j[j.length - 1]; ketik(el, v === null ? '' : String(v), 'Isi ' + (typeof k === 'number' ? k + 1 : k), (s, usai) => { let x = s; if (typeof v === 'number') { x = angka(s); if (x === null) return 'Harus angka.'; } else if (v === null) x = s === '' ? null : tebak(s); usai(); if (wadah(x)) { ganti(() => { di(j.slice(0, -1))[k] = x; }); } else pasang(j, x); }, () => segar(j)); },
+    kunci: (j, b) => { const k = j[j.length - 1], o = di(j.slice(0, -1)); const el = document.createElement('span'); el.className = 'ph-kunci ph-isi'; b.replaceWith(el); ketik(el, k, 'Nama kunci', (s, usai) => { const n = s.trim(); if (!n) return 'Nama tidak boleh kosong.'; if (n !== k && n in o) return 'Nama ini sudah ada.'; usai(); if (n === k) setTimeout(gambar); else { catat(); tukarKunci(o, k, n); const a = K(j).slice(0, -1), c = K([...j.slice(0, -1), n]).slice(0, -1); buka = new Set([...buka].map(z => (z === a + ']' || z.startsWith(a + ',') ? c + z.slice(a.length) : z))); setTimeout(gambar); berubah(data); } }, () => setTimeout(gambar)); },
+    tambah: j => {
+      const o = di(j), larik = Array.isArray(o); buka.add(K(j)); gambar(); const b = barisDi(j), el = document.createElement('div'); el.className = 'ph-baris ph-baru'; el.style.setProperty('--d', j.length + 1); let akhir = b; for (let n = b.nextElementSibling; n && JSON.parse(n.dataset.j).length > j.length; n = n.nextElementSibling) akhir = n; akhir.after(el);
+      el.innerHTML = `${larik ? '' : '<input class="isian" placeholder="Nama kunci" aria-label="Nama kunci baru" spellcheck="false">'}<input class="isian" placeholder="Isi: teks, angka, true, atau {…}" aria-label="Isi baru" spellcheck="false"><button type="button" class="btn utama kecil-btn">Tambah</button><button type="button" class="btn kecil-btn">Batal</button><small class="galat" hidden></small>`;
+      const q = [...el.querySelectorAll('input')], [ya, tidak] = el.querySelectorAll('button'), g = el.querySelector('small'), kirim = () => { const n = larik ? '' : q[0].value.trim(), p = larik ? '' : !n ? 'Isi nama kuncinya dulu.' : n in o ? 'Nama ini sudah ada.' : ''; if (p) { g.textContent = p; g.hidden = false; return; } const v = tebak(q[q.length - 1].value); ganti(() => { if (larik) o.push(v); else o[n] = v; }); }; ya.onclick = kirim; tidak.onclick = gambar; el.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); kirim(); } else if (e.key === 'Escape') { e.preventDefault(); gambar(); } }; q[0].focus(); el.scrollIntoView({ block: 'nearest' });
+    },
+    hapus: j => ganti(() => { const o = di(j.slice(0, -1)), k = j[j.length - 1]; if (Array.isArray(o)) { geser(j, () => { o.splice(k, 1); }, i => (i === k ? null : i > k ? i - 1 : i)); } else { delete o[k]; } }),
+    salin: j => ganti(() => { const o = di(j.slice(0, -1)), k = j[j.length - 1]; geser(j, () => o.splice(k + 1, 0, JSON.parse(K(o[k]))), i => (i > k ? i + 1 : i)); }), naik: j => pindah(j, -1), turun: j => pindah(j, 1),
+    urung: () => { if (!lalu.length) return; data = JSON.parse(lalu.pop()); gambar(); berubah(data); }, salinSemua: async (j, b) => { await navigator.clipboard.writeText(JSON.stringify(data, null, 2)); b.innerHTML = I.cek; setTimeout(() => { b.innerHTML = I.salin; }, 1500); },
+  };
+  /** Nomor urut berubah, jadi bagian yang sedang terbuka ikut pindah nomor. */
+  function geser(j, f, nomor) { f(); const n = j.length - 1, awalan = K(j.slice(0, -1)); buka = new Set([...buka].map(z => { const a = JSON.parse(z); if (a.length <= n || K(a.slice(0, n)) !== awalan) return z; const i = nomor(a[n]); if (i === null) return null; a[n] = i; return K(a); }).filter(Boolean)); }
+  function pindah(j, s) { const o = di(j.slice(0, -1)), k = j[j.length - 1], t = k + s; if (t < 0 || t >= o.length) return; ganti(() => geser(j, () => { [o[k], o[t]] = [o[t], o[k]]; }, i => (i === k ? t : i === t ? k : i))); const b = barisDi([...j.slice(0, -1), t]); if (b) b.querySelector(s < 0 ? '[data-ph=naik]' : '[data-ph=turun]').focus(); }
+  tempat.addEventListener('click', e => { const b = e.target.closest('[data-ph]'); e.stopPropagation(); if (!b) return; const r = b.closest('.ph-baris'); AKSI[b.dataset.ph](r ? JSON.parse(r.dataset.j) : [], b); });
+  tempat.addEventListener('input', e => { e.stopPropagation(); if (e.target.matches('.ph-cari')) { cari = e.target.value.trim().toLowerCase(); gambar(); } if (e.target.matches('.ph-teks')) { const g = $p('.ph-galat'); try { const v = JSONSLIDE.urai(e.target.value); if (!wadah(v)) throw Error('JSON harus dimulai dengan { atau [.'); g.textContent = ''; if (K(v) !== K(data)) { catat(); data = v; atas(); berubah(data); } } catch (x) { g.textContent = x.message; berubah(data); } } });
+  tempat.addEventListener('change', e => { e.stopPropagation(); if (e.target.matches('.ph-warna')) pasang(JSON.parse(e.target.closest('.ph-baris').dataset.j), e.target.value); });
+  tempat.addEventListener('keydown', e => { e.stopPropagation(); const isian = e.target.matches('input, textarea'); if (e.key === 'Enter' && e.target.matches('.ph-cari')) e.preventDefault(); if (!isian && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); AKSI.urung(); } });
+  gambar();
+  /** galat(): alasan isi di layar belum bisa dipakai (teks rusak atau kotak isian yang salah). */
+  return { data: () => data, diubah: () => K(data) !== dasar || !!(teks && $p('.ph-galat').textContent), bersih: () => { dasar = K(data); }, galat: () => { if (teks) return $p('.ph-galat').textContent; return sunting && kotak.querySelector('.ph-ketik') && !sunting() ? 'Selesaikan dulu isian yang ditandai merah.' : ''; } };
+};
