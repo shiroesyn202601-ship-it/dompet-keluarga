@@ -4,6 +4,7 @@ const PERENDER = (() => {
   /** Area aman gabungan TikTok, Reels, dan Shorts: tulisan berakhir di y 1248. Adegan ikut dinaikkan supaya teks dialog tetap di dada, tidak menutupi wajah. */
   const DASAR = 1248, NAIK = 1490 - DASAR, SISA = document.createElement('canvas'); SISA.width = L; SISA.height = 2; const sisa = SISA.getContext('2d');
   function latar(s, t) { const lukis = () => { g.save(); STOK.latar[s.latar.id](t + s.awal, s.latar); g.restore(); }, utama = g; g = sisa; g.setTransform(1, 0, 0, 1, 0, 2 - TG); lukis(); g = utama; g.save(); g.translate(0, -NAIK); lukis(); g.restore(); g.drawImage(SISA, 0, 1, L, 1, 0, TG - NAIK - 1, L, NAIK + 1); }
+  const TITIK = new Map(); // titik nol tiap objek sebelum kamera, supaya benda yang dilepas dari tangan tetap di tempatnya
   const JEJAK = new Map(); // letak terakhir tiap objek di kanvas, untuk bingkai pilihan di editor
   /**
    * Menyusun waktu sebenarnya: panjang dialog mengikuti rekaman suara kalau sudah ada. suara: { kunci: { d, a } }
@@ -16,6 +17,8 @@ const PERENDER = (() => {
       const baca = Math.max(0, ...s.teks_layar.map(x => x.mulai + (x.sampai_akhir ? x.teks.length / 14 + 1 : x.durasi))), d = !dialog.length ? s.durasi : Math.max(s.durasi_ikut_suara ? baca : s.durasi, kini + .45), o = { ...s, dialog, d, awal }; awal += d / laju(s); return o;
     }) }; R.durasi = awal; return awal;
   }
+  /** Urutan menggambar, dari belakang ke depan. Benda yang dipegang selalu sesudah pemegangnya, karena letaknya ikut tangan. */
+  const lapis = (s, x) => (x.dipegang ? Math.max(x.lapis, (s.objek.find(z => z.siapa === x.dipegang) || x).lapis) : x.lapis), urut = s => [...s.objek].sort((a, b) => lapis(s, a) - lapis(s, b) || (a.dipegang ? 1 : 0) - (b.dipegang ? 1 : 0));
   const bicara = (s, t) => s.dialog.find(q => t >= q.t0 && t < q.t0 + q.d), mulut = (q, t) => (q ? (q.a ? Number(q.a[Math.floor((t - q.t0) * FPS)] || 0) / 9 : .25 + .55 * Math.abs(Math.sin((t - q.t0) * 11))) : 0);
   function objek(s, x, t, tangan) {
     const milik = s.dialog.filter(q => q.siapa === x.siapa && !q.di_luar_layar && q.t0 - .08 <= t), kini = milik[milik.length - 1], lalu = milik[milik.length - 2], q = bicara(s, t), aku = q && q.siapa === x.siapa && !q.di_luar_layar, rasa = kini ? kini.emosi : x.emosi || 'biasa', sudut = (kini && kini.sudut) || x.sudut, orangKah = STOK.orang.includes(x.objek);
@@ -28,7 +31,7 @@ const PERENDER = (() => {
     if (q && q.dari === x.siapa) { r += Math.sin(t * 46) * .012; px += Math.sin(t * 60) * 5; }
     if (x.dipegang) { const p = tangan[x.dipegang]; if (p) { px = p[0]; py = p[1] + 90 * sk; } }
     if (sk <= .01) return; const f = STOK.objek[x.objek]; if (!f) throw Error('Belum ada gambarnya: ' + x.objek);
-    g.save(); g.translate(px, py); g.rotate(r); g.scale(sk * arah, sk); JEJAK.set(s.id + '/' + x.siapa, g.getTransform()); const h = f(sudut, o); if (x.dipegang && SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek]) [0, 1, 2].forEach(i => bulat(-44 + i * 3, -92 + i * 30, 26, 15, SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek].kulit)); g.restore(); if (h) tangan[x.siapa] = [px + h[0] * sk * arah, py + h[1] * sk];
+    g.save(); g.translate(px, py); g.rotate(r); g.scale(sk * arah, sk); JEJAK.set(s.id + '/' + x.siapa, g.getTransform()); TITIK.set(s.id + '/' + x.siapa, [px / L, (py + NAIK) / TG]); const h = f(sudut, o); if (x.dipegang && SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek]) [0, 1, 2].forEach(i => bulat(-44 + i * 3, -92 + i * 30, 26, 15, SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek].kulit)); g.restore(); if (h) tangan[x.siapa] = [px + h[0] * sk * arah, py + h[1] * sk];
   }
   // ---------- Letak: kamera, wajah, dan tulisan ----------
   /** Gambar yang ada tulisannya (label harga, layar aplikasi, foto) tidak boleh dicerminkan. */
@@ -60,7 +63,7 @@ const PERENDER = (() => {
   }
   function adegan(s, t) {
     const { fx, fy, z, dx, dy } = kamera(s, t);
-    g.save(); g.translate(fx + dx, fy + dy); g.scale(z, z); g.translate(-fx, -fy); latar(s, t); const tangan = {}; [...s.objek].sort((a, b) => a.lapis - b.lapis || (a.dipegang ? 1 : 0) - (b.dipegang ? 1 : 0)).forEach(x => objek(s, x, t, tangan)); g.restore();
+    g.save(); g.translate(fx + dx, fy + dy); g.scale(z, z); g.translate(-fx, -fy); latar(s, t); const tangan = {}; urut(s).forEach(x => objek(s, x, t, tangan)); g.restore();
     const q = R.gaya.takarir && s.dialog.find(z => t >= z.t0 - .05 && t < z.t0 + z.d + .12);
     letakTeks(s).forEach(({ x, akhir, besar, px, baris, h, y }) => { const u = t - x.mulai; if (u < 0 || t > akhir) return; g.font = F(800, px); g.letterSpacing = -px * .025 + 'px';
       const w = Math.max(...baris.map(q => g.measureText(q).width)), n = pegas(u, .45); g.save(); g.globalAlpha = jepit(u / .12); g.translate(510, y + h / 2); g.scale(n, n); g.translate(-510, -y - h / 2); if (!besar || s.latar.id !== 'polos') kotak(510 - w / 2 - 44, y - 26, w + 88, h + 52, 34, '#062a2e'); baris.forEach((q, i) => tulis(q, 510, y + px * .86 + i * px * 1.1, F(800, px), besar ? '#fff' : '#ffc65c', 'center')); g.restore(); g.letterSpacing = '0px'; });
@@ -75,5 +78,5 @@ const PERENDER = (() => {
   const bunyi = () => R.adegan.flatMap((s, i) => [...(i && !['potong', 'pudar'].includes(R.adegan[i - 1].transisi_keluar.jenis) ? [[s.awal, 'ganti']] : []), ...s.bunyi.map(b => { const q = s.dialog[b.dialog]; return [s.awal + (q ? q.t0 + (b.saat === 'selesai' ? q.d : 0) : b.detik) / laju(s), b.nama]; })]).sort((a, b) => a[0] - b[0]);
   const vokal = () => R.adegan.flatMap(s => s.dialog.map(q => [s.awal + q.t0 / laju(s), q.kunci]));
   const bingkai = async (n, mutu = .92) => { lukis(n / FPS); return keB64(await new Promise(o => g.canvas.toBlob(o, 'image/jpeg', mutu))); };
-  return { NAIK, /** Untuk uji: kotak wajah di layar dan letak tulisan satu adegan. */ letak: i => { const s = R.adegan[i], c = kamera(s, s.d); return { wajah: wajah(s).map(w => [c.fx + c.dx + (w[0] - c.fx) * c.z, c.fy + c.dy + (w[1] - c.fy) * c.z, c.fx + c.dx + (w[2] - c.fx) * c.z, c.fy + c.dy + (w[3] - c.fy) * c.z]), teks: letakTeks(s).map(z => ({ y: z.y - 26, h: z.h + 52, px: z.px, baris: z.baris })), takarir: adaTakarir(s) ? DASAR - 186 : DASAR }; }, bertulisan, jejak: (adegan, siapa) => JEJAK.get(adegan + '/' + siapa), /** Rencana yang sedang dipakai; pembuat MP4 di belakang layar meminjam perender lalu mengembalikannya. */ pegang: () => R, pasang: r => { R = r; }, siapkan, lukis, bunyi, vokal, bingkai, waktu: () => R.adegan.map(s => ({ id: s.id, awal: s.awal, k: laju(s), d: s.d / laju(s), dialog: s.dialog.map(q => [q.t0 / laju(s), q.d / laju(s)]) })) };
+  return { NAIK, urut, lapis, titik: k => TITIK.get(k), /** Untuk uji: kotak wajah di layar dan letak tulisan satu adegan. */ letak: i => { const s = R.adegan[i], c = kamera(s, s.d); return { wajah: wajah(s).map(w => [c.fx + c.dx + (w[0] - c.fx) * c.z, c.fy + c.dy + (w[1] - c.fy) * c.z, c.fx + c.dx + (w[2] - c.fx) * c.z, c.fy + c.dy + (w[3] - c.fy) * c.z]), teks: letakTeks(s).map(z => ({ y: z.y - 26, h: z.h + 52, px: z.px, baris: z.baris })), takarir: adaTakarir(s) ? DASAR - 186 : DASAR }; }, bertulisan, jejak: (adegan, siapa) => JEJAK.get(adegan + '/' + siapa), /** Rencana yang sedang dipakai; pembuat MP4 di belakang layar meminjam perender lalu mengembalikannya. */ pegang: () => R, pasang: r => { R = r; }, siapkan, lukis, bunyi, vokal, bingkai, waktu: () => R.adegan.map(s => ({ id: s.id, awal: s.awal, k: laju(s), d: s.d / laju(s), dialog: s.dialog.map(q => [q.t0 / laju(s), q.d / laju(s)]) })) };
 })();
