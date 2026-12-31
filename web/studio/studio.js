@@ -484,7 +484,13 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     }
     if (teks) berkas.push(['teks.txt', new Blob([teks], { type: 'text/plain' })]); return { jenis: x.jenis, uk: x.jenis === 'video' ? 'story' : x.isi.uk, durasi, ai, teks, berkas, kecil: sampul };
   }
-  const galeri = GALERI({ $, aman, ik, I, kabar, dialog, yakin, unduh, slug, menit, kapan, salinan, zip, api, render: renderKonten, bilah: () => bilahSuara(), kerangka: admin, layar: () => layar, pindah: k => pindah(k), adaKarya: id => karya.some(x => x.id === id), buka: id => buka(karya.find(x => x.id === id)),
+  /** Membuat suara yang belum ada untuk beberapa video sekaligus, sebelum dirender. Galat hanya dilempar kalau video pertama masih kurang suaranya. */
+  async function lengkapiSuara(daftar, lapor) {
+    while (membuat) await new Promise(o => setTimeout(o, 500)); await muatKlip(); const kurangnya = x => { if (x.jenis !== 'video') return []; const isi = salinan(x.isi), h = coba(() => { rapikan(isi); return periksaIsi(isi); }); return h && h.rencana ? belumBersuara(h.rencana).map(z => z.q) : []; }, q = daftar.flatMap(kurangnya); if (!kurangnya(daftar[0]).length) return;
+    const n = new Set(q.map(z => kunciKlip(z.ucap, z.suara))).size; membuat = { id: daftar[0].id, nama: daftar[0].nama, banyak: true, jadi: 0, n }; let galat = null; bilahSuara(); lapor(0, n);
+    try { await buatSuara(q, j => { membuat.jadi = j; lapor(j, n); bilahSuara(); }); } catch (e) { galat = e; } membuat = null; setelahSuara(); segarkanSuara(); bilahSuara(); if (galat && kurangnya(daftar[0]).length) throw Object.assign(Error('Suaranya belum jadi. ' + galat.message), { suara: true });
+  }
+  const galeri = GALERI({ $, aman, ik, I, kabar, dialog, yakin, unduh, slug, menit, kapan, salinan, zip, api, render: renderKonten, lengkapiSuara, bilah: () => bilahSuara(), kerangka: admin, layar: () => layar, pindah: k => pindah(k), adaKarya: id => karya.some(x => x.id === id), buka: id => buka(karya.find(x => x.id === id)),
     belumBersuara: x => { if (x.jenis !== 'video') return false; const h = coba(() => periksaIsi(x.isi)); return !!(h && h.rencana && belumBersuara(h.rencana).length); } });
   /** Mengunduh satu video (MP4) atau beberapa konten (ZIP, satu folder per konten) di belakang layar. */
   let ekspor = null;

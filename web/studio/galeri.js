@@ -54,13 +54,16 @@ const GALERI = al => {
     if (jalan) return; jalan = true; let z;
     while ((z = antre.find(x => x.st === 'tunggu'))) {
       z.st = 'jalan'; z.galat = ''; segar();
-      try { await (z.jenis === 'render' ? render(z) : posting(z)); if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'selesai'; z.p = 1; } } catch (e) { if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'gagal'; z.galat = e.message; } } segar();
+      try { await (z.jenis === 'render' ? render(z) : posting(z)); if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'selesai'; z.p = 1; } } catch (e) { if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'gagal'; z.galat = e.message; z.tanpaSuara = !!e.suara; } } segar();
     } jalan = false; const g = antre.filter(x => x.st === 'gagal').length; if (!g && antre.length) kabar(antre.every(x => x.jenis === 'render') ? `${antre.length} konten masuk galeri` : 'Semua selesai diproses'); clearTimeout(kerjakan.t); kerjakan.t = setTimeout(() => { if (!sibuk()) { antre = antre.filter(x => x.st === 'gagal'); segar(); } }, 12000);
   }
   async function render(z) {
     const lapor = (p, tahap) => { const l = Math.floor(z.p * 100), t = z.tahap; z.p = p; if (tahap) z.tahap = tahap; if (Math.floor(p * 100) !== l || t !== z.tahap) maju(z); }, batal = () => !!z.batal;
     // Hasil render disimpan di pekerjaan ini, jadi kalau pengirimannya gagal cukup dikirim ulang
-    if (!z.hasil) { lapor(0, 'Merender'); z.hasil = await al.render(z.karya, p => lapor(p * .7, 'Merender'), batal); if (!z.hasil || z.batal) return; }
+    if (!z.hasil) {
+      // Suara untuk semua video yang antre diminta sekalian, supaya jatah gratis Gemini lebih hemat
+      if (!z.bisu) await al.lengkapiSuara([z, ...antre.filter(x => x !== z && x.jenis === 'render' && x.st === 'tunggu' && !x.bisu)].map(x => x.karya), (n, dari) => lapor(0, `Membuat suara ${n} dari ${dari}`)); if (z.batal) return;
+      lapor(0, 'Merender'); z.hasil = await al.render(z.karya, p => lapor(p * .7, 'Merender'), batal); if (!z.hasil || z.batal) return; }
     const h = z.hasil, semua = [...h.berkas, ['kecil.jpg', h.kecil]], total = semua.reduce((n, [, b]) => n + b.size, 0); let kirimSudah = 0; const jadi = []; lapor(.7, 'Menyimpan ke Drive');
     const { folder: tujuan } = await al.api({ aksi: 'galeriMulai', nama: `${new Date().toLocaleDateString('sv')} ${z.nama}` }, true);
     try {
@@ -90,13 +93,12 @@ const GALERI = al => {
     return `<button type="button" class="antrean" data-gal="antrean" data-jenis="${jenis}" title="Lihat antrean">${ikon}<span role="status">${aman(teks)}</span></button>`;
   }
   function segarAntrean() {
-    const el = $('#antrean'); if (!el) return; el.innerHTML = antre.map(z => `<div class="baris-antre" data-no="${z.no}" data-st="${z.st}"><span>${z.jenis === 'render' ? I.konten : M[z.ke][1]}</span><div><b>${aman(z.nama)}</b><small>${aman({ tunggu: 'Menunggu', jalan: proses(z), selesai: z.jenis === 'render' ? 'Ada di galeri' : 'Terkirim ke ' + M[z.ke][0], gagal: z.galat }[z.st])}</small>${z.st === 'jalan' && z.jenis === 'render' ? `<i class="maju"><i style="width:${Math.floor(z.p * 100)}%"></i></i>` : ''}</div>${z.st === 'gagal' ? `<button type="button" class="btn kecil-btn" data-gal="ulang" data-no="${z.no}">Ulangi</button>` : ''}${z.st === 'tunggu' || z.st === 'gagal' || (z.st === 'jalan' && z.jenis === 'render') ? `<button type="button" class="ikon" data-gal="batal" data-no="${z.no}" title="${z.st === 'gagal' ? 'Buang dari daftar' : 'Batalkan'}" aria-label="${z.st === 'gagal' ? 'Buang dari daftar' : 'Batalkan'} ${aman(z.nama)}">${I.tutup}</button>` : ''}</div>`).join('') || '<p class="muted">Tidak ada yang sedang berjalan.</p>';
+    const el = $('#antrean'); if (!el) return; el.innerHTML = antre.map(z => `<div class="baris-antre" data-no="${z.no}" data-st="${z.st}"><span>${z.jenis === 'render' ? I.konten : M[z.ke][1]}</span><div><b>${aman(z.nama)}</b><small>${aman({ tunggu: 'Menunggu', jalan: proses(z), selesai: z.jenis === 'render' ? 'Ada di galeri' : 'Terkirim ke ' + M[z.ke][0], gagal: z.galat }[z.st])}</small>${z.st === 'jalan' && z.jenis === 'render' ? `<i class="maju"><i style="width:${Math.floor(z.p * 100)}%"></i></i>` : ''}</div>${z.st === 'gagal' ? `<button type="button" class="btn kecil-btn" data-gal="ulang" data-no="${z.no}">Ulangi</button>${z.tanpaSuara ? `<button type="button" class="btn kecil-btn" data-gal="bisu" data-no="${z.no}" title="Kalimat yang belum ada suaranya akan sunyi">Render tanpa suara</button>` : ''}` : ''}${z.st === 'tunggu' || z.st === 'gagal' || (z.st === 'jalan' && z.jenis === 'render') ? `<button type="button" class="ikon" data-gal="batal" data-no="${z.no}" title="${z.st === 'gagal' ? 'Buang dari daftar' : 'Batalkan'}" aria-label="${z.st === 'gagal' ? 'Buang dari daftar' : 'Batalkan'} ${aman(z.nama)}">${I.tutup}</button>` : ''}</div>`).join('') || '<p class="muted">Tidak ada yang sedang berjalan.</p>';
   }
-  /** Memasukkan konten ke antrean render. Video yang suaranya belum lengkap ditanyakan dulu. */
+  /** Memasukkan konten ke antrean render. Suara yang belum ada dibuat dulu dengan Gemini. */
   function mintaRender(q) {
-    const siap = q.filter(x => !antre.some(z => z.jenis === 'render' && z.karya.id === x.id && ['tunggu', 'jalan'].includes(z.st))), bisu = siap.filter(x => al.belumBersuara(x)); if (!siap.length) return kabar('Sudah ada di antrean');
-    const mulai = () => { tambah(siap.map(x => ({ jenis: 'render', nama: x.nama, karya: al.salinan(x) }))); kabar(siap.length > 1 ? `${siap.length} konten dirender di belakang layar` : 'Dirender di belakang layar'); };
-    if (!bisu.length) return mulai(); yakin('Suaranya belum lengkap', `${bisu.length > 1 ? `${bisu.length} video masih punya` : `"${bisu[0].nama}" masih punya`} kalimat tanpa suara. Hasil rendernya akan sunyi di bagian itu.`, 'Tetap render', async () => mulai());
+    const siap = q.filter(x => !antre.some(z => z.jenis === 'render' && z.karya.id === x.id && ['tunggu', 'jalan'].includes(z.st))), bisu = siap.some(x => al.belumBersuara(x)); if (!siap.length) return kabar('Sudah ada di antrean');
+    tambah(siap.map(x => ({ jenis: 'render', nama: x.nama, karya: al.salinan(x) }))); kabar((siap.length > 1 ? `${siap.length} konten dirender di belakang layar` : 'Dirender di belakang layar') + (bisu ? '. Suara yang belum ada dibuat dulu.' : ''));
   }
 
   // ---------- Halaman Galeri ----------
@@ -193,7 +195,7 @@ const GALERI = al => {
   async function klik(b) {
     const d = b.dataset, a = d.gal, x = cari(bukaId), m = d.m;
     if (a === 'antrean') { dialog(`<h1 id="jb">Antrean</h1><div id="antrean"></div>`, ''); return segarAntrean(); }
-    if (a === 'batal' || a === 'ulang') { const z = antre.find(q => q.no === +d.no); if (!z) return; if (a === 'ulang') { z.st = 'tunggu'; z.tahap = 'Menunggu'; if (z.jenis === 'posting') z.lanjut = (((cari(z.id) || {}).posting || {})[z.ke] || {}).status === 'proses'; segar(); return kerjakan(); } if (z.st === 'jalan') z.batal = true; else antre = antre.filter(q => q !== z); return segar(); }
+    if (a === 'batal' || a === 'ulang' || a === 'bisu') { const z = antre.find(q => q.no === +d.no); if (!z) return; if (a !== 'batal') { z.bisu = a === 'bisu'; z.st = 'tunggu'; z.tahap = 'Menunggu'; if (z.jenis === 'posting') z.lanjut = (((cari(z.id) || {}).posting || {})[z.ke] || {}).status === 'proses'; segar(); return kerjakan(); } if (z.st === 'jalan') z.batal = true; else antre = antre.filter(q => q !== z); return segar(); }
     if (a === 'segarkan') { kabar('Memuat…'); return muat(); } if (a === 'saring') { saring = d.nilai; return gambar(); } if (a === 'buka') return buka(d.id);
     if (a === 'pilih') { if (!pilih.delete(d.id)) pilih.add(d.id); return gambarKalauPerlu(); } if (a === 'batal-pilih') { pilih.clear(); return gambarKalauPerlu(); }
     const banyak = [...pilih].map(cari).filter(Boolean); if (a === 'posting-banyak') return dialogPosting(banyak);
