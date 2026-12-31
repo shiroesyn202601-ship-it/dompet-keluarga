@@ -4,6 +4,7 @@ const PERENDER = (() => {
   /** Area aman gabungan TikTok, Reels, dan Shorts: tulisan berakhir di y 1248. Adegan ikut dinaikkan supaya teks dialog tetap di dada, tidak menutupi wajah. */
   const DASAR = 1248, NAIK = 1490 - DASAR, SISA = document.createElement('canvas'); SISA.width = L; SISA.height = 2; const sisa = SISA.getContext('2d');
   function latar(s, t) { const lukis = () => { g.save(); STOK.latar[s.latar.id](t + s.awal, s.latar); g.restore(); }, utama = g; g = sisa; g.setTransform(1, 0, 0, 1, 0, 2 - TG); lukis(); g = utama; g.save(); g.translate(0, -NAIK); lukis(); g.restore(); g.drawImage(SISA, 0, 1, L, 1, 0, TG - NAIK - 1, L, NAIK + 1); }
+  const JEJAK = new Map(); // letak terakhir tiap objek di kanvas, untuk bingkai pilihan di editor
   /** Menyusun waktu sebenarnya: panjang dialog mengikuti rekaman suara kalau sudah ada. suara: { kunci: { d, a } } */
   function siapkan(rencana, suara = {}) {
     let awal = 0; R = { ...rencana, adegan: rencana.adegan.map(s => {
@@ -23,7 +24,7 @@ const PERENDER = (() => {
     if (q && q.dari === x.siapa) { r += Math.sin(t * 46) * .012; px += Math.sin(t * 60) * 5; }
     if (x.dipegang) { const p = tangan[x.dipegang]; if (p) { px = p[0]; py = p[1] + 90 * sk; } }
     if (sk <= .01) return; const f = STOK.objek[x.objek]; if (!f) throw Error('Belum ada gambarnya: ' + x.objek);
-    g.save(); g.translate(px, py); g.rotate(r); g.scale(sk * arah, sk); const h = f(sudut, o); if (x.dipegang && SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek]) [0, 1, 2].forEach(i => bulat(-44 + i * 3, -92 + i * 30, 26, 15, SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek].kulit)); g.restore(); if (h) tangan[x.siapa] = [px + h[0] * sk * arah, py + h[1] * sk];
+    g.save(); g.translate(px, py); g.rotate(r); g.scale(sk * arah, sk); JEJAK.set(s.id + '/' + x.siapa, g.getTransform()); const h = f(sudut, o); if (x.dipegang && SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek]) [0, 1, 2].forEach(i => bulat(-44 + i * 3, -92 + i * 30, 26, 15, SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek].kulit)); g.restore(); if (h) tangan[x.siapa] = [px + h[0] * sk * arah, py + h[1] * sk];
   }
   function adegan(s, t) {
     const hidup = s.objek.filter(x => x.emosi), fx = (hidup.length ? hidup.reduce((a, x) => a + jepit(x.x), 0) / hidup.length : .5) * L, fy = 1180 - NAIK, p = jepit(t / s.d), k = s.kamera; let z = { jauh: 1, sedang: 1.06, dekat: 1.2 }[k.jarak], dx = 0, dy = 0;
@@ -43,5 +44,5 @@ const PERENDER = (() => {
   const bunyi = () => R.adegan.flatMap((s, i) => [...(i && !['potong', 'pudar'].includes(R.adegan[i - 1].transisi_keluar.jenis) ? [[s.awal, 'ganti']] : []), ...s.bunyi.map(b => { const q = s.dialog[b.dialog]; return [s.awal + (q ? q.t0 + (b.saat === 'selesai' ? q.d : 0) : b.detik), b.nama]; })]).sort((a, b) => a[0] - b[0]);
   const vokal = () => R.adegan.flatMap(s => s.dialog.map(q => [s.awal + q.t0, q.kunci]));
   const bingkai = async (n, mutu = .92) => { lukis(n / FPS); return keB64(await new Promise(o => g.canvas.toBlob(o, 'image/jpeg', mutu))); };
-  return { NAIK, /** Rencana yang sedang dipakai; pembuat MP4 di belakang layar meminjam perender lalu mengembalikannya. */ pegang: () => R, pasang: r => { R = r; }, siapkan, lukis, bunyi, vokal, bingkai, waktu: () => R.adegan.map(s => ({ id: s.id, awal: s.awal, d: s.d, dialog: s.dialog.map(q => [q.t0, q.d]) })) };
+  return { NAIK, jejak: (adegan, siapa) => JEJAK.get(adegan + '/' + siapa), /** Rencana yang sedang dipakai; pembuat MP4 di belakang layar meminjam perender lalu mengembalikannya. */ pegang: () => R, pasang: r => { R = r; }, siapkan, lukis, bunyi, vokal, bingkai, waktu: () => R.adegan.map(s => ({ id: s.id, awal: s.awal, d: s.d, dialog: s.dialog.map(q => [q.t0, q.d]) })) };
 })();
