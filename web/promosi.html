@@ -27,8 +27,12 @@
       h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
       .angka { display: flex; gap: 32px; margin: 6px 0; padding: 0; list-style: none; } .angka b { font-weight: 800; }
       .bio { margin: 0; } .bio a { color: var(--utama); font-weight: 700; text-decoration: none; } .bio a:hover { text-decoration: underline; }
-      .unduhan { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
-      .unduhan button { background: var(--utama); color: var(--di-utama); font-variant-numeric: tabular-nums; }
+      .bawah { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+      /* Tombol ikon; yang fungsinya mirip digabung dalam satu menu */
+      .menu { position: relative; } .menu > button { gap: 8px; } .menu > button svg, .ikon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .bawah .menu > button { min-height: 44px; padding: 0 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } .bawah .menu svg { width: 19px; height: 19px; }
+      .pilihan { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 210px; padding: 6px; border: 1px solid var(--garis); border-radius: 14px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 0, 0, .22); } .pilihan[hidden] { display: none; } .bawah .pilihan { left: auto; right: 0; min-width: 180px; }
+      .pilihan > * { width: 100%; justify-content: flex-start; background: none; font-weight: 600; white-space: nowrap; border-radius: 9px; } .pilihan > :hover, .pilihan > :focus-visible { background: var(--isi); }
       .tab { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-top: 1px solid var(--garis); }
       .tab button { border-radius: 0; background: none; color: var(--muted); padding: 0 4px; min-height: 48px; border-top: 2px solid transparent; margin-top: -1px; } .tab button[aria-pressed="true"] { color: var(--text); border-top-color: var(--text); }
       .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
@@ -55,9 +59,9 @@
       .kepala { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--garis); } .kepala h2 { flex: 1; margin: 0; font-size: 17px; line-height: 1.3; font-weight: 800; }
       .kepala button { flex: none; width: 44px; padding: 0; background: none; } .kepala button:disabled { opacity: .3; cursor: default; }
       .gulung { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; display: grid; gap: 14px; align-content: start; }
-      .aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .aksi > * { padding: 0 8px; } .aksi .utama { grid-column: 1 / -1; min-height: 50px; font-size: 16px; background: var(--utama); color: var(--di-utama); }
-      .aksi > :last-child:nth-child(even):not(.utama) { grid-column: 1 / -1; }
-      .untuk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; color: var(--muted); } .untuk select { width: 100%; margin-top: 2px; }
+      .aksi { display: flex; gap: 4px; margin: -6px 0 -6px -10px; } .aksi .ikon { width: 46px; height: 46px; padding: 0; background: none; border-radius: 50%; } @media (hover: hover) { .aksi .ikon:hover { background: var(--isi); } }
+
+      .untuk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .untuk select { width: 100%; min-height: 44px; font-size: 15px; }
       textarea { display: block; width: 100%; padding: 14px; border: 1px solid var(--garis); border-radius: 12px; background: var(--bg); resize: none; overflow: hidden; font-size: 16px; line-height: 1.5; }
       .hitung { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .hitung.lewat { color: #d02f2f; font-weight: 700; }
       .ket { margin: 0; font-size: 13px; color: var(--muted); }
@@ -82,8 +86,8 @@
       select { font: inherit; font-size: 16px; font-weight: 700; color: var(--text); min-width: 0; min-height: 46px; padding: 0 30px 0 14px; border: 1px solid var(--garis); border-radius: 12px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b8594' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 11px no-repeat; }
       @media (max-width: 760px) {
         .profil { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 20px; padding: 20px 16px 16px; } .foto { width: 84px; height: 84px; padding: 3px; border-width: 2px; grid-row: span 2; }
-        h1 { font-size: 20px; } .angka { gap: 18px; margin: 2px 0; } .angka b { display: block; font-size: 17px; line-height: 1.2; } .angka li { font-size: 13px; } .bio { grid-column: 1 / -1; margin-top: 8px; font-size: 14px; }
-        .unduhan { margin-top: 12px; } .unduhan button { padding: 0 6px; font-size: 13.5px; } .grid { gap: 2px; } .petak svg { width: 19px; height: 19px; top: 6px; right: 6px; } .petak i { width: 20px; height: 20px; top: 6px; left: 6px; }
+        h1 { font-size: 20px; } .angka { gap: 18px; margin: 2px 0; } .angka b { display: block; font-size: 17px; line-height: 1.2; } .angka li { font-size: 13px; } .bio { font-size: 14px; }
+        .bawah { grid-column: 1 / -1; margin-top: 8px; } .bawah .bio { margin: 0; } .grid { gap: 2px; } .petak svg { width: 19px; height: 19px; top: 6px; right: 6px; } .petak i { width: 20px; height: 20px; top: 6px; left: 6px; }
         #detail { width: 100vw; height: 100dvh; border-radius: 0; } .konten { display: block; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
         .panggung { width: 100%; max-width: none; height: auto; max-height: 64dvh; } .rinci { display: contents; } .gulung { overflow: visible; padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); }
         .konten { display: flex; flex-direction: column; } .konten > *, .rinci > * { flex: none; } .kepala { order: -1; position: sticky; top: 0; z-index: 2; background: var(--card); padding: 4px 4px 4px 16px; }
@@ -95,8 +99,8 @@
       <div class="foto"><img src="ikon/ikon-192.png" alt="" width="192" height="192"></div>
       <h1>Dompet Keluarga</h1>
       <ul class="angka" id="angka"></ul>
-      <p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></p>
-      <div class="unduhan"><button type="button" id="semua-video">Unduh semua video</button><button type="button" id="semua-gambar">Unduh semua gambar</button></div>
+      <div class="bawah"><p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></p>
+        <div class="menu"><button type="button" id="semua" data-menu aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Unduh semua</span></button><div class="pilihan" hidden><button type="button" id="semua-video">Semua video</button><button type="button" id="semua-gambar">Semua gambar</button></div></div></div>
     </header>
     <main class="lebar"><div class="tab" id="tab" role="group" aria-label="Tema konten"></div><div class="grid" id="daftar"></div></main>
     <footer class="lebar"><details><summary>Baca sebelum posting</summary>
@@ -428,6 +432,14 @@
       const kontenTampil = () => KONTEN.filter(k => !st.tema || k.tema === st.tema);
       const IKON = { video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>', banyak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 7v12a1 1 0 0 0 1 1h12v2H5a3 3 0 0 1-3-3V7z"/></svg>',
         kiri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', kanan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', tutup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>' };
+      Object.assign(IKON, { bagikan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>', unduh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg>', salin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/></svg>' });
+      const menu = (label, ikon, isi) => `<div class="menu"><button type="button" class="ikon" data-menu aria-haspopup="true" aria-expanded="false" title="${label}" aria-label="${label}">${ikon}</button><div class="pilihan" hidden>${isi.filter(Boolean).join('')}</div></div>`;
+      function tutupMenu(kecuali) { const p = document.querySelector('.pilihan:not([hidden])'); if (!p || p === kecuali) return false; p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); return p; }
+      document.addEventListener('click', e => {
+        const b = e.target.closest('[data-menu]');
+        if (b) { const p = b.nextElementSibling; tutupMenu(p); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); if (!p.hidden) p.scrollIntoView({ block: 'nearest' }); } else if (!e.target.closest('.pilihan') || e.target.closest('.pilihan a')) tutupMenu();
+      });
+      document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const p = tutupMenu(); if (p) { e.preventDefault(); p.previousElementSibling.focus(); } }); // Esc menutup menunya dulu, baru detailnya
       const pernah = k => Object.keys(MEDIA).some(m => sudah.has(k.id + '-' + m));
 
       const pengamat = new IntersectionObserver(a => a.forEach(e => { if (!e.isIntersecting) return; pengamat.unobserve(e.target); const k = KONTEN.find(x => x.id === e.target.dataset.id); siap.then(() => jadiBerkas(k, k.slide[0], 0, 'feed')).then(b => pasang(e.target.querySelector('img'), b)); }), { rootMargin: '600px' });
@@ -453,13 +465,15 @@
       const geserSlide = arah => { const s = detail.querySelector('.slide'); s.scrollBy({ left: arah * s.clientWidth, behavior: halus() }); };
       async function gambarDetail(k, ke = 0) {
         const giliran = ++urut, m = MEDIA[st.media], [, L, T] = UKURAN[k.video ? 'story' : st.ukuran], daftar = kontenTampil(), i = daftar.indexOf(k), kunci = k.id + '-' + st.media; kini = k;
-        const pilihan = (nama, isi) => `<select data-atur="${nama}">${Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${nama === 'media' ? isi[v].nama : isi[v][0]}</option>`).join('')}</select>`;
+        const pilihan = (nama, isi, label) => `<select data-atur="${nama}" aria-label="${label}" title="${label}">${Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${nama === 'media' ? isi[v].nama : isi[v][0]}</option>`).join('')}</select>`;
         $('#detail-isi').innerHTML = `<article class="konten" data-id="${k.id}" style="--rasio:${L}/${T}">
           <div class="panggung"><div class="slide" tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}">${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img role="button" tabindex="0" title="Lihat layar penuh" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
             <p class="nomor"></p><button type="button" class="bulat kiri" data-aksi="kiri" aria-label="Gambar sebelumnya" hidden>${IKON.kiri}</button><button type="button" class="bulat kanan" data-aksi="kanan" aria-label="Gambar berikutnya" hidden>${IKON.kanan}</button></div>
           <div class="rinci"><div class="kepala"><h2 id="detail-judul">${k.judul}</h2><button type="button" data-aksi="sebelum" aria-label="Postingan sebelumnya" ${i > 0 ? '' : 'disabled'}>${IKON.kiri}</button><button type="button" data-aksi="sesudah" aria-label="Postingan berikutnya" ${i < daftar.length - 1 ? '' : 'disabled'}>${IKON.kanan}</button><button type="button" data-aksi="tutup" aria-label="Tutup">${IKON.tutup}</button></div>
-            <div class="gulung"><div class="aksi">${bisaBagi ? '<button type="button" class="utama" data-aksi="bagikan">' + (k.video ? 'Bagikan video' : 'Bagikan') + '</button>' : ''}${bisaBagi && k.video ? '<button type="button" data-aksi="bagikan-gambar">Bagikan gambar</button>' : ''}${k.video ? `<a class="tombol ${bisaBagi ? '' : 'utama'}" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>` : ''}<button type="button" class="${bisaBagi || k.video ? '' : 'utama'}" data-aksi="unduh">Unduh gambar</button><button type="button" data-aksi="salin">Salin teks</button><button type="button" data-aksi="buka">Buka ${m.nama}</button></div>
-              <div class="untuk"><label>Diposting ke${pilihan('media', MEDIA)}</label><label>Ukuran gambar${pilihan('ukuran', UKURAN)}</label></div>
+            <div class="gulung"><div class="aksi">${menu('Bagikan', IKON.bagikan, [bisaBagi && k.video && '<button type="button" data-aksi="bagikan">Bagikan video</button>', bisaBagi && `<button type="button" data-aksi="${k.video ? 'bagikan-gambar' : 'bagikan'}">Bagikan gambar</button>`, `<button type="button" data-aksi="buka">Buka ${m.nama}</button>`])}
+                ${k.video ? menu('Unduh', IKON.unduh, [`<a class="tombol" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>`, '<button type="button" data-aksi="unduh">Unduh gambar</button>']) : `<button type="button" class="ikon" data-aksi="unduh" title="Unduh gambar" aria-label="Unduh gambar">${IKON.unduh}</button>`}
+                <button type="button" class="ikon" data-aksi="salin" title="Salin teks" aria-label="Salin teks">${IKON.salin}</button></div>
+              <div class="untuk">${pilihan('media', MEDIA, 'Diposting ke')}${pilihan('ukuran', UKURAN, 'Ukuran gambar')}</div>
               <div><textarea rows="4" aria-label="Teks untuk ${m.nama}" spellcheck="false"></textarea><p class="hitung"></p></div>
               ${k.suara ? '<p class="ket">Nyalakan label "Konten buatan AI" saat mengunggah videonya.</p>' : ''}
               <label class="sudah"><input type="checkbox" ${sudah.has(kunci) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></div></article>`;
@@ -490,21 +504,21 @@
         return new Blob([...isi, ...daftar, kepala(22, [[4, 0x06054b50], [2, 0], [2, 0], [2, berkas.length], [2, berkas.length], [4, panjang], [4, letak], [2, 0]])], { type: 'application/zip' });
       }
       const namaPos = k => String(KONTEN.indexOf(k) + 1).padStart(2, '0') + ' ' + k.judul.replace(/[\\/:*?"<>|]/g, '').trim();
-      async function unduhSemua(b, nama, daftar, ambil) {
-        const label = b.textContent, berkas = []; b.disabled = true;
+      async function unduhSemua(nama, daftar, ambil) {
+        const b = $('#semua'), t = b.querySelector('span'), label = t.textContent, berkas = []; tutupMenu(); b.disabled = true;
         try {
-          for (const [i, k] of daftar.entries()) { b.textContent = `Menyiapkan ${i + 1} dari ${daftar.length}…`; berkas.push(...await ambil(k)); }
-          b.textContent = 'Membungkus ZIP…'; unduh(await zip(berkas), nama + '.zip'); toast(`${berkas.length} berkas dalam ${nama}.zip`);
+          for (const [i, k] of daftar.entries()) { t.textContent = `${i + 1} dari ${daftar.length}…`; berkas.push(...await ambil(k)); }
+          t.textContent = 'Membungkus…'; unduh(await zip(berkas), nama + '.zip'); toast(`${berkas.length} berkas dalam ${nama}.zip`);
         } catch (e) { toast('Belum berhasil. Periksa internet, lalu coba lagi.'); }
-        b.textContent = label; b.disabled = false;
+        t.textContent = label; b.disabled = false;
       }
-      $('#semua-video').addEventListener('click', e => unduhSemua(e.currentTarget, 'Video Dompet Keluarga', KONTEN.filter(k => k.video), async k => [[`Video Dompet Keluarga/${namaPos(k)}.mp4`, await (siapBagi[k.video] || fetch(`video/${k.video}.mp4`).then(r => { if (!r.ok) throw new Error('Video tidak terunduh.'); return r.blob(); }))]]));
-      $('#semua-gambar').addEventListener('click', e => unduhSemua(e.currentTarget, 'Gambar Dompet Keluarga', KONTEN, async k => { await siap; const f = []; for (const [i, s] of k.slide.entries()) f.push([`Gambar Dompet Keluarga/${namaPos(k)}/${i + 1}.jpg`, await jadiBerkas(k, s, i, 'feed')]); return f; }));
+      $('#semua-video').addEventListener('click', () => unduhSemua('Video Dompet Keluarga', KONTEN.filter(k => k.video), async k => [[`Video Dompet Keluarga/${namaPos(k)}.mp4`, await (siapBagi[k.video] || fetch(`video/${k.video}.mp4`).then(r => { if (!r.ok) throw new Error('Video tidak terunduh.'); return r.blob(); }))]]));
+      $('#semua-gambar').addEventListener('click', () => unduhSemua('Gambar Dompet Keluarga', KONTEN, async k => { await siap; const f = []; for (const [i, s] of k.slide.entries()) f.push([`Gambar Dompet Keluarga/${namaPos(k)}/${i + 1}.jpg`, await jadiBerkas(k, s, i, 'feed')]); return f; }));
 
       $('#tab').addEventListener('click', e => { const b = e.target.closest('[data-tema]'); if (!b) return; st.tema = b.dataset.tema; gambarGrid(); $(`[data-tema="${st.tema}"]`).focus({ preventScroll: true }); if (scrollY > $('main').offsetTop) scrollTo(0, $('main').offsetTop); });
       $('#daftar').addEventListener('click', e => { const p = e.target.closest('.petak'); if (p) bukaDetail(KONTEN.find(k => k.id === p.dataset.id)); });
       detail.addEventListener('click', async e => {
-        if (e.target === detail) return detail.close(); // latar gelap
+        if (e.target === detail) { if (!detail.querySelector('.pilihan:not([hidden])')) detail.close(); return; } // latar gelap
         if (e.target.matches('.slide img')) return bukaPenuh(e.target);
         const b = e.target.closest('[data-aksi]');
         if (!b) return;
@@ -513,7 +527,7 @@
         if (aksi === 'kiri' || aksi === 'kanan') return geserSlide(aksi === 'kiri' ? -1 : 1);
         if (aksi === 'sebelum' || aksi === 'sesudah') { const d = kontenTampil(); gambarDetail(d[d.indexOf(k) + (aksi === 'sebelum' ? -1 : 1)]); const n = detail.querySelector(`[data-aksi="${aksi}"]`); (n.disabled ? detail.querySelector('[data-aksi="tutup"]') : n).focus(); return; }
         if (aksi === 'salin') return toast(await salin(t) ? 'Teks disalin' : 'Tidak bisa menyalin. Tekan lama teksnya.');
-        if (aksi === 'buka') { salin(t); window.open(MEDIA[st.media].buka(t, TAUTAN), '_blank', 'noopener'); return toast('Teks disalin. Lampirkan gambarnya di sana.'); }
+        if (aksi === 'buka') { tutupMenu(); salin(t); window.open(MEDIA[st.media].buka(t, TAUTAN), '_blank', 'noopener'); return toast('Teks disalin. Lampirkan gambarnya di sana.'); }
         b.disabled = true;
         try {
           const bagi = aksi.startsWith('bagikan'), film = aksi === 'bagikan' && k.video;
@@ -521,9 +535,9 @@
           await siap;
           if (film && !siapBagi[k.video]) { b.textContent = 'Menyiapkan video…'; await ambilVideo(k.video); }
           const berkas = film ? [siapBagi[k.video]] : await Promise.all(k.slide.map((s, i) => jadiBerkas(k, s, i)));
-          if (bagi) { if (film) b.textContent = 'Bagikan video'; try { await navigator.share({ files: berkas, text: t }); } catch (err) { if (err.name !== 'NotAllowedError') throw err; if (film) b.textContent = 'Video siap, ketuk lagi'; toast('Sudah siap. Ketuk sekali lagi.'); } } else {
+          if (bagi) { if (film) b.textContent = 'Bagikan video'; try { await navigator.share({ files: berkas, text: t }); tutupMenu(); } catch (err) { if (err.name !== 'NotAllowedError') throw err; if (film) b.textContent = 'Video siap, ketuk lagi'; toast('Sudah siap. Ketuk sekali lagi.'); } } else {
             for (const f of berkas) { unduh(f); await new Promise(o => setTimeout(o, 350)); }
-            toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
+            tutupMenu(); toast(berkas.length > 1 ? berkas.length + ' gambar diunduh' : 'Gambar diunduh');
           }
         } catch (err) { if (aksi === 'bagikan' && k.video) b.textContent = 'Bagikan video'; if (err.name !== 'AbortError') toast('Belum berhasil. Coba tombol Unduh, lalu unggah sendiri.'); }
         b.disabled = false;
