@@ -69,8 +69,12 @@
     requestAnimationFrame(function maju(n) { if (!daftar.some(([c]) => c.isConnected && c.closest('dialog, #layar'))) return mata.disconnect(); const d = daftar[0][0].closest('dialog'); if (d && !d.open) return mata.disconnect(); if (n - lalu > 38) { lalu = n; tampak.forEach(c => lukis.get(c)((n - awal) / 1000)); } requestAnimationFrame(maju); });
   }
   const cuplikLatar = (c, l) => denganPena(c, 135, 240, () => { g.scale(.125, .125); STOK.latar[l.id](1, l); });
+  /** Pemilih bergambar. butir: [kode, nama, kata pencarian]. Gambarnya dibuat saat hampir terlihat, dan daftar panjang bisa dicari. */
   function pilihGambar(judul, butir, lukis, kini, ok) {
-    dialog(`<h1 id="jb">${judul}</h1><div class="kisi besar">${butir.map(([k, n]) => `<button type="button" data-pilih="${aman(k)}" aria-pressed="${k === kini}"><canvas></canvas><span>${aman(n)}</span></button>`).join('')}</div>`, '', null, d => d.querySelectorAll('[data-pilih]').forEach(b => { lukis(b.firstChild, b.dataset.pilih); b.onclick = () => { d.close(); ok(b.dataset.pilih); }; }));
+    dialog(`<h1 id="jb">${judul}</h1>${butir.length > 30 ? '<input class="isian" data-cari-pilih type="search" placeholder="Cari" aria-label="Cari">' : ''}<div class="kisi besar">${butir.map(([k, n, z = '']) => `<button type="button" data-pilih="${aman(k)}" data-kata="${aman(`${n} ${k} ${z}`.toLowerCase())}" aria-pressed="${k === kini}"><canvas></canvas><span>${aman(n)}</span></button>`).join('')}</div>`, '', null, d => {
+      const intip = new IntersectionObserver(q => q.forEach(z => { if (z.isIntersecting) { intip.unobserve(z.target); lukis(z.target, z.target.parentNode.dataset.pilih); } }), { rootMargin: '300px' }), semua = [...d.querySelectorAll('[data-pilih]')];
+      semua.forEach(b => { intip.observe(b.firstChild); b.onclick = () => { d.close(); ok(b.dataset.pilih); }; }); const c = d.querySelector('[data-cari-pilih]'); if (c) c.oninput = () => semua.forEach(b => (b.hidden = !b.dataset.kata.includes(c.value.trim().toLowerCase())));
+    });
   }
 
   // ---------- Keadaan bersama ----------
@@ -547,7 +551,8 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   let rak = 'tokoh', cariBahan = '', latarMalam = {}, sudutBahan = 'depan';
   const hidupKah = id => HIDUP.includes(objekKatalog(id).jenis);
   const pemeranSuara = v => Object.entries(KATALOG.objek).filter(([, o]) => o.suara && SUARA[o.suara] && SUARA[o.suara][0] === v).map(([, o]) => o.nama);
-  const butirObjek = saring => Object.entries(KATALOG.objek).filter(([id]) => saring(id)).map(([id, o]) => ({ id, nama: o.nama, ket: (o.profil || {}).umur || '', kata: [id, ...(o.alias || []), ...Object.values(o.profil || {})], grup: { orang: 'Orang', hewan: 'Hewan dan benda yang bisa bicara', benda_hidup: 'Hewan dan benda yang bisa bicara' }[o.jenis] || '' }));
+  const grupObjek = o => ({ orang: 'Orang', hewan: 'Hewan yang bisa bicara', benda_hidup: 'Benda yang bisa bicara' }[o.jenis] || o.grup || (o.sumber === 'unggahan' ? 'Foto unggahan Anda' : ''));
+  const butirObjek = saring => Object.entries(KATALOG.objek).filter(([id]) => saring(id)).map(([id, o]) => ({ id, nama: o.nama, ket: (o.profil || {}).umur || '', kata: [id, grupObjek(o), ...(o.alias || []), ...Object.values(o.profil || {})], grup: grupObjek(o) }));
   const URUTGRUP = [...new Set(Object.values(SUSUN.GRUP))];
   const RAK = {
     tokoh: ['Tokoh', 'Klik tokoh untuk melihat gerakan, sudut, dan ekspresinya. Arahkan kursor ke tokoh untuk melihatnya bergerak.', () => butirObjek(hidupKah)],
@@ -685,7 +690,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     if (d.waktu) return ubahV(a => { a.latar = { ...RA().latar, waktu: d.waktu }; }); if (d.polos) return ubahV(a => { a.latar = { id: 'polos', warna: d.polos }; });
     if (d.objek) { pilihan = +d.objek; return panelVideo(); } if (d.emosi) return ubahV(a => { pastikanObjek(pilihan); a.objek[pilihan].emosi = d.emosi; const q = RA().dialog[0]; if (q && jam >= waktu[ke].awal && a.dialog.length) jam = waktu[ke].awal + (ke ? R.adegan[ke - 1].transisi_keluar.durasi : 0) + .02; });
     if ('lihatGerak' in d) { const x = RA().objek[pilihan], ke1 = pilihan; return pilihGambar('Pilih gerakan', (STOK.orang.includes(x.objek) ? P.GERAK : P.GERAK_SEMUA).map(k => [k, GERAKAN.nama(k)]), (c, k) => hidupkan([[c, t => cuplikGerak(c, x.objek, k, t)]]), x.gerak, k => { hentikan(); catat(); pastikanObjek(ke1); AD().objek[ke1].gerak = k; simpan(); hitung(); panelVideo(); }); }
-    if ('tambahObjek' in d) return pilihGambar('Tambah tokoh atau benda', Object.entries(KATALOG.objek).map(([k, o]) => [k, o.nama]), (c, k) => cuplikObjek(c, k), '', k => tambahObjek(k));
+    if ('tambahObjek' in d) return pilihGambar('Tambah tokoh atau benda', Object.entries(KATALOG.objek).map(([k, o]) => [k, o.nama, [grupObjek(o), ...(o.alias || [])].join(' ')]), (c, k) => cuplikObjek(c, k), '', k => tambahObjek(k));
     if ('hapusObjek' in d) { const s = RA(), x = s.objek[pilihan]; if (AD().dialog.some(q => slug(q.siapa) === x.siapa && !q.di_luar_layar)) return kabar('Tokoh ini masih bicara. Hapus dulu dialognya.'); if (AD().objek.length === 1 && !AD().dialog.length && !AD().teks_layar.length) return kabar('Adegan tidak boleh kosong'); return ubahV(a => { a.objek.splice(pilihan, 1); a.objek.forEach(z => { if (z.dipegang && slug(z.dipegang) === x.siapa) delete z.dipegang; }); pilihan = 0; }); }
     const kal = d.buat ?? d.tukar ?? d.dengar ?? d.rekam ?? d.unggah; if (kal !== undefined) { const q = RA() && RA().dialog[kal]; if (!q || H.tolak.length) return kabar('Perbaiki dulu yang ditandai merah.'); if (d.tukar) { if (membuat) return kabar('Tunggu sampai suaranya selesai dibuat'); await tukarKlip(kunciKlip(q.ucap, q.suara)); return mainKlip(klipJadi(q).x); } if (d.dengar) return mainKlip(klipJadi(q).x); if (d.rekam) return dialogRekam(q); if (d.buat) return mulaiSuara([q]); const f = await berkasTeks('audio/*'); if (!f) return; try { const x = await bacaSuara(await f.arrayBuffer()); if (x.length > 48000 * 60) return kabar('Berkasnya lebih dari 1 menit'); await taruhKlip(kunciKlip(q.ucap, q.suara), A.ratakan(x), 'sendiri'); setelahSuara(); } catch (x) { kabar('Berkas suara tidak bisa dibaca. Pakai MP3, WAV, atau M4A.'); } return; }
     if ('salinJson' in d) { await navigator.clipboard.writeText($('#f-json').value); return kabar('JSON disalin'); } if ('muatJson' in d) { const f = await berkasTeks('.json,application/json,.txt'); if (f) $('#f-json').value = await f.text(); return; }

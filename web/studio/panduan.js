@@ -54,6 +54,35 @@ paylater: kartu paylater bertopi pesulap. Manis saat menawarkan, berubah dingin 
 tagihan: lembar tagihan bulanan. Sopan, tepat waktu, dan sedih karena tidak pernah ada yang senang melihatnya datang.
 weker: jam weker. Panik soal waktu, terutama tanggal jatuh tempo. Selalu benar tetapi selalu ditekan tombol tundanya.
 meteran-bawel: meteran listrik prabayar. Cerewet menghitung setiap lampu yang menyala, dan mulai menjerit saat tokennya tinggal sedikit.
+atm-galak: mesin ATM. Tegas seperti satpam, hafal siapa yang tarik tunai tiap malam, dan menanyakan "yakin?" dengan nada menghakimi.
+kalkulator-jujur: kalkulator. Tidak bisa berbohong dan tidak bisa berbasa-basi. Menyebut totalnya saat semua orang ingin diam.
+receh: koin seratus. Kecil hati karena sering ditinggal di kolong sofa, tetapi yakin kalau berkumpul bisa jadi besar.
+emas-kalem: emas batangan. Tidak pernah terburu-buru, menganggap semua orang akan mencarinya sepuluh tahun lagi.
+brankas-tua: brankas. Pelit bicara, menyimpan semua rahasia keluarga, dan hanya membuka diri untuk keadaan darurat.
+struk-panjang: struk belanja. Membacakan semua yang dibeli satu per satu, termasuk yang ingin dilupakan.
+amplop-rapi: amplop anggaran. Suka membagi uang ke pos masing-masing dan gelisah kalau ada yang meminjam dari pos sebelah.
+diskon-licik: label diskon. Selalu bilang "tinggal hari ini", padahal besok datang lagi dengan nama lain.
+keranjang-rakus: keranjang belanja. Selalu merasa masih ada tempat untuk satu barang lagi.
+kulkas-lapar: kulkas. Isinya tinggal sebotol air dan sambal, mengeluh tiap kali dibuka tengah malam tanpa hasil.
+galon-haus: galon air. Santai sepanjang minggu, lalu habis tepat jam sepuluh malam saat warung tutup.
+gas-melon: tabung gas 3 kg. Cepat panas dan suka menghilang waktu paling dibutuhkan, biasanya saat masakan setengah matang.
+mi-sakti: mi instan. Pahlawan akhir bulan yang tahu dirinya hanya diingat setelah tanggal dua puluh.
+beras-setia: karung beras. Selalu ada, jarang dipuji, dan tidak pernah iri pada jajanan yang datang sebentar.
+cabai-pedas: cabai merah. Judes dan sombong setiap harganya naik, mendadak ramah saat panen raya.
+bakso-gembul: bakso. Bulat, riang, dan yakin semua masalah selesai setelah makan. Jarang memikirkan totalnya.
+lampu-ide: bohlam. Penuh ide usaha baru setiap lima menit, meredup kalau ditanya modalnya dari mana.
+ac-dingin: pendingin ruangan. Dingin dan cuek, tidak merasa bersalah walau tagihan listrik naik karena dirinya.
+bantal-malas: bantal. Membujuk semua orang tidur lima menit lagi, termasuk yang sudah janji cari uang tambahan.
+ember-bocor: ember yang bocor kecil. Heran mengapa tidak pernah penuh padahal diisi terus. Cocok untuk cerita uang yang bocor.
+payung-siaga: payung. Melambangkan dana darurat: diejek saat cerah, dicari semua orang saat hujan turun.
+pot-sabar: tanaman dalam pot. Tumbuh sedikit demi sedikit, tidak suka dicabut untuk dilihat akarnya. Cocok untuk cerita investasi.
+gembok-teguh: gembok tabungan. Tidak bisa dibujuk siapa pun, bahkan oleh pemiliknya sendiri yang menyesal jam dua pagi.
+hp-cerewet: HP. Tidak tahan diam lebih dari sepuluh detik dan selalu menyela dengan kabar promo.
+kalender-tua: kalender yang macet di tanggal tua. Merasa hari berjalan lebih lambat setelah tanggal dua puluh lima.
+buku-ingat: buku catatan keuangan. Ingat semuanya tanpa menghakimi, dan senang sekali saat akhirnya dibuka.
+motor-tua: motor tua. Batuk-batuk tapi setia, lebih murah dirawat daripada diganti, dan cemburu pada brosur cicilan.
+sepatu-baru: sepatu baru. Merasa hidup pemiliknya akan berubah karenanya, sampai sepatu berikutnya datang.
+toa-heboh: pengeras suara kampung. Semua hal diumumkan keras-keras, termasuk rahasia saldo orang.
 narator: tidak terlihat. Tenang dan sedikit jail, seperti narator film dokumenter yang mengamati kebiasaan manusia.`,
     benda: `hp: pusat godaan: keranjang belanja, notifikasi, saldo, chat. Hampir selalu dipegang.
 kartu-atm: tarik tunai, takut mengecek saldo
@@ -169,7 +198,75 @@ gembok: uang yang dikunci dari diri sendiri
 kunci: kunci kos, kunci motor hilang
 obeng: memperbaiki sendiri dibanding beli baru
 kelereng: masa kecil, hal kecil yang berharga
-cicak: saksi bisu di dinding yang melihat semuanya`,
+cicak: saksi bisu di dinding yang melihat semuanya
+uang-terbang: uang cepat hilang
+uang-gulung: upah harian, uang simpanan rahasia
+karung-uang: khayalan kaya, hasil rampokan konyol
+mesin-edc: gesek kartu, "lunas" yang menipu
+kode-qr: bayar tinggal pindai, tidak terasa keluar uang
+buku-tabungan: melihat saldo bertambah pelan
+kartu-kredit: belanja sekarang bayar nanti
+kartu-member: kumpul poin supaya belanja terus
+voucher: potongan yang memancing belanja lebih
+tiket: konser, bioskop, hiburan
+grafik-naik: hasil membaik
+grafik-turun: saldo atau penjualan turun
+peti-harta: harta terpendam, tabungan lama ketemu lagi
+toples-tabungan: menabung untuk satu tujuan
+kuitansi: bukti lunas
+angpau: uang Lebaran, uang kondangan
+nasi-kotak: hajatan, katering, makan gratis kantor
+tumpeng: syukuran, target tercapai
+boba: jajan kecil yang rutin
+kopi-panas: kopi buatan sendiri dibanding beli
+air-mineral: beli terus padahal bisa bawa botol
+daging: belanja mahal, Iduladha
+kotak-bekal: bawa makan dari rumah, hemat
+piring-kosong: uang habis, belum makan
+rumah: cicilan rumah, tujuan besar
+rumah-dijual: butuh uang cepat, pindahan
+pendingin-ruangan: tagihan listrik naik
+router-wifi: tagihan internet, numpang WiFi
+tempat-sampah: uang terbuang, makanan basi
+bingkai-foto: kenangan keluarga
+kotak-perkakas: memperbaiki sendiri
+truk: kiriman, pindahan
+ambulans: keadaan darurat
+roket: khayalan untung cepat, saham naik
+pom-bensin: biaya jalan harian
+lampu-lalu-lintas: berhenti dulu sebelum belanja
+rambu-berhenti: larangan, tahan diri
+catatan-tempel: pengingat bayar
+papan-jepit: daftar cek anggaran
+ijazah: biaya kuliah
+buku-rapor: nilai kebiasaan keuangan
+koran: berita utama lucu
+kotak-obat: persiapan, dana kesehatan
+barbel: melatih kebiasaan
+kartu-remi: tebak-tebakan, sulap, untung-untungan
+dadu: untung-untungan, keputusan asal
+medali: berhasil menahan diri
+parsel: bingkisan Lebaran, balas-balasan hadiah
+undangan: kondangan datang beruntun
+kereta-bayi: persiapan punya anak
+popok: pengeluaran rutin bayi
+kardus: barang jualan, pindahan, bekas belanja daring
+mesin-kasir: usaha, omzet harian
+papan-buka: warung mulai buka
+papan-tutup: tutup buku, usaha libur
+mesin-jahit: usaha jahit, permak dibanding beli
+kios: usaha kecil di pinggir jalan
+awan-hujan: masa sulit, musim hujan
+petir: kabar buruk mendadak
+pelangi: keadaan membaik
+tanda-centang: benar, sudah dibayar
+tanda-silang: salah, mitos
+kaca-pembesar: mencari pengeluaran tersembunyi
+sasaran: target tabungan
+jam-pasir: waktu hampir habis
+perisai: perlindungan, dana darurat
+gelembung-obrolan: chat masuk
+lonceng-notifikasi: pengingat tagihan`,
     latar: `polos: penutup, pertanyaan untuk penonton, tebak-tebakan
 kamar-kos: rebahan, belanja malam, akhir bulan
 kasur: tidak bisa tidur, menatap HP jam dua pagi

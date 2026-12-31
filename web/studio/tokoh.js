@@ -131,5 +131,6 @@
     },
   };
   function daunKecil(x, y) { bentuk('#5f9b57', () => { g.moveTo(x - 8, y + 6); g.quadraticCurveTo(x + 6, y - 44, x + 54, y - 40); g.quadraticCurveTo(x + 46, y + 6, x - 8, y + 6); }); }
+  Object.assign(STOK.ALAT, { lantai, hidup, tanganKecil: tangan, kakiKecil, napas }); // dipakai tokoh2.js
   Object.entries(HIDUP).forEach(([id, f]) => (STOK.objek[id] = (s, o = {}) => { g.save(); f(o); g.restore(); }));
 })();

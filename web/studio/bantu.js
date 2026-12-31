@@ -14,7 +14,7 @@ const BANTU = (() => {
   /** Resep yang dipilih, atau semuanya supaya AI memilih yang paling cocok. */
   const alur = nama => { const q = PD.resep(), x = q.find(z => z[0] === nama); return !q.length ? '' : x ? `Pakai alur ini, "${x[0]}":\n${x[1]}` : `Pilih satu alur yang paling cocok dengan idenya, lalu ikuti:\n${q.map(z => `${z[0]}\n${z[1]}`).join('\n\n')}`; };
   /** Daftar bahan beserta keterangannya: "kode = keterangan". */
-  const bahan = (o, bagian, f, pisah) => { const ket = PD.urai(bagian); return Object.entries(o).filter(([, x]) => f(x)).map(([k, x]) => k + (ket[k] ? ' = ' + ket[k] : x.nama && x.nama.toLowerCase() !== k ? ` (${x.nama}${x.sumber === 'unggahan' ? ', foto unggahan' : ''})` : '')).join(pisah); };
+  const bahan = (o, bagian, f, pisah) => { const ket = PD.urai(bagian); return Object.entries(o).filter(([, x]) => f(x)).map(([k, x]) => k + (ket[k] ? ' = ' + ket[k] : x.nama && x.nama.toLowerCase().replace(/ /g, '-') !== k ? ` (${x.nama}${x.sumber === 'unggahan' ? ', foto unggahan' : ''})` : '')).join(pisah); };
   // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });

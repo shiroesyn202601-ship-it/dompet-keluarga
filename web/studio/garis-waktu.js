@@ -10,7 +10,7 @@ const GARIS_WAKTU = al => {
 
   // ---------- Panel bahan ----------
   const RAK = [['latar', 'Latar'], ['tokoh', 'Tokoh'], ['benda', 'Benda'], ['layar', 'Layar'], ['teks', 'Teks'], ['audio', 'Audio'], ['transisi', 'Transisi']]; let rak = 'latar', cari = '', bawaan = null, intip = null;
-  const hidup = o => P.HIDUP.includes(o.jenis), objek = f => Object.entries(KATALOG.objek).filter(([, o]) => f(o)).map(([k, o]) => [k, o.judul || o.nama, [k, ...(o.alias || [])]]);
+  const hidup = o => P.HIDUP.includes(o.jenis), objek = f => Object.entries(KATALOG.objek).filter(([, o]) => f(o)).map(([k, o]) => [k, o.judul || o.nama, [k, o.grup || '', ...(o.alias || [])]]);
   const ISI = { latar: () => Object.entries(KATALOG.latar).map(([k, l]) => [k, l.nama, [k, l.grup || '', ...(l.alias || [])]]), tokoh: () => objek(hidup), benda: () => objek(o => !hidup(o) && o.sumber !== 'layar'), layar: () => objek(o => o.sumber === 'layar') };
   const NAMATRANSISI = { potong: 'Langsung ganti', 'sapu-atas': 'Sapu ke atas', 'sapu-kiri': 'Sapu ke kiri', pudar: 'Pudar', zoom: 'Zoom', lingkaran: 'Lingkaran' };
   const kartu = (jenis, id, nama, kata = []) => `<button class="g-kartu" draggable="true" data-g-pakai="${jenis}:${aman(id)}" data-cari="${aman([nama, ...kata].join(' ').toLowerCase())}" title="${aman(nama)}"><canvas></canvas><span>${aman(nama)}</span></button>`;
