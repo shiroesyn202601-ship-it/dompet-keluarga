@@ -19,7 +19,7 @@ const BANTU = (() => {
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) });
-  const perintahTopik = (bidang, bentuk, lama = []) => `Cari 8 topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang ${bidang || 'uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil'}.
+  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang ${bidang || 'uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil'}.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
 Judulnya memakai kejadian yang khusus, bukan topik umum. Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
 ${sudahAda(lama)}
