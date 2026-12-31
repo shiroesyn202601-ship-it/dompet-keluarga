@@ -346,13 +346,21 @@ ${aturan()}`;
     if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), slide };
   }
 
+  // ---------- Kecepatan ----------
+  const CEPAT = [.5, 3];
+  /** Kecepatan baru tiap adegan supaya totalnya jadi target detik. asli: panjang tiap adegan pada kecepatan 1. Perbandingan antaradegan dijaga; yang mentok di batas ditutup adegan lain. */
+  function kecepatanUntuk(asli, k, target) {
+    const jepit = v => Math.max(CEPAT[0], Math.min(CEPAT[1], v)), total = q => asli.reduce((a, d, i) => a + d / q[i], 0); let lo = .01, hi = 100;
+    for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (total(k.map(v => jepit(v * m))) > target) lo = m; else hi = m; } return k.map(v => +jepit(v * hi).toFixed(4));
+  }
+
   // ---------- Pemeriksaan sebelum unduh ----------
   /** [lolos, pesan, saran] untuk tiap hal yang memengaruhi hasil postingan. */
   function cek({ rencana: r, waktu, durasi, belum, teks }) {
-    const s = r.adegan[0], w = waktu[0], awal = Math.min(...(w ? w.dialog.map(d => d[0]) : []), ...s.teks_layar.map(x => x.mulai), 99), d = durasi.toFixed(0);
+    const s = r.adegan[0], w = waktu[0], awal = Math.min(...(w ? w.dialog.map(d => d[0]) : []), ...s.teks_layar.map(x => x.mulai / (s.kecepatan || 1)), 99), d = durasi.toFixed(0);
     return [[awal <= 1.2, awal <= 1.2 ? 'Pembukanya langsung mulai' : awal > 90 ? 'Adegan pertama tidak punya dialog atau tulisan' : `Kalimat pertama baru muncul di detik ${awal.toFixed(1).replace('.', ',')}`, 'Mulai sebelum detik pertama supaya tidak dilewati.'],
       [!belum, belum ? `${belum} kalimat belum ada suaranya` : 'Semua kalimat ada suaranya', 'Tanpa suara, kalimatnya hanya tampil sebagai teks.'],
-      [durasi >= 8 && durasi <= 60, `Durasi ${d} detik`, durasi > 60 ? 'Lebih dari semenit. Pertimbangkan dibagi dua.' : 'Terlalu singkat untuk satu cerita.'],
+      [durasi >= 8 && durasi <= 60, `Durasi ${d} detik`, durasi > 60 ? 'Lebih dari semenit. Percepat lewat tombol Kecepatan, atau bagi dua.' : 'Terlalu singkat untuk satu cerita.'],
       [!!(teks || '').trim(), (teks || '').trim() ? 'Teks postingan sudah ada' : 'Teks postingan masih kosong', 'Isi di tab Posting.'],
       [/\bAI\b/.test(teks || '') || !r.adegan.some(a => a.dialog.length), /\bAI\b/.test(teks || '') ? 'Sudah menyebut suara buatan AI' : 'Belum menyebut suara buatan AI', 'Tambahkan di teks postingan: (Suaranya dibuat dengan AI.)']];
   }
@@ -369,6 +377,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

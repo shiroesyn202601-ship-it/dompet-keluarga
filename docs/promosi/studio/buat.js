@@ -11,6 +11,7 @@ const arg = process.argv.slice(2), bisu = arg.includes('--bisu'), lembar = arg.i
   const h = periksa(fs.readFileSync(berkas, 'utf8'), JSON.parse(fs.readFileSync(KATALOG, 'utf8')), { suara: suaraLama(), adaSuara: u => fs.existsSync(path.join(WAV, tandaSuara(u) + '.wav')) });
   if (h.status === 'ditolak') henti('Ditolak. Jalankan node periksa.js untuk melihat yang harus diperbaiki.');
   const r = h.rencana, kurang = [...h.generate.gambar.filter(x => x.prioritas === 'dipakai').map(x => `${x.nama}, ${x.sudut}: ${x.emosi.join(', ')}`), ...h.generate.latar.map(x => `Latar ${x.nama}, ${x.waktu}`)]; if (kurang.length) henti('Masih ada yang harus digambar dulu:\n  - ' + kurang.join('\n  - '));
+  if (!bisu && !lembar && r.adegan.some(s => s.kecepatan !== 1)) henti('Cerita ini memakai "kecepatan". Suaranya hanya bisa dipercepat di studio, jadi unduh videonya dari sana.');
   const keluar = path.join(__dirname, 'hasil', r.id); fs.mkdirSync(keluar, { recursive: true });
   let suara = {}; if (!bisu) {
     const naskah = r.adegan.flatMap(s => s.dialog.map((q, j) => ({ kunci: `${r.id}-${s.id}-${j}`, ucap: q.ucap, suara: [q.suara.nama, q.suara.gaya, q.suara.laju] }))), data = path.join(keluar, 'suara.js');

@@ -32,6 +32,7 @@ Selain itu boleh kosong. Lihat `contoh/bolong.json` untuk isian paling sedikit d
 | `suara` | Suara tokoh itu di video sebelumnya, ditebak dari namanya, atau suara yang belum dipakai |
 | `x`, `y`, `sudut`, `hadap` | Dibagi rata, menghadap depan |
 | `durasi` | Mengikuti panjang dialog |
+| `kecepatan` | 1 (biasa). Dari 0.5 sampai 3; seluruh adegan ikut memadat, dan detik lain di adegan itu ditulis sebelum dipercepat |
 | `transisi_keluar` | `sapu-atas` |
 
 ## Kalau isinya belum dikenal
