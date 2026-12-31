@@ -83,6 +83,50 @@ ${GAYA}`;
     }); if (Array.isArray(j.adegan)) j.adegan = j.adegan.filter(a => a.objek.length || a.dialog.length || a.teks_layar.length); return j;
   }
 
+  // ---------- Konten gambar ----------
+  const bahanSlide = (K, P) => { const nama = f => Object.entries(K.objek).filter(([, o]) => f(o)).map(([k]) => k).join(', '); return `Jenis slide dan isi "baris":
+- sampul: judul paling banyak 8 kata yang bikin berhenti menggulir. baris kosong. Pakai tokoh.
+- cerita: satu adegan. judul = narasi pendek, baris = [satu ucapan tokoh], wajib tokoh dan latar.
+- daftar: 3 sampai 5 baris, tiap baris satu langkah atau poin paling banyak 12 kata.
+- tabel: 3 sampai 6 baris berbentuk "nama | nilai".
+- rumus: tepat 3 baris: pembilang, penyebut, "= hasil".
+- angka: baris[0] satu angka besar (paling banyak 10 huruf), baris[1] penjelasan pendek.
+- banding: baris pertama "judul kiri | judul kanan", lalu 2 sampai 4 baris "kiri | kanan".
+- tebak: 3 atau 4 pilihan jawaban, tanpa huruf A B C.
+- obrolan: 3 sampai 5 pesan pendek; pesan balasan diawali "> ".
+- kutipan: judul = satu kalimat yang ingin disimpan orang. Bukan kutipan tokoh nyata.
+- penutup: judul = pertanyaan untuk pembaca. Pakai tokoh.
+Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil" = keterangan satu kalimat; kosongkan kalau tidak perlu.
+Yang boleh dipakai (tulis persis):
+- tokoh: ${nama(o => HIDUP.includes(o.jenis))}. Benda juga boleh sebagai tokoh: ${nama(o => !HIDUP.includes(o.jenis))}. Kosongkan kalau tidak perlu.
+- rasa: ${P.EMOSI.join(', ')}.
+- latar: ${Object.keys(K.latar).join(', ')}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
+  const perintahGambar = (K, P, { ide = '', n = 5 } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
+
+Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
+
+{ "judul": "nama konten", "tema": "toska | tua | emas | muda | hijau | krem", "teks": "teks postingan 2 sampai 4 kalimat, ditutup pertanyaan", "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
+
+${bahanSlide(K, P)}
+
+Susunan: ${n < 2 ? 'satu slide yang langsung lengkap isinya.' : `slide pertama sampul${n > 2 ? ', slide terakhir penutup' : ''}. Isinya bertahap: tiap slide membuat orang ingin menggeser ke berikutnya. Beragamkan jenisnya, dan ganti ekspresi tokohnya.`} Tiap slide harus benar-benar memberi sesuatu: contoh nyata, hitungan, langkah, atau cerita.
+${GAYA}`;
+  const perintahSlide = (K, P, { asal, teks, arahan }) => `Tulis ulang satu slide dari postingan gambar geser dalam bentuk JSON.
+Isi sekarang: ${JSON.stringify(asal || { teks })}${asal && teks.length ? `\nTulisan yang tampil: ${JSON.stringify(teks)}` : ''}
+Permintaannya: ${arahan.trim() || 'buat lebih menarik dan lebih jelas, dengan arti yang sama'}
+
+Balas hanya dengan JSON satu slide: { "jenis", "label", "judul", "baris", "kecil", "tokoh", "rasa", "latar" }
+
+${bahanSlide(K, P)}
+${GAYA}`;
+  const skemaSlide = (K, P, U) => O({ jenis: pilihan(Object.keys(U.TEMPLAT)), label: S, judul: S, baris: daftar(S), kecil: S, tokoh: S, rasa: pilihan(P.EMOSI), latar: pilihan(Object.keys(K.latar)) }), skemaGambar = (K, P, U) => O({ judul: S, tema: pilihan(Object.keys(U.TEMA)), teks: S, slide: daftar(skemaSlide(K, P, U)) });
+  /** Isi gambar dari AI atau tempelan: yang tidak dikenal diganti yang aman, bentuk yang salah dijelaskan. */
+  function rapikanGambar(j, K, U) {
+    if (!j || !Array.isArray(j.slide) || !j.slide.length) throw Error('JSON ini tidak punya "slide". Bentuknya: { "judul": "…", "slide": [ { "jenis": "sampul", "judul": "…" } ] }'); const s = v => (v === undefined || v === null ? '' : String(v).trim());
+    const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
+    if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), slide };
+  }
+
   // ---------- Pemeriksaan sebelum unduh ----------
   /** [lolos, pesan, saran] untuk tiap hal yang memengaruhi hasil postingan. */
   function cek({ rencana: r, waktu, durasi, belum, teks }) {
@@ -106,6 +150,6 @@ ${GAYA}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { suara, ZONA, GAYA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, rapikanCerita, cek, bungkus, buka };
+  return { suara, ZONA, GAYA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, rapikanCerita, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
