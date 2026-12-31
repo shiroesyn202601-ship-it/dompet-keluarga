@@ -48,7 +48,7 @@
   const berkasTeks = terima => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = terima; i.onchange = () => ok(i.files[0] || null); i.click(); });
 
   // ---------- Pustaka gambar ----------
-  const KATALOG = await (await fetch('studio/katalog.json')).json(), HIDUP = P.HIDUP, objekKatalog = id => KATALOG.objek[id], namaObjek = id => (objekKatalog(id) || { nama: id }).nama;
+  const KATALOG = await (await fetch('studio/katalog.json', { cache: 'no-cache' })).json(), HIDUP = P.HIDUP, objekKatalog = id => KATALOG.objek[id], namaObjek = id => (objekKatalog(id) || { nama: id }).nama;
   const { denganPena, bingkai: ukurBenda } = SUSUN; SUSUN.aturKatalog(KATALOG);
   /** Gambar kecil satu objek: orang tampil sebatas dada, benda tampil utuh. */
   const cuplikObjek = (c, id, sudut = 'depan', rasa = 'biasa', besar = 1) => { const orangKah = STOK.orang.includes(id), u = orangKah ? null : ukurBenda(id); denganPena(c, 160 * besar, 150 * besar, () => { g.scale(besar, besar); if (orangKah) { g.translate(80, 224); g.scale(.4, .4); } else { const k = Math.min(116 / u[2], 112 / u[3], 1.4); g.translate(80 - (u[0] + u[2] / 2) * k, 77 - (u[1] + u[3] / 2) * k); g.scale(k, k); } STOK.objek[id](sudut, { rasa, mulut: 0, t: 1 }); }); };

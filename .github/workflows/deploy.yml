@@ -53,6 +53,8 @@ jobs:
       # Penanda versi "1.<jumlah commit>" (tampil sebagai v1.66 di menu Lainnya). Aplikasi yang sudah
       # terpasang di HP membandingkan ini untuk memuat ulang otomatis.
       - run: echo "1.$(git rev-list --count HEAD)" > web/versi.txt
+      # Halaman admin dan studio: tiap berkas diberi nomor versi, supaya browser tidak mencampur berkas lama dari cache dengan yang baru.
+      - run: sed -i -E "s#(src|href)=\"((assets|studio/|promosi-)[^\"?]*\.(js|css))\"#\1=\"\2?v=$(cat web/versi.txt)\"#" web/studio.html web/admin.html
       # Log update "Apa yang baru" di aplikasi (Lainnya), diambil dari judul pesan commit.
       - run: node .github/changelog.js
       - uses: actions/configure-pages@v5

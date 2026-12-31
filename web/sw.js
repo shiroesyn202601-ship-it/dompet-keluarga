@@ -70,6 +70,8 @@ self.addEventListener('fetch', e => {
   }
   // Google API, font, dan versi.txt tidak disentuh.
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('/versi.txt')) return;
+  // Halaman admin dan studio memakai berkas bernomor versi (?v=, dipasang saat deploy); jangan dijawab dengan versi lama dari cache.
+  if (url.searchParams.has('v') || url.pathname.includes('/studio/')) return;
   const inti = fileInti(req, url);
   e.respondWith(inti ? dariCache(req, url, inti) : jaringanDulu(req, url));
 });
