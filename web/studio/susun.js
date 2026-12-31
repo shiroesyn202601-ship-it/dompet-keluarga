@@ -47,7 +47,7 @@ const SUSUN = (() => {
 
   // ---------- Tokoh dan benda ----------
   // Bingkai tiap objek: letak dan ukuran aslinya terhadap titik nol gambarnya. Orang memakai bingkai tetap supaya tidak melompat saat posenya diganti.
-  const bingkaiOrang = [-260, -600, 520, 1218], ukuran = new Map();
+  const bingkaiOrang = [-260, -600, 520, 1050], ukuran = new Map();
   function bingkai(id) {
     if (STOK.orang.includes(id)) return bingkaiOrang; if (ukuran.has(id)) return ukuran.get(id); const c = document.createElement('canvas'), n = 200; let u = [-200, -400, 400, 400];
     denganPena(c, n, n, () => { g.translate(100, 150); g.scale(.12, .12); STOK.objek[id]('depan', { rasa: 'biasa', mulut: 0, t: 1 }); }); const d = c.getContext('2d').getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0; for (let i = 3, k = 0; i < d.length; i += 4, k++) if (d[i] > 60) { const x = k % n, y = (k / n) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -88,7 +88,7 @@ const SUSUN = (() => {
   const objek = (id, lain) => ({ id: no(), jenis: 'objek', objek: id, sudut: 'depan', rasa: 'biasa', tangan: 'ikut', lirik: 0, ...lain });
   /** Meletakkan tokoh atau benda di ruang kosong antara y0 dan dasar slide. Orang berdiri sampai tepi bawah. */
   function dudukkan(s, y0) {
-    const b = bingkai(s.tokoh), o = { rasa: s.rasa || 'biasa', tangan: s.tangan || 'ikut', ...(s.sudut && { sudut: s.sudut }) }; if (STOK.orang.includes(s.tokoh)) { const k = Math.max(.55, Math.min(1.4, (1350 - y0) / 650)); return objek(s.tokoh, { ...o, x: 540 - 260 * k, y: 1350 - 640 * k, w: 520 * k, h: 1218 * k }); }
+    const b = bingkai(s.tokoh), o = { rasa: s.rasa || 'biasa', tangan: s.tangan || 'ikut', ...(s.sudut && { sudut: s.sudut }) }; if (STOK.orang.includes(s.tokoh)) { const k = Math.max(.55, Math.min(1.4, (1350 - y0) / 650)); return objek(s.tokoh, { ...o, x: 540 - 260 * k, y: 1350 - 640 * k, w: 520 * k, h: 1050 * k }); }
     const k = Math.min(Math.max(200, 1290 - y0) / b[3], 640 / b[2]); return objek(s.tokoh, { ...o, x: 540 - b[2] * k / 2, y: 1290 - b[3] * k, w: b[2] * k, h: b[3] * k });
   }
   // Templat tambahan: menaruh isi mulai y di ruang yang tersedia, lalu mengembalikan batas bawahnya. Baris dua kolom ditulis "kiri | kanan".
@@ -178,8 +178,9 @@ const SUSUN = (() => {
   function warnaiTeks(s) { const l = s.latar, b = l.id || l.gambar ? ['', '#ffffff', '#ffe0a0'] : Object.values(TEMA).find(z => z[0] === l.warna) || (terang(l.warna || '#ffffff') ? ['', TINTA, '#0b5f67'] : ['', '#ffffff', '#ffe0a0']); s.unsur.forEach(u => { if (u.peran) u.warna = b[u.peran]; }); }
   /** Slide buatan editor lama (satu templat per slide) dijadikan unsur yang bisa digeser. */
   function dariLama(isi) {
+    isi.slide.forEach(s => (s.unsur || []).forEach(u => { if (u.jenis === 'objek' && STOK.orang.includes(u.objek)) u.h = u.w * bingkaiOrang[3] / bingkaiOrang[2]; })); // dulu bingkainya lebih tinggi karena tokohnya belum punya kaki
     if (!isi.slide.some(s => !s.unsur)) return isi; const uk = isi.uk || 'feed'; isi.tema = isi.tema || isi.slide[0].tema || 'toska';
-    isi.slide = isi.slide.map(s => { if (s.unsur) return s; const { x, y, sk, ...sisa } = s, q = susun({ ...sisa, tangan: s.tangan === 'santai' ? 'santai' : s.tangan }, s.tema), o = q.unsur.find(u => u.jenis === 'objek'); if (o && sk) { if (STOK.orang.includes(o.objek)) Object.assign(o, { x: x - 260 * sk, y: y - 600 * sk, w: 520 * sk, h: 1218 * sk, lirik: s.lirik || 0 }); else { const b = bingkai(o.objek), k = 1.15 * sk; Object.assign(o, { x: x + b[0] * k, y: y + 57 * sk + b[1] * k, w: b[2] * k, h: b[3] * k }); } } return ubahUkuran(q, 'feed', uk); }); return isi;
+    isi.slide = isi.slide.map(s => { if (s.unsur) return s; const { x, y, sk, ...sisa } = s, q = susun({ ...sisa, tangan: s.tangan === 'santai' ? 'santai' : s.tangan }, s.tema), o = q.unsur.find(u => u.jenis === 'objek'); if (o && sk) { if (STOK.orang.includes(o.objek)) Object.assign(o, { x: x - 260 * sk, y: y - 600 * sk, w: 520 * sk, h: 1050 * sk, lirik: s.lirik || 0 }); else { const b = bingkai(o.objek), k = 1.15 * sk; Object.assign(o, { x: x + b[0] * k, y: y + 57 * sk + b[1] * k, w: b[2] * k, h: b[3] * k }); } } return ubahUkuran(q, 'feed', uk); }); return isi;
   }
   /** Id gambar unggahan yang dipakai sebuah konten. */
   const gambarDipakai = isi => [...new Set(isi.slide.flatMap(s => [(s.latar || {}).gambar, ...(s.unsur || []).map(u => u.gambar)]).filter(Boolean))];

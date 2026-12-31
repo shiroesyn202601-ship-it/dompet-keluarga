@@ -16,7 +16,7 @@ const PERENDER = (() => {
   function objek(s, x, t, tangan) {
     const milik = s.dialog.filter(q => q.siapa === x.siapa && !q.di_luar_layar && q.t0 - .08 <= t), kini = milik[milik.length - 1], lalu = milik[milik.length - 2], q = bicara(s, t), aku = q && q.siapa === x.siapa && !q.di_luar_layar, rasa = kini ? kini.emosi : x.emosi || 'biasa', sudut = (kini && kini.sudut) || x.sudut, orangKah = STOK.orang.includes(x.objek);
     const sumber = q && !aku && s.objek.find(z => z !== x && (z.siapa === q.siapa || z.siapa === q.dari)), arah = x.hadap === 'kiri' && !bertulisan(x.objek) ? -1 : 1, lirik = sumber ? Math.sign(sumber.x - x.x) * arah * (sudut === 'depan' ? .9 : .5) : 0;
-    const o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
+    const o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal, langkah: x.gerak === 'jalan' ? Math.sin(t * 7) : 0 }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
     if (orangKah && (pegangan || kini)) { const A = STOK.TANGAN, ke = A[rasa] || A.biasa, dari = A[(lalu ? lalu.emosi : x.emosi) || 'biasa'] || A.biasa, n = kini ? halus((t - kini.t0 + .08) / .28) : 1; o.tangan = [0, 1].map(i => [0, 1].map(j => dari[i][j] + (ke[i][j] - dari[i][j]) * n)); if (pegangan) o.tangan[1] = [104, 24 + Math.sin(t * 2) * 5]; }
     let px = x.x * L, py = x.y * TG - NAIK, sk = x.ukuran, r = 0; const m = halus(t / .5);
     if (x.masuk === 'dari-kiri') px -= (1 - m) * 1000; else if (x.masuk === 'dari-kanan') px += (1 - m) * 1000; else if (x.masuk === 'dari-bawah') py += (1 - m) * 1300; else if (x.masuk === 'jatuh') py -= (1 - pegas(t, .7)) * 1500; else if (x.masuk === 'muncul') sk *= pegas(t, .5);

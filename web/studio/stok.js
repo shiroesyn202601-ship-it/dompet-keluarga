@@ -1,5 +1,5 @@
 // Stok gambar untuk video dari JSON, semuanya digambar kode (gratis). Dimuat setelah panggung ../video.html, jadi g, L, TG, kotak, bulat, garis, bentuk, F tersedia.
-// Tiap objek: STOK.objek[id](sudut, { rasa, mulut 0..1, lirik, t, tangan }). Titik nol: pinggang untuk orang, dasar benda untuk yang lain. Serong dan samping menghadap kanan; hadap kiri dicerminkan perender.
+// Tiap objek: STOK.objek[id](sudut, { rasa, mulut 0..1, lirik, t, tangan, langkah }). Titik nol: pinggang untuk orang (telapaknya di y 440), dasar benda untuk yang lain. Serong dan samping menghadap kanan; hadap kiri dicerminkan perender.
 const STOK = (() => {
   // Tokoh yang selama ini hanya ada di gambar promosi
   Object.assign(SIAPA, { nina: { kulit: '#e6ad84', rambut: '#3a211a', gaya: 'kuncir', baju: '#f5a524', kerah: '#fff1dc' }, sri: { kulit: '#d9a37b', rambut: '#8d8a90', gaya: 'bob', baju: '#7b4a8f', kerah: '#efe2f5' }, teman: { kulit: '#b97b52', rambut: '#17130f', gaya: 'jambul', baju: '#35804f', kerah: '#d8efdf' } });
@@ -31,17 +31,39 @@ const STOK = (() => {
 
   /** Letak tangan [kiri, kanan] dari bahu untuk tiap emosi. */
   const TANGAN = { biasa: [[-14, 190], [14, 190]], senang: [[-10, 180], [70, -20]], sedih: [[20, 200], [-20, 200]], marah: [[10, 175], [-10, 175]], kaget: [[52, -96], [-52, -96]], takut: [[70, -40], [-70, -40]], malu: [[-10, 190], [-58, -70]], bingung: [[-10, 190], [10, -150]], curiga: [[90, 90], [-90, 110]], capek: [[-20, 205], [20, 205]], ngakak: [[80, 110], [-80, 120]], nangis: [[60, -80], [-60, -80]], panik: [[-40, -190], [40, -190]], bangga: [[10, 175], [-10, 175]], tidur: [[-10, 200], [10, 200]] };
+  /** Bawahan tiap tokoh: [jenis, warna, warna sepatu, warna sol]. */
+  const BAWAH = { dinda: ['celana', '#2f4a7a', '#f4f6f7', '#c9d2d6'], raka: ['celana', '#4a4f5e', '#f4f6f7', '#c9d2d6'], penyiar: ['celana', '#141f3f', '#1b1512', '#3a3230'], reporter: ['celana', '#e0cfae', '#8a5434', '#5b3722'], host: ['celana', '#33203f', '#1b1512', '#3a3230'], ibu: ['rok', '#6b2347', '#f0b7c9', '#c98aa0'], bapak: ['celana', '#5c4a3c', '#3b2a20', '#1f1611'], pembela: ['rok', '#262b38', '#0f1116', '#3a404e'], nina: ['celana', '#0b4f55', '#ffffff', '#c9d2d6'], sri: ['rok', '#4f2f5e', '#c9a27a', '#8f6d4b'], teman: ['celana', '#2b3a52', '#f5a524', '#ffffff'] };
+  /** Dari pinggang sampai sepatu. Digambar sebelum badan supaya ujung baju menutupinya. o.langkah -1..1: kaki melangkah. TAPAK = letak lantai. */
+  const TAPAK = 440;
+  function kaki(k, sudut, o) {
+    const [jenis, w, sp, sol] = BAWAH[k] || ['celana', '#2b3a52', '#f4f6f7', '#c9d2d6'], n = o.langkah || 0, smp = sudut === 'samping', srg = sudut === 'serong', tua = gelap(w, .8);
+    bulat(smp ? 10 : 0, TAPAK - 2, smp ? 150 : 178, 15, 'rgba(10,16,20,.18)');
+    /** Sepatu di pergelangan (0,0). arah 0: ujungnya ke depan, 1: ke kanan. */
+    const sepatu = (arah, belakang) => { if (arah) { const p = srg ? 74 : 92; bentuk(sp, () => { g.moveTo(-46, 46); g.lineTo(-44, -8); g.lineTo(38, -8); g.quadraticCurveTo(44, 14, p - 12, 20); g.quadraticCurveTo(p + 6, 28, p + 4, 46); }); kotak(-50, 40, p + 56, 18, 9, sol); } else { kotak(-54, -16, 108, 70, [44, 44, 22, 22], sp); if (belakang) kotak(-9, -10, 18, 34, 7, sol); else if (jenis === 'celana') [10, 24].forEach(y => garis([[-15, y], [15, y]], 5, sol)); kotak(-58, 40, 116, 18, 9, sol); } };
+    if (jenis === 'rok') {
+      const a = smp ? 92 : srg ? 138 : 154, b = smp ? 126 : srg ? 162 : 180, ay = n * 14; [-1, 1].forEach(s => { g.save(); g.translate(smp ? s * n * 46 - 6 : s * 62 + (srg ? 6 : 0), 382 - Math.max(0, s * n) * 16); sepatu(smp || srg, sudut === 'belakang'); g.restore(); });
+      bentuk(w, () => { g.moveTo(-a, 30); g.quadraticCurveTo(-a - 8, 220, -b + ay, 384); g.quadraticCurveTo(ay, 416, b + ay, 384); g.quadraticCurveTo(a + 8, 220, a, 30); }); (smp ? [-20, 46] : [-78, 0, 78]).forEach(x => garis([[x * .8, 130], [x * .9, 250], [x * 1.1 + ay, 384]], 5, tua)); return;
+    }
+    const satu = (x, s, warna) => {
+      g.save(); g.translate(x, 40); if (smp) g.rotate(-s * n * .34); const angkat = smp ? 0 : Math.max(0, s * n) * 34, y = 344 - angkat, a = smp ? 74 : srg ? 70 : 76, b = smp ? 50 : 48;
+      g.save(); g.translate(smp ? 0 : s * -4, y); sepatu(smp || srg, sudut === 'belakang'); g.restore(); bentuk(warna, () => { g.moveTo(-a, -14); g.lineTo(-b - (smp ? 0 : s * 4), y + 4); g.lineTo(b - (smp ? 0 : s * 4), y + 4); g.lineTo(a, -14); }); kotak(-b - 3 - (smp ? 0 : s * 4), y - 14, b * 2 + 6, 20, 6, gelap(w, .7)); g.restore();
+    };
+    if (smp) { satu(-8, -1, tua); satu(0, 1, w); } else if (srg) { satu(62, 1, tua); satu(-66, -1, w); } else { satu(-78, -1, w); satu(78, 1, w); }
+    if (!smp) bentuk(srg ? tua : w, () => { g.moveTo(-60, 30); g.lineTo(60, 30); g.lineTo(srg ? 6 : 0, 128); }); if (!smp && !srg) garis([[0, 70], [0, 122]], 5, tua);
+  }
+  /** Ujung baju: menutup pinggang celana. */
+  const ujungBaju = (c, kiri, kanan) => { const j = () => { g.moveTo(kiri, 20); g.lineTo(kiri, 48); g.quadraticCurveTo(kiri + 2, 80, kiri + 34, 80); g.lineTo(kanan - 34, 80); g.quadraticCurveTo(kanan - 2, 80, kanan, 48); g.lineTo(kanan, 20); }; bentuk(c.baju, j); g.save(); g.beginPath(); j(); g.clip(); g.fillStyle = gelap(c.baju, c.hoodie ? .8 : .88); g.fillRect(kiri - 5, c.hoodie ? 52 : 70, kanan - kiri + 10, 40); g.restore(); };
   /** Orang dari empat sudut. Hasil: letak tangan depan, untuk benda yang dipegang. */
   function manusia(k, sudut, o) {
     const c = SIAPA[k], t = o.t || 0, napas = Math.sin(t * 2.4 + k.length) * 4, [ki, ka] = o.tangan || TANGAN[o.rasa] || TANGAN.biasa, mt = jepit(o.mulut || 0), goyang = Math.sin(t * 1.7 + k.length) * .025, R = c.rambut, S = c.kulit;
-    if (sudut === 'depan' || sudut === 'atas') { orang(0, 0, 1, k, { t, mulut: mt, rasa: o.rasa, lirik: o.lirik, kiri: ki, kanan: ka }); return [128 + ka[0], -205 + napas + ka[1]]; }
+    if (sudut === 'depan' || sudut === 'atas') { kaki(k, 'depan', o); ujungBaju(c, -160, 160); orang(0, 0, 1, k, { potong: 1, t, mulut: mt, rasa: o.rasa, lirik: o.lirik, kiri: ki, kanan: ka }); return [128 + ka[0], -205 + napas + ka[1]]; }
     const lengan = (bx, p, warna, siku = 40) => { const by = -205 + napas, hx = bx + p[0], hy = by + p[1]; garis([[bx, by], [(bx + hx) / 2 + siku, (by + hy) / 2 + 42], [hx, hy]], 66, warna); bulat(hx, hy, 34, 34, S); return [hx, hy]; };
-    const badan = (kiri, kanan) => bentuk(c.baju, () => { g.moveTo(kiri, 620); g.lineTo(kiri, 40); g.quadraticCurveTo(kiri - 10, -190, kiri + 26, -232 + napas); g.quadraticCurveTo(kiri + 80, -272 + napas, (kiri + kanan) / 2, -272 + napas); g.quadraticCurveTo(kanan - 80, -272 + napas, kanan - 26, -232 + napas); g.quadraticCurveTo(kanan + 10, -190, kanan, 40); g.lineTo(kanan, 620); });
+    const badan = (kiri, kanan) => { kaki(k, sudut, o); ujungBaju(c, kiri, kanan); bentuk(c.baju, () => { g.moveTo(kiri, 40); g.quadraticCurveTo(kiri - 10, -190, kiri + 26, -232 + napas); g.quadraticCurveTo(kiri + 80, -272 + napas, (kiri + kanan) / 2, -272 + napas); g.quadraticCurveTo(kanan - 80, -272 + napas, kanan - 26, -232 + napas); g.quadraticCurveTo(kanan + 10, -190, kanan, 40); }); };
     const leher = x => { if (c.gaya !== 'hijab') garis([[x, -300 + napas], [x, -254 + napas]], 72, gelap(S, .86)); }, kepala = (x, f) => { g.save(); g.translate(x, -385 + napas - mt * 5); g.rotate(goyang + (o.angguk || 0)); f(); g.restore(); };
     let pegang;
     if (sudut === 'belakang') {
       const tangan = () => { lengan(-128, ki, gelap(c.baju, .88), -46); pegang = lengan(128, ka, gelap(c.baju, .88), 46); }, naik = Math.min(ki[1], ka[1]) < -60; if (naik) tangan(); // tangan ke wajah tertutup kepala
-      badan(-160, 160); leher(0); if (c.hoodie) bentuk(gelap(c.baju, .8), () => { g.moveTo(-104, -262 + napas); g.quadraticCurveTo(0, -300 + napas, 104, -262 + napas); g.quadraticCurveTo(92, -120, 0, -104); g.quadraticCurveTo(-92, -120, -104, -262 + napas); }); else if (c.kerah) garis([[-46, -262 + napas], [0, -246 + napas], [46, -262 + napas]], 18, c.kerah); if (c.jas) garis([[0, -40], [0, 620]], 6, gelap(c.baju, .75));
+      badan(-160, 160); leher(0); if (c.hoodie) bentuk(gelap(c.baju, .8), () => { g.moveTo(-104, -262 + napas); g.quadraticCurveTo(0, -300 + napas, 104, -262 + napas); g.quadraticCurveTo(92, -120, 0, -104); g.quadraticCurveTo(-92, -120, -104, -262 + napas); }); else if (c.kerah) garis([[-46, -262 + napas], [0, -246 + napas], [46, -262 + napas]], 18, c.kerah); if (c.jas) garis([[0, -40], [0, 76]], 6, gelap(c.baju, .75));
       kepala(0, () => { if (c.gaya !== 'hijab') { bulat(-116, 6, 24, 30, gelap(S, .9)); bulat(116, 6, 24, 30, gelap(S, .9)); bentuk(S, () => g.roundRect(-108, -118, 216, 240, 104)); }
         const helm = (bawah, w = 124) => bentuk(R, () => { g.moveTo(-w, 0); g.quadraticCurveTo(-w - 14, -162, 0, -164); g.quadraticCurveTo(w + 14, -162, w, 0); g.quadraticCurveTo(w, bawah, w * .55, bawah + 8); g.quadraticCurveTo(0, bawah + 22, -w * .55, bawah + 8); g.quadraticCurveTo(-w, bawah, -w, 0); });
         ({ hijab() { bentuk(gelap(c.hijab, .9), () => { g.moveTo(-128, 0); g.quadraticCurveTo(-160, 170, -128, 210); g.quadraticCurveTo(0, 300, 128, 210); g.quadraticCurveTo(160, 170, 128, 0); }); bulat(0, -14, 140, 152, c.hijab); garis([[-96, 70], [0, 128], [96, 70]], 10, gelap(c.hijab, .8)); }, bob() { helm(104, 142); garis([[-10, -120], [-22, -20], [-12, 92]], 6, gelap(R, 1.7)); }, ikal() { helm(56, 116); [[-104, -62, 40], [-84, -108, 48], [-34, -138, 54], [28, -142, 54], [80, -112, 48], [106, -64, 38], [-96, 4, 38], [96, 4, 38], [-56, 52, 40], [0, 64, 42], [56, 52, 40], [0, -30, 90]].forEach(b => bulat(b[0], b[1], b[2], b[2], R)); }, rapi() { helm(58); }, jambul() { helm(48); bentuk(R, () => { g.moveTo(-90, -120); g.quadraticCurveTo(0, -216, 96, -120); }); }, kuncir() { helm(66); const a = Math.sin(t * 3) * 10; bentuk(gelap(R, 1.25), () => { g.moveTo(-34, -46); g.quadraticCurveTo(-60 + a, 90, a, 178); g.quadraticCurveTo(60 + a, 90, 34, -46); }); kotak(-32, -58, 64, 26, 13, c.kerah || c.baju); } })[c.gaya](); });
@@ -150,5 +172,5 @@ const STOK = (() => {
     kacamata: dari(() => kacamata(32, 0, 1), 48) };
   const OBJEK = { ...promosi, 'sweater-rajut': sweater, 'lemari-baju': lemari, hp, dompet: (s, o) => { g.save(); g.translate(0, -250); dompet(0, 0, 1, o); g.restore(); }, 'kue-ulang-tahun': (s, o) => kue(0, 0, 1, o.t || 0), kopi: lama('kopi', 180), hoodie: lama('hoodie', 180), paket: lama('paket', 130), helm: lama('helm', 110), uang: lama('uang', 130), laci: lama('laci', 200), bola: lama('bola', 78) };
   Object.keys(SIAPA).forEach(k => (OBJEK[k] = (s, o) => manusia(k, s, o)));
-  return { objek: OBJEK, latar: LATAR, TANGAN, RAUT, orang: Object.keys(SIAPA) };
+  return { TAPAK, objek: OBJEK, latar: LATAR, TANGAN, RAUT, orang: Object.keys(SIAPA) };
 })();
