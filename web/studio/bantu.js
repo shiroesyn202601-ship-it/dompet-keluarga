@@ -95,6 +95,27 @@ ${GAYA}`;
 - tebak: 3 atau 4 pilihan jawaban, tanpa huruf A B C.
 - obrolan: 3 sampai 5 pesan pendek; pesan balasan diawali "> ".
 - kutipan: judul = satu kalimat yang ingin disimpan orang. Bukan kutipan tokoh nyata.
+- langkah: 3 sampai 5 langkah berurutan.
+- linimasa: 3 sampai 5 baris "waktu pendek | kejadian".
+- ceklis: 3 sampai 6 hal; yang belum beres diawali "- ".
+- boleh: 2 sampai 4 baris "yang boleh | yang jangan".
+- mitos: tepat 2 baris: mitosnya, lalu faktanya.
+- batang, kolom: 3 sampai 5 baris "nama | angka" (contoh "Makan | 1,5 juta"), satuannya sama.
+- progres: 2 sampai 4 baris "nama | persen".
+- porsi: 2 sampai 5 baris "bagian | persen", jumlahnya 100%.
+- kisi: tepat 4 baris "kata kunci | penjelasan pendek".
+- poin: 3 atau 4 baris "poin | penjelasan pendek".
+- tanya: tepat 2 baris: pertanyaan, lalu jawabannya.
+- sebelum: tepat 2 baris: keadaan sebelum, lalu sesudah.
+- struk: 3 sampai 7 baris "barang | harga"; baris terakhir "Total | jumlah" dan harus benar.
+- catatan: 1 sampai 3 baris pendek seperti catatan tempel.
+- lencana: baris[0] paling banyak 10 huruf, baris[1] keterangan pendek.
+- surat: 2 sampai 4 kalimat, baris terakhir nama pengirim.
+- notif: 2 sampai 4 baris "pengirim | pesan pendek". Jangan pakai nama perusahaan nyata.
+- arti: judul = istilahnya, baris[0] artinya, baris[1] contohnya tanpa kata "Contoh".
+- podium: tepat 3 baris "nama | nilai", dari juara 1.
+- kalender: 2 sampai 4 baris "tanggal 1-31 | acara".
+- pilih: tepat 2 baris "pilihan | keterangan".
 - penutup: judul = pertanyaan untuk pembaca. Pakai tokoh.
 Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil" = keterangan satu kalimat; kosongkan kalau tidak perlu.
 Yang boleh dipakai (tulis persis):
@@ -105,7 +126,7 @@ Yang boleh dipakai (tulis persis):
 
 Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
 
-{ "judul": "nama konten", "tema": "toska | tua | emas | muda | hijau | krem", "teks": "teks postingan 2 sampai 4 kalimat, ditutup pertanyaan", "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
+{ "judul": "nama konten", "tema": "toska | tua | emas | muda | hijau | krem | biru | langit | ungu | lavender | merah | salem | jingga | cokelat | daun | zaitun | malam | abu", "teks": "teks postingan 2 sampai 4 kalimat, ditutup pertanyaan", "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
 
 ${bahanSlide(K, P)}
 
