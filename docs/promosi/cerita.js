@@ -1,4 +1,4 @@
-// Video bercerita: tokoh kartun (tokoh.js) + sulih suara AI (sulih.py) + musik per tema (suara.py).
+// Video bercerita: tokoh kartun (web/promosi-tokoh.js) + sulih suara AI (sulih.py) + musik per tema (suara.py).
 // Adegan: { w, baris: [[tokoh, takarir, ucapan?, { jeda }?]], f(t, x), awal, ekor, min, bunyi(x) }. Panjang adegan mengikuti panjang suaranya.
 // x: { d, mulai(i), selesai(i), mulut(tokoh), bicara(tokoh) }
 const tamat = (kalimat, w, c, apa = 'gaji') => { const p = penutup(kalimat, w, c, apa), vo = `Dompet Keluarga. ${SLOGAN(apa)}.`; return { ...p, min: 3.6, awal: .35, ekor: .7, baris: [['pembaca', vo]], polos: true, bunyi: () => p.bunyi, f: t => { p.f(t); g.globalAlpha = .75; tulis('Suara dan tokoh dibuat dengan komputer (AI)', 80, 1470, F(500, 32), c || '#14210a'); g.globalAlpha = 1; } }; };

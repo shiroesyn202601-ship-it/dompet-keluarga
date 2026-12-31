@@ -1,4 +1,4 @@
-// Tokoh kartun untuk video promosi, digambar di kanvas `g` (lihat video.html). Semua rekaan, bukan orang sungguhan.
+// Tokoh kartun untuk video (docs/promosi/video.html) dan gambar promosi (promosi-halus.js), digambar di kanvas `g`. Semua rekaan, bukan orang sungguhan.
 // orang(x, y, s, siapa, gerak): x,y = titik tengah pinggang; s = skala. gerak: { t, mulut 0..1, rasa, kiri:[dx,dy], kanan:[dx,dy], miring, lirik }
 const SIAPA = {
   dinda: { kulit: '#e9b48c', rambut: '#2b1a17', gaya: 'bob', baju: '#ff6a3d', kerah: '#ffd9c9' },

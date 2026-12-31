@@ -150,7 +150,7 @@ function lukisVideo(id, t) {
 const keB64 = b => new Promise(o => { const r = new FileReader(); r.onload = () => o(r.result.split(',')[1]); r.readAsDataURL(b); });
 async function bingkai(id, n, mutu = .92) { lukisVideo(id, n / FPS); return keB64(await new Promise(o => g.canvas.toBlob(o, 'image/jpeg', mutu))); }
 </script>
-<script src="tokoh.js"></script>
+<script src="../../web/promosi-tokoh.js"></script>
 <script src="pemeran.js"></script>
 <script src="cerita.js"></script>
 <script src="cerita2.js"></script>
