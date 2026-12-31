@@ -25,7 +25,7 @@ label.kolom { display: block; font-size: 13.5px; font-weight: 700; } label.kolom
 /* Daftar konten */
 .alat { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; } .alat input { max-width: 280px; margin-left: auto; }
 .galeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; }
-.karya { text-align: left; } .karya canvas { width: 100%; display: block; border-radius: 16px; transition: transform .15s; } .karya:hover canvas { transform: translateY(-3px); } .karya b { display: block; margin-top: 10px; } .karya small { color: var(--muted); font-size: 13px; }
+.karya { text-align: left; } .karya canvas { width: 100%; display: block; border-radius: 16px; } .sampul { transition: transform .15s; } .karya:hover .sampul { transform: translateY(-3px); } .karya b { display: block; margin-top: 10px; } .karya small { color: var(--muted); font-size: 13px; }
 
 /* Studio */
 .studio { display: grid; grid-template-rows: 60px 1fr; height: 100%; min-height: 0; }
@@ -90,6 +90,10 @@ input[type=file] { display: none; } .btn { cursor: pointer; } .btn.kecil-btn { m
 .saklar { margin-top: 0; }
 @media (max-width: 1099px) { #sempit a { color: var(--primary); } }
 .atas .tengah { display: flex; align-items: center; gap: 4px; }
+
+/* Penanda jenis di sampul daftar konten */
+.sampul { position: relative; display: block; } .sampul em { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: rgba(6,20,22,.82); color: #fff; font-style: normal; font-size: 13px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; } .sampul em:empty { display: none; } .sampul em svg { width: 14px; height: 14px; }
+.putar-besar { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: rgba(6,20,22,.72); color: #fff; transition: transform .15s, background .15s; } .putar-besar svg { width: 28px; height: 28px; } .karya:hover .putar-besar { transform: scale(1.08); background: #0e7c86; }
 
 /* Bilah status di bawah: kemajuan pembuatan suara, diklik untuk rinciannya */
 #bilah { flex: none; height: 30px; border-top: 1px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; } #bilah button { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px; color: var(--muted); } #bilah button:hover { background: var(--card-2); color: var(--text); } #bilah svg { width: 15px; height: 15px; }
