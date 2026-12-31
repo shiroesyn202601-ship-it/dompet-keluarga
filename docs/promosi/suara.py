@@ -1,7 +1,7 @@
 """Musik latar & efek suara buatan sendiri (bebas hak cipta) untuk video promosi.
 Pakai: python suara.py <durasi detik> <nomor nada | nama tema> <keluaran.wav> < bunyi.json
 bunyi: [[detik, nama], ...] atau {"bunyi": [...], "vokal": [[detik, berkas wav 48 kHz], ...]}; musik mengecil sendiri di bawah suara orang."""
-import json, sys, wave
+import json, os, sys, wave
 import numpy as np
 SR = 48000
 dur, tema, keluar = float(sys.argv[1]), sys.argv[2], sys.argv[3]
@@ -189,8 +189,9 @@ if vokal:
     n = int(.16 * SR); tahan = np.convolve(np.pad(tahan, n, 'edge')[::48], np.ones(n // 48) / (n // 48), 'same')
     tahan = np.interp(np.arange(N) + n, np.arange(len(tahan)) * 48, tahan)
     musik *= .115 / np.sqrt((musik ** 2).mean())
+    musik *= float(os.environ.get('MUSIK_KUAT', 1))
     x = np.tanh(suara * 1.15 + musik * (1 - .68 * tahan) + efek * .42 * (1 - .35 * tahan)) * pudar
-else: x = np.tanh((musik * .5 + efek * .6) * 1.1) * pudar
+else: x = np.tanh((musik * float(os.environ.get('MUSIK_KUAT', 1)) * .5 + efek * .6) * 1.1) * pudar
 x *= .8 / np.abs(x).max()
 with wave.open(keluar, 'wb') as f:
     f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR)

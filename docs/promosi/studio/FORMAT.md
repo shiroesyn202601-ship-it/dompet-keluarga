@@ -1,11 +1,16 @@
 # JSON cerita untuk video
 
 ```
-node periksa.js contoh/lengkap.json   # periksa, isi yang kosong, buat daftar generate
-node uji.js                           # uji pemeriksa, tanpa jaringan
+node periksa.js contoh/lengkap.json         # periksa dan isi yang kosong
+node buat.js contoh/lengkap.json --lembar   # lembar contoh bingkai saja
+node buat.js contoh/lengkap.json --bisu     # video tanpa suara tokoh, untuk mengoreksi gambar
+node buat.js contoh/lengkap.json            # video lengkap
+node uji.js && node uji-gambar.js           # uji
 ```
 
-Hasilnya masuk ke `hasil/<id>/`: `rencana.json` (semua kolom sudah terisi) dan `generate.json` (gambar dan suara yang belum ada, lengkap dengan perintah gambarnya). Pemeriksa ini tidak memanggil Gemini.
+Hasilnya masuk ke `hasil/<id>/`: videonya, `lembar.jpg`, `sampul.jpg`, `teks.txt`, `rencana.json` (semua kolom sudah terisi), dan `generate.json` (gambar dan suara yang belum ada).
+
+Semua gambar digambar kode, tanpa biaya. Gemini hanya dipakai untuk suara, dengan kunci gratis. Suara yang sudah pernah dibuat disimpan dan dipakai lagi.
 
 ## Yang wajib
 
@@ -31,15 +36,21 @@ Selain itu boleh kosong. Lihat `contoh/bolong.json` untuk isian paling sedikit d
 
 | Isian | Yang terjadi |
 |---|---|
-| Objek atau latar baru | Masuk daftar generate |
+| Objek atau latar baru | Masuk daftar yang harus digambar; video belum bisa dibuat sampai gambarnya ada |
 | Nama objek mirip yang sudah ada, tanpa `ciri` | Ditolak, karena kemungkinan salah ketik |
 | Benda biasa yang bicara | Dibuatkan versi hidup |
-| Emosi baru | Masuk daftar generate |
+| Emosi baru | Masuk daftar yang harus digambar; video belum bisa dibuat sampai gambarnya ada |
 | Transisi, gerak, musik, atau bunyi baru | Dipakai pengganti, dan pilihannya ditampilkan |
 | Kolom tidak dikenal | Diabaikan dan dicatat |
 
+## Benda yang dipegang
+
+Isi `"dipegang": "dinda"` di objeknya. Benda mengikuti tangan tokoh itu, jadi `x` dan `y` tidak perlu diisi.
+
+Suara dari luar layar (`"di_luar_layar": true`) boleh diberi `"dari": "lemari-baju"`; benda itu ikut bergetar saat suaranya terdengar.
+
 ## Library
 
-`katalog.json` mencatat objek dan latar. Yang bertanda `"sumber": "kode"` digambar oleh kode dan baru punya sudut depan. Gambar dari Gemini disimpan di `library/<objek>/<sudut>-<emosi>[-buka].png`; `-buka` berarti mulutnya terbuka saat bicara. Hadap kiri cukup dicerminkan dari hadap kanan.
+`katalog.json` mencatat objek dan latar yang sudah bisa digambar; gambarnya ada di `stok.js`. Orang dan sweater punya sudut depan, serong, samping, dan belakang dengan 15 emosi. Benda lama baru punya sudut depan. Hadap kiri dicerminkan dari hadap kanan.
 
-Satu gambar dari Gemini berisi sampai 6 panel. Panel sisa diisi emosi lain, supaya library cepat lengkap tanpa menambah biaya.
+Objek baru ditambahkan sebagai fungsi di `stok.js`, lalu dicatat di `katalog.json`. Setelah itu semua cerita bisa memakainya.
