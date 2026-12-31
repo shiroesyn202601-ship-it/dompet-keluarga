@@ -537,12 +537,13 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   const hidupKah = id => HIDUP.includes(objekKatalog(id).jenis);
   const pemeranSuara = v => Object.entries(KATALOG.objek).filter(([, o]) => o.suara && SUARA[o.suara] && SUARA[o.suara][0] === v).map(([, o]) => o.nama);
   const butirObjek = saring => Object.entries(KATALOG.objek).filter(([id]) => saring(id)).map(([id, o]) => ({ id, nama: o.nama, ket: (o.profil || {}).umur || '', kata: [id, ...(o.alias || []), ...Object.values(o.profil || {})], grup: { orang: 'Orang', hewan: 'Hewan dan benda yang bisa bicara', benda_hidup: 'Hewan dan benda yang bisa bicara' }[o.jenis] || '' }));
+  const URUTGRUP = [...new Set(Object.values(SUSUN.GRUP))];
   const RAK = {
     tokoh: ['Tokoh', 'Klik tokoh untuk melihat semua sudut dan ekspresinya.', () => butirObjek(hidupKah)],
     benda: ['Benda', 'Pelengkap video dan gambar. Bisa ditaruh di latar atau dipegang tokoh.', () => butirObjek(id => !hidupKah(id) && objekKatalog(id).sumber !== 'layar')],
     layar: ['Tangkapan layar', 'Layar aplikasi berisi data contoh, siap dipakai di gambar dan video. Difoto ulang sendiri setiap aplikasi diperbarui.', () => Object.entries(KATALOG.objek).filter(([, o]) => o.sumber === 'layar').map(([id, o]) => ({ id, nama: o.judul, ket: o.lama ? 'Foto lama, belum bisa diperbarui' : '', kata: [id, 'layar'], grup: 'Buku ' + o.buku.toLowerCase() }))],
-    latar: ['Latar', 'Tempat kejadian di video, atau latar slide. Yang punya dua waktu bisa diganti siang atau malam.', () => Object.entries(KATALOG.latar).map(([id, l]) => ({ id, nama: l.nama, ket: huruf1(l.waktu.join(' dan ')), kata: [id, ...(l.alias || [])], grup: '' }))],
-    slide: ['Slide', 'Susunan dan warna dasar untuk konten gambar.', () => [...Object.entries(SUSUN.TEMPLAT).map(([id, nama]) => ({ id, nama, ket: '', kata: ['susunan'], grup: 'Susunan' })), ...Object.keys(SUSUN.TEMA).map(id => ({ id: 'warna-' + id, nama: SUSUN.NAMATEMA[id], ket: '', kata: ['warna'], grup: 'Warna dasar' }))]],
+    latar: ['Latar', 'Tempat kejadian di video, atau latar slide. Yang punya dua waktu bisa diganti siang atau malam.', () => Object.entries(KATALOG.latar).map(([id, l]) => ({ id, nama: l.nama, ket: huruf1(l.waktu.join(' dan ')), kata: [id, l.grup, ...(l.alias || [])], grup: l.grup || '' }))],
+    slide: ['Slide', 'Susunan dan warna dasar untuk konten gambar.', () => [...Object.entries(SUSUN.TEMPLAT).map(([id, nama]) => ({ id, nama, ket: '', kata: ['susunan', id, SUSUN.GRUP[id]], grup: SUSUN.GRUP[id] })).sort((a, b) => URUTGRUP.indexOf(a.grup) - URUTGRUP.indexOf(b.grup)), ...Object.keys(SUSUN.TEMA).map(id => ({ id: 'warna-' + id, nama: SUSUN.NAMATEMA[id], ket: '', kata: ['warna'], grup: 'Warna dasar' }))]],
     suara: ['Suara', 'Suara Gemini untuk tokoh dan narator. Tekan putar untuk mendengar contohnya. Gaya siap pakai bisa dipilih di tab Suara saat menyunting video.', () => [...P.SUARA.map(v => { const [, jenis = '', sifat = ''] = BANTU.suara(v).split(', '), q = pemeranSuara(v); return { id: v, nama: v, ket: huruf1(sifat || 'suara') + (q.length ? ' · ' + q.join(', ') : ''), kata: [jenis], grup: jenis === 'pria' ? 'Pria' : 'Wanita' }; }).sort((a, b) => b.grup.localeCompare(a.grup)), ...Object.entries(GAYA_SUARA).map(([id, [nama, v]]) => ({ id, nama, ket: 'Suara ' + v, kata: [BANTU.suara(v)], grup: 'Gaya siap pakai' }))]],
     musik: ['Musik', 'Musik latar video. Diputar berulang dan mengecil sendiri saat tokoh bicara.', () => P.MUSIK.filter(m => m !== 'tanpa').map(m => { const [b, n] = P.PUTARAN[m]; return { id: m, nama: huruf1(m), ket: (b < 90 ? 'Pelan' : b < 115 ? 'Sedang' : 'Cepat') + ', ' + Math.round(n * 60 / b) + ' detik', kata: [], grup: '' }; })],
     efek: ['Efek suara', 'Bunyi pendek yang ditaruh di detik tertentu dalam adegan video.', () => P.BUNYI.map(m => ({ id: m, nama: huruf1(m.replace(/-/g, ' ')), ket: '', kata: [], grup: '' }))],
@@ -560,12 +561,14 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     const id = c.dataset.lukis; if (rak === 'latar') return lukisLatar(c, id); if (rak === 'layar') return denganPena(c, 300, 600, () => { g.translate(150, 590); g.scale(.725, .725); STOK.objek[id](); }); if (rak !== 'slide') return (rak === 'tokoh' ? cuplikUtuh : cuplikObjek)(c, id, 'depan', 'biasa', 2);
     const w = id.startsWith('warna-'); SUSUN.lukis(c, SUSUN.susun(SUSUN.contoh(w ? 'sampul' : id), w ? id.slice(6) : 'toska'), 'feed', 300);
   }
+  /** Gambar digambar saat hampir terlihat, supaya pustaka tetap ringan walau bahannya ratusan. */
+  let pengintip = null;
   function gambarPustaka() {
     ini = null; const [, ket, daftar] = RAK[rak], q = daftar(), grup = [...new Set(q.map(x => x.grup))];
     $('#layar').innerHTML = admin('pustaka', `<div class="kepala"><div><small>Semua bahan untuk membuat gambar, video, dan suara</small><h1>Pustaka</h1></div></div>
       <div class="alat"><div class="pilih">${Object.entries(RAK).map(([k, [n, , f]]) => `<button data-rak="${k}" aria-pressed="${k === rak}">${n} <small>${f().length}</small></button>`).join('')}</div><input id="cari-bahan" class="isian" type="search" placeholder="Cari bahan" aria-label="Cari bahan" value="${aman(cariBahan)}"></div>
       <p class="muted">${ket}${rak === 'layar' && TANGKAPAN.tanggal() ? ` Terakhir difoto ${TANGKAPAN.tanggal()}.` : ''}</p>${grup.map(n => `<section class="rak">${n ? `<h2>${n}</h2>` : ''}<div class="bahan-kisi ${BERSUARA[rak] ? 'bunyi' : rak}">${q.filter(x => x.grup === n).map(kartuBahan).join('')}</div></section>`).join('')}<p class="muted" id="bahan-hampa" hidden></p>`);
-    $$('[data-lukis]').forEach(lukisBahan); saringBahan();
+    if (pengintip) pengintip.disconnect(); pengintip = new IntersectionObserver(q => q.forEach(z => { if (z.isIntersecting) { pengintip.unobserve(z.target); lukisBahan(z.target); } }), { rootMargin: '700px' }); $$('[data-lukis]').forEach(c => pengintip.observe(c)); saringBahan();
   }
   function saringBahan() {
     const s = cariBahan.trim().toLowerCase(); $$('.rak .bahan').forEach(k => (k.hidden = !k.dataset.cari.includes(s))); $$('.rak').forEach(r => (r.hidden = !r.querySelector('.bahan:not([hidden])')));

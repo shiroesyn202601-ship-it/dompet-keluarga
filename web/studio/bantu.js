@@ -220,6 +220,44 @@ Sekarang tulis ceritanya. Idenya: ${ide}` : ''}`;
 - kalender: 2 sampai 4 baris "tanggal 1-31 | acara".
 - pilih: tepat 2 baris "pilihan | keterangan".
 - penutup: judul = pertanyaan untuk pembaca. Pakai tokoh.
+- sampul-bingkai, sampul-stabilo, sampul-kartu, sampul-pita, sampul-tanya, sampul-balon, sampul-belah, sampul-samping, sampul-koran, sampul-tiket, sampul-polaroid, sampul-poster, sampul-stempel: sampul dengan gaya lain, isinya sama. Di koran, "label" adalah nama korannya. Di poster, judulnya seperti judul film. Di stempel, "label" adalah cap pendek seperti "Bagian 1".
+- sampul-angka: baris[0] = angka besar (contoh "5"), judul melanjutkan angkanya (contoh "kebiasaan sebelum tidur").
+- kutipan-kartu, kutipan-tokoh, kutipan-garis: seperti kutipan.
+- daftar-kartu, daftar-zigzag, daftar-pita, daftar-polos, daftar-buku: seperti daftar, 3 sampai 5 baris.
+- daftar-tempel: tepat 4 catatan pendek. daftar-mundur: 3 sampai 5 baris, yang terakhir juaranya.
+- daftar-enam: 6 baris "nama | keterangan pendek". daftar-tiga: tepat 3 baris "nama | keterangan".
+- menu: 3 sampai 6 baris "nama | harga". jadwal: 3 sampai 7 baris "hari atau jam | kegiatan". pekan: tepat 4 baris "Minggu 1 | isinya".
+- resep: 2 sampai 4 bahan diawali "- ", lalu 2 sampai 4 langkah tanpa awalan.
+- cerita3: tepat 3 kalimat: awalnya, lalu, akhirnya.
+- donat: 2 sampai 5 baris "bagian | persen", jumlahnya 100%, yang terpenting di atas.
+- meter, persen-besar, kotak100: baris[0] = persen, baris[1] = penjelasan. orang10: baris[0] = "3 dari 10", baris[1] = penjelasan.
+- tangga, tren, peringkat, label-harga: 3 sampai 5 baris "nama | angka", satuannya sama.
+- corong: 3 sampai 5 baris "tahap | jumlah", makin sedikit. piramida: 3 sampai 5 baris "nama | keterangan", dasarnya paling bawah.
+- dua-sisi: baris pertama "pos | nama kiri | nama kanan", lalu 2 sampai 5 baris "nama | angka | angka".
+- termometer: baris[0] = "Terkumpul | jumlah", lalu 2 sampai 4 baris "target | jumlah".
+- kotak-nabung: satu baris berisi banyaknya kotak, 10 sampai 30.
+- dua-angka: tepat 2 baris "angka | keterangan". tiga-angka: 3 baris "angka | keterangan".
+- selisih: "Dulu | harga", "Sekarang | harga", lalu satu kalimat hematnya.
+- hitung: 3 sampai 7 baris "nama | angka"; pengurang diawali "- ", penambah "+ ", hasil di baris terakhir diawali "= ". Hitungannya harus benar.
+- rumus-rantai: isi dan tanda bergantian, contoh "Gaji", "×", "10%", "=", "Tabungan".
+- saku-tiga: 2 sampai 4 baris "nama | persen". amplop: tepat 4 baris "nama | jumlah uang".
+- alur: 3 sampai 5 langkah pendek. siklus: tepat 4 baris "kegiatan | kapan". jalan, level: 3 sampai 5 baris "nama tahap | keterangan".
+- cabang: tepat 3 baris: pertanyaan ya atau tidak, akibat kalau ya, akibat kalau tidak.
+- akibat: 2 sampai 4 baris "sebab | akibat". rentang: 3 atau 4 baris "waktu | kejadian singkat".
+- untung-rugi: 2 sampai 4 baris "kelebihan | kekurangan". kuadran: tepat 4 baris "nama kotak | isinya".
+- irisan: tepat 3 baris "nama | keterangan": kiri, kanan, lalu yang di tengah. versus: tepat 2 baris "nama | keterangan".
+- paket: tepat 3 baris "nama | harga | isi". harapan: tepat 2 baris: harapan, lalu kenyataan.
+- komentar: 2 sampai 4 baris "nama | komentar". grup: 3 sampai 5 baris "nama | pesan", pesan pembaca memakai nama "Aku".
+- unggahan: baris[0] = "nama | @akun", baris[1] = isi statusnya. ulasan: 2 atau 3 baris "nama | bintang 1-5 | ulasan". Semua nama rekaan.
+- pencarian: baris[0] = yang diketik, lalu 3 sampai 5 saran. polling: 2 sampai 5 baris "pilihan | persen".
+- telepon: penelepon, lalu keterangan. alarm: jam, lalu keterangan. dialog: pertanyaan, tombol kiri, tombol kanan. surel: pengirim, perihal, lalu isinya.
+- benar-salah: satu pernyataan untuk ditebak. isian: 2 sampai 4 kalimat dengan "____". bingo: tepat 9 hal pendek; yang dilingkari diawali "*".
+- skor: 3 sampai 6 baris "hal | +2", "kecil" = arti jumlahnya. tantangan: nama tantangan 7 hari, lalu caranya.
+- sertifikat: penerima, lalu alasannya. profil: 3 sampai 5 baris "sifat | 7/10", wajib tokoh. dicari: yang dicari, lalu cirinya, pakai tokoh atau benda.
+- kamus: 2 sampai 4 baris "istilah | arti". kapur: 2 sampai 5 baris hitungan. fakta: satu fakta, lalu hitungan atau sumbernya.
+- waspada: 3 sampai 5 tanda bahaya. fokus: angka atau kata pendek, tipsnya, lalu penjelasannya.
+- penutup-ajak: tepat 3 baris "ajakan | keterangan". penutup-ringkas: 3 sampai 5 baris inti isi. penutup-komentar: judul = pertanyaan, "kecil" = contoh jawaban.
+Angka hasil survei, polling, atau contoh yang Anda karang wajib diberi "kecil": "Angka contoh."
 Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil" = keterangan satu kalimat; kosongkan kalau tidak perlu.
 Yang boleh dipakai (tulis persis):
 - tokoh, atau benda sebagai pengganti tokoh; kosongkan kalau tidak perlu. Keterangan setelah "=" menjelaskan sifat atau kegunaannya:
@@ -231,7 +269,7 @@ ${bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n')}
 
 Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
 
-{ "judul": "nama konten", "tema": "toska | tua | emas | muda | hijau | krem | biru | langit | ungu | lavender | merah | salem | jingga | cokelat | daun | zaitun | malam | abu", "teks": "teks postingan 2 sampai 4 kalimat, ditutup pertanyaan", "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
+{ "judul": "nama konten", "tema": "${Object.keys(SUSUN.TEMA).join(' | ')}", "teks": "teks postingan 2 sampai 4 kalimat, ditutup pertanyaan", "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
 
 ${akun(ide)}
 

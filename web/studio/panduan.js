@@ -221,7 +221,167 @@ masjid: sedekah, sandal tertukar, Ramadan
 dalam-bus: perjalanan kerja, mudik
 toko-baju: diskon, ruang ganti
 bengkel: servis mendadak, usaha kecil
-ruang-rapat: presentasi serius untuk hal tidak penting`,
+ruang-rapat: presentasi serius untuk hal tidak penting
+kamar-tidur: obrolan suami istri, bangun pagi, sebelum tidur
+ruang-keluarga: menonton bareng, rebutan remote, rapat kecil
+ruang-cuci: deterjen, listrik mesin cuci, uang di saku celana
+dapur-modern: masak akhir pekan, renovasi, pamer alat dapur
+meja-rias: skincare, belanja kecantikan, bicara ke cermin
+ruang-kerja-rumah: kerja dari rumah, menghitung anggaran
+lorong-rumah: mengendap pulang belanja, suara misterius
+jemuran-atap: menjemur, curhat sore, melihat kota
+halaman-belakang: santai, tanam sendiri, main anak
+gudang-rumah: barang lupa dipakai, bongkar barang lama
+depan-kulkas: lapar tengah malam, catatan tempel, stok makanan
+meja-belajar: tugas sekolah, belajar keuangan, begadang
+kamar-gamer: beli skin, top up, main sampai pagi
+lobi-apartemen: menunggu lift, tetangga, iuran gedung
+depan-rumah: cicilan rumah, pulang kerja, kurir datang
+depan-kos: bayar kos, ibu kos, pindahan
+toko-kue: usaha kue, pesanan ulang tahun, harga bahan naik
+toko-bunga: hadiah, usaha kecil, hari spesial
+toko-sepatu: sepatu ke sekian, diskon, beli sesuai fungsi
+toko-mainan: anak merengek, hadiah
+toko-elektronik: cicilan TV, garansi, gawai baru
+toko-buku: beli tapi tidak dibaca, alat sekolah
+toko-emas: menabung emas, harga naik turun
+toko-bangunan: renovasi, anggaran bengkak
+konter-pulsa: kuota, paket data, uang habis pelan-pelan
+salon: potong rambut, perawatan, tip
+pangkas-rambut: obrolan bapak-bapak, gosip harga
+laundry: kiloan, usaha jasa, baju tertukar
+fotokopi: skripsi, tugas, usaha dekat kampus
+grosir: beli banyak lebih murah, stok warung
+kedai-bakso: makan siang, usaha kuliner, nambah lagi
+angkringan: makan murah, curhat malam
+warteg: akhir bulan, lauk pas-pasan, makan hemat
+gerobak-es: jajan anak, usaha keliling
+kedai-jus: minuman sehat, hitung modal
+food-court: bingung pilih makan, patungan
+kasir: total belanja mengagetkan, antre bayar
+gudang-paket: pesanan menumpuk, stok barang
+studio-foto: foto produk, foto keluarga, jualan online
+penjahit: baju lebaran, permak, usaha rumahan
+toko-buah: belanja sehat, tawar harga
+toko-ikan: belanja pagi, harga naik
+toko-hewan: biaya peliharaan, makanan kucing
+optik: ganti kacamata, kebutuhan mata
+pegadaian: butuh dana cepat, tebus barang
+cuci-motor: usaha jasa, merawat barang
+pom-bensin: isi bensin, ongkos naik
+food-truck: usaha kuliner, tren makanan
+pasar-malam: jajan, main, uang receh habis
+oleh-oleh: liburan, titipan tetangga
+ekspedisi: kirim paket, ongkir
+kebun-kopi: asal harga kopi, usaha tani
+gang: tetangga, gosip, kejar kurir
+lampu-merah: menunggu, menahan diri, tiga detik berpikir
+trotoar: jalan-jalan, tergoda etalase
+jembatan: menyeberang, perpisahan, perubahan
+jalan-tol: mudik, biaya tol, perjalanan jauh
+terminal: merantau, mudik, tiket
+bandara: tiket murah, bagasi, liburan
+pelabuhan: merantau, kiriman barang, perpisahan
+dalam-kereta: berangkat kerja, berdiri di jam sibuk
+dalam-mobil: obrolan di jalan, macet, bensin
+dalam-pesawat: liburan, takut terbang, harga makanan
+parkiran: lupa tempat parkir, tarif parkir
+alun-alun: jalan gratis, kumpul kota
+atap-gedung: merenung, melihat kota, adegan dramatis
+kota-hujan: sedih, menunggu reda, ongkos naik
+perumahan: tetangga, iuran, rumah impian
+pabrik: buruh, lembur, upah
+gapura-kampung: pulang kampung, 17 Agustus
+lobi-kantor: hari pertama kerja, tamu
+pantri-kantor: gosip kantor, bekal, kopi gratis
+kubikel: lembur, tanggal tua, obrolan rekan
+ruang-server: sistem, keamanan data, adegan film
+ruang-wawancara: melamar kerja, nego gaji
+coworking: pekerja lepas, rintis usaha
+laboratorium: percobaan, resep rahasia menabung
+lapangan-sekolah: biaya sekolah, uang jajan, nostalgia
+kantin-sekolah: uang saku, jajan, berhitung
+ruang-guru: rapor, nasihat, konsultasi
+kampus: UKT, mahasiswa rantau
+aula: rapat warga, pidato, pengumuman
+taman-kanak: biaya anak, belajar sejak kecil
+kantor-pos: surat, kiriman, pensiun
+puskesmas: sakit, BPJS, antre
+dokter-gigi: menunda perawatan, biaya mendadak
+kantor-kelurahan: urus surat, antre, KTP
+pos-ronda: obrolan malam, tetangga, kentongan
+ruang-tunggu: menunggu nomor, bosan lalu belanja
+air-terjun: liburan murah, gaji yang mengalir pergi
+danau: tenang, merenung, piknik
+sungai: uang mengalir, mengikuti arus
+kebun-teh: liburan keluarga, udara segar
+kebun-sayur: tanam sendiri, hasil dari sabar
+ladang-bunga: bahagia, foto-foto
+padang-rumput: bebas, tenang, domba
+gurun: dompet kering, tanggal tua
+gua: persembunyian, rahasia, petualangan
+hutan-bambu: tenang, latihan sabar, silat
+pulau-kecil: terdampar tanpa saldo, bertahan hidup
+salju: belanja dibekukan, dingin
+pelangi: harapan, akhir bahagia
+gunung-berapi: marah, tagihan meledak
+bukit-senja: penutup haru, merenung
+langit-bintang: mimpi, harapan, obrolan malam
+badai: musibah, tagihan datang bersamaan
+hutan-pinus: liburan murah, jalan pagi
+kolam-renang: liburan, hari Minggu
+kebun-binatang: jalan-jalan anak, tiket keluarga
+akuarium: wisata, takjub
+perkemahan: api unggun, cerita malam, hemat
+candi: liburan sekolah, warisan
+kamar-hotel: liburan singkat, harga kamar
+lapangan-basket: target, latihan, tim
+gor-bulutangkis: patungan lapangan, semangat
+pernikahan: biaya nikah, amplop, pasangan
+pesta-ulang-tahun: kejutan, biaya pesta
+lebaran: THR, maaf-maafan, amplop keponakan
+lomba-kemerdekaan: lomba kerupuk, panjat pinang, warga
+malam-tahun-baru: resolusi, evaluasi setahun
+konser: tiket mahal, takut ketinggalan
+wisuda: lulus, kerja pertama
+arisan: giliran arisan, pamer barang
+karaoke: nyanyi soal gaji, patungan
+pemancingan: sabar, menunggu hasil
+cfd: olahraga gratis tapi jajan
+istana-raja: raja boros, rakyat hemat
+kapal-bajak-laut: mencari harta, merampok saldo
+kota-masa-depan: sepuluh tahun lagi, robot
+dunia-permen: godaan manis, diskon
+rumah-hantu: tagihan gentayangan, seram lucu
+gua-harta: tabungan terkumpul, tergoda
+dalam-dompet: uang dan kartu saling bicara
+dalam-ponsel: aplikasi, notifikasi, godaan belanja
+dalam-celengan: koin mengobrol, menabung
+hujan-uang: gajian, THR, khayalan kaya
+dunia-piksel: kumpulkan koin, naik level
+gunung-koin: hasil menabung, target besar
+planet-asing: alien heran melihat kebiasaan belanja
+awan-mimpi: mimpi, angan-angan
+ruang-detektif: mencari uang yang hilang
+gradasi-toska: tulisan, kutipan
+gradasi-emas: tulisan ceria, pengumuman
+gradasi-senja: kutipan, suasana hangat
+sinar-toska: kejutan, sorotan
+sinar-emas: pemenang, momen heboh
+polkadot: tips ringan, ceria
+kotak-meja: resep, belanja dapur
+garis-miring: judul tegas, data
+gelombang: perubahan, naik turun
+segitiga: angka, data
+konfeti: target tercapai, selamat
+kertas-buku: catatan, daftar
+papan-tulis-hijau: rumus, pelajaran
+papan-gabus: pengumuman, rencana
+kertas-kotak: hitungan, skema
+panggung-produk: memamerkan satu benda
+grafik-naik: perkembangan, hasil
+memphis: kuis, tebak-tebakan
+komik: kejutan, seruan`,
     cerita: `- Satu cerita, satu ide. Ada yang diinginkan tokoh, ada yang menghalangi, ada kejutan.
 - Mulai di tengah kejadian. Jangan memperkenalkan diri, menyapa, atau menjelaskan latar belakang.
 - Pakai hal yang sangat khusus: "jam 23.47", "tiga hoodie warna sama", "kembalian dua ribu". Jangan yang umum seperti "belanja berlebihan".
