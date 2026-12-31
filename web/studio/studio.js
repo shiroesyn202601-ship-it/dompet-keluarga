@@ -624,6 +624,10 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
 
   // ---------- Klik ----------
   $('#kotak').addEventListener('close', () => { if ($('#daftar-suara')) { hentikan(); kini = -1; $('#kotak').innerHTML = ''; } else if (layar === 'pustaka') { hentikan(); tandaContoh(); } });
+  { // Rincian tokoh ditutup dengan klik di luar kotaknya. Tekanannya juga harus mulai di luar, supaya menyorot teks sampai keluar kotak tidak menutupnya.
+    const d = $('#kotak'), luar = e => { const k = d.getBoundingClientRect(); return e.target === d && (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom); }; let mulaiLuar = false;
+    d.addEventListener('pointerdown', e => { mulaiLuar = luar(e); }); d.addEventListener('click', e => { if (mulaiLuar && luar(e) && d.querySelector('[data-tokoh]')) d.close(); });
+  }
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'), m = $('#menu'); if (m && !m.hidden && !e.target.closest('[data-unduh]')) m.hidden = true; if (!b) return; const d = b.dataset;
     if ('tutup' in d) return $('#kotak').close(); if (d.masuk !== undefined) { b.disabled = true; try { await GOOGLE.masuk(true); mulai(); } catch (x) { layarMasuk(x.message); } return; }
