@@ -511,8 +511,8 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     const cari = aman([x.nama, x.ket, ...x.kata].join(' ').toLowerCase());
     if (BERSUARA[rak]) return `<div class="bahan bunyi" data-cari="${cari}"><button class="ikon" data-contoh-${BERSUARA[rak]}="${aman(x.id)}" aria-label="Putar contoh ${aman(x.nama)}" title="Putar contoh">${I.main}</button><span><b>${aman(x.nama)}</b><small>${aman(x.ket)}</small></span></div>`;
     const isi = `<canvas data-lukis="${aman(x.id)}"></canvas><b>${aman(x.nama)}</b><small>${aman(x.ket)}</small>`, dua = rak === 'latar' && KATALOG.latar[x.id].waktu.length > 1;
-    if (rak === 'tokoh') return `<button class="bahan" data-bahan="${aman(x.id)}" data-cari="${cari}">${isi}</button>`;
-    return `<div class="bahan" data-cari="${cari}">${isi}${dua ? `<button class="btn kecil-btn" data-waktu-latar="${aman(x.id)}">${latarMalam[x.id] ? 'Lihat siang' : 'Lihat malam'}</button>` : ''}${rak === 'layar' ? `<a class="btn kecil-btn" href="${aman(objekKatalog(x.id).berkas)}" download="${aman(x.id)}.webp">Unduh</a>` : ''}</div>`;
+    if (rak === 'tokoh') return `<button class="bahan" data-bahan="${aman(x.id)}" data-cari="${cari}">${isi}</button>`; const id = aman(x.id);
+    return `<div class="bahan" data-cari="${cari}"><button class="perbesar" data-lihat="${id}" aria-label="Perbesar ${aman(x.nama)}" title="Perbesar">${isi}</button>${dua ? `<button class="btn kecil-btn" data-waktu-latar="${aman(x.id)}">${latarMalam[x.id] ? 'Lihat siang' : 'Lihat malam'}</button>` : ''}${rak === 'layar' ? `<a class="btn kecil-btn" href="${aman(objekKatalog(x.id).berkas)}" download="${aman(x.id)}.webp">Unduh</a>` : ''}</div>`;
   }
   const lukisLatar = (c, id) => { const w = KATALOG.latar[id].waktu; denganPena(c, 270, 480, () => { g.scale(.25, .25); STOK.latar[id](1, { id, waktu: w.length > 1 ? (latarMalam[id] ? 'malam' : 'siang') : w[0] }); }); };
   function lukisBahan(c) {
@@ -536,10 +536,37 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     const o = objekKatalog(id); if (o.suara && SUARA[o.suara]) return [SUARA[o.suara][0], 'Suara bawaan, bisa diganti saat menyunting video'];
     const h = coba(() => P.periksa(JSON.stringify({ judul: 'x', adegan: [{ objek: [id], dialog: [{ siapa: id, ucap: 'Halo.' }] }] }), KATALOG, { suara: SUARA })); return h && h.rencana && h.isi.some(x => /ditebak dari namanya/.test(x.pesan)) ? [h.rencana.adegan[0].dialog[0].suara.nama, 'Dipilih otomatis dari namanya, bisa diganti saat menyunting video'] : ['', ''];
   }
+  // ---------- Lihat besar: gambar Pustaka satu per satu ----------
+  /** Id semua gambar yang sedang tampil di rak ini, sesuai pencarian. */
+  const urutanBahan = () => $$('.rak .bahan:not([hidden])').map(k => k.dataset.bahan || (k.querySelector('[data-lihat]') || k).dataset.lihat).filter(Boolean);
+  const tetangga = (id, arah) => { const q = urutanBahan(), i = q.indexOf(id); return q[(i + arah + q.length) % q.length]; };
+  let lihatKini = '';
+  function lukisBesar(c, id) {
+    if (rak === 'latar') { const w = KATALOG.latar[id].waktu; return denganPena(c, 1080, 1920, () => STOK.latar[id](1, { id, waktu: w.length > 1 ? (latarMalam[id] ? 'malam' : 'siang') : w[0] })); }
+    if (rak === 'layar') return denganPena(c, 870, 1720, () => { g.translate(435, 1700); g.scale(2.1, 2.1); STOK.objek[id](); }); if (rak !== 'slide') return cuplikObjek(c, id, 'depan', 'biasa', 7);
+    const w = id.startsWith('warna-'); SUSUN.lukis(c, SUSUN.susun(SUSUN.contoh(w ? 'sampul' : id), w ? id.slice(6) : 'toska'), 'feed', 1080);
+  }
+  function bukaLihat(id) {
+    const d = $('#lihat'), x = RAK[rak][2]().find(z => z.id === id), q = urutanBahan(); if (!x) return; lihatKini = id; const dua = rak === 'latar' && KATALOG.latar[id].waktu.length > 1, fokus = d.contains(document.activeElement) && document.activeElement.dataset.l;
+    d.innerHTML = `<div class="l-atas"><div><h1 id="l-nama">${aman(x.nama)}</h1><small aria-live="polite">${q.indexOf(id) + 1} dari ${q.length}${x.ket ? ' · ' + aman(x.ket) : ''}</small></div>
+      ${dua ? `<button type="button" class="btn" data-l="waktu">${latarMalam[id] ? 'Lihat siang' : 'Lihat malam'}</button>` : ''}<button type="button" class="btn" data-l="unduh">${I.unduh}Unduh</button><button type="button" class="ikon" data-l="tutup" aria-label="Tutup" title="Tutup (Esc)">${I.tutup}</button></div>
+      <button type="button" class="ikon" data-l="lalu" aria-label="Sebelumnya" title="Sebelumnya (panah kiri)" ${q.length < 2 ? 'disabled' : ''}>${I.pindahKiri}</button><div class="l-gambar ${rak}"><canvas role="img" aria-label="${aman(x.nama)}"></canvas></div><button type="button" class="ikon" data-l="lanjut" aria-label="Berikutnya" title="Berikutnya (panah kanan)" ${q.length < 2 ? 'disabled' : ''}>${I.pindahKanan}</button>`;
+    lukisBesar(d.querySelector('canvas'), id); if (!d.open) d.showModal(); (d.querySelector(`[data-l="${fokus || 'lanjut'}"]:not(:disabled)`) || d.querySelector('[data-l=tutup]')).focus();
+  }
+  $('#lihat').addEventListener('click', e => {
+    const d = e.currentTarget, b = e.target.closest('[data-l]'), id = lihatKini; e.stopPropagation(); if (!b) { if (e.target.tagName !== 'CANVAS' && !e.target.closest('.l-atas')) d.close(); return; }
+    ({ tutup: () => d.close(), lalu: () => bukaLihat(tetangga(id, -1)), lanjut: () => bukaLihat(tetangga(id, 1)), waktu: () => { $(`[data-waktu-latar="${CSS.escape(id)}"]`).click(); bukaLihat(id); },
+      unduh: () => { if (rak !== 'layar') return d.querySelector('canvas').toBlob(z => unduh(z, id + '.png')); const a = document.createElement('a'); a.href = objekKatalog(id).berkas; a.download = id + '.webp'; a.click(); } })[b.dataset.l]();
+  });
+  /** Panah kiri dan kanan: pindah gambar di lihat besar, atau pindah tokoh di rinciannya. */
+  document.addEventListener('keydown', e => {
+    const arah = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (layar !== 'pustaka' || !arah || e.ctrlKey || e.metaKey || e.altKey) return; if ($('#lihat').open) { e.preventDefault(); return bukaLihat(tetangga(lihatKini, arah)); }
+    const t = $('#kotak[open] [data-tokoh]'); if (t) { e.preventDefault(); hentikan(); rincianBahan(tetangga(t.dataset.tokoh, arah)); }
+  });
   /** Rincian satu tokoh: profil, ekspresi per sudut, gerakan tangan, dan suara bawaannya. */
   function rincianBahan(id) {
     const o = objekKatalog(id), sudut = Object.keys(o.sudut); if (!sudut.includes(sudutBahan)) sudutBahan = 'depan'; const [v, ketSuara] = suaraTokoh(id), p = o.profil || {}, belum = '<span class="muted">Belum ditentukan</span>';
-    dialog(`<h1 id="jb">${aman(o.nama)}</h1><div class="rinci"><dl class="profil">${o.jenis === 'orang' ? `<dt>Umur</dt><dd>${p.umur ? aman(p.umur) : belum}</dd>` : ''}<dt>Penampilan</dt><dd>${p.rupa ? aman(p.rupa) : belum}</dd><dt>Cara bicara</dt><dd>${p.bicara ? aman(p.bicara) : belum}</dd></dl><div class="barisan"><span class="muted">Nama di JSON: <code>${aman(id)}</code></span><button type="button" class="btn kecil-btn" data-salin-id="${aman(id)}">${I.salin}Salin nama</button></div>
+    dialog(`<div class="kepala-suara" data-tokoh="${aman(id)}"><h1 id="jb">${aman(o.nama)}</h1><button type="button" class="ikon" data-bahan="${aman(tetangga(id, -1))}" aria-label="Tokoh sebelumnya" title="Tokoh sebelumnya (panah kiri)">${I.pindahKiri}</button><button type="button" class="ikon" data-bahan="${aman(tetangga(id, 1))}" aria-label="Tokoh berikutnya" title="Tokoh berikutnya (panah kanan)">${I.pindahKanan}</button></div><div class="rinci"><dl class="profil">${o.jenis === 'orang' ? `<dt>Umur</dt><dd>${p.umur ? aman(p.umur) : belum}</dd>` : ''}<dt>Penampilan</dt><dd>${p.rupa ? aman(p.rupa) : belum}</dd><dt>Cara bicara</dt><dd>${p.bicara ? aman(p.bicara) : belum}</dd></dl><div class="barisan"><span class="muted">Nama di JSON: <code>${aman(id)}</code></span><button type="button" class="btn kecil-btn" data-salin-id="${aman(id)}">${I.salin}Salin nama</button></div>
       ${v ? `<div class="bahan bunyi"><button type="button" class="ikon" data-contoh-suara="${v}" aria-label="Putar contoh ${v}" title="Putar contoh">${I.main}</button><span><b>${BANTU.suara(v)}</b><small>${ketSuara}</small></span></div>` : '<p class="muted">Belum punya suara tetap. Saat dipakai di video, suaranya dipilih otomatis dan bisa berbeda di tiap cerita.</p>'}
       <div class="barisan"><h3>Ekspresi</h3>${sudut.length > 1 ? `<div class="pilih">${sudut.map(k => `<button type="button" data-sudut-bahan="${k}" data-id="${aman(id)}" aria-pressed="${k === sudutBahan}">${huruf1(k)}</button>`).join('')}</div>` : ''}</div>
       <div class="kisi">${o.sudut[sudutBahan].map(r => `<div class="contoh-raut"><canvas data-raut="${r}"></canvas><span>${huruf1(r)}</span></div>`).join('')}</div>
@@ -570,7 +597,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     if (b.id === 'urung') return mundur(lalu, nanti); if (b.id === 'ulang') return mundur(nanti, lalu); if (b.id === 'main') return mainkan(); if (b.id === 'semua-suara') return tanpaSuara().length ? mulaiSuara(tanpaSuara().map(x => x.q)) : dialogSuara(); if ('bilah' in d) return bukaRincian(); if (Object.keys(d).some(k => /^s[A-Z]/.test(k)) && $('#daftar-suara')) return klikSuara(d);
     if (d.contohSuara) return putarContoh('suara-' + d.contohSuara); if (d.contohMusik) return putarContoh('musik-' + d.contohMusik, 3); if (d.contohEfek) return putarContoh('efek-' + d.contohEfek, 3);
     if (d.rak) { hentikan(); rak = d.rak; gambarPustaka(); $('.isi').scrollTop = 0; return; } if (d.bahan) { hentikan(); sudutBahan = 'depan'; return rincianBahan(d.bahan); } if (d.sudutBahan) { hentikan(); sudutBahan = d.sudutBahan; return rincianBahan(d.id); }
-    if (d.waktuLatar) { const id = d.waktuLatar; latarMalam[id] = !latarMalam[id]; b.textContent = latarMalam[id] ? 'Lihat siang' : 'Lihat malam'; return lukisLatar(b.parentNode.querySelector('canvas'), id); } if (d.salinId) { await navigator.clipboard.writeText(d.salinId); b.lastChild.textContent = 'Tersalin'; return; }
+    if (d.waktuLatar) { const id = d.waktuLatar; latarMalam[id] = !latarMalam[id]; b.textContent = latarMalam[id] ? 'Lihat siang' : 'Lihat malam'; return lukisLatar(b.parentNode.querySelector('canvas'), id); } if (d.lihat) return bukaLihat(d.lihat); if (d.salinId) { await navigator.clipboard.writeText(d.salinId); b.lastChild.textContent = 'Tersalin'; return; }
     if ('penuh' in d) return layarPenuh(); if ('bingkaiIni' in d) { ini.sampul = { ...ini.sampul, detik: +jam.toFixed(2) }; simpan(); return lukisSampul(); }
     if ('unduh' in d) { m.hidden = !m.hidden; m.innerHTML = (layar === 'video' ? [['mp4', 'Video MP4', '1080 × 1920'], ['paket', 'Satu paket', 'ZIP: video, sampul, dan teks'], ['sampul', 'Sampul', 'JPG, diatur di tab Posting'], ['teks', 'Teks postingan', 'Salin'], ['json', 'JSON cerita', 'Lihat, ubah, lalu unduh']] : [['jpg', 'Slide ini', 'JPG'], ['zip', 'Semua slide', 'ZIP, ukuran yang sedang dipilih'], ['dua', 'Feed dan story', 'ZIP, dua folder'], ['json', 'JSON lengkap', 'Lihat, ubah, lalu unduh'], ['teks', 'Teks postingan', 'Salin']]).map(([k, a, c]) => `<button data-ambil="${k}">${a}<small>${c}</small></button>`).join(''); return; }
     if (d.ambil || 'salinTeks' in d) { const k = d.ambil || 'teks', n = slug(ini.nama);
