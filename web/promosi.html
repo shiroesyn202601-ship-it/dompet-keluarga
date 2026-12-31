@@ -29,7 +29,7 @@
       .bio { margin: 0; } .bio a { color: var(--utama); font-weight: 700; text-decoration: none; } .bio a:hover { text-decoration: underline; }
       .bawah { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
       /* Tombol ikon; yang fungsinya mirip digabung dalam satu menu */
-      .menu { position: relative; } .menu > button { gap: 8px; } .menu > button svg, .ikon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .menu { position: relative; } .menu > button { gap: 8px; } .menu > button svg, .aksi svg, .teks svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       .bawah .menu > button { min-height: 44px; padding: 0 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } .bawah .menu svg { width: 19px; height: 19px; }
       .pilihan { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 210px; padding: 6px; border: 1px solid var(--garis); border-radius: 14px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 0, 0, .22); } .pilihan[hidden] { display: none; } .bawah .pilihan { left: auto; right: 0; min-width: 180px; }
       .pilihan > * { width: 100%; justify-content: flex-start; background: none; font-weight: 600; white-space: nowrap; border-radius: 9px; } .pilihan > :hover, .pilihan > :focus-visible { background: var(--isi); }
@@ -44,29 +44,44 @@
       @media (hover: hover) { .petak:hover img { filter: brightness(.8); } }
       /* Detail satu postingan */
       dialog { color: var(--text); }
-      #detail { width: min(960px, calc(100vw - 144px)); height: min(820px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 14px; background: var(--card); overflow: visible; }
-      #detail::backdrop { background: rgba(0, 0, 0, .7); }
-      .konten { display: grid; grid-template-columns: auto minmax(0, 1fr); height: 100%; border-radius: 14px; overflow: hidden; }
-      .panggung { position: relative; height: min(820px, calc(100dvh - 48px)); aspect-ratio: var(--rasio); max-width: 56vw; background: #000; }
-      .slide { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .slide::-webkit-scrollbar { display: none; }
+      #detail { --panggung: #e6e9ef; width: min(1120px, calc(100vw - 48px)); height: min(800px, calc(100dvh - 48px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 20px; background: var(--card); overflow: hidden; box-shadow: 0 24px 80px rgba(0, 0, 0, .4); }
+      @media (prefers-color-scheme: dark) { #detail { --panggung: #0c0d12; box-shadow: 0 0 0 1px var(--garis), 0 24px 80px rgba(0, 0, 0, .6); } }
+      #detail::backdrop { background: rgba(6, 7, 10, .72); }
+      .konten { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 38vw, 400px); height: 100%; }
+      /* Pratinjau: bingkainya mengikuti rasio gambar; panah dan nomor di luar gambar supaya tidak menutupi isinya */
+      .panggung { position: relative; container-type: size; display: grid; place-items: center; min-height: 0; background: var(--panggung); }
+      .slide { display: flex; width: min(100cqw - 128px, (100cqh - 88px) * var(--rasio)); aspect-ratio: var(--rasio); border-radius: 14px; background: #000; box-shadow: 0 10px 36px rgba(0, 0, 0, .24); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .slide::-webkit-scrollbar { display: none; }
       .slide > * { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; scroll-snap-stop: always; }
-      .slide img { cursor: zoom-in; }
-      .nomor { position: absolute; top: 12px; right: 12px; margin: 0; padding: 3px 11px; border-radius: 99px; background: rgba(6, 7, 10, .72); color: #fff; font-weight: 700; font-size: 13px; pointer-events: none; } .nomor:empty { display: none; } .slide:not(:has(video)) + .nomor { top: auto; bottom: 12px; }
-      .bulat { position: absolute; z-index: 1; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(6, 7, 10, .72); color: #fff; } .bulat[hidden] { display: none; }
-      .bulat svg, .kepala svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-      .panggung .bulat { width: 40px; height: 40px; top: calc(50% - 20px); } .panggung .kiri { left: 10px; } .panggung .kanan { right: 10px; }
-      .rinci { display: flex; flex-direction: column; min-height: 0; }
-      .kepala { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--garis); } .kepala h2 { flex: 1; margin: 0; font-size: 17px; line-height: 1.3; font-weight: 800; }
-      .kepala button { flex: none; width: 44px; padding: 0; background: none; } .kepala button:disabled { opacity: .3; cursor: default; }
-      .gulung { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; display: grid; gap: 14px; align-content: start; }
-      .aksi { display: flex; gap: 4px; margin: -6px 0 -6px -10px; } .aksi .ikon { width: 46px; height: 46px; padding: 0; background: none; border-radius: 50%; } @media (hover: hover) { .aksi .ikon:hover { background: var(--isi); } }
-
-      .untuk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .untuk select { width: 100%; min-height: 44px; font-size: 15px; }
-      textarea { display: block; width: 100%; padding: 14px; border: 1px solid var(--garis); border-radius: 12px; background: var(--bg); resize: none; overflow: hidden; font-size: 16px; line-height: 1.5; }
-      .hitung { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .hitung.lewat { color: #d02f2f; font-weight: 700; }
-      .ket { margin: 0; font-size: 13px; color: var(--muted); }
-      .sudah { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; } .sudah input { width: 20px; height: 20px; accent-color: var(--utama); }
+      .slide img { cursor: zoom-in; } .slide :focus-visible { outline-offset: -4px; }
+      .nomor { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); margin: 0; color: var(--muted); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; } .nomor:empty { display: none; }
+      .bulat { position: absolute; z-index: 1; width: 44px; height: 44px; min-height: 0; padding: 0; top: calc(50% - 22px); border-radius: 50%; background: var(--card); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); } .bulat[hidden] { display: none; } .bulat.kiri { left: 10px; } .bulat.kanan { right: 10px; }
+      .bulat svg, .kepala svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      /* Panel: judul, pilihan & teks, lalu tindakan yang selalu terlihat di bawah */
+      .rinci { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--garis); }
+      .kepala { display: flex; align-items: center; gap: 2px; padding: 12px 10px 12px 20px; border-bottom: 1px solid var(--garis); } .kepala > div { flex: 1; min-width: 0; margin-right: 8px; } .kepala h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; } .kepala p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+      .kepala button { flex: none; width: 40px; min-height: 44px; padding: 0; background: none; } .kepala button:disabled { opacity: .3; cursor: default; } .kepala [data-aksi="tutup"] { margin-left: 4px; }
+      .gulung { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+      .gulung > * { flex: none; margin: 0; } fieldset { min-width: 0; padding: 0; border: 0; }
+      .label { display: block; padding: 0; margin: 0 0 8px; font-size: 13px; line-height: 1.4; font-weight: 700; color: var(--muted); }
+      .opsi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .opsi label { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 6px; border: 1px solid var(--garis); border-radius: 11px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+      .opsi input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .opsi label:has(:checked) { border-color: var(--utama); background: color-mix(in srgb, var(--utama) 13%, transparent); box-shadow: inset 0 0 0 1px var(--utama); font-weight: 700; } .opsi label:has(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--utama) 55%, transparent); outline-offset: 2px; }
+      .opsi svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--utama); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .opsi label:not(.beres) svg { display: none; }
+      .opsi i { flex: none; height: 16px; border: 2px solid currentColor; border-radius: 3px; opacity: .65; }
+      .gulung > .teks { flex: 1 0 200px; display: flex; flex-direction: column; } .teks > div { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: -8px -8px 2px 0; } .teks .label { margin: 0; }
+      .teks button { min-height: 36px; padding: 0 10px; gap: 6px; background: none; color: var(--utama); font-size: 13px; } .teks svg { width: 17px; height: 17px; }
+      textarea { display: block; flex: 1; width: 100%; padding: 12px 14px; border: 1px solid var(--garis); border-radius: 12px; background: var(--bg); resize: none; font-size: 15px; line-height: 1.55; scrollbar-width: thin; }
+      .hitung { margin: 6px 0 0; font-size: 12px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; } .hitung.lewat { color: #d02f2f; font-weight: 700; } @media (prefers-color-scheme: dark) { .hitung.lewat { color: #ff8a8a; } }
+      .ket { padding: 10px 14px; border-radius: 11px; background: var(--isi); font-size: 13px; }
+      .kaki { padding: 8px 20px 18px; border-top: 1px solid var(--garis); background: var(--card); }
+      .sudah { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 14px; font-weight: 600; cursor: pointer; }
+      .sudah input { flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--muted); border-radius: 7px; appearance: none; background: center / 14px no-repeat; cursor: pointer; } .sudah input:checked { border-color: #16804a; background-color: #16804a; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E"); }
+      .aksi { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; } .aksi > button, .aksi .menu > button { width: 100%; min-height: 48px; gap: 8px; } .aksi svg { width: 19px; height: 19px; } .aksi .menu > button svg:last-child { width: 14px; height: 14px; }
+      .aksi .utama { background: var(--utama); color: var(--di-utama); } .aksi .pilihan { top: auto; bottom: calc(100% + 8px); min-width: 100%; } .aksi .menu:last-child .pilihan { left: auto; right: 0; }
+      @media (hover: hover) { .kepala button:not(:disabled):hover, .teks button:hover { background: var(--isi); } .opsi label:hover { border-color: var(--muted); } .opsi label:has(:checked):hover { border-color: var(--utama); } .aksi button.utama:hover { filter: brightness(1.08); } }
       .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; z-index: 9; }
+      #detail .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } @media (min-width: 761px) { #detail .toast { bottom: 72px; margin-left: calc(clamp(340px, 38vw, 400px) / -2); } }
       #penuh { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #06070a; color: #fff; overflow: hidden; }
       #penuh::backdrop { background: #06070a; }
       #penuh-isi { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
@@ -83,14 +98,15 @@
       @media (hover: none) { #penuh #penuh-kiri, #penuh #penuh-kanan { display: none; } }
       footer { padding: 28px 16px 60px; color: var(--muted); } summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: var(--text); } summary::after { content: '▾'; } [open] > summary::after { content: '▴'; }
       footer li { margin-bottom: 6px; max-width: 70ch; }
-      select { font: inherit; font-size: 16px; font-weight: 700; color: var(--text); min-width: 0; min-height: 46px; padding: 0 30px 0 14px; border: 1px solid var(--garis); border-radius: 12px; appearance: none; text-overflow: ellipsis; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237b8594' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 11px no-repeat; }
       @media (max-width: 760px) {
         .profil { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 20px; padding: 20px 16px 16px; } .foto { width: 84px; height: 84px; padding: 3px; border-width: 2px; grid-row: span 2; }
         h1 { font-size: 20px; } .angka { gap: 18px; margin: 2px 0; } .angka b { display: block; font-size: 17px; line-height: 1.2; } .angka li { font-size: 13px; } .bio { font-size: 14px; }
         .bawah { grid-column: 1 / -1; margin-top: 8px; } .bawah .bio { margin: 0; } .grid { gap: 2px; } .petak svg { width: 19px; height: 19px; top: 6px; right: 6px; } .petak i { width: 20px; height: 20px; top: 6px; left: 6px; }
-        #detail { width: 100vw; height: 100dvh; border-radius: 0; } .konten { display: block; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
-        .panggung { width: 100%; max-width: none; height: auto; max-height: 64dvh; } .rinci { display: contents; } .gulung { overflow: visible; padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); }
-        .konten { display: flex; flex-direction: column; } .konten > *, .rinci > * { flex: none; } .kepala { order: -1; position: sticky; top: 0; z-index: 2; background: var(--card); padding: 4px 4px 4px 16px; }
+        #detail { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .konten { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; } .rinci { display: contents; } .konten > *, .rinci > * { flex: none; }
+        .kepala { order: -1; position: sticky; top: 0; z-index: 3; background: var(--card); padding: 8px 6px 8px 16px; } .kepala button { width: 44px; }
+        .panggung { container-type: inline-size; padding: 16px 0; } .panggung:has(.nomor:not(:empty)) { padding-bottom: 38px; } .slide { width: min(100cqw - 32px, 56dvh * var(--rasio)); } .nomor { bottom: 9px; } .bulat { display: none; }
+        .gulung { overflow: visible; padding: 18px 16px 22px; } .opsi label { min-height: 46px; } .teks button { min-height: 44px; } textarea { flex: none; overflow: hidden; font-size: 16px; }
+        .kaki { position: sticky; bottom: 0; z-index: 2; padding: 4px 16px calc(12px + env(safe-area-inset-bottom)); }
       }
     </style>
   </head>
@@ -433,7 +449,8 @@
       const IKON = { video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>', banyak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 7v12a1 1 0 0 0 1 1h12v2H5a3 3 0 0 1-3-3V7z"/></svg>',
         kiri: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', kanan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>', tutup: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>' };
       Object.assign(IKON, { bagikan: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>', unduh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg>', salin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/></svg>' });
-      const menu = (label, ikon, isi) => `<div class="menu"><button type="button" class="ikon" data-menu aria-haspopup="true" aria-expanded="false" title="${label}" aria-label="${label}">${ikon}</button><div class="pilihan" hidden>${isi.filter(Boolean).join('')}</div></div>`;
+      Object.assign(IKON, { centang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>', buka: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' });
+      const menu = (label, ikon, isi, kelas = '') => `<div class="menu"><button type="button" class="${kelas}" data-menu aria-haspopup="true" aria-expanded="false">${ikon}${label}${IKON.buka}</button><div class="pilihan" hidden>${isi.filter(Boolean).join('')}</div></div>`;
       function tutupMenu(kecuali) { const p = document.querySelector('.pilihan:not([hidden])'); if (!p || p === kecuali) return false; p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); return p; }
       document.addEventListener('click', e => {
         const b = e.target.closest('[data-menu]');
@@ -454,7 +471,7 @@
       // ---------- Detail satu postingan ----------
       const detail = $('#detail');
       let kini, urut = 0; // kini: konten yang sedang dibuka
-      const tinggi = a => { a.style.height = 'auto'; a.style.height = a.scrollHeight + 2 + 'px'; };
+      const tinggi = a => { a.style.height = 'auto'; a.style.height = matchMedia('(max-width: 760px)').matches ? a.scrollHeight + 2 + 'px' : ''; }; // di komputer kotaknya mengisi sisa panel
       function hitung(kartu, t) { const h = kartu.querySelector('.hitung'), m = MEDIA[st.media], n = [...t].length; h.textContent = `${n} dari ${m.maks} huruf`; h.classList.toggle('lewat', n > m.maks); }
       function nomorSlide() {
         const s = detail.querySelector('.slide'), n = s.children.length, i = Math.round(s.scrollLeft / (s.clientWidth || 1)); detail.querySelector('.nomor').textContent = n > 1 ? `${i + 1}/${n}` : '';
@@ -463,23 +480,30 @@
       }
       const halus = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
       const geserSlide = arah => { const s = detail.querySelector('.slide'); s.scrollBy({ left: arah * s.clientWidth, behavior: halus() }); };
+      /** Panel kanan (di HP: di bawah gambar): tujuan, ukuran, teks, lalu tindakan. */
+      function isiRinci(k) {
+        const m = MEDIA[st.media], daftar = kontenTampil(), i = daftar.indexOf(k), n = k.slide.length;
+        const pilihan = (nama, judul, isi, rupa) => `<fieldset><legend class="label">${judul}</legend><div class="opsi">${Object.keys(isi).map(v => `<label class="${nama === 'media' && sudah.has(k.id + '-' + v) ? 'beres' : ''}"><input type="radio" name="${nama}" data-atur="${nama}" value="${v}" ${st[nama] === v ? 'checked' : ''}>${rupa(isi[v])}</label>`).join('')}</div></fieldset>`;
+        return `<div class="kepala"><div><h2 id="detail-judul">${k.judul}</h2><p>${i + 1} dari ${daftar.length} · ${TEMA[k.tema]} · ${k.video ? 'Video' : n + ' gambar'}</p></div><button type="button" data-aksi="sebelum" title="Postingan sebelumnya" aria-label="Postingan sebelumnya" ${i > 0 ? '' : 'disabled'}>${IKON.kiri}</button><button type="button" data-aksi="sesudah" title="Postingan berikutnya" aria-label="Postingan berikutnya" ${i < daftar.length - 1 ? '' : 'disabled'}>${IKON.kanan}</button><button type="button" data-aksi="tutup" title="Tutup" aria-label="Tutup">${IKON.tutup}</button></div>
+          <div class="gulung">${pilihan('media', 'Posting ke', MEDIA, v => v.nama + IKON.centang)}
+            ${pilihan('ukuran', 'Ukuran gambar', UKURAN, ([nama, L, T]) => `<i style="aspect-ratio:${L}/${T}"></i>${nama}`)}
+            <div class="teks"><div><label class="label" for="teks">Teks postingan</label><button type="button" data-aksi="salin">${IKON.salin}Salin</button></div><textarea id="teks" rows="4" spellcheck="false"></textarea><p class="hitung"></p></div>
+            ${k.suara ? '<p class="ket">Nyalakan label <b>Konten buatan AI</b> saat mengunggah videonya.</p>' : ''}</div>
+          <div class="kaki"><label class="sudah"><input type="checkbox" ${sudah.has(k.id + '-' + st.media) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label>
+            <div class="aksi">${k.video ? menu('Unduh', IKON.unduh, [`<a class="tombol" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>`, '<button type="button" data-aksi="unduh">Unduh gambar</button>']) : `<button type="button" data-aksi="unduh">${IKON.unduh}Unduh</button>`}
+              ${bisaBagi ? menu('Bagikan', IKON.bagikan, [k.video && '<button type="button" data-aksi="bagikan">Bagikan video</button>', `<button type="button" data-aksi="${k.video ? 'bagikan-gambar' : 'bagikan'}">Bagikan gambar</button>`, `<button type="button" data-aksi="buka">Buka ${m.nama}</button>`], 'utama') : `<button type="button" class="utama" data-aksi="buka">${IKON.bagikan}Buka ${m.nama}</button>`}</div></div>`;
+      }
+      function pasangRinci(k) { detail.querySelector('.rinci').innerHTML = isiRinci(k); const a = detail.querySelector('textarea'); a.value = teks(k); hitung(detail.querySelector('.konten'), a.value); if (detail.open) tinggi(a); }
       async function gambarDetail(k, ke = 0) {
-        const giliran = ++urut, m = MEDIA[st.media], [, L, T] = UKURAN[k.video ? 'story' : st.ukuran], daftar = kontenTampil(), i = daftar.indexOf(k), kunci = k.id + '-' + st.media; kini = k;
-        const pilihan = (nama, isi, label) => `<select data-atur="${nama}" aria-label="${label}" title="${label}">${Object.keys(isi).map(v => `<option value="${v}" ${st[nama] === v ? 'selected' : ''}>${nama === 'media' ? isi[v].nama : isi[v][0]}</option>`).join('')}</select>`;
+        const giliran = ++urut, [, L, T] = UKURAN[k.video ? 'story' : st.ukuran]; kini = k;
         $('#detail-isi').innerHTML = `<article class="konten" data-id="${k.id}" style="--rasio:${L}/${T}">
           <div class="panggung"><div class="slide" tabindex="0" role="group" aria-label="${k.video ? 'Video dan gambar' : k.slide.length + ' gambar'}">${k.video ? `<video controls playsinline preload="none" poster="video/${k.video}.jpg" src="video/${k.video}.mp4" aria-label="Video: ${k.judul}"></video>` : ''}${k.slide.map(s => `<img role="button" tabindex="0" title="Lihat layar penuh" alt="${s.h.replace(/"/g, '&quot;')}">`).join('')}</div>
             <p class="nomor"></p><button type="button" class="bulat kiri" data-aksi="kiri" aria-label="Gambar sebelumnya" hidden>${IKON.kiri}</button><button type="button" class="bulat kanan" data-aksi="kanan" aria-label="Gambar berikutnya" hidden>${IKON.kanan}</button></div>
-          <div class="rinci"><div class="kepala"><h2 id="detail-judul">${k.judul}</h2><button type="button" data-aksi="sebelum" aria-label="Postingan sebelumnya" ${i > 0 ? '' : 'disabled'}>${IKON.kiri}</button><button type="button" data-aksi="sesudah" aria-label="Postingan berikutnya" ${i < daftar.length - 1 ? '' : 'disabled'}>${IKON.kanan}</button><button type="button" data-aksi="tutup" aria-label="Tutup">${IKON.tutup}</button></div>
-            <div class="gulung"><div class="aksi">${menu('Bagikan', IKON.bagikan, [bisaBagi && k.video && '<button type="button" data-aksi="bagikan">Bagikan video</button>', bisaBagi && `<button type="button" data-aksi="${k.video ? 'bagikan-gambar' : 'bagikan'}">Bagikan gambar</button>`, `<button type="button" data-aksi="buka">Buka ${m.nama}</button>`])}
-                ${k.video ? menu('Unduh', IKON.unduh, [`<a class="tombol" href="video/${k.video}.mp4" download="dompet-keluarga-${k.video}.mp4" target="_blank" rel="noopener">Unduh video</a>`, '<button type="button" data-aksi="unduh">Unduh gambar</button>']) : `<button type="button" class="ikon" data-aksi="unduh" title="Unduh gambar" aria-label="Unduh gambar">${IKON.unduh}</button>`}
-                <button type="button" class="ikon" data-aksi="salin" title="Salin teks" aria-label="Salin teks">${IKON.salin}</button></div>
-              <div class="untuk">${pilihan('media', MEDIA, 'Diposting ke')}${pilihan('ukuran', UKURAN, 'Ukuran gambar')}</div>
-              <div><textarea rows="4" aria-label="Teks untuk ${m.nama}" spellcheck="false"></textarea><p class="hitung"></p></div>
-              ${k.suara ? '<p class="ket">Nyalakan label "Konten buatan AI" saat mengunggah videonya.</p>' : ''}
-              <label class="sudah"><input type="checkbox" ${sudah.has(kunci) ? 'checked' : ''}> Sudah diposting di ${m.nama}</label></div></div></article>`;
-        const kartu = detail.querySelector('.konten'), a = kartu.querySelector('textarea'), s = kartu.querySelector('.slide'); a.value = teks(k); hitung(kartu, a.value);
+          <div class="rinci"></div></article>`;
+        pasangRinci(k);
+        const s = detail.querySelector('.slide');
         s.addEventListener('scroll', nomorSlide, { passive: true });
-        if (detail.open) { tinggi(a); s.scrollLeft = ke * s.clientWidth; nomorSlide(); }
+        if (detail.open) { s.scrollLeft = ke * s.clientWidth; nomorSlide(); }
         await siap;
         for (const [n, img] of [...s.querySelectorAll('img')].entries()) { const b = await jadiBerkas(k, k.slide[n], n); if (giliran !== urut) return; pasang(img, b); }
       }
@@ -547,9 +571,10 @@
       detail.addEventListener('change', e => {
         if (e.target.dataset.atur) {
           const nama = e.target.dataset.atur, s = detail.querySelector('.slide'), g = detail.querySelector('.gulung'), k = detail.querySelector('.konten'), letak = [g.scrollTop, k.scrollTop], ke = Math.round(s.scrollLeft / s.clientWidth);
-          st[nama] = e.target.value; if (nama === 'media') st.ukuran = MEDIA[st.media].ukuran;
-          gambarDetail(kini, ke); detail.querySelector('.gulung').scrollTop = letak[0]; detail.querySelector('.konten').scrollTop = letak[1]; detail.querySelector(`[data-atur="${nama}"]`).focus({ preventScroll: true });
-        } else if (e.target.type === 'checkbox') { sudah[e.target.checked ? 'add' : 'delete'](kini.id + '-' + st.media); simpanan('sudah', [...sudah]); }
+          const lama = st.ukuran; st[nama] = e.target.value; if (nama === 'media') st.ukuran = MEDIA[st.media].ukuran;
+          if (st.ukuran === lama) pasangRinci(kini); else gambarDetail(kini, ke); // ukuran sama: gambar & video yang sedang diputar dibiarkan
+          detail.querySelector('.gulung').scrollTop = letak[0]; detail.querySelector('.konten').scrollTop = letak[1]; detail.querySelector(`[data-atur="${nama}"]:checked`).focus({ preventScroll: true });
+        } else if (e.target.type === 'checkbox') { sudah[e.target.checked ? 'add' : 'delete'](kini.id + '-' + st.media); simpanan('sudah', [...sudah]); detail.querySelector('[data-atur="media"]:checked').parentElement.classList.toggle('beres', e.target.checked); }
       });
       detail.addEventListener('close', () => {
         const id = kini.id; urut++; $('#detail-isi').replaceChildren(); document.documentElement.style.overflow = '';
@@ -584,7 +609,7 @@
       addEventListener('popstate', e => { const s = e.state || {}; if (penuh.open && !s.penuh) penuh.close(); if (detail.open && !s.penuh && !s.detail) detail.close(); });
       if (history.state && (history.state.penuh || history.state.detail)) history.replaceState(null, ''); // dimuat ulang saat detail terbuka
       isiPenuh.addEventListener('scroll', nomorPenuh, { passive: true });
-      addEventListener('resize', () => { if (penuh.open) nomorPenuh(); });
+      addEventListener('resize', () => { if (penuh.open) nomorPenuh(); if (detail.open) tinggi(detail.querySelector('textarea')); });
       penuh.addEventListener('click', e => {
         if (e.target.closest('#penuh-kiri')) geserPenuh(-1); else if (e.target.closest('#penuh-kanan')) geserPenuh(1); else if (e.target.tagName !== 'IMG') penuh.close();
       });
