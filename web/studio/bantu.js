@@ -99,8 +99,9 @@ Susunan:
 - Kalimat pertama terdengar sebelum detik pertama dan langsung bikin penasaran.
 - x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
 - intonasi menjelaskan cara mengucapkannya dengan jelas, misalnya "berbisik, merasa bersalah". Emosi tokoh tidak sama terus.
-- teks_layar paling banyak satu per adegan, pendek, dan tidak mengulang ucapan.
-- Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan untuk penonton.
+- teks_layar paling banyak satu per adegan, paling banyak 5 kata, dan tidak mengulang ucapan. Pakai letak "atas"; ruang di bawah kepala dipakai teks dialog.
+- Letak tokoh: dua tokoh x .28 dan .74, tiga tokoh x .2, .5, .8, sendirian .5 (atau .34 kalau ada benda di sebelahnya). Paling banyak tiga tokoh per adegan.
+- Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton.
 ${aturan()}${ide ? `
 
 Sekarang tulis ceritanya. Idenya: ${ide}` : ''}`;
@@ -130,6 +131,23 @@ Sekarang tulis ceritanya. Idenya: ${ide}` : ''}`;
       a.objek.forEach(o => { const k = K.objek[o.pakai]; if (!o.dipegang || !a.objek.some(z => z.pakai === o.dipegang && K.objek[z.pakai].jenis === 'orang')) delete o.dipegang; if (o.sudut && !k.sudut[o.sudut]) delete o.sudut; if (!HIDUP.includes(k.jenis)) delete o.emosi; else if (o.emosi && !(k.sudut[o.sudut || 'depan'] || []).includes(o.emosi)) delete o.emosi; });
       a.dialog.forEach(q => { const k = K.objek[q.siapa], o = a.objek.find(z => z.pakai === q.siapa); if (k && q.emosi && !(k.sudut[(o && o.sudut) || 'depan'] || []).includes(q.emosi)) delete q.emosi; });
     }); if (Array.isArray(j.adegan)) j.adegan = j.adegan.filter(a => a.objek.length || a.dialog.length || a.teks_layar.length); return j;
+  }
+
+  /**
+   * Merapikan letak tokoh dan benda satu adegan (rencana dari periksa.js): wajah sejajar di atas teks dialog, tidak berdempetan,
+   * benda tidak menutupi wajah. Yang sudah pas tidak disentuh. Hasilnya [{ x, y, ukuran, lapis } atau null] per objek.
+   */
+  function tataLetak(s, ukur, orang, NAIK) {
+    const L = 1080, T = 1920, DAGU = 1055, hasil = s.objek.map(x => ({ x: x.x, y: x.y, ukuran: x.ukuran, lapis: x.lapis })), jepit = (v, a, b) => Math.max(a, Math.min(b, v)), no = v => +v.toFixed(3), bentuk = x => (orang(x.objek) ? [-150, -535, 300, 275] : (u => [u[0], u[1], u[2], u[3] * .7])(ukur(x.objek)));
+    const hidup = s.objek.map((x, k) => ({ x, k, o: hasil[k], b: bentuk(x) })).filter(z => z.x.emosi && !z.x.dipegang), n = hidup.length, jatah = { 1: 620, 2: 440, 3: 320 }[n] || 260;
+    hidup.forEach(z => { const lebar = orang(z.x.objek) ? 350 : z.b[2]; z.o.ukuran = no(orang(z.x.objek) ? jepit(z.o.ukuran, 1, n > 2 ? 1 : 1.15) /* lebih kecil dari 1, ujung badannya terlihat menggantung */ : jepit(z.o.ukuran, Math.min(1, 220 / lebar), Math.max(.3, jatah / lebar))); z.lebar = lebar * z.o.ukuran; });
+    const urut = [...hidup].sort((a, b) => a.o.x - b.o.x); if (urut.some((z, i) => i && (z.o.x - urut[i - 1].o.x) * L < (z.lebar + urut[i - 1].lebar) / 2 * .92) || urut.some(z => z.o.x < .14 || z.o.x > .86)) urut.forEach((z, i) => { z.o.x = n === 1 ? .5 : no(({ 2: .28, 3: .2 }[n] || .16) + i * ({ 2: .46, 3: .3 }[n] || .68 / (n - 1))); });
+    hidup.forEach(z => { const k = z.o.ukuran, py = z.o.y * T - NAIK, bawah = py + (z.b[1] + z.b[3]) * k, atas = py + z.b[1] * k; if (bawah > DAGU + 15 || bawah < 880 || atas < 420) z.o.y = no((Math.max(DAGU, 470 + z.b[3] * k) - (z.b[1] + z.b[3]) * k + NAIK) / T); });
+    const kotak = hidup.map(z => { const px = z.o.x * L, py = z.o.y * T - NAIK, k = z.o.ukuran; return [px + z.b[0] * k, py + z.b[1] * k, px + (z.b[0] + z.b[2]) * k, py + (z.b[1] + z.b[3]) * k]; }), depan = Math.min(...hidup.map(z => z.o.lapis), 2);
+    s.objek.forEach((x, k) => { if (x.emosi || x.dipegang) return; const o = hasil[k], u = ukur(x.objek), px = () => o.x * L + (u[0] + u[2] / 2) * o.ukuran, w = u[2] * o.ukuran, h = u[3] * o.ukuran, atas = () => o.y * T - NAIK + u[1] * o.ukuran;
+      if (w < 420 && h < 420) { if (hidup.length === 1 && Math.abs(px() - hidup[0].o.x * L) < (w + 300) / 2) { if (hidup[0].o.x > .35 && hidup[0].o.x < .65) hidup[0].o.x = hidup[0].o.x < .5 || o.x >= .5 ? .34 : .66; o.x = no((hidup[0].o.x < .5 ? .76 : .24) - (u[0] + u[2] / 2) * o.ukuran / L); } if (s.dialog.length && atas() + h > DAGU + 20 && atas() < 1248) o.y = no((DAGU - (u[1] + u[3]) * o.ukuran + NAIK) / T); }
+      const a = atas(); if (o.lapis >= depan && kotak.some(q => px() + w / 2 > q[0] && px() - w / 2 < q[2] && a < q[3] && a + h > q[1])) o.lapis = Math.max(0, depan - 1); });
+    return hasil.map((o, k) => (['x', 'y', 'ukuran', 'lapis'].every(z => Math.abs(o[z] - s.objek[k][z]) < .002) ? null : o));
   }
 
   // ---------- Konten gambar ----------
@@ -227,6 +245,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
