@@ -2260,6 +2260,9 @@ function apiLisensi_(b) {
   if (b.aksi === 'studioAmbil') return studioAmbil_(b);
   if (b.aksi === 'studioSimpan') return studioSimpan_(b);
   if (b.aksi === 'studioHapus') return studioHapus_(b);
+  if (b.aksi === 'ideDaftar') return ideDaftar_();
+  if (b.aksi === 'ideAmbil') return ideAmbil_(b.ids);
+  if (b.aksi === 'ideSimpan') return ideSimpan_(b);
   if (b.aksi === 'galeriDaftar') return galeriPublik_();
   if (b.aksi === 'galeriMulai') return { folder: buatFolder_(String(b.nama || 'Konten').replace(/[\\/:*?"<>|\n]/g, ' ').trim().slice(0, 80) || 'Konten', folderGaleri_()) };
   if (b.aksi === 'galeriKirim') return galeriKirim_(b);
@@ -2434,6 +2437,104 @@ function studioHapus_(b) {
   const f = studioCari_(b.jenis, b.id);
   if (f) apiPemilik_(URL_DRIVE + '/' + f.id, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ trashed: true }) });
   return { terhapus: !!f };
+}
+
+// ---- Buat banyak (tab "Ide Konten" di spreadsheet Pengajuan Aktivasi) ----
+// Satu baris = satu ide. Baris yang ID Topik-nya sama adalah satu kali "Buat ide". Menghapus topik di studio hanya menandainya "Dihapus"; barisnya tetap ada.
+const TAB_IDE = 'Ide Konten', URL_SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+const KOLOM_IDE = ['Topik', 'Bentuk', 'No', 'Judul ide', 'Isi ide', 'Status', 'Dibuat', 'Diubah', 'ID Topik', 'ID Ide', 'Pengaturan', 'JSON', 'JSON lanjutan', 'JSON lanjutan 2'];
+const MAKS_SEL = 49000; // batas Google 50.000 huruf per sel; JSON yang lebih panjang disambung ke kolom lanjutan
+
+/** sheetId tab Ide Konten (dibuat sekali beserta judul kolomnya). */
+let tabIde_ = null;
+function idTabIde_() {
+  if (tabIde_ !== null) return tabIde_;
+  const url = URL_SHEETS + sheetAju_(), cari = () => ((apiPemilik_(url + '?fields=sheets.properties(sheetId,title)').sheets || []).find(x => x.properties.title === TAB_IDE) || null);
+  const ada = cari();
+  if (ada) return (tabIde_ = ada.properties.sheetId);
+  return denganKunci_(() => {
+    const lagi = cari();
+    if (lagi) return (tabIde_ = lagi.properties.sheetId);
+    const kirim = requests => apiPemilik_(url + ':batchUpdate', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ requests }) });
+    const sid = kirim([{ addSheet: { properties: { title: TAB_IDE, gridProperties: { frozenRowCount: 1 } } } }]).replies[0].addSheet.properties.sheetId;
+    kirim([{ repeatCell: { range: { sheetId: sid }, cell: { userEnteredFormat: { wrapStrategy: 'CLIP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(wrapStrategy,verticalAlignment)' } },
+      { updateCells: { start: { sheetId: sid, rowIndex: 0, columnIndex: 0 }, fields: 'userEnteredValue,userEnteredFormat.textFormat.bold',
+        rows: [{ values: KOLOM_IDE.map(k => ({ userEnteredValue: { stringValue: k }, userEnteredFormat: { textFormat: { bold: true } } })) }] } }]
+      .concat([280, 70, 40, 300, 380, 150, 130, 130, 90, 90, 120, 320, 110, 110].map((px, i) => ({ updateDimensionProperties: { range: { sheetId: sid, dimension: 'COLUMNS', startIndex: i, endIndex: i + 1 }, properties: { pixelSize: px }, fields: 'pixelSize' } }))));
+    return (tabIde_ = sid);
+  });
+}
+
+/** Letak baris tiap topik: { id: { atur, baris: [nomor baris sheet] } }. JSON idenya tidak ikut dibaca. */
+function letakIde_() {
+  idTabIde_();
+  const h = {};
+  (apiPemilik_(URL_SHEETS + sheetAju_() + '/values/' + range_("'" + TAB_IDE + "'!I2:K")).values || []).forEach((r, i) => {
+    const id = String(r[0] || '').trim();
+    if (!id) return;
+    const x = h[id] = h[id] || { atur: null, baris: [] };
+    x.baris.push(i + 2);
+    if (!x.atur) try { x.atur = JSON.parse(r[2]); } catch (e) { /* baris ini rusak; topik yang sama punya salinannya di baris lain */ }
+  });
+  Object.keys(h).forEach(id => { if (!h[id].atur) h[id].atur = { diubah: 0 }; });
+  return h;
+}
+
+function ideDaftar_() {
+  const h = letakIde_();
+  return { ide: Object.keys(h).map(id => ({ id, diubah: Number(h[id].atur.diubah) || 0, hapus: !!h[id].atur.hapus })), sheet: 'https://docs.google.com/spreadsheets/d/' + sheetAju_() + '/edit#gid=' + idTabIde_() };
+}
+
+/** Isi lengkap paling banyak 10 topik. */
+function ideAmbil_(ids) {
+  const letak = letakIde_(), minta = (Array.isArray(ids) ? ids : []).map(String).filter(id => Object.prototype.hasOwnProperty.call(letak, id)).slice(0, 10);
+  if (!minta.length) return { kumpulan: [] };
+  const daftar = minta.map(id => 'ranges=' + range_("'" + TAB_IDE + "'!A" + Math.min.apply(null, letak[id].baris) + ':N' + Math.max.apply(null, letak[id].baris))).join('&');
+  const isi = apiPemilik_(URL_SHEETS + sheetAju_() + '/values:batchGet?' + daftar).valueRanges || [];
+  return { kumpulan: minta.map((id, i) => {
+    const baris = (isi[i].values || []).filter(r => String(r[8] || '').trim() === id).sort((a, b) => Number(a[2]) - Number(b[2]));
+    const pilih = [];
+    return Object.assign({}, letak[id].atur, { id, pilih, topik: String((baris[0] || [])[0] || ''), ide: baris.filter(r => r[9]).map(r => {
+      const x = { id: String(r[9]), judul: String(r[3] || ''), isi: String(r[4] || ''), json: null, galat: '', karya: '' };
+      try { const s = JSON.parse(r[10]).ide || {}; x.galat = String(s.galat || ''); x.karya = String(s.karya || ''); if (s.pilih) pilih.push(x.id); } catch (e) { /* keterangan tambahan saja */ }
+      const teks = [r[11], r[12], r[13]].join('');
+      if (teks) try { x.json = JSON.parse(teks); } catch (e) { x.galat = 'JSON di spreadsheet tidak utuh. Buat lagi.'; }
+      return x;
+    }) });
+  }) };
+}
+
+/**
+ * Menyimpan satu topik beserta semua idenya. dasar: waktu ubah versi spreadsheet yang terakhir dilihat pengirim; kalau sudah lain,
+ * berarti diubah di komputer lain dan tidak ditimpa ({ bentrok: true }).
+ */
+function ideSimpan_(b) {
+  const k = b.kumpulan || {}, id = String(k.id || ''), diubah = Number(b.diubah), ide = k.ide;
+  if (!/^[\w-]{1,64}$/.test(id) || !diubah || !Array.isArray(ide) || ide.length > 1000 || ['video', 'gambar'].indexOf(k.bentuk) < 0) throw new Error('Isi topik tidak valid.');
+  const atur = Object.assign({}, k, { diubah, hapus: !!k.hapus });
+  ['id', 'topik', 'ide', 'pilih', 'awan', 'dibuka'].forEach(n => delete atur[n]);
+  const pilih = Array.isArray(k.pilih) ? k.pilih : [], jam = w => Utilities.formatDate(new Date(Number(w) || diubah), TZ, 'yyyy-MM-dd HH:mm');
+  const baris = (ide.length ? ide : [null]).map((x, i) => {
+    const json = x && x.json ? JSON.stringify(x.json) : '';
+    if (json.length > MAKS_SEL * 3) throw new Error('JSON "' + String(x.judul).slice(0, 60) + '" terlalu panjang untuk spreadsheet.');
+    // Pengaturan ada di tiap baris supaya tetap terbaca walaupun urutan barisnya diubah di spreadsheet
+    const ket = JSON.stringify(Object.assign({}, atur, x ? { ide: { galat: String(x.galat || '').slice(0, 300), karya: String(x.karya || ''), pilih: pilih.indexOf(x.id) >= 0 } } : {}));
+    const status = k.hapus ? 'Dihapus' : !x ? 'Belum ada ide' : x.karya ? 'Sudah di Buat konten' : x.json ? 'JSON siap' : x.galat ? 'Gagal' : 'Belum dibuat';
+    return { values: [k.topik, k.bentuk === 'video' ? 'Video' : 'Gambar', x ? i + 1 : '', x ? x.judul : '', x ? x.isi : '', status, jam(k.dibuat), jam(diubah), id, x ? x.id : '', ket, json.slice(0, MAKS_SEL), json.slice(MAKS_SEL, MAKS_SEL * 2), json.slice(MAKS_SEL * 2)]
+      .map(v => ({ userEnteredValue: { stringValue: String(v == null ? '' : v).slice(0, MAKS_SEL) } })) };
+  });
+  const sid = idTabIde_();
+  return denganKunci_(() => {
+    const ada = letakIde_()[id], kini = ada ? Number(ada.atur.diubah) || 0 : 0;
+    if (ada && kini === diubah) return { diubah };
+    if (ada && kini !== (Number(b.dasar) || 0)) return { bentrok: true, diubah: kini };
+    const lama = ada ? ada.baris : [], rapat = lama.length === baris.length && lama[lama.length - 1] - lama[0] === lama.length - 1, fields = 'userEnteredValue';
+    const requests = rapat ? [{ updateCells: { start: { sheetId: sid, rowIndex: lama[0] - 1, columnIndex: 0 }, rows: baris, fields } }]
+      // Yang baru ditulis dulu, baru yang lama dihapus (dari bawah supaya nomor barisnya tidak bergeser); semuanya terjadi sekaligus atau tidak sama sekali
+      : [{ appendCells: { sheetId: sid, rows: baris, fields } }].concat(lama.slice().reverse().map(n => ({ deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: n - 1, endIndex: n } } })));
+    apiPemilik_(URL_SHEETS + sheetAju_() + ':batchUpdate', { method: 'post', contentType: 'application/json', payload: JSON.stringify({ requests }) });
+    return { diubah };
+  });
 }
 
 /** Menulis dengan Gemini gratis. Hasilnya JSON sesuai skema; halaman studio yang memeriksa dan menyusunnya. */
