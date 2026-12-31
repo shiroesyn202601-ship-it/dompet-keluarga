@@ -4,7 +4,7 @@
  * Tiap catatan menyimpan `awan`: waktu ubah versi Drive yang terakhir sama. diubah !== awan berarti ada perubahan yang belum terkirim.
  */
 const AWAN = al => {
-  const { simpanan, salinan, aset } = al, KUNCI = 'dk_studio_hapus'; let antrean = Promise.resolve(), keadaan = ['', ''], tunda = 0, terakhir = 0;
+  const { simpanan, salinan, aset } = al, KUNCI = 'dk_studio_hapus', PANDU = 'panduan-ai'; let antrean = Promise.resolve(), keadaan = ['', ''], tunda = 0, terakhir = 0;
   const lapor = (jenis, pesan) => { keadaan = [jenis, pesan]; al.status(jenis, pesan); }, api = isi => al.api(isi, true);
   const dihapus = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch (e) { return []; } }, catatHapus = q => { try { localStorage.setItem(KUNCI, JSON.stringify(q)); } catch (e) { /* mode privat */ } };
   const waktu = x => x.diubah || x.dibuat || 1, isiKarya = x => { const { awan, ...y } = salinan(x); return y; };
@@ -16,10 +16,17 @@ const AWAN = al => {
   async function gantiKode(lama, baru) { const x = await aset.ganti(lama, baru); for (const z of al.karya()) if (aset.tukar(z.isi, lama, baru)) { z.diubah = Date.now(); await simpanan('karya', 'put', salinan(z)); } const i = al.ini(); if (i && aset.tukar(i.isi, lama, baru)) al.kodeBerubah(); return x; }
   async function ambilGambar(id) { const h = await api({ aksi: 'studioAmbil', jenis: 'gambar', id }); await aset.pasang({ id, nama: h.nama, data: h.isi, dibuat: h.diubah, diubah: h.diubah, awan: h.diubah }); return true; }
   async function kirimGambar(x) { const w = waktu(x), h = await api({ aksi: 'studioSimpan', jenis: 'gambar', id: x.id, nama: x.nama, diubah: w, dasar: x.awan || 0, isi: x.data }); if (h.bentrok) { const y = await gantiKode(x.id, aset.kodeBaru(x.id)); await kirimGambar(y); return ambilGambar(x.id); } const y = aset.ambil(x.id); if (y) { y.awan = w; await simpanan('gambar', 'put', y); } }
+  /** Panduan AI: satu catatan untuk semua laptop. Kalau diubah di dua tempat, yang terakhir diubah yang dipakai. */
+  async function samakanPandu(s) {
+    const x = al.panduan.ambil(), bersih = x.diubah === x.awan; if (s && s.hapus) s = null;
+    if (s && s.diubah !== x.awan && (bersih || s.diubah > x.diubah)) { const h = await api({ aksi: 'studioAmbil', jenis: 'karya', id: PANDU }); if (h.isi && h.isi.isi) al.panduan.pasang({ isi: h.isi.isi, diubah: h.diubah, awan: h.diubah }); return; }
+    if (!x.diubah || (s && bersih)) return; const h = await api({ aksi: 'studioSimpan', jenis: 'karya', id: PANDU, nama: 'Panduan AI', diubah: x.diubah, dasar: s ? s.diubah : 0, isi: { jenis: 'panduan', isi: x.isi } }); if (!h.bentrok) al.panduan.pasang({ ...x, awan: x.diubah });
+  }
   async function jalankan() {
-    if (!al.token()) return lapor('putus', 'Belum tersimpan ke Drive. Masuk lagi untuk melanjutkan.'); lapor('jalan', 'Menyamakan dengan Drive…'); let berubah = false;
+    if (!al.token()) return lapor('putus', 'Belum tersimpan ke Drive. Masuk lagi untuk melanjutkan.'); lapor('jalan', 'Menyamakan dengan Drive…'); let berubah = false, jauhPandu = null;
     for (const [jenis, id] of dihapus()) { await api({ aksi: 'studioHapus', jenis, id }); catatHapus(dihapus().filter(z => z[1] !== id || z[0] !== jenis)); }
-    const semua = (await api({ aksi: 'studioDaftar' })).studio || [], di = j => new Map(semua.filter(x => x.jenis === j && !dihapus().some(z => z[0] === j && z[1] === x.id)).map(x => [x.id, x]));
+    const semua = ((await api({ aksi: 'studioDaftar' })).studio || []).filter(x => x.id !== PANDU || !(jauhPandu = x)), di = j => new Map(semua.filter(x => x.jenis === j && !dihapus().some(z => z[0] === j && z[1] === x.id)).map(x => [x.id, x]));
+    await samakanPandu(jauhPandu);
     // Satu yang gagal tidak menahan yang lain; tiga kali gagal berarti sambungannya yang bermasalah
     const galat = [], coba = async (f, x) => { try { return await f(x); } catch (e) { galat.push(e); if (galat.length > 2) throw e; } };
     // Foto yang dihapus di laptop lain tetap disimpan selama masih dipakai konten di sini

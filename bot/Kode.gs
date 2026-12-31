@@ -2425,7 +2425,7 @@ function studioHapus_(b) {
 /** Menulis dengan Gemini gratis. Hasilnya JSON sesuai skema; halaman studio yang memeriksa dan menyusunnya. */
 function tulisAI_(perintah, skema) {
   const teks = String(perintah || '').trim();
-  if (!teks || teks.length > 30000 || !skema || typeof skema !== 'object' || JSON.stringify(skema).length > 20000) throw new Error('Permintaan untuk AI tidak valid.');
+  if (!teks || teks.length > 60000 || !skema || typeof skema !== 'object' || JSON.stringify(skema).length > 20000) throw new Error('Permintaan untuk AI tidak valid.');
   const h = panggilAI_(MODEL_TULIS_AI, model => JSON.stringify({ model, input: teks, store: false,
     response_format: { type: 'text', mime_type: 'application/json', schema: skema } }), 'text', 'Gemini tidak bisa menulis ini. Ubah topiknya, lalu coba lagi.');
   let hasil;

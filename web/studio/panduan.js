@@ -1,0 +1,295 @@
+/**
+ * Buku panduan yang ikut dikirim setiap kali AI menulis topik, cerita video, atau isi gambar.
+ * Tiap bagian bisa diubah di studio (menu titik tiga → Panduan AI). Yang disimpan hanya bagian yang diubah, jadi bawaan yang lain tetap mengikuti versi terbaru.
+ * Bagian tokoh, benda, dan latar berbentuk "kode: keterangan" per baris; bagian resep dipisah judul "## Nama".
+ */
+const PANDUAN = (() => {
+  const BAWAAN = {
+    akun: `Akun hiburan dan kebiasaan sehari-hari soal uang.
+Penontonnya: anak muda 20 sampai 35 tahun di Indonesia. Pekerja bergaji pas-pasan, anak kos, pasangan baru, orang tua muda, dan pemilik usaha rumahan.
+Yang mereka rasakan: gaji cepat habis tapi tidak tahu ke mana, sungkan membahas uang dengan pasangan, tergoda diskon dan paylater, capek dinasihati.
+Yang membuat mereka betah: merasa "ini gue banget", tertawa, atau dapat satu hal yang langsung bisa dipakai hari ini.
+Suasana akunnya: teman yang lucu dan jujur soal uang. Bukan guru, bukan motivator, bukan iklan.`,
+    promosi: `Produknya Dompet Keluarga, aplikasi catatan keuangan untuk keluarga dan usaha kecil.
+Sebut paling banyak sekali, di adegan atau slide terakhir, setelah ceritanya selesai dan lucu tanpa produk itu.
+Kalimatnya: "Biar gaji nggak cuma numpang lewat". Untuk usaha: "Biar untung nggak cuma numpang lewat".
+Tautannya ada di bio. Jangan menjanjikan hasil dan jangan menulis "coba dulu" atau "gratis".`,
+    tokoh: `dinda: 20-an, karyawan, tinggal di kos. Lincah, ekspresif, cepat tergoda diskon, tapi jujur mengakui kelemahannya. Pasangan Raka. Bicara santai: "nggak", "udah", "banget".
+raka: awal 20-an, pacar Dinda. Polos, sering bokek, percaya diri dengan logika yang salah. Lucunya karena dia serius. Kalimatnya pendek dan datar.
+ibu: 50-an, ibunya Dinda. Hangat, sedikit cerewet, menyindir dengan sayang. Hafal harga di pasar dan tidak bisa dibohongi soal uang.
+bapak: 50-an, suami Ibu. Irit kata, tenang, humornya garing. Kalimat terakhirnya sering menutup perdebatan.
+penyiar: pembawa berita. Membawakan hal sepele, seperti saldo atau diskon, seolah berita darurat nasional.
+reporter: reporter lapangan. Berlebihan semangat, melapor langsung dari tempat biasa seperti dapur atau antrean kasir.
+host: pembawa acara kuis. Heboh, cepat, suka menggantung jawaban. Cocok untuk tebak-tebakan.
+pembela: pengacara. Dramatis, membela kebiasaan belanja seperti membela terdakwa. Suka menyela "Keberatan!".
+nina: teman kantor Dinda. Rapi, realistis, pengingat yang tenang. Bertanya satu hal sederhana yang bikin orang terdiam.
+sri: Bu Sri, pemilik warung dan kos. Ramah tapi teliti, ingat semua utang tanpa buku catatan. Cocok untuk cerita usaha kecil.
+teman: teman nongkrong Raka. Selalu punya ajakan, "gas aja dulu". Penggoda yang tidak jahat.
+dompet: dompet toska, tua dan tegas seperti hakim. Lelah melihat isinya keluar terus. Bicaranya pelan, berat, dan menusuk.
+kucing: kucing oranye gemuk, tidak peduli pada masalah manusia. Hanya peduli makan. Komentarnya sinis dan sangat pendek.
+kopi: es kopi susu, imut dan tidak bisa diam. Merasa dirinya kebutuhan pokok dan sahabat sejati.
+hoodie: hoodie biru di keranjang belanja. Perayu ulung; kalau ditolak langsung memelas.
+paket: kardus paket. Selalu datang di saat yang salah, bangga, dan menuntut dibuka. Musuh bebuyutan Dompet.
+helm: helm ojol. Pekerja keras, blak-blakan, tahu harga semua perjalanan pendek yang sebenarnya bisa jalan kaki.
+uang: uang kertas. Menawan, terlalu percaya diri, dan tidak pernah tinggal lama. "Aku cuma mampir."
+laci: laci kasir warung. Sedih dan teatrikal, curhat karena isinya sering diambil tanpa dicatat. Cocok untuk cerita usaha.
+sweater-rajut: sweater yang dibeli tapi tidak pernah dipakai. Lembut, pasrah, sudah lama menunggu di lemari.
+narator: tidak terlihat. Tenang dan sedikit jail, seperti narator film dokumenter yang mengamati kebiasaan manusia.`,
+    benda: `hp: pusat godaan: keranjang belanja, notifikasi, saldo, chat. Hampir selalu dipegang.
+kartu-atm: tarik tunai, takut mengecek saldo
+mesin-atm: momen menegangkan melihat saldo
+kalkulator: hitungan yang mengejutkan
+struk: bukti belanja kecil yang menumpuk
+amplop: membagi gaji ke beberapa pos, uang kondangan
+celengan: menabung receh, godaan memecahkannya
+brankas: simpanan yang tidak boleh disentuh
+emas-batangan: menabung jangka panjang
+tumpukan-uang: gajian, khayalan kaya
+koin: receh yang diremehkan
+label-diskon: diskon yang menipu
+timbangan: membandingkan dua pilihan, dagang
+kantong-belanja: pulang belanja lebih banyak dari rencana
+keranjang-belanja: belanja bulanan, tergoda ambil lebih
+troli: belanja besar yang kebablasan
+kaleng-biskuit: dikira biskuit, isinya benang; harapan palsu, bisa juga tempat simpan uang ibu
+benang-jahit: pasangan kaleng biskuit
+rengginang: isi kaleng biskuit saat Lebaran; kejutan yang mengecewakan
+toples: camilan Lebaran, tempat menabung
+kerupuk: lauk akhir bulan
+mi: makanan akhir bulan
+telur: lauk penyelamat, harganya sering dikeluhkan
+nasi-bungkus: makan hemat, warung
+bakso: jajan yang susah ditolak
+sate: jajan malam, traktiran
+gorengan: jajan kecil yang tidak pernah dihitung
+martabak: jajan malam, oleh-oleh untuk minta maaf
+esteh: minuman murah, warung
+donat: jajan kantor, traktiran
+roti: sarapan cepat
+es-krim: hadiah kecil, anak-anak
+permen: kembalian warung
+ayam: ayam goreng, makan enak setelah gajian
+kremes: remah gratis, berburu yang murah
+lele: makan malam murah
+ikan: belanja pasar
+pisang: belanja pasar, bahan gorengan
+mangga: panen tetangga, gratisan
+semangka: belanja ramai-ramai, patungan
+wortel: belanja dapur, sayur layu di kulkas
+cabai: harga yang naik turun, keluhan ibu-ibu
+bawang-merah: belanja dapur, bikin menangis sungguhan
+beras: kebutuhan pokok
+minyak-goreng: kebutuhan pokok yang harganya dibicarakan
+galon: habis di saat yang salah, anak kos
+tabung-gas: habis di tengah memasak, pengeluaran wajib
+susu-kotak: kebutuhan anak
+meteran-listrik: bunyi token habis, tagihan
+keran: air menetes, kebocoran kecil yang jadi besar; kiasan uang bocor
+lampu: listrik, ide muncul
+saklar: mematikan listrik, hemat
+kulkas: isi yang terlupakan, belanja dobel
+kompor: masak sendiri dibanding beli
+rice-cooker: masak sendiri, anak kos
+wajan: masak, usaha makanan
+kipas-angin: alternatif murah dari pendingin ruangan
+televisi: menonton berita, barang yang ingin diganti
+mesin-cuci: rusak mendadak, dana darurat
+setrika: pekerjaan rumah, usaha laundry
+jemuran: pekerjaan rumah, hujan mendadak
+sapu: bersih-bersih, menemukan uang di kolong
+ember: atap bocor, dana darurat
+sabun: belanja bulanan, isi ulang dicampur air
+bantal: susah tidur memikirkan uang, malas bangun
+sofa: rebahan sambil belanja, mencari koin terselip
+meja: tempat menaruh benda, ngobrol serius
+kursi-plastik: hajatan, warung
+lemari-baju: baju penuh tapi merasa tidak punya baju
+rak-buku: buku dibeli tidak dibaca
+pot-tanaman: menumbuhkan sesuatu pelan-pelan; kiasan menabung
+bunga: hadiah, permintaan maaf, kondangan
+lilin: mati lampu, ulang tahun
+kue-ulang-tahun: patungan, ulang tahun
+kado: hadiah, tukar kado, patungan
+balon: pesta, sesuatu yang akan meletus
+boneka: hadiah, barang lucu yang tidak perlu
+ketupat: Lebaran, THR
+motor: cicilan, servis, perjalanan harian
+mobil: keinginan besar, cicilan besar
+sepeda: alternatif hemat, dibeli lalu jadi jemuran
+angkot: naik murah
+bus: mudik, naik murah
+kereta: mudik, berangkat kerja
+pesawat: liburan, tiket promo
+gerobak: usaha kecil, jualan
+koper: liburan, mudik, pindahan
+laptop: kerja, usaha daring, barang mahal
+pengisi-daya: rusak terus karena beli yang paling murah
+headphone: barang keinginan, pura-pura tidak dengar tagihan
+kamera: hobi mahal
+gitar: hobi yang ditinggalkan
+bola: hobi, patungan lapangan
+sepatu: barang diskon, awet dibanding murah
+sandal-jepit: tertukar di masjid, sederhana
+kaos: barang promo, seragam gratisan
+topi: hadiah promo
+kacamata: melihat jelas isi tagihan
+jam-tangan: gengsi, waktu
+jam-dinding: waktu berjalan, jam gajian, lembur
+kalender: tanggal tua, gajian, jatuh tempo
+payung: persiapan sebelum hujan; kiasan dana darurat
+obat: sakit mendadak, pengeluaran wajib
+botol-minum: bawa dari rumah, hemat
+tas-sekolah: tahun ajaran baru, biaya anak
+pensil: sekolah, mencatat
+buku: catatan keuangan, belajar
+papan-tulis: menjelaskan hitungan
+piala: berhasil mencapai target kecil
+mikrofon: wawancara, pengumuman
+gembok: uang yang dikunci dari diri sendiri
+kunci: kunci kos, kunci motor hilang
+obeng: memperbaiki sendiri dibanding beli baru
+kelereng: masa kecil, hal kecil yang berharga
+cicak: saksi bisu di dinding yang melihat semuanya`,
+    latar: `polos: penutup, pertanyaan untuk penonton, tebak-tebakan
+kamar-kos: rebahan, belanja malam, akhir bulan
+kasur: tidak bisa tidur, menatap HP jam dua pagi
+dapur: ibu, masak, obrolan jujur keluarga
+ruang-tamu: keluarga, paket datang, tamu
+ruang-gelap: horor receh, pengakuan rahasia
+ruang-sidang: mengadili kebiasaan belanja
+hutan: parodi film dokumenter tentang perilaku belanja
+lapangan-bola: komentator pertandingan gaji melawan tagihan
+kelas: pelajaran, rapor keuangan
+kafe: nongkrong, kencan, traktiran
+arena-game: pertarungan melawan musuh seperti ongkir atau cicilan
+langit: khayalan, prakiraan cuaca keuangan
+warung: usaha kecil, utang tetangga
+museum: benda yang dibeli tapi tidak dipakai jadi pameran
+dalam-lemari: barang terlupakan saling curhat
+minimarket: niat beli satu, pulang bawa lima
+pasar: menawar, harga naik
+kantor: gajian, tanggal tua, makan siang
+bank: antre, menabung, biaya admin
+jalan-raya: ojol, macet, pengeluaran di jalan
+halte: menunggu, obrolan dua orang asing
+stasiun: mudik, perpisahan dengan gaji
+taman: jalan-jalan gratis, kencan hemat
+pantai: liburan, menyesal setelah liburan
+gunung: target yang jauh dan pelan
+sawah: kampung, hasil dari yang ditanam
+desa: pulang kampung, tetangga
+teras: ngobrol sore, tetangga lewat
+kamar-mandi: merenung, sabun isi ulang
+kamar-anak: biaya sekolah, orang tua baru
+ruang-makan: rapat keluarga soal uang
+garasi: servis kendaraan, barang bekas
+balkon: merenung malam
+rumah-sakit: dana darurat, sakit mendadak
+apotek: obat, pengeluaran wajib
+perpustakaan: berbisik, belajar
+bioskop: parodi film, camilan mahal
+mal: cuci mata yang gagal
+restoran: siapa yang bayar, patungan
+warnet: masa sekolah, nostalgia
+gym: langganan yang tidak pernah dipakai
+studio-berita: berita darurat tentang hal sepele
+panggung: pidato, penghargaan konyol, komedi tunggal
+taman-hiburan: naik turun saldo seperti wahana
+luar-angkasa: saldo yang hampa, khayalan
+bawah-laut: tenggelam dalam cicilan, dokumenter
+masjid: sedekah, sandal tertukar, Ramadan
+dalam-bus: perjalanan kerja, mudik
+toko-baju: diskon, ruang ganti
+bengkel: servis mendadak, usaha kecil
+ruang-rapat: presentasi serius untuk hal tidak penting`,
+    cerita: `- Satu cerita, satu ide. Ada yang diinginkan tokoh, ada yang menghalangi, ada kejutan.
+- Mulai di tengah kejadian. Jangan memperkenalkan diri, menyapa, atau menjelaskan latar belakang.
+- Pakai hal yang sangat khusus: "jam 23.47", "tiga hoodie warna sama", "kembalian dua ribu". Jangan yang umum seperti "belanja berlebihan".
+- Tiap kalimat mengubah keadaan: menggoda, menolak, membocorkan rahasia, atau membalik dugaan. Buang yang hanya mengulang.
+- Tokoh lucu karena dia serius. Jangan ada tokoh yang tahu dirinya sedang melucu.
+- Pelajarannya terlihat dari kejadian, bukan diucapkan. Jangan tutup dengan nasihat seperti "yuk mulai menabung" atau "makanya jangan boros".
+- Emosi tokoh berubah dari adegan ke adegan, dan reaksi lawan bicaranya ikut terlihat.
+- Manfaatkan gambar: benda yang dipegang, tempat yang tidak biasa, dan tulisan layar menambah lelucon, bukan mengulang ucapan.
+- Kejutan terbaik masuk akal kalau diingat dari awal: petunjuknya sudah muncul di adegan sebelumnya.
+- Hindari kalimat tempelan: "ternyata oh ternyata", "tahukah kamu", "di era sekarang", "jangan lupa".`,
+    resep: `## Komedi kejutan
+1. Tokoh melakukan kebiasaan yang memalukan dengan sangat serius.
+2. Ada yang memergoki atau membela kebiasaan itu.
+3. Alasannya makin tidak masuk akal.
+4. Satu fakta kecil membalik semuanya.
+5. Tokoh diam sebentar, lalu tetap mengulanginya atau berubah sedikit saja.
+
+## Benda yang curhat
+1. Benda mengeluh langsung pada pemiliknya, tanpa pengantar.
+2. Pemilik membela diri.
+3. Benda lain ikut bersaksi.
+4. Keluhannya ternyata soal kebiasaan yang dikenal semua orang.
+5. Kesepakatan kecil yang lucu tapi bisa dipraktikkan.
+
+## Tebak-tebakan
+1. Ajukan satu pertanyaan yang jawabannya terasa gampang.
+2. Beri dua atau tiga pilihan yang sama-sama masuk akal.
+3. Tokoh menjawab salah dengan yakin.
+4. Buka jawabannya dengan hitungan yang benar dan mudah diikuti.
+5. Tanya balik ke penonton dengan versi mereka sendiri.
+
+## Horor receh
+1. Suasana mencekam: gelap, bisikan, suara aneh.
+2. Tanda bahaya makin dekat.
+3. Tokoh memberanikan diri melihat.
+4. Yang menakutkan ternyata hal sehari-hari, misalnya notifikasi atau tanggal di kalender.
+5. Satu cara kecil supaya "hantunya" tidak datang bulan depan.
+
+## Parodi
+1. Pakai bentuk yang sudah dikenal: berita, sidang, dokumenter hewan, pertandingan bola, atau prakiraan cuaca.
+2. Bawakan hal sepele soal uang dengan keseriusan penuh.
+3. Istilah khas bentuk itu dipelesetkan.
+4. Saksi atau pelaku muncul dan memperburuk keadaan.
+5. Penutup resmi yang tidak menyelesaikan apa-apa.
+
+## Drama hangat
+1. Dua orang membicarakan hal kecil, padahal ada yang disembunyikan.
+2. Satu benda membocorkan rahasianya.
+3. Diam sebentar. Yang satu mengaku.
+4. Tanggapannya lebih lembut dari dugaan.
+5. Mereka memilih satu langkah kecil bersama.
+
+## Tips yang langsung dipakai
+1. Buka dengan akibat yang dikenal semua orang, bukan dengan judul tips.
+2. Tunjukkan satu cara saja, dengan contoh angka yang benar.
+3. Seseorang membantah dengan keberatan yang wajar.
+4. Jawab keberatannya dengan versi yang lebih mudah.
+5. Ajak penonton mencoba hari ini dan menceritakan hasilnya.`,
+    contoh: `Cerita "Tunggu tiga hari" (Komedi kejutan)
+Adegan 1, kasur, malam, kamera dekat. Dinda memegang HP. Tulisan layar: 23.47.
+Dinda (berbisik, bersalah): Jangan bilang siapa-siapa. Isi keranjangku dua belas.
+Adegan 2, kamar kos. Hoodie jatuh dari atas.
+Hoodie (merayu): Yang biru masih sendirian, Kak.
+Dinda (curiga): Kamu udah punya tiga saudara di lemari.
+Adegan 3, dalam lemari, gelap. Sweater sendirian.
+Sweater (pasrah): Tiga? Aku dari Lebaran belum pernah diajak keluar.
+Adegan 4, kamar kos. Dinda dan Hoodie berhadapan.
+Dinda (tegas): Oke. Tunggu tiga hari. Kalau masih kepikiran, baru beli.
+Hoodie (panik): Tiga hari? Diskonku habis nanti malam!
+Adegan 5, polos. Dinda sendirian, bingung.
+Dinda: Tiga hari kemudian, aku lupa warnanya apa.
+Tulisan layar: Barang apa di keranjangmu yang udah lupa kenapa disimpan?
+Kenapa berhasil: angkanya khusus, tiap adegan menambah kejutan, caranya (tunggu tiga hari) terlihat dari kejadian, dan tidak ada yang menasihati.`,
+    aturan: `- Bahasa Indonesia sehari-hari yang hangat, untuk anak muda. Kalimat pendek. Tanpa emoji.
+- Isinya benar-benar berguna atau lucu, bukan iklan. Jangan menyebut aplikasi, unduh, atau promosi, kecuali diminta.
+- Jangan menghakimi atau menakut-nakuti. Pengeluaran wajib seperti kos, listrik, cicilan, sekolah, dan obat tidak pernah disebut boros.
+- Jangan mengarang data, survei, atau kutipan tokoh. Angka hitungan harus benar dan jelas contohnya.
+- Jangan memakai nama merek, toko, bank, atau orang sungguhan.
+- Pembukanya bikin penasaran dalam satu kalimat, dan penutupnya mengajak pembaca bercerita.`,
+  };
+  const BAGIAN = [['akun', 'Akun', 'Siapa penontonnya dan seperti apa suasana akunnya.'], ['tokoh', 'Tokoh', 'Satu tokoh satu baris: kode, titik dua, lalu sifat dan cara bicaranya.'], ['benda', 'Benda', 'Satu benda satu baris: kode, titik dua, lalu cocok untuk apa. Foto unggahan ikut di sini.'], ['latar', 'Latar', 'Satu tempat satu baris: kode, titik dua, lalu cocok untuk apa.'], ['cerita', 'Cara bercerita', 'Yang membuat ceritanya enak ditonton.'], ['resep', 'Resep', 'Alur siap pakai. Tiap resep diawali "## Nama" dan muncul sebagai pilihan di Konten baru.'], ['contoh', 'Contoh', 'Satu cerita yang hasilnya Anda suka, sebagai patokan mutu.'], ['aturan', 'Aturan', 'Yang wajib dan yang dilarang.'], ['promosi', 'Promosi', 'Hanya dikirim kalau idenya menyebut promosi, iklan, atau Dompet Keluarga.']];
+  let ubahan = {};
+  const isi = b => (typeof ubahan[b] === 'string' ? ubahan[b] : BAWAAN[b]), rapi = s => String(s).replace(/\r/g, '').trim();
+  /** Hanya bagian yang berbeda dari bawaan yang disimpan. */
+  const setel = u => { ubahan = {}; Object.keys(BAWAAN).forEach(b => { if (u && typeof u[b] === 'string' && rapi(u[b]) !== BAWAAN[b]) ubahan[b] = rapi(u[b]); }); return { ...ubahan }; };
+  /** "kode: keterangan" per baris → { kode: keterangan }. */
+  const urai = b => Object.fromEntries(isi(b).split('\n').map(x => /^\s*([\w-]+)\s*:\s*(.+?)\s*$/.exec(x)).filter(Boolean).map(m => [m[1].toLowerCase(), m[2]]));
+  const resep = () => isi('resep').split(/^##\s*/m).slice(1).map(x => { const [n, ...q] = x.split('\n'); return [n.trim(), q.join('\n').trim()]; }).filter(x => x[0] && x[1]);
+  return { BAWAAN, BAGIAN, isi, setel, urai, resep, ubahan: () => ({ ...ubahan }) };
+})();
+if (typeof module !== 'undefined') module.exports = PANDUAN;
