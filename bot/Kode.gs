@@ -2256,7 +2256,7 @@ function apiLisensi_(b) {
   if (b.aksi === 'aturKunciAI') return aturKunciAI_(b);
   if (b.aksi === 'suaraAI') return suaraAI_(b.baris);
   if (b.aksi === 'tulisAI') return tulisAI_(b.perintah, b.skema);
-  if (b.aksi === 'studioDaftar') return { studio: studioDaftar_() };
+  if (b.aksi === 'studioDaftar') return { studio: studioDaftar_(), suara: true };
   if (b.aksi === 'studioAmbil') return studioAmbil_(b);
   if (b.aksi === 'studioSimpan') return studioSimpan_(b);
   if (b.aksi === 'studioHapus') return studioHapus_(b);
@@ -2359,6 +2359,8 @@ function suaraAI_(baris) {
 
 // ---------- Simpanan studio konten di Drive ----------
 // Folder "Dompet keluarga/Admin/Studio konten". Satu konten = satu berkas JSON, satu foto unggahan = satu berkas gambar.
+// Semua suara satu video = satu berkas .dksuara dengan kunci yang sama dengan videonya. Suara tidak pernah hidup tanpa videonya: dihapus bersama videonya,
+// ditolak kalau videonya sudah tidak ada, dan sisa yang lolos dibersihkan studioDaftar_. Suara dihapus permanen, karena isi Sampah tetap memakan jatah Drive.
 // Kunci, jenis, dan waktu ubahnya dicatat di appProperties; nama berkasnya hanya supaya mudah dikenali di Drive.
 const URL_DRIVE = 'https://www.googleapis.com/drive/v3/files', URL_UNGGAH = 'https://www.googleapis.com/upload/drive/v3/files';
 
@@ -2370,7 +2372,7 @@ function folderStudio_() {
   return id;
 }
 
-/** Semua isi studio: [{ jenis: 'karya' | 'gambar', id, diubah, hapus, berkas }]. hapus: ada di Sampah Drive, supaya laptop lain ikut menghapusnya. */
+/** Semua isi studio: [{ jenis: 'karya' | 'gambar' | 'suara', id, diubah, hapus, berkas }]. hapus: ada di Sampah Drive, supaya laptop lain ikut menghapusnya. */
 function studioDaftar_() {
   const semua = [], q = encodeURIComponent("'" + folderStudio_() + "' in parents");
   let lanjut = '';
@@ -2381,16 +2383,35 @@ function studioDaftar_() {
   } while (lanjut);
   const hidup = {}; // yang dihapus lalu disimpan lagi punya dua berkas: yang hidup yang dipakai
   semua.forEach(x => { if (!x.hapus) hidup[x.jenis + x.id] = true; });
-  return semua.filter(x => !x.hapus || !hidup[x.jenis + x.id]);
+  const suara = bersihkanSuara_(semua.filter(x => x.jenis === 'suara' && !x.hapus), hidup);
+  return semua.filter(x => x.jenis !== 'suara' && (!x.hapus || !hidup[x.jenis + x.id])).concat(suara);
 }
 
-function studioCari_(jenis, id) {
-  if (['karya', 'gambar'].indexOf(jenis) < 0 || !/^[\w-]{1,64}$/.test(String(id))) throw new Error('Isi studio tidak valid.');
+/**
+ * Menghapus suara yatim (videonya sudah tidak ada) dan berkas kembar (tersisa kalau unggahan terputus). Hasil: satu berkas terbaru untuk tiap video.
+ * Suara yang baru disimpan diberi waktu satu jam, karena daftar Drive kadang terlambat memuat berkas baru.
+ */
+function bersihkanSuara_(semua, hidup) {
+  const pakai = {}, buang = [];
+  semua.sort((a, b) => b.diubah - a.diubah).forEach(x => {
+    if (!hidup['karya' + x.id]) { if (Date.now() - x.diubah > 36e5) buang.push(x); } else if (pakai[x.id]) buang.push(x); else pakai[x.id] = x;
+  });
+  buang.slice(0, 50).forEach(x => { try { hapusPermanen_(x.berkas); } catch (e) { /* dicoba lagi saat daftar berikutnya */ } });
+  return Object.keys(pakai).map(id => pakai[id]);
+}
+
+const hapusPermanen_ = id => { try { apiPemilik_(URL_DRIVE + '/' + id, { method: 'delete' }); } catch (e) { if (e.status !== 404) throw e; } };
+
+const studioCari_ = (jenis, id) => studioSemua_(jenis, id)[0];
+
+/** Semua berkas dengan kunci itu, yang terbaru dulu. */
+function studioSemua_(jenis, id) {
+  if (['karya', 'gambar', 'suara'].indexOf(jenis) < 0 || !/^[\w-]{1,64}$/.test(String(id))) throw new Error('Isi studio tidak valid.');
   const q = "'" + folderStudio_() + "' in parents and trashed = false and appProperties has { key='kunci' and value='" + id + "' } and appProperties has { key='jenis' and value='" + jenis + "' }";
-  return (apiPemilik_(URL_DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id,mimeType,appProperties)').files || [])[0];
+  return (apiPemilik_(URL_DRIVE + '?q=' + encodeURIComponent(q) + '&fields=files(id,mimeType,appProperties)').files || []).sort((a, b) => (Number(b.appProperties.diubah) || 0) - (Number(a.appProperties.diubah) || 0));
 }
 
-/** Isi satu konten (objek) atau satu foto (data URL). */
+/** Isi satu konten (objek), satu foto (data URL), atau suara satu video (base64). */
 function studioAmbil_(b) {
   const f = studioCari_(b.jenis, b.id);
   if (!f) throw new Error('Isinya sudah tidak ada di Drive.');
@@ -2398,6 +2419,7 @@ function studioAmbil_(b) {
   if (res.getResponseCode() !== 200) throw new Error('Drive belum bisa dibaca (' + res.getResponseCode() + '). Coba lagi sebentar.');
   const diubah = Number(f.appProperties.diubah) || 0;
   if (b.jenis === 'karya') return { isi: JSON.parse(res.getContentText('UTF-8')), diubah };
+  if (b.jenis === 'suara') return { isi: Utilities.base64Encode(res.getBlob().getBytes()), diubah };
   return { isi: 'data:' + f.mimeType + ';base64,' + Utilities.base64Encode(res.getBlob().getBytes()), nama: f.appProperties.nama || b.id, diubah };
 }
 
@@ -2408,6 +2430,7 @@ function studioAmbil_(b) {
 function studioSimpan_(b) {
   const foto = b.jenis === 'gambar', diubah = Number(b.diubah), nama = String(b.nama || '').replace(/[\\/:*?"<>|\n]/g, ' ').trim().slice(0, 80) || 'Tanpa nama';
   if (!diubah) throw new Error('Isi studio tidak valid.');
+  if (b.jenis === 'suara') return studioSimpanSuara_(b, diubah, nama);
   let mime = 'application/json', isi;
   if (foto) {
     const m = String(b.isi).match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
@@ -2422,18 +2445,54 @@ function studioSimpan_(b) {
   const ada = studioCari_(b.jenis, b.id), kini = ada ? Number(ada.appProperties.diubah) || 0 : 0;
   if (ada && kini === diubah) return { diubah };
   if (ada && kini !== (Number(b.dasar) || 0)) return { bentrok: true, diubah: kini };
-  const batas = 'dk' + Utilities.getUuid().replace(/-/g, ''), meta = { name: foto ? b.id + '.' + mime.slice(6).replace('jpeg', 'jpg') : nama + '.json', mimeType: mime, appProperties: { kunci: String(b.id), jenis: b.jenis, diubah: String(diubah), nama: nama.slice(0, 30) } };
+  const meta = { name: foto ? b.id + '.' + mime.slice(6).replace('jpeg', 'jpg') : nama + '.json', mimeType: mime, appProperties: { kunci: String(b.id), jenis: b.jenis, diubah: String(diubah), nama: nama.slice(0, 30) } };
   if (!ada) meta.parents = [folderStudio_()];
-  apiPemilik_(URL_UNGGAH + (ada ? '/' + ada.id : '') + '?uploadType=multipart&fields=id', {
-    method: ada ? 'patch' : 'post', contentType: 'multipart/related; boundary=' + batas,
-    payload: Utilities.newBlob('--' + batas + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + batas + '\r\nContent-Type: ' + mime + '\r\n\r\n').getBytes()
-      .concat(isi, Utilities.newBlob('\r\n--' + batas + '--').getBytes()),
-  });
+  unggahStudio_(ada && ada.id, meta, isi);
   return { diubah };
 }
 
-/** Memindahkan ke Sampah Drive; masih bisa dipulihkan dari Drive selama 30 hari. */
+function unggahStudio_(id, meta, isi) {
+  const batas = 'dk' + Utilities.getUuid().replace(/-/g, '');
+  return apiPemilik_(URL_UNGGAH + (id ? '/' + id : '') + '?uploadType=multipart&fields=id', {
+    method: id ? 'patch' : 'post', contentType: 'multipart/related; boundary=' + batas,
+    payload: Utilities.newBlob('--' + batas + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + batas + '\r\nContent-Type: ' + meta.mimeType + '\r\n\r\n').getBytes()
+      .concat(isi, Utilities.newBlob('\r\n--' + batas + '--').getBytes()),
+  });
+}
+
+/** Pengaman supaya menghapus video dan menyimpan suaranya dari laptop lain tidak bersamaan. */
+function gembokSuara_(f) {
+  const gembok = LockService.getScriptLock();
+  gembok.waitLock(20000);
+  try { return f(); } finally { gembok.releaseLock(); }
+}
+
+/**
+ * Suara satu video. Ditolak kalau videonya sudah tidak ada ({ tanpaKonten }) atau versi di Drive belum dilihat pengirim ({ bentrok }).
+ * Selalu jadi berkas baru lalu yang lama dihapus permanen: kalau ditimpa, Drive menyimpan versi lamanya 30 hari dan ikut memakan jatah.
+ */
+function studioSimpanSuara_(b, diubah, nama) {
+  const teks = String(b.isi || '');
+  if (!/^[A-Za-z0-9+/]+=*$/.test(teks) || teks.length > 3e7) throw new Error('Suaranya tidak valid.');
+  return gembokSuara_(() => {
+    if (!studioCari_('karya', b.id)) return { tanpaKonten: true };
+    const lama = studioSemua_('suara', b.id), kini = lama.length ? Number(lama[0].appProperties.diubah) || 0 : 0;
+    if (lama.length && kini === diubah) return { diubah };
+    if (lama.length && kini !== (Number(b.dasar) || 0)) return { bentrok: true, diubah: kini };
+    unggahStudio_('', { name: nama + '.dksuara', mimeType: 'application/octet-stream', parents: [folderStudio_()], appProperties: { kunci: String(b.id), jenis: 'suara', diubah: String(diubah), nama: nama.slice(0, 30) } }, Utilities.base64Decode(teks));
+    lama.forEach(f => hapusPermanen_(f.id));
+    return { diubah };
+  });
+}
+
+/** Konten dan foto dipindahkan ke Sampah Drive; masih bisa dipulihkan dari Drive selama 30 hari. Suara videonya ikut dihapus, permanen. */
 function studioHapus_(b) {
+  if (b.jenis !== 'gambar') return gembokSuara_(() => {
+    const f = b.jenis === 'karya' && studioCari_('karya', b.id), suara = studioSemua_('suara', b.id);
+    suara.forEach(x => hapusPermanen_(x.id));
+    if (f) buangBerkas_(f.id);
+    return { terhapus: !!f || suara.length > 0 };
+  });
   const f = studioCari_(b.jenis, b.id);
   if (f) apiPemilik_(URL_DRIVE + '/' + f.id, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ trashed: true }) });
   return { terhapus: !!f };

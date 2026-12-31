@@ -6,7 +6,7 @@
  *   - Pustaka: daftar semua bahan yang tersedia (tokoh, benda, latar, slide, suara, musik, efek).
  *   - Buat banyak: satu topik jadi banyak ide lalu JSON-nya, ada di borongan.js.
  *   - Suara tokoh: Gemini TTS gratis lewat bot (bot/Kode.gs → suaraAI_). Kunci API tersimpan di bot, tidak pernah sampai ke halaman ini.
- * Konten dan foto unggahan tersimpan di browser ini (IndexedDB 'dk_studio') dan di Drive pemilik bot (awan.js). Rekaman suara hanya di browser ini. Cadangan semuanya satu berkas .dkstudio.
+ * Konten dan foto unggahan tersimpan di browser ini (IndexedDB 'dk_studio') dan di Drive pemilik bot (awan.js). Suara video ikut ke Drive sebagai satu berkas per video (suara-awan.js). Cadangan semuanya satu berkas .dkstudio.
  */
 (async () => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], aman = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -260,6 +260,8 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
     });
   }
   const awan = AWAN({ panduan: simpananPandu, simpanan, salinan, aset, api, kabar, token: () => GOOGLE.token(), karya: () => karya, setKarya: q => { karya = q; }, ini: () => ini, buangLokal: id => buangLokal([id]),
+    sibuk: () => !!membuat, kunciSuara: x => { const h = coba(() => { const isi = salinan(x.isi); rapikan(isi); return periksaIsi(isi); }); return h && h.rencana ? [...new Set(kalimatDari(h.rencana).map(z => kunciKlip(z.q.ucap, z.q.suara)))] : null; }, buangKlip: k => klip.delete(k),
+    terimaSuara: (id, x) => { if (ini && ini.id === id) klip.set(x.kunci, x); }, suaraTerambil: id => { if (!ini || ini.id !== id || layar !== 'video') return; hitung(); if (!$('#sifat').contains(document.activeElement)) panelVideo(); segarkanSuara(); },
     status: (jenis, p) => { if (ini) tulisStatus(p); const b = $('#awan'); if (b) { b.className = 'btn kecil-btn awan ' + jenis; b.textContent = p; b.title = p; } }, namaBaru: () => { const n = $('#nama'); if (n) n.value = ini.nama; }, kodeBerubah: () => { lalu = []; nanti = []; simpan(); tombolUrung(); },
     segarkan: () => { if (layar === 'daftar' && !$('#kotak').open) { const y = $('.isi').scrollTop; gambarDaftar(); $('.isi').scrollTop = y; } else if (layar === 'gambar') editor.gambar(); } });
   const studio = () => editor.buka(), siapkanSlide = async isi => { SUSUN.dariLama(isi); await editor.siapkan(isi); };
@@ -435,7 +437,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
   }
 
   // ---------- Suara tokoh ----------
-  const simpanKlip = async x => { klip.set(x.kunci, x); await simpanan('suara', 'put', { ...x }).catch(() => kabar('Suara belum tersimpan di browser ini. Kosongkan ruang penyimpanan.')); };
+  const simpanKlip = async x => { x.sejak = Date.now(); klip.set(x.kunci, x); await simpanan('suara', 'put', { ...x }).then(() => awan.suaraBerubah(x)).catch(() => kabar('Suara belum tersimpan di browser ini. Kosongkan ruang penyimpanan.')); };
   /** Rekaman baru dipakai, rekaman sebelumnya disimpan sebagai lama supaya bisa dipakai lagi. */
   const taruhKlip = (k, asal, sumber) => { const z = klip.get(k); return simpanKlip({ kunci: k, asal: Float32Array.from(asal), sumber, dibuat: Date.now(), ...(z && { lama: { asal: z.asal, sumber: z.sumber, dibuat: z.dibuat } }) }); };
   const bacaSuara = async b => (await audio().decodeAudioData(b)).getChannelData(0), dariB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
@@ -473,7 +475,11 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
   }
   /** Membuat suara di belakang layar tanpa membuka kotak. Pengguna tetap bisa menyunting; kemajuannya ada di bilah bawah. */
   async function mulaiSuara(daftar, asal = { id: ini.id, nama: ini.nama }) {
-    if (membuat || !daftar.length) return; hentikan(); kini = -1; hasilSuara = null; clearTimeout(mulaiSuara.t); tanda.clear(); daftar.map(q => kunciKlip(q.ucap, q.suara)).forEach(k => klip.has(k) && tanda.add(k)); membuat = { ...asal, jadi: 0, n: new Set(daftar.map(q => kunciKlip(q.ucap, q.suara))).size }; const segar = () => { segarkanSuara(); bilahSuara(); }; segar();
+    if (membuat || !daftar.length) return;
+    if (awan.menungguSuara(asal.banyak ? '' : asal.id)) { // jangan membuat ulang suara yang sebenarnya sudah ada di Drive
+      const punya = new Set(klip.keys()); kabar('Mengambil suara dari Drive dulu…'); await awan.tungguSuara(asal.banyak ? '' : asal.id); if (membuat) return; if (asal.banyak) await muatKlip(); daftar = daftar.filter(q => { const k = kunciKlip(q.ucap, q.suara); return punya.has(k) || !klip.has(k); }); if (!daftar.length) return kabar('Semua suaranya sudah ada di Drive');
+    }
+    hentikan(); kini = -1; hasilSuara = null; clearTimeout(mulaiSuara.t); tanda.clear(); daftar.map(q => kunciKlip(q.ucap, q.suara)).forEach(k => klip.has(k) && tanda.add(k)); membuat = { ...asal, jadi: 0, n: new Set(daftar.map(q => kunciKlip(q.ucap, q.suara))).size }; const segar = () => { segarkanSuara(); bilahSuara(); }; segar();
     try { const h = await buatSuara(daftar, n => { membuat.jadi = n; segar(); }); hasilSuara = { ...asal, teks: `${h.jadi} suara selesai${h.ringan ? `, ${h.ringan} memakai model cadangan` : ''}${asal.banyak ? '' : '. Klik untuk mendengarkan'}` }; } catch (e) { hasilSuara = { ...asal, galat: true, teks: e.message }; }
     membuat = null; setelahSuara(); segar(); if (!hasilSuara.galat) mulaiSuara.t = setTimeout(() => { hasilSuara = null; bilahSuara(); }, 12000);
   }
@@ -544,7 +550,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   }
   /** Membuat suara yang belum ada untuk beberapa video sekaligus, sebelum dirender. Galat hanya dilempar kalau video pertama masih kurang suaranya. */
   async function lengkapiSuara(daftar, lapor) {
-    while (membuat) await new Promise(o => setTimeout(o, 500)); await muatKlip(); const kurangnya = x => { if (x.jenis !== 'video') return []; const isi = salinan(x.isi), h = coba(() => { rapikan(isi); return periksaIsi(isi); }); return h && h.rencana ? belumBersuara(h.rencana).map(z => z.q) : []; }, q = daftar.flatMap(kurangnya); if (!kurangnya(daftar[0]).length) return;
+    while (membuat) await new Promise(o => setTimeout(o, 500)); await awan.tungguSuara(); await muatKlip(); const kurangnya = x => { if (x.jenis !== 'video') return []; const isi = salinan(x.isi), h = coba(() => { rapikan(isi); return periksaIsi(isi); }); return h && h.rencana ? belumBersuara(h.rencana).map(z => z.q) : []; }, q = daftar.flatMap(kurangnya); if (!kurangnya(daftar[0]).length) return;
     const n = new Set(q.map(z => kunciKlip(z.ucap, z.suara))).size; membuat = { id: daftar[0].id, nama: daftar[0].nama, banyak: true, jadi: 0, n }; let galat = null; bilahSuara(); lapor(0, n);
     try { await buatSuara(q, j => { membuat.jadi = j; lapor(j, n); bilahSuara(); }); } catch (e) { galat = e; } membuat = null; setelahSuara(); segarkanSuara(); bilahSuara(); if (galat && kurangnya(daftar[0]).length) throw Object.assign(Error('Suaranya belum jadi. ' + galat.message), { suara: true });
   }
@@ -702,10 +708,10 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     if ('menuDaftar' in d) { let w = 0; try { w = +localStorage.getItem('dk_studio_cadangan'); } catch (x) { /* mode privat */ } m.hidden = !m.hidden; m.innerHTML = `<button data-cadangkan>Cadangkan semua<small>${w ? 'Terakhir ' + kapan(w) : 'Konten dan suara, dalam satu berkas'}</small></button><button data-panduan>Panduan AI<small>Sifat tokoh, resep cerita, dan aturan untuk AI</small></button><button data-pulihkan>Pulihkan cadangan<small>Yang sudah ada di sini tidak ditimpa versi lama</small></button>`; return; }
     if ('awan' in d) { if (!GOOGLE.token()) return mintaMasuk(); return awan.sinkron(); } if (d.ubahData) { hentikan(); bagianPandu = 'data'; dialogPanduan(() => rincianBahan(d.ubahData)); const t = $('#b-pandu'), baris = t.value.split('\n'), i = baris.findIndex(x => x.startsWith(d.ubahData + ':')); if (i >= 0) { const awal = baris.slice(0, i).join('\n').length + (i ? 1 : 0); t.setSelectionRange(awal, awal + baris[i].length); t.scrollTop = Math.max(0, t.scrollHeight * i / baris.length - 60); } return; } if ('panduan' in d) { m.hidden = true; return dialogPanduan(); } if ('cadangkan' in d) return cadangkan(); if ('pulihkan' in d) return pulihkan(); if ('batalUnduh' in d) { if (ekspor) ekspor.batal = true; return; } if (d.status) return dialogStatus([d.status]);
     if (d.pilihKarya) { if (!dipilih.delete(d.pilihKarya)) dipilih.add(d.pilihKarya); const y = $('.isi').scrollTop; gambarDaftar(); $('.isi').scrollTop = y; return; }
-    if (d.banyak) { const q = terpilih(); if (d.banyak === 'batal') { dipilih.clear(); return gambarDaftar(); } if (d.banyak === 'suara') return suaraBanyak(); if (d.banyak === 'render') { if (!membuat) await muatKlip(); return galeri.render(q); } if (d.banyak === 'unduh') { await muatKlip(); return eksporKonten(q, true); } if (d.banyak === 'status') return dialogStatus(q.map(x => x.id)); return yakin(`Hapus ${q.length} konten?`, 'Konten beserta suaranya dihapus dari browser ini dan tidak bisa dikembalikan.', 'Hapus', () => buang(q.map(x => x.id))); }
+    if (d.banyak) { const q = terpilih(); if (d.banyak === 'batal') { dipilih.clear(); return gambarDaftar(); } if (d.banyak === 'suara') return suaraBanyak(); if (d.banyak === 'render') { if (!membuat) await muatKlip(); return galeri.render(q); } if (d.banyak === 'unduh') { await muatKlip(); return eksporKonten(q, true); } if (d.banyak === 'status') return dialogStatus(q.map(x => x.id)); return yakin(`Hapus ${q.length} konten?`, 'Konten beserta suaranya dihapus dari sini dan dari Google Drive, dan tidak bisa dikembalikan.', 'Hapus', () => buang(q.map(x => x.id))); }
     if (d.render) { if (!membuat) await muatKlip(); return galeri.render([karya.find(z => z.id === d.render)]); }
     if (d.ganda) { const x = karya.find(z => z.id === d.ganda); await tambahKarya(x.jenis, x.nama + ' (salinan)', salinan(x.isi)); return gambarDaftar(); }
-    if (d.buang) { const x = karya.find(z => z.id === d.buang); return yakin(`Hapus "${x.nama}"?`, 'Konten ini beserta suaranya dihapus dari browser ini dan tidak bisa dikembalikan. Berkas yang sudah diunduh tetap ada.', 'Hapus', () => buang([x.id])); }
+    if (d.buang) { const x = karya.find(z => z.id === d.buang); return yakin(`Hapus "${x.nama}"?`, 'Konten ini beserta suaranya dihapus dari sini dan dari Google Drive, dan tidak bisa dikembalikan. Berkas yang sudah diunduh tetap ada.', 'Hapus', () => buang([x.id])); }
     if (d.tab) { tabSifat = d.tab; panelVideo(); $('#sifat').scrollTop = 0; return; }
     if (b.id === 'urung') return mundur(lalu, nanti); if (b.id === 'ulang') return mundur(nanti, lalu); if (b.id === 'main') return mainkan(); if (b.id === 'semua-suara') return tanpaSuara().length ? mulaiSuara(tanpaSuara().map(x => x.q)) : dialogSuara(); if ('bilah' in d) return bukaRincian(); if (Object.keys(d).some(k => /^s[A-Z]/.test(k)) && $('#daftar-suara')) return klikSuara(d);
     if (d.contohSuara) return putarContoh('suara-' + d.contohSuara); if (d.contohMusik) return putarContoh('musik-' + d.contohMusik, 3); if (d.contohEfek) return putarContoh('efek-' + d.contohEfek, 3);
