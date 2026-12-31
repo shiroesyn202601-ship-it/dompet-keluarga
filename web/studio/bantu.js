@@ -121,7 +121,8 @@ Pilihan lain:
 - Emosi: ${P.EMOSI.join(', ')}.${Object.keys(terbatas).length ? ' Tokoh yang bertanda [emosi hanya: ...] cuma punya gambar untuk emosi itu, jadi "emosi" di objek dan dialognya harus salah satunya. Perasaan lain cukup ditulis di "intonasi".' : ''}
 - Sudut: depan, serong, samping, belakang untuk orang; depan untuk benda.
 - Jarak kamera: ${P.JARAK.join(', ')}. Gerak kamera: ${P.KAMERA.join(', ')}.
-- Cara masuk: ${P.MASUK.join(', ')}. Gerak: ${P.GERAK.join(', ')}.
+- Cara masuk: ${P.MASUK.join(', ')}. Gerak: ${P.GERAK.join(', ')}. Hewan dan benda yang bisa bicara hanya: ${P.GERAK_SEMUA.join(', ')}.
+- Pakai gerak yang cocok dengan kejadiannya, misalnya duduk saat menghitung, lari saat dikejar tagihan, pingsan saat melihat harga. Kursi, meja laptop, sapu, mangkuk, kasur, dan kardus sudah ikut tergambar bersama gerakannya. Jangan semua tokoh bergerak besar sekaligus, dan jangan memberi "dipegang" pada tokoh yang main-hp, makan, menyapu, atau angkat-barang.
 - Transisi: ${P.TRANSISI.join(', ')}. Letak teks: ${P.LETAK.join(', ')}.
 - Musik: ${P.MUSIK.join(', ')}.
 - Bunyi: ${P.BUNYI.join(', ')}.
@@ -131,7 +132,7 @@ Susunan:
 - ${detik <= 20 ? '3' : detik <= 35 ? '4 sampai 5' : '5 sampai 7'} adegan, total ${Math.round(detik * 1.9)} sampai ${Math.round(detik * 2.4)} kata yang diucapkan. Tiap adegan selain penutup berisi 2 atau 3 "dialog" yang saling menjawab, dan semua yang bicara di adegan itu (kecuali narator) ada di "objek". Paling banyak 3 objek per adegan.
 - Ceritanya percakapan: minimal dua tokoh yang saling menjawab, dengan keinginan yang bertentangan. Narator paling banyak dua kalimat di seluruh cerita, kecuali alurnya parodi dokumenter.
 - Kalau idenya berupa daftar atau tips, ubah jadi kejadian. Jangan membacakan "pertama, kedua, ketiga".
-- Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan rumit seperti memeluk, menulis, atau membuka sesuatu.
+- Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan di luar daftar gerak, seperti memeluk atau membuka sesuatu.
 - Kalimat pertama terdengar sebelum detik pertama dan langsung bikin penasaran.
 - x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
 - intonasi menjelaskan cara mengucapkannya dengan jelas, misalnya "berbisik, merasa bersalah". Emosi tokoh tidak sama terus.

@@ -37,9 +37,10 @@ const STOK = (() => {
   const TAPAK = 440;
   function kaki(k, sudut, o) {
     const [jenis, w, sp, sol] = BAWAH[k] || ['celana', '#2b3a52', '#f4f6f7', '#c9d2d6'], n = o.langkah || 0, smp = sudut === 'samping', srg = sudut === 'serong', tua = gelap(w, .8);
-    bulat(smp ? 10 : 0, TAPAK - 2, smp ? 150 : 178, 15, 'rgba(10,16,20,.18)');
+    if (!o.sendi) bulat(smp ? 10 : 0, TAPAK - 2, smp ? 150 : 178, 15, 'rgba(10,16,20,.18)');
     /** Sepatu di pergelangan (0,0). arah 0: ujungnya ke depan, 1: ke kanan. */
     const sepatu = (arah, belakang) => { if (arah) { const p = srg ? 74 : 92; bentuk(sp, () => { g.moveTo(-46, 46); g.lineTo(-44, -8); g.lineTo(38, -8); g.quadraticCurveTo(44, 14, p - 12, 20); g.quadraticCurveTo(p + 6, 28, p + 4, 46); }); kotak(-50, 40, p + 56, 18, 9, sol); } else { kotak(-54, -16, 108, 70, [44, 44, 22, 22], sp); if (belakang) kotak(-9, -10, 18, 34, 7, sol); else if (jenis === 'celana') [10, 24].forEach(y => garis([[-15, y], [15, y]], 5, sol)); kotak(-58, 40, 116, 18, 9, sol); } };
+    if (o.sendi) return kakiSendi(jenis, w, sudut, o.sendi, o.bagian, sepatu);
     if (jenis === 'rok') {
       const a = smp ? 92 : srg ? 138 : 154, b = smp ? 126 : srg ? 162 : 180, ay = n * 14; [-1, 1].forEach(s => { g.save(); g.translate(smp ? s * n * 46 - 6 : s * 62 + (srg ? 6 : 0), 382 - Math.max(0, s * n) * 16); sepatu(smp || srg, sudut === 'belakang'); g.restore(); });
       bentuk(w, () => { g.moveTo(-a, 30); g.quadraticCurveTo(-a - 8, 220, -b + ay, 384); g.quadraticCurveTo(ay, 416, b + ay, 384); g.quadraticCurveTo(a + 8, 220, a, 30); }); (smp ? [-20, 46] : [-78, 0, 78]).forEach(x => garis([[x * .8, 130], [x * .9, 250], [x * 1.1 + ay, 384]], 5, tua)); return;
@@ -51,15 +52,25 @@ const STOK = (() => {
     if (smp) { satu(-8, -1, tua); satu(0, 1, w); } else if (srg) { satu(62, 1, tua); satu(-66, -1, w); } else { satu(-78, -1, w); satu(78, 1, w); }
     if (!smp) bentuk(srg ? tua : w, () => { g.moveTo(-60, 30); g.lineTo(60, 30); g.lineTo(srg ? 6 : 0, 128); }); if (!smp && !srg) garis([[0, 70], [0, 122]], 5, tua);
   }
+  /** Kaki yang lututnya bisa ditekuk (gerak.js). sendi: [kiri atau jauh, kanan atau dekat], tiap kaki { pinggul, lutut, kaki, putar }. bagian: kaki mana saja yang digambar. */
+  function kakiSendi(jenis, w, sudut, sendi, bagian, sepatu) {
+    const smp = sudut === 'samping', srg = sudut === 'serong', tua = gelap(w, .8), rok = jenis === 'rok', ruas = ([x1, y1], [x2, y2], a, b, c, ujung = 1) => { const d = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (y1 - y2) / d, ny = (x2 - x1) / d; bentuk(c, () => { g.moveTo(x1 + nx * a, y1 + ny * a); g.lineTo(x2 + nx * b, y2 + ny * b); g.lineTo(x2 - nx * b, y2 - ny * b); g.lineTo(x1 - nx * a, y1 - ny * a); }); bulat(x1, y1, a, a, c); if (ujung) bulat(x2, y2, b, b, c); };
+    const alas = z => { g.save(); g.translate(...z.kaki); g.rotate(z.putar || 0); sepatu(smp || srg, sudut === 'belakang'); g.restore(); };
+    if (rok && bagian.length > 1) { // kain di antara dua kaki
+      sendi.forEach(alas); const [a, b] = sendi, u = z => [z.lutut[0] + (z.kaki[0] - z.lutut[0]) * .84, z.lutut[1] + (z.kaki[1] - z.lutut[1]) * .84], p = [a.pinggul, a.lutut, u(a), u(b), b.lutut, b.pinggul]; sendi.forEach((z, i) => { ruas(z.pinggul, z.lutut, 76, 70, i ? w : tua); ruas(z.lutut, u(z), 70, 62, i ? w : tua, 0); }); g.lineWidth = 60; g.strokeStyle = w; g.lineJoin = 'round'; bentuk(w, () => p.forEach(q => g.lineTo(...q))); g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke(); garis([[(a.lutut[0] + b.lutut[0]) / 2, (a.lutut[1] + b.lutut[1]) / 2], [(u(a)[0] + u(b)[0]) / 2, (u(a)[1] + u(b)[1]) / 2]], 5, tua); return;
+    }
+    bagian.forEach(i => { const z = sendi[i], c = (smp && !i) || (srg && i) ? tua : w, lipat = Math.hypot(z.lutut[0] - z.pinggul[0], z.lutut[1] - z.pinggul[1]) < 120; alas(z); const kerah = () => { g.save(); g.translate(...z.kaki); g.rotate(Math.atan2(z.kaki[1] - z.lutut[1], z.kaki[0] - z.lutut[0]) - Math.PI / 2); kotak(-51, -18, 102, 20, 6, gelap(w, .7)); g.restore(); };
+      if (lipat || sudut !== 'belakang') { ruas(z.lutut, z.kaki, 60, 46, gelap(w, smp && !i ? .74 : .9), 0); kerah(); ruas(z.pinggul, z.lutut, 74, 62, c); } else { ruas(z.pinggul, z.lutut, 74, 62, c); ruas(z.lutut, z.kaki, 60, 46, c, 0); kerah(); } });
+  }
   /** Ujung baju: menutup pinggang celana. */
   const ujungBaju = (c, kiri, kanan) => { const j = () => { g.moveTo(kiri, 20); g.lineTo(kiri, 48); g.quadraticCurveTo(kiri + 2, 80, kiri + 34, 80); g.lineTo(kanan - 34, 80); g.quadraticCurveTo(kanan - 2, 80, kanan, 48); g.lineTo(kanan, 20); }; bentuk(c.baju, j); g.save(); g.beginPath(); j(); g.clip(); g.fillStyle = gelap(c.baju, c.hoodie ? .8 : .88); g.fillRect(kiri - 5, c.hoodie ? 52 : 70, kanan - kiri + 10, 40); g.restore(); };
   /** Orang dari empat sudut. Hasil: letak tangan depan, untuk benda yang dipegang. */
   function manusia(k, sudut, o) {
     const c = SIAPA[k], t = o.t || 0, napas = Math.sin(t * 2.4 + k.length) * 4, [ki, ka] = o.tangan || TANGAN[o.rasa] || TANGAN.biasa, mt = jepit(o.mulut || 0), goyang = Math.sin(t * 1.7 + k.length) * .025, R = c.rambut, S = c.kulit;
-    if (sudut === 'depan' || sudut === 'atas') { kaki(k, 'depan', o); ujungBaju(c, -160, 160); orang(0, 0, 1, k, { potong: 1, t, mulut: mt, rasa: o.rasa, lirik: o.lirik, kiri: ki, kanan: ka }); return [128 + ka[0], -205 + napas + ka[1]]; }
-    const lengan = (bx, p, warna, siku = 40) => { const by = -205 + napas, hx = bx + p[0], hy = by + p[1]; garis([[bx, by], [(bx + hx) / 2 + siku, (by + hy) / 2 + 42], [hx, hy]], 66, warna); bulat(hx, hy, 34, 34, S); return [hx, hy]; };
-    const badan = (kiri, kanan) => { kaki(k, sudut, o); ujungBaju(c, kiri, kanan); bentuk(c.baju, () => { g.moveTo(kiri, 40); g.quadraticCurveTo(kiri - 10, -190, kiri + 26, -232 + napas); g.quadraticCurveTo(kiri + 80, -272 + napas, (kiri + kanan) / 2, -272 + napas); g.quadraticCurveTo(kanan - 80, -272 + napas, kanan - 26, -232 + napas); g.quadraticCurveTo(kanan + 10, -190, kanan, 40); }); };
-    const leher = x => { if (c.gaya !== 'hijab') garis([[x, -300 + napas], [x, -254 + napas]], 72, gelap(S, .86)); }, kepala = (x, f) => { g.save(); g.translate(x, -385 + napas - mt * 5); g.rotate(goyang + (o.angguk || 0)); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } hias('dasar', t); f(); hias('kepala', t); g.restore(); };
+    if (sudut === 'depan' || sudut === 'atas') { if (!o.sendi) kaki(k, 'depan', o); ujungBaju(c, -160, 160); orang(0, 0, 1, k, { potong: 1, angguk: o.angguk, kepala: o.kepala, sebelumLengan: o.sebelumLengan, t, mulut: mt, rasa: o.rasa, lirik: o.lirik, kiri: ki, kanan: ka }); return [128 + ka[0], -205 + napas + ka[1]]; }
+    const lengan = (bx, p, warna, siku = 40) => { const by = -205 + napas, hx = bx + p[0], hy = by + p[1]; garis([[bx, by], [(bx + hx) / 2 + (p[2] ?? siku), (by + hy) / 2 + (p[3] ?? 42)], [hx, hy]], 66, warna); bulat(hx, hy, 34, 34, S); return [hx, hy]; };
+    const badan = (kiri, kanan) => { if (!o.sendi) kaki(k, sudut, o); ujungBaju(c, kiri, kanan); bentuk(c.baju, () => { g.moveTo(kiri, 40); g.quadraticCurveTo(kiri - 10, -190, kiri + 26, -232 + napas); g.quadraticCurveTo(kiri + 80, -272 + napas, (kiri + kanan) / 2, -272 + napas); g.quadraticCurveTo(kanan - 80, -272 + napas, kanan - 26, -232 + napas); g.quadraticCurveTo(kanan + 10, -190, kanan, 40); }); };
+    const leher = x => { if (c.gaya !== 'hijab') garis([[x, -300 + napas], [x, -254 + napas]], 72, gelap(S, .86)); }, kepala = (x, f) => { g.save(); g.translate(x + (o.kepala || [0])[0], -385 + napas - mt * 5 + (o.kepala || [0, 0])[1]); g.rotate(goyang + (o.angguk || 0)); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } hias('dasar', t); f(); hias('kepala', t); g.restore(); };
     /** Tambahan tokoh di tokoh.js: rambut, topi, celemek, dan sejenisnya. */
     const hias = (bagian, n) => c.hias && c.hias[bagian] && c.hias[bagian](sudut, n);
     let pegang;
@@ -72,7 +83,7 @@ const STOK = (() => {
       if (!naik) tangan(); return pegang;
     }
     if (sudut === 'serong') {
-      lengan(112, [ka[0] * .8, ka[1]], gelap(c.baju, .74), 34); badan(-150, 138); leher(12);
+      lengan(112, [ka[0] * .8, ka[1], ka[2], ka[3]], gelap(c.baju, .74), 34); badan(-150, 138); leher(12);
       if (c.gaya !== 'hijab' && c.kerah) garis([[-28, -264 + napas], [22, -220 + napas], [56, -262 + napas]], 16, c.kerah); if (c.jas) { bentuk('#fff', () => { g.moveTo(-26, -268 + napas); g.lineTo(58, -266 + napas); g.lineTo(34, -112); }); bentuk(k === 'penyiar' ? '#d93636' : KUNING, () => { g.moveTo(12, -236 + napas); g.lineTo(36, -236 + napas); g.lineTo(46, -130); g.lineTo(32, -106); g.lineTo(12, -130); }); garis([[-28, -268 + napas], [32, -98]], 14, gelap(c.baju, .7)); garis([[60, -266 + napas], [34, -98]], 14, gelap(c.baju, .7)); } if (c.hoodie) { garis([[-54, -260 + napas], [20, -204 + napas], [70, -258 + napas]], 34, gelap(c.baju, .8)); garis([[0, -220 + napas], [-2, -160]], 6, '#fff'); garis([[42, -220 + napas], [44, -160]], 6, '#fff'); } hias('badan', napas);
       kepala(12, () => {
         const wjh = () => { g.save(); g.translate(30, 0); g.scale(.9, 1); muka({ ...o, benih: k.length, alis: c.alis || TINTA, hidung: gelap(S, .78), kumis: c.kumis }); g.restore(); };
@@ -83,10 +94,10 @@ const STOK = (() => {
         if (c.gaya === 'rapi') bentuk(R, () => { g.moveTo(-104, -6); g.quadraticCurveTo(-146, -154, -4, -162); g.quadraticCurveTo(138, -160, 120, -34); g.quadraticCurveTo(110, -76, 88, -88); g.quadraticCurveTo(10, -64, -40, -96); g.quadraticCurveTo(-72, -70, -76, -8); }); if (c.gaya === 'jambul') bentuk(R, () => { g.moveTo(-104, -10); g.quadraticCurveTo(-138, -120, -78, -138); g.quadraticCurveTo(-20, -222, 120, -186); g.quadraticCurveTo(152, -110, 118, -44); g.quadraticCurveTo(106, -86, 66, -92); g.quadraticCurveTo(-30, -72, -62, -92); g.quadraticCurveTo(-78, -60, -78, -10); });
         if (c.gaya === 'bob' || c.gaya === 'kuncir') bentuk(R, () => { g.moveTo(-118, 20); g.quadraticCurveTo(-148, -156, 0, -160); g.quadraticCurveTo(134, -158, 118, -24); g.quadraticCurveTo(112, -76, 78, -98); g.quadraticCurveTo(-10, -44, -62, -62); g.quadraticCurveTo(-84, -30, -84, c.gaya === 'bob' ? 60 : 6); });
         wjh(); });
-      pegang = lengan(-104, [ki[0] + 6, ki[1]], gelap(c.baju, .9), -30); return [112 + ka[0] * .8, -205 + napas + ka[1]];
+      if (o.sebelumLengan) o.sebelumLengan(); pegang = lengan(-104, [ki[0] + 6, ki[1], ki[2], ki[3]], gelap(c.baju, .9), -30); return [112 + ka[0] * .8, -205 + napas + ka[1]];
     }
-    // samping
-    badan(-98, 92); leher(4); if (c.hoodie) garis([[-84, -238 + napas], [-40, -200 + napas], [66, -244 + napas]], 34, gelap(c.baju, .8)); else if (c.gaya !== 'hijab') garis([[-34, -262 + napas], [10, -244 + napas], [48, -254 + napas]], 16, c.jas ? '#fff' : c.kerah || c.baju); hias('badan', napas);
+    // samping. o.lengan: [jauh, dekat], letak kedua tangan yang pasti
+    if (o.lengan) lengan(-2, o.lengan[0], gelap(c.baju, .7), 24); badan(-98, 92); leher(4); if (c.hoodie) garis([[-84, -238 + napas], [-40, -200 + napas], [66, -244 + napas]], 34, gelap(c.baju, .8)); else if (c.gaya !== 'hijab') garis([[-34, -262 + napas], [10, -244 + napas], [48, -254 + napas]], 16, c.jas ? '#fff' : c.kerah || c.baju); hias('badan', napas);
     kepala(6, () => {
       const profil = () => bentuk(S, () => { g.moveTo(-100, -20); g.quadraticCurveTo(-96, -122, 10, -122); g.quadraticCurveTo(100, -120, 108, -30); g.quadraticCurveTo(112, -8, 134, 14); g.quadraticCurveTo(138, 28, 114, 30); g.quadraticCurveTo(112, 40, 116, 50); g.quadraticCurveTo(118, 62, 110, 70); g.quadraticCurveTo(108, 126, 34, 128); g.quadraticCurveTo(-96, 124, -100, -20); }), wjh = () => muka({ ...o, sisi: 'samping', benih: k.length, alis: c.alis || TINTA, kumis: c.kumis });
       if (c.gaya === 'hijab') { bentuk(gelap(c.hijab, .86), () => { g.moveTo(-124, 0); g.quadraticCurveTo(-146, 150, -108, 204); g.quadraticCurveTo(10, 250, 98, 190); g.quadraticCurveTo(110, 150, 90, 70); }); profil(); bentuk(c.hijab, () => { g.moveTo(96, -58); g.quadraticCurveTo(70, -166, -14, -168); g.quadraticCurveTo(-142, -160, -140, 0); g.quadraticCurveTo(-134, 150, 20, 160); g.quadraticCurveTo(80, 158, 74, 124); g.quadraticCurveTo(14, 112, 16, 10); g.quadraticCurveTo(24, -56, 96, -58); }); return wjh(); }
@@ -96,7 +107,7 @@ const STOK = (() => {
       else if (c.gaya === 'bob') bentuk(R, () => { g.moveTo(104, -60); g.quadraticCurveTo(84, -160, -10, -162); g.quadraticCurveTo(-142, -156, -144, 0); g.lineTo(-140, 92); g.quadraticCurveTo(-90, 128, -18, 100); g.quadraticCurveTo(16, 60, 6, 0); g.quadraticCurveTo(24, -56, 104, -60); });
       else if (c.gaya !== 'hias') bentuk(R, () => { const j = c.gaya === 'jambul'; g.moveTo(j ? 128 : 102, j ? -84 : -56); if (j) g.quadraticCurveTo(150, -190, 40, -196); else g.quadraticCurveTo(84, -158, 0, -162); g.quadraticCurveTo(-134, -160, -124, -10); g.quadraticCurveTo(-118, 60, -78, 74); g.quadraticCurveTo(-44, 40, -40, -8); g.quadraticCurveTo(-24, -34, 6, -30); g.quadraticCurveTo(10, -70, 44, -74); g.quadraticCurveTo(80, -76, j ? 128 : 102, j ? -84 : -56); });
       wjh(); });
-    return lengan(-6, ka[1] < -60 ? [ka[0] * .2 + 6, ka[1]] : [Math.max(10, ka[0] + 50), ka[1]], gelap(c.baju, .88), 24);
+    if (o.sebelumLengan) o.sebelumLengan(); return lengan(-6, o.lengan ? o.lengan[1] : ka[1] < -60 ? [ka[0] * .2 + 6, ka[1]] : [Math.max(10, ka[0] + 50), ka[1]], gelap(c.baju, .88), 24);
   }
 
   /** Sweater rajut yang bisa bicara: lengannya jadi tangan. */
@@ -174,5 +185,5 @@ const STOK = (() => {
     kacamata: dari(() => kacamata(32, 0, 1), 48) };
   const OBJEK = { ...promosi, 'sweater-rajut': sweater, 'lemari-baju': lemari, hp, dompet: (s, o) => { g.save(); g.translate(0, -250); dompet(0, 0, 1, o); g.restore(); }, 'kue-ulang-tahun': (s, o) => kue(0, 0, 1, o.t || 0), kopi: lama('kopi', 180), hoodie: lama('hoodie', 180), paket: lama('paket', 130), helm: lama('helm', 110), uang: lama('uang', 130), laci: lama('laci', 200), bola: lama('bola', 78) };
   Object.keys(SIAPA).forEach(k => (OBJEK[k] = (s, o) => manusia(k, s, o)));
-  return { TAPAK, objek: OBJEK, latar: LATAR, TANGAN, RAUT, orang: Object.keys(SIAPA), muka, manusia, BAWAH };
+  return { TAPAK, objek: OBJEK, latar: LATAR, TANGAN, RAUT, orang: Object.keys(SIAPA), muka, manusia, kaki, BAWAH };
 })();

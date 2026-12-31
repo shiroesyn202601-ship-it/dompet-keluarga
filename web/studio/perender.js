@@ -16,11 +16,11 @@ const PERENDER = (() => {
   function objek(s, x, t, tangan) {
     const milik = s.dialog.filter(q => q.siapa === x.siapa && !q.di_luar_layar && q.t0 - .08 <= t), kini = milik[milik.length - 1], lalu = milik[milik.length - 2], q = bicara(s, t), aku = q && q.siapa === x.siapa && !q.di_luar_layar, rasa = kini ? kini.emosi : x.emosi || 'biasa', sudut = (kini && kini.sudut) || x.sudut, orangKah = STOK.orang.includes(x.objek);
     const sumber = q && !aku && s.objek.find(z => z !== x && (z.siapa === q.siapa || z.siapa === q.dari)), arah = x.hadap === 'kiri' && !bertulisan(x.objek) ? -1 : 1, lirik = sumber ? Math.sign(sumber.x - x.x) * arah * (sudut === 'depan' ? .9 : .5) : 0;
-    const o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal, langkah: x.gerak === 'jalan' ? Math.sin(t * 7) : 0 }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
-    if (orangKah && (pegangan || kini)) { const A = STOK.TANGAN, ke = A[rasa] || A.biasa, dari = A[(lalu ? lalu.emosi : x.emosi) || 'biasa'] || A.biasa, n = kini ? halus((t - kini.t0 + .08) / .28) : 1; o.tangan = [0, 1].map(i => [0, 1].map(j => dari[i][j] + (ke[i][j] - dari[i][j]) * n)); if (pegangan) o.tangan[1] = [104, 24 + Math.sin(t * 2) * 5]; }
+    const aksi = !x.dipegang && GERAKAN.bisa(x.objek, x.gerak) ? x.gerak : '', o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal, aksi, ta: t }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
+    if (orangKah && (pegangan || kini)) { const A = STOK.TANGAN, ke = A[rasa] || A.biasa, dari = A[(lalu ? lalu.emosi : x.emosi) || 'biasa'] || A.biasa, n = kini ? halus((t - kini.t0 + .08) / .28) : 1; o.tangan = [0, 1].map(i => [0, 1].map(j => dari[i][j] + (ke[i][j] - dari[i][j]) * n)); if (pegangan) { o.tangan[1] = [104, 24 + Math.sin(t * 2) * 5]; o.pegang = true; } }
     let px = x.x * L, py = x.y * TG - NAIK, sk = x.ukuran, r = 0; const m = halus(t / .5);
     if (x.masuk === 'dari-kiri') px -= (1 - m) * 1000; else if (x.masuk === 'dari-kanan') px += (1 - m) * 1000; else if (x.masuk === 'dari-bawah') py += (1 - m) * 1300; else if (x.masuk === 'jatuh') py -= (1 - pegas(t, .7)) * 1500; else if (x.masuk === 'muncul') sk *= pegas(t, .5);
-    if (x.gerak === 'loncat') py -= Math.abs(Math.sin(t * 6.5)) * (aku || t < 1.2 ? 46 : 10); else if (x.gerak === 'ayun') r = Math.sin(t * 2.4) * .035; else if (x.gerak === 'jalan') { py -= Math.abs(Math.sin(t * 7)) * 16; px += (t - s.d / 2) * 60 * (x.hadap === 'kiri' ? -1 : 1); } else if (x.gerak === 'bergetar' && t % 1.3 < .4) r = Math.sin(t * 70) * .05;
+    if (x.gerak === 'loncat') py -= Math.abs(Math.sin(t * 6.5)) * (aku || t < 1.2 ? 46 : 10); else if (x.gerak === 'ayun') r = Math.sin(t * 2.4) * .035; else if (aksi && GERAKAN.laju(aksi)) px += jepit((t - s.d / 2) * GERAKAN.laju(aksi), -300, 300) * (x.hadap === 'kiri' ? -1 : 1); else if (x.gerak === 'bergetar' && t % 1.3 < .4) r = Math.sin(t * 70) * .05;
     if (q && q.dari === x.siapa) { r += Math.sin(t * 46) * .012; px += Math.sin(t * 60) * 5; }
     if (x.dipegang) { const p = tangan[x.dipegang]; if (p) { px = p[0]; py = p[1] + 90 * sk; } }
     if (sk <= .01) return; const f = STOK.objek[x.objek]; if (!f) throw Error('Belum ada gambarnya: ' + x.objek);
@@ -30,7 +30,7 @@ const PERENDER = (() => {
   /** Gambar yang ada tulisannya (label harga, layar aplikasi, foto) tidak boleh dicerminkan. */
   const TULISAN = new Map(); function bertulisan(id) { if (STOK.orang.includes(id)) return false; if (!TULISAN.has(id)) { let ada = false; const x = document.createElement('canvas').getContext('2d'), utama = g; x.fillText = x.strokeText = x.drawImage = () => { ada = true; }; g = x; try { STOK.objek[id]('depan', { rasa: 'biasa', mulut: 0, t: 1 }); } catch (e) { /* gambarnya belum ada */ } g = utama; TULISAN.set(id, ada); } return TULISAN.get(id); }
   /** Kotak wajah tiap tokoh sebelum kamera: [kiri, atas, kanan, bawah]. */
-  function wajah(s) { return s.objek.filter(x => x.emosi && !x.dipegang).map(x => { const px = x.x * L, py = x.y * TG - NAIK, k = x.ukuran, [a, b, c, d] = STOK.orang.includes(x.objek) ? [-150, -535, 300, 275] : (u => [u[0], u[1], u[2], u[3] * .7])(SUSUN.bingkai(x.objek)); return [px + a * k, py + b * k, px + (a + c) * k, py + (b + d) * k]; }); }
+  function wajah(s) { return s.objek.filter(x => x.emosi && !x.dipegang).map(x => { const px = x.x * L, py = x.y * TG - NAIK, k = x.ukuran, orang = STOK.orang.includes(x.objek), sd = GERAKAN.arahBadan(x.gerak, x.sudut), [a, b, c, d] = orang && GERAKAN.bisa(x.objek, x.gerak) ? (w => (x.hadap === 'kiri' ? [-w[0] - w[2], w[1], w[2], w[3]] : w))(GERAKAN.kotakWajah(x.objek, x.gerak, sd)) : orang ? [-150, -535, 300, 275] : (u => [u[0], u[1], u[2], u[3] * .7])(SUSUN.bingkai(x.objek)); return [px + a * k, py + b * k, px + (a + c) * k, py + (b + d) * k]; }); }
   const adaTakarir = s => !!R.gaya.takarir && s.dialog.length > 0;
   function kamera(s, t) {
     const hidup = s.objek.filter(x => x.emosi), fx = (hidup.length ? hidup.reduce((a, x) => a + jepit(x.x), 0) / hidup.length : .5) * L, fy = 1180 - NAIK, p = jepit(t / s.d), k = s.kamera; let z = { jauh: 1, sedang: 1.06, dekat: 1.2 }[k.jarak], dx = 0, dy = 0;
@@ -38,7 +38,7 @@ const PERENDER = (() => {
     // Dua tokoh atau lebih: kamera tidak mendekat sampai ada yang terpotong di pinggir
     if (hidup.length > 1) { const batas = Math.min(...wajah(s).flatMap(w => [w[0] < fx ? (fx - 12) / (fx - w[0]) : 9, w[2] > fx ? (L - 12 - fx) / (w[2] - fx) : 9])); if (z > batas) { z = Math.max(1, batas); dx = 0; } }
     // Dagu tidak boleh tertutup teks dialog: gambar dinaikkan sejauh sisa gambar di bawahnya
-    if (adaTakarir(s)) { const dagu = Math.max(0, ...wajah(s).map(w => fy + (w[3] - fy) * z)); dy -= jepit(dagu - (DASAR - 200), 0, (TG - fy) * (z - 1)); } return { fx, fy, z, dx, dy };
+    if (adaTakarir(s)) { const dagu = Math.max(0, ...wajah(s).filter(w => w[1] < DASAR - 80).map(w => fy + (w[3] - fy) * z)); dy -= jepit(dagu - (DASAR - 200), 0, (TG - fy) * (z - 1)); } return { fx, fy, z, dx, dy };
   }
   /** Membagi tulisan jadi baris yang panjangnya mirip. k: lebar tiap kata untuk huruf setinggi 1. */
   function bagiBaris(kata, k, sp, px, muat) { const bagi = m => { const q = [[]]; let w = 0; kata.forEach((x, i) => { const l = k[i] * px; if (w && w + sp * px + l > m) { q.push([]); w = 0; } q[q.length - 1].push(x); w += (w ? sp * px : 0) + l; }); return q; }; let q = bagi(muat); for (let m = muat - 20; m > Math.max(...k) * px; m -= 20) { const z = bagi(m); if (z.length > q.length) break; q = z; } return q.map(z => z.join(' ')); }

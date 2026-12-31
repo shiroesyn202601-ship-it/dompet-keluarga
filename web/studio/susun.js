@@ -55,7 +55,9 @@ const SUSUN = (() => {
     denganPena(c, n, n, () => { g.translate(100, 150); g.scale(.12, .12); STOK.objek[id]('depan', { rasa: 'biasa', mulut: 0, t: 1 }); }); const d = c.getContext('2d').getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0; for (let i = 3, k = 0; i < d.length; i += 4, k++) if (d[i] > 60) { const x = k % n, y = (k / n) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (x1 >= x0) u = [(x0 - 100) / .12, (y0 - 150) / .12, (x1 - x0 + 1) / .12, (y1 - y0 + 1) / .12]; ukuran.set(id, u); return u;
   }
-  const lukisObjek = u => { const b = bingkai(u.objek), k = u.w / b[2], tg = (TANGAN[u.tangan] || [])[1]; g.scale(k, k); g.translate(-b[0], -b[1]); STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1, lantai: 1, lirik: u.lirik || 0, ...(tg && { tangan: tg }) }); };
+  const lukisObjek = u => { const b = bingkai(u.objek), k = u.w / b[2], tg = (TANGAN[u.tangan] || [])[1], aksi = u.gerak && GERAKAN.bisa(u.objek, u.gerak) ? u.gerak : '', B = aksi && STOK.orang.includes(u.objek) && GERAKAN.khusus(aksi), z = B ? Math.min(u.w / B[2], u.w * b[3] / b[2] / B[3]) : k;
+    if (B) { g.translate(u.w / 2 - (B[0] + B[2] / 2) * z, u.w * b[3] / b[2] - (B[1] + B[3]) * z); g.scale(z, z); } else { g.scale(k, k); g.translate(-b[0], -b[1]); }
+     STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1, lantai: 1, lirik: u.lirik || 0, ...(aksi && { aksi, ta: GERAKAN.saat(aksi) }), ...(tg && { tangan: tg, pilihTangan: tg }) }); };
 
   // ---------- Gambar unggahan ----------
   const foto = new Map(), muatFoto = x => new Promise(ok => { const i = new Image(); i.onload = () => { foto.set(x.id, i); ok(); }; i.onerror = () => ok(); i.src = x.data; });

@@ -126,7 +126,7 @@ const GARIS_WAKTU = al => {
   /** Bingkai di sekeliling tokoh atau benda yang dipilih; titik sudutnya untuk mengubah ukuran. */
   function bingkai() {
     const el = $('#g-bingkai'); if (!el) return; const k = al.pilihan, s = al.R && al.R.adegan[al.ke], x = s && s.objek[k], m = x && al.jejak(s.id, x.siapa); el.hidden = al.jalan || al.tab !== 'tokoh' || !m || al.adeganDi(al.jam) !== al.ke; if (el.hidden) return;
-    const [bx, by, bw, bh] = al.ukurBenda(x.objek), q = [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]].map(([a, b]) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f]), kiri = Math.min(...q.map(z => z[0])), kanan = Math.max(...q.map(z => z[0])), atas = Math.min(...q.map(z => z[1])), bawah = Math.max(...q.map(z => z[1]));
+    const [bx, by, bw, bh] = GERAKAN.bidangVideo(x.objek, x.gerak, x.sudut) || al.ukurBenda(x.objek), q = [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]].map(([a, b]) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f]), kiri = Math.min(...q.map(z => z[0])), kanan = Math.max(...q.map(z => z[0])), atas = Math.min(...q.map(z => z[1])), bawah = Math.max(...q.map(z => z[1]));
     el.style.cssText = `left:${kiri / 10.8}%;top:${atas / 19.2}%;width:${(kanan - kiri) / 10.8}%;height:${(bawah - atas) / 19.2}%`; if (!el.firstChild) el.innerHTML = '<i class="nw"></i><i class="ne"></i><i class="sw"></i><i class="se"></i>'; el.dataset.x = m.e; el.dataset.y = m.f; el.classList.toggle('terkunci', !!x.dipegang);
   }
   function ubahUkuran(e) {
