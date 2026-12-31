@@ -4,9 +4,9 @@
 const SIAP = (() => {
   const { t, par, blok, bayangan, BIASA } = HALUS.ALAT, { B, ISI, di, rata } = HALUS.CERITA;
   const JUDUL = (px, b = 800) => `${b} ${px}px "Bricolage Grotesque", sans-serif`; HALUS.FONT.push(JUDUL(40), JUDUL(40, 600), BIASA(40, 500), BIASA(40, 600), BIASA(40, 700), BIASA(40, 800));
-  const W = { cerita: { utama: '#0b4f55', tulis: '#fff3dc', aksen: '#ffc65c' }, komedi: { utama: '#f5a524', tulis: '#062a2e', aksen: '#0b4f55' }, simpan: { utama: '#cdebec', tulis: '#062a2e', aksen: '#0b5f67' } };
+  const W = { coba: { utama: '#0e7c86', tulis: '#ffffff', aksen: '#ffe0a0' }, cerita: { utama: '#0b4f55', tulis: '#fff3dc', aksen: '#ffc65c' }, komedi: { utama: '#f5a524', tulis: '#062a2e', aksen: '#0b4f55' }, simpan: { utama: '#cdebec', tulis: '#062a2e', aksen: '#0b5f67' } };
   /** Tiap putaran 12 minggu memakai warna dasar baru, supaya tayang ulang tidak terlihat sama. */
-  const PUTARAN = { cerita: ['#0b4f55', '#062a2e', '#0b666f', '#14554a'], komedi: ['#f5a524', '#ffc65c', '#7fcaa8', '#4cc9d1'], simpan: ['#cdebec', '#d3f0e0', '#fff0d2', '#e2eeef'] };
+  const PUTARAN = { coba: ['#0e7c86', '#1f7a5c', '#083f45', '#0e7c86'], cerita: ['#0b4f55', '#062a2e', '#0b666f', '#14554a'], komedi: ['#f5a524', '#ffc65c', '#7fcaa8', '#4cc9d1'], simpan: ['#cdebec', '#d3f0e0', '#fff0d2', '#e2eeef'] };
   const warnai = n => Object.keys(W).forEach(r => { W[r].utama = PUTARAN[r][n % 4]; });
   const penuh = c => (L, T) => { g.fillStyle = W[c] ? W[c].utama : c; g.fillRect(0, 0, L, T); };
   const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
@@ -542,7 +542,7 @@ const SIAP = (() => {
   ];
 
   /** Urutan 12 minggu: [simpan (Selasa), komedi (Kamis), cerita (Minggu)]. */
-  const URUT = [['r-detektif', 'r-ibu', 'r-ep1'], ['r-nolak', 'r-sidang', 'r-ep2'], ['r-napas', 'r-grup', 'r-ep3'], ['r-tujuh', 'r-ngaku', 'r-ep4'], ['r-detektif2', 'r-malam', 'r-ep5'], ['r-naikgaji', 'r-bapak', 'r-ep6'], ['r-panduan', 'r-keluarga', 'r-ep7'], ['r-checkout', 'r-diskon', 'r-ep8'], ['r-darurat', 'r-artinya', 'r-diangkat'], ['r-pesta', 'r-token', 'r-pukultujuh'], ['r-kondangan', 'r-tipe', 'r-reuni'], ['r-katanya', 'r-kopi', 'r-kulkas']];
+  /* promosi-coba.js menambahkan slot Senin di depannya */ const URUT = [['r-detektif', 'r-ibu', 'r-ep1'], ['r-nolak', 'r-sidang', 'r-ep2'], ['r-napas', 'r-grup', 'r-ep3'], ['r-tujuh', 'r-ngaku', 'r-ep4'], ['r-detektif2', 'r-malam', 'r-ep5'], ['r-naikgaji', 'r-bapak', 'r-ep6'], ['r-panduan', 'r-keluarga', 'r-ep7'], ['r-checkout', 'r-diskon', 'r-ep8'], ['r-darurat', 'r-artinya', 'r-diangkat'], ['r-pesta', 'r-token', 'r-pukultujuh'], ['r-kondangan', 'r-tipe', 'r-reuni'], ['r-katanya', 'r-kopi', 'r-kulkas']];
   const SEMUA = [...TETAP, ...LANJUTAN, ...MUSIMAN, ...KARTU];
-  return { SEMUA, URUT, MUSIMAN, KARTU, WARNA: PUTARAN, warnai };
+  return { SEMUA, URUT, MUSIMAN, KARTU, WARNA: PUTARAN, warnai, ALAT: { JUDUL, W, penuh, tokoh, sampul, besar, kartu, pos, layarHp } };
 })();

@@ -23,7 +23,7 @@
       .lebar { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
       svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
       .utama { background: var(--utama); color: var(--di-utama); }
-      .r-simpan { --w: var(--simpan); } .r-komedi { --w: var(--komedi); } .r-cerita { --w: var(--cerita); }
+      .r-coba { --w: var(--utama); } .r-simpan { --w: var(--simpan); } .r-komedi { --w: var(--komedi); } .r-cerita { --w: var(--cerita); }
       .tanda { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; } .tanda::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--w); } .tanda.story::before { border-radius: 50%; background: none; border: 2.5px solid var(--w); }
       .petak { position: relative; display: block; padding: 0; border-radius: 10px; overflow: hidden; background: var(--isi); aspect-ratio: 4 / 5; min-height: 0; width: 100%; } .petak img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
@@ -45,7 +45,7 @@
 
       /* Materi */
       .bagian { margin-bottom: 40px; } .bagian > h2 { font-size: 20px; font-weight: 800; } .bagian > p { color: var(--muted); max-width: 68ch; margin: 4px 0 16px; }
-      .tiga { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 760px; } .tiga .petak { border-radius: 0; } .banyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .banyak.s .petak { aspect-ratio: 9 / 16; } .petak:hover img { filter: brightness(.9); }
+      .tiga { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 860px; } .tiga .petak { border-radius: 0; } .banyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .banyak.s .petak { aspect-ratio: 9 / 16; } .petak:hover img { filter: brightness(.9); }
       /* Urutan */
       .tahap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px 40px; padding: 28px 0; border-top: 1px solid var(--garis); } .tahap:first-of-type { border: 0; padding-top: 8px; } .tahap h2 { font-size: 21px; font-weight: 800; } .tahap > div:first-child p { margin-top: 8px; color: var(--muted); } .tahap ol { list-style: none; margin: 0; padding: 0; } .tahap li { padding: 0 0 22px; } .tahap li h3 { font-size: 16px; } .tahap li h3 span { color: var(--muted); font-weight: 600; } .tahap li > p { color: var(--muted); max-width: 64ch; margin: 2px 0 8px; }
       .isi3 { display: grid; gap: 2px; } .isi3 button { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 40px; padding: 6px 10px; margin: 0 -10px; background: none; text-align: left; font-weight: 600; } .isi3 button:hover { background: var(--isi); }
@@ -101,11 +101,11 @@
           <li><b>Stiker story</b> seperti polling biasanya perlu dipasang sendiri dari HP. Tanpa stiker, kartunya tetap masuk akal.</li>
           <li><b>Kabar duka atau bencana besar.</b> Tunda dulu postingan komedi di hari itu.</li>
         </ul>
-        <h2>Kenapa Selasa, Kamis, dan Minggu</h2>
-        <p>Studi 9,6 juta postingan dari Buffer menempatkan Selasa, Rabu, dan Kamis sebagai hari terbaik, sedangkan Jumat dan Sabtu paling lemah. Minggu malam adalah pilihan kami untuk cerita bersambung, karena orang sedang santai di rumah. Jam 19.30 juga titik awal, karena hasil studi soal jam berbeda-beda. Setelah 4 minggu, lihat jam ramai di Insight akun Anda, lalu geser bila perlu.</p>
+        <h2>Kenapa Senin, Selasa, Kamis, dan Minggu</h2>
+        <p>Studi 9,6 juta postingan dari Buffer menempatkan Selasa, Rabu, dan Kamis sebagai hari terbaik, sedangkan Jumat dan Sabtu paling lemah. Senin kami pilih untuk Coba, karena orang sedang menata minggu barunya. Minggu malam adalah pilihan kami untuk cerita bersambung, karena orang sedang santai di rumah. Jam 19.30 juga titik awal, karena hasil studi soal jam berbeda-beda. Setelah 4 minggu, lihat jam ramai di Insight akun Anda, lalu geser bila perlu.</p>
         <h2>Setiap 4 minggu, lihat tiga angka</h2>
         <ul>
-          <li><b>Simpan</b> untuk postingan Selasa, <b>kirim</b> untuk Kamis, <b>komentar</b> untuk Minggu.</li>
+          <li><b>Simpan</b> untuk postingan Senin dan Selasa, <b>kirim</b> untuk Kamis, <b>komentar</b> untuk Minggu.</li>
           <li>Bandingkan dengan postingan Anda sendiri, bukan dengan akun lain.</li>
           <li>Tiga teratas layak dibuatkan lanjutannya. Yang paling bawah dilewati di putaran berikutnya.</li>
         </ul>
@@ -125,6 +125,7 @@
     <script src="promosi-halus.js"></script>
     <script src="promosi-cerita.js"></script>
     <script src="promosi-rencana.js"></script>
+    <script src="promosi-coba.js"></script>
     <script src="promosi-kalender.js"></script>
     <script src="promosi-zip.js"></script>
     <script>
@@ -155,7 +156,7 @@
         const akhir = new Date(bulan.getFullYear(), bulan.getMonth() + 1, 0), pekan = [];
         for (let d = R.tambah(bulan, -((bulan.getDay() + 6) % 7)); d <= akhir; d = R.tambah(d, 7)) {
           const m = R.mingguKe(d), sel = Array.from({ length: 7 }, (_, i) => R.tambah(d, i));
-          const kepala = m < 0 ? '<h3>Persiapan</h3><p>Unduh paket dan pasang jadwalnya. Postingan pertama tayang Selasa, 5 Januari.</p>' : `<h3><span>Minggu ${m + 1}</span> ${R.MINGGU[m % 12][0]}${m >= 12 ? ` <span>putaran ${Math.floor(m / 12) + 1}</span>` : ''}</h3><p>${m < 12 ? R.MINGGU[m][1] : 'Materi minggu ' + (m % 12 + 1) + ' tayang lagi dengan warna dan kalimat pembuka yang berbeda.'}</p>`;
+          const kepala = m < 0 ? '<h3>Persiapan</h3><p>Unduh paket dan pasang jadwalnya. Postingan pertama tayang Senin, 4 Januari.</p>' : `<h3><span>Minggu ${m + 1}</span> ${R.MINGGU[m % 12][0]}${m >= 12 ? ` <span>putaran ${Math.floor(m / 12) + 1}</span>` : ''}</h3><p>${m < 12 ? R.MINGGU[m][1] : 'Materi minggu ' + (m % 12 + 1) + ' tayang lagi dengan warna dan kalimat pembuka yang berbeda.'}</p>`;
           pekan.push(`<div class="pekan"><div>${kepala}</div><div class="baris">${sel.map(h => { if (h.getMonth() !== bulan.getMonth()) return '<div class="hari"></div>'; const l = R.LIBUR[R.kunci(h)]; return `<div class="hari ${l && !l.startsWith('Perkiraan') ? 'libur' : ''} ${R.beda(h, hariIni) === 0 ? 'kini' : ''}"><span ${l ? `title="${l}"` : ''}>${h.getDate()}</span>${R.hari(h).map(tombolKartu).join('')}${l ? `<small>${l}</small>` : ''}</div>`; }).join('')}</div></div>`);
         }
         $('#kalender').innerHTML = `<div class="bulan"><h2 aria-live="polite">${R.BULAN[bulan.getMonth()]} ${bulan.getFullYear()}</h2><button type="button" data-bulan="-1" aria-label="Bulan sebelumnya" ${bulan <= new Date(2027, 0, 1) ? 'disabled' : ''}>${IKON.kiri}</button><button type="button" data-bulan="1" aria-label="Bulan berikutnya" ${akhir >= R.AKHIR ? 'disabled' : ''}>${IKON.kanan}</button><div class="arti">${Object.keys(R.RUBRIK).map(r => `<span class="tanda r-${r}">${R.RUBRIK[r].hari}: ${R.RUBRIK[r].nama}</span>`).join('')}<span class="tanda story" style="--w:var(--muted)">Story bulanan</span></div></div><div class="namahari">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => `<span>${h}</span>`).join('')}</div>${pekan.join('')}`;
@@ -173,7 +174,7 @@
       const petak = k => `<button type="button" class="petak" data-id="${k.id}" aria-label="${aman(k.judul)}">${gbr(k)}</button>`;
       const pertama = id => R.rentang(R.MULAI, R.AKHIR).find(x => x.k.id === id);
       function gambarMateri() {
-        $('#materi').innerHTML = `<div class="bagian"><h2>36 postingan utama</h2><p>Susunannya sama dengan yang akan terlihat di profil Instagram: tiap baris satu minggu, tiap kolom satu warna. Tidak menyebut tanggal atau tahun, jadi bisa diputar terus.</p><div class="tiga">${SIAP.URUT.map(u => [...u].reverse().map(id => petak(R.cari(id))).join('')).join('')}</div></div>
+        $('#materi').innerHTML = `<div class="bagian"><h2>48 postingan utama</h2><p>Tiap baris satu minggu: Coba, Simpan, Komedi, lalu Cerita. Tidak menyebut tanggal atau tahun, jadi bisa diputar terus.</p><div class="tiga">${SIAP.URUT.map(u => u.map(id => petak(R.cari(id))).join('')).join('')}</div></div>
           <div class="bagian"><h2>8 kartu story bulanan</h2><p>Dipakai di tanggal yang sama tiap bulan, sepanjang tahun.</p><div class="banyak s">${SIAP.KARTU.map(petak).join('')}</div></div>
           <div class="bagian"><h2>5 postingan musiman</h2><p>Puasa, buka bersama, THR, Lebaran, dan akhir tahun. Dipakai lagi tahun depan dengan tanggal yang disesuaikan.</p><div class="banyak">${SIAP.MUSIMAN.map(petak).join('')}</div></div>`; amati($('#materi'));
       }
@@ -184,7 +185,7 @@
         $('#urutan').innerHTML = R.TAHAP.map(([j, p], t) => `<div class="tahap"><div><h2>${j}</h2><p>${p}</p></div><ol>${[0, 1, 2, 3].map(i => { const m = t * 4 + i; return `<li><h3><span>Minggu ${m + 1}</span> ${R.MINGGU[m][0]}</h3><p>${R.MINGGU[m][1]}</p><div class="isi3">${SIAP.URUT[m].map(id => { const k = R.cari(id); return `<button type="button" class="r-${k.rubrik}" data-id="${id}"><span class="tanda">${R.RUBRIK[k.rubrik].hari}</span><span>${aman(k.judul)}</span></button>`; }).join('')}</div></li>`; }).join('')}</ol></div>`).join('') +
           `<div class="bagian" style="padding-top:28px;border-top:1px solid var(--garis)"><h2>Yang bisa diulang</h2><p>Semua materi di halaman ini boleh diunggah lagi. Bedanya hanya seberapa sering.</p><div class="geser"><table><thead><tr><th>Materi</th><th>Diulang tiap</th><th>Yang berubah</th></tr></thead><tbody>
             <tr><td><b>8 kartu story</b></td><td>Bulan, di tanggal yang sama</td><td>Warnanya, tiap 12 minggu</td></tr>
-            <tr><td><b>Simpan</b> dan <b>Komedi</b></td><td>12 minggu</td><td>Warna dan kalimat pembuka, otomatis</td></tr>
+            <tr><td><b>Coba</b>, <b>Simpan</b>, dan <b>Komedi</b></td><td>12 minggu</td><td>Warna dan kalimat pembuka, otomatis</td></tr>
             <tr><td><b>Cerita Raka & Dinda</b></td><td>12 minggu, harus berurutan dari episode 1</td><td>Warna sampul dan kalimat pembuka, otomatis</td></tr>
             <tr><td><b>5 postingan musiman</b></td><td>Tahun</td><td>Tanggal tayangnya</td></tr></tbody></table></div></div>
           <div class="bagian"><h2>Setahun penuh</h2><p>Jarak antara tayang pertama dan tayang ulang sekitar tiga bulan.</p><div class="geser"><table><thead><tr><th>Putaran</th><th>Tanggal</th><th>Yang perlu diingat</th></tr></thead><tbody>${putaran.map(([a, b], i) => `<tr><td><b>Putaran ${i + 1}</b></td><td>${pendek(a)} sampai ${pendek(b)}</td><td>${['Puasa, THR, dan Lebaran masuk di sini. Selama puasa jamnya digeser ke 20.30.', 'Iduladha 17 Mei. Tidak ada postingan khusus, jadwal tetap jalan.', 'Tahun ajaran baru dan 17 Agustus. Lihat tiga postingan terbaik, buat lanjutannya bila sempat.', 'Waktu yang baik untuk menulis musim 3 Raka & Dinda.', 'Sebulan terakhir, ditutup dengan Lima pertanyaan akhir tahun.'][i]}</td></tr>`).join('')}</tbody></table></div></div>`;
