@@ -211,6 +211,9 @@ button, .nav-item { letter-spacing: normal; } svg.ik { width: 22px; height: 22px
 .nav-item:hover { background: var(--card-2); color: var(--text); }
 .nav-item.aktif { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
 .nav-item .teks { flex: 1; }
+.pohon-menu > summary { list-style: none; cursor: pointer; } .pohon-menu > summary::-webkit-details-marker { display: none; } .pohon-menu .panah { width: 17px; height: 17px; transition: transform .15s; } .pohon-menu[open] > summary .panah { transform: rotate(90deg); } .pohon-menu:not([open]):has(.aktif) > summary { background: var(--primary-soft); color: var(--primary); }
+.cabang { margin: 2px 0 2px 22px; } .cabang .nav-item { position: relative; width: calc(100% - 20px); margin-left: 20px; padding: 8px 10px; gap: 10px; border-radius: 11px; font-size: 14.5px; } .cabang svg.ik { width: 19px; height: 19px; }
+.cabang .nav-item::before { content: ""; position: absolute; left: -20px; top: 0; width: 15px; height: 50%; border: solid var(--line); border-width: 0 0 2px 2px; border-radius: 0 0 0 9px; } .cabang .nav-item:not(:last-child)::after { content: ""; position: absolute; left: -20px; top: 0; bottom: 0; border-left: 2px solid var(--line); }
 .samping .bawah { margin-top: auto; display: grid; gap: 10px; }
 .lencana { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--warn); color: #fff; font-size: 11.5px; font-weight: 800;
 display: inline-grid; place-items: center; line-height: 1; color: var(--on-status); }
