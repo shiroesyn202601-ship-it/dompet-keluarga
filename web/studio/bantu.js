@@ -116,6 +116,7 @@ ${kurang ? 'Tambahannya harus alasan, bantahan, atau kejadian baru yang memperku
 Balas hanya dengan JSON, tanpa penjelasan.
 
 {
+  "benang": { "masalah": "siapa mau apa dan apa persisnya yang salah, dengan barang dan angkanya", "penyebab": "satu penyebab masalah itu", "jalan_keluar": "yang mencegah penyebab itu terulang, atau akibat lucunya kalau tidak beres", "kejutan": "akhir yang tidak terduga tapi petunjuknya sudah ada" },
   "judul": "...",
   "cerita": "ringkasan satu atau dua kalimat",
   "musik": { "tema": "pasangan" },
@@ -142,6 +143,14 @@ ${akun(ide)}
 
 Cara bercerita:
 ${PD.isi('cerita')}
+
+Ceritanya wajib nyambung:
+- Isi "benang" dulu sebelum menulis adegan, lalu semua adegan mengikuti benang itu. Penonton tidak melihat "benang", jadi masalah, penyebab, dan jalan keluarnya harus terdengar jelas di dialog.
+- Adegan pertama sudah memperjelas masalahnya dengan hal nyata: siapa mau apa, dan apa persisnya yang salah. Harga atau selisih disebut lengkap: barang apa, seharusnya berapa, jadinya berapa.
+- Satu penyebab dari awal sampai akhir. Penyebab yang diucapkan tokoh adalah penyebab yang dibahas sampai selesai, jangan berganti di tengah.
+- Kalau ada jalan keluar, ia harus mencegah penyebab itu, bukan masalah lain. Salah ambil barang: bawa catatan atau foto barangnya. Belanja kebanyakan karena bawa uang lebih: bawa uang pas di amplop. Jangan menempelkan tips keuangan umum yang tidak ada hubungannya dengan kejadiannya.
+- Tokoh yang marah atau menolak baru berubah setelah ada ucapan atau kejadian yang membuatnya berubah, dan itu terlihat di cerita.
+- Hubungan tokoh mengikuti data tetap tokoh di bawah. Jangan menjadikan yang pacaran suami istri, kecuali idenya meminta.
 
 ${alur(resep)}
 
@@ -186,18 +195,21 @@ Susunan:
 - teks_layar paling banyak satu per adegan, paling banyak 5 kata, dan tidak mengulang ucapan. Pakai letak "atas"; ruang di bawah kepala dipakai teks dialog.
 - Letak tokoh: dua tokoh x .28 dan .74, tiga tokoh x .2, .5, .8, sendirian .5 (atau .34 kalau ada benda di sebelahnya). Paling banyak tiga tokoh per adegan.
 - Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton.
-${aturan()}${pokok(topik, true)}${ide ? `
+${aturan()}${pokok(topik, true)}
+
+Sebelum menjawab, periksa ceritanya: kalau jalan keluarnya sudah dipakai sejak awal, apakah masalahnya tetap terjadi? Kalau ya, jalan keluarnya salah; ganti jalan keluarnya atau masalahnya. Periksa juga apakah tiap dialog menjawab dialog sebelumnya.${ide ? `
 
 Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sampai} kata yang diucapkan. Idenya: ${ide}` : ''}`;
   }
   function skemaCerita(K, P) {
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
-    return O({ judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
+    return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
       objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
       dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI) })), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
   /** "suara": [{ siapa, gaya }] dari AI → suara di "pemeran", bentuk yang dipakai studio. Yang tidak dikenal dilewati. */
   function pasangSuara(j) {
+    if (j && typeof j === 'object') delete j.benang; // rancangan AI sebelum menulis adegan, tidak dipakai studio
     if (!j || !Array.isArray(j.suara)) return j; const { suara: q, ...x } = j; x.pemeran = x.pemeran && typeof x.pemeran === 'object' && !Array.isArray(x.pemeran) ? { ...x.pemeran } : {};
     q.forEach(z => { const k = z && String(z.siapa || '').trim(), g = z && GS[String(z.gaya || '').trim().toLowerCase().replace(/\s+/g, '-')]; if (!k || !g) return; const p = x.pemeran[k]; x.pemeran[k] = { ...(typeof p === 'string' ? { objek: p } : p), suara: { nama: g[1], gaya: g[2], laju: g[3] } }; }); return x;
   }
