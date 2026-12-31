@@ -177,5 +177,5 @@ const HALUS = (() => {
     if (akhir) { const y = T > 1350 ? T / 2 + 740 : T - 34; g.font = BIASA(24, 700); const w = g.measureText('Dompet Keluarga').width + 40, x = (L - w) / 2; blok(x - 14, y - 26, w + 28, 40, 20, 'rgba(255,255,255,.82)'); g.drawImage(ikon, x, y - 20, 28, 28); t('Dompet Keluarga', x + 38, y + 3, BIASA(24, 700), '#3b3a36'); }
     return c;
   }
-  return { KONTEN, lukis, FONT: [TANGAN(40), KETIK(40), KETIK(40, 700), BUKU(40), BUKU(40, 500), BUKU(40, 600), BUKU(40, 400, 'italic')] };
+  return { KONTEN, lukis, ALAT: { t, par, pecahBaris, blok, bayangan, putar, polos, TANGAN, BIASA, HITAM, gelas, JAJAN }, FONT: [TANGAN(40), KETIK(40), KETIK(40, 700), BUKU(40), BUKU(40, 500), BUKU(40, 600), BUKU(40, 400, 'italic')] };
 })();

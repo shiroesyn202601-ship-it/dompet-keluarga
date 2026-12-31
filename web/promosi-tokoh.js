@@ -7,6 +7,7 @@ const SIAPA = {
   reporter: { kulit: '#e6ad84', rambut: '#3a211a', gaya: 'kuncir', baju: '#0e7c86', kerah: '#cdebe8', mik: true },
   host: { kulit: '#b97b52', rambut: '#17130f', gaya: 'jambul', baju: '#7a2f8f', jas: true, mik: true },
   ibu: { kulit: '#dda37c', gaya: 'hijab', hijab: '#e2568a', baju: '#8c2f5d' },
+  bapak: { kulit: '#c98f66', rambut: '#55504d', gaya: 'rapi', baju: '#5f7f56', kerah: '#dfe8d2', kumis: '#55504d' },
   pembela: { kulit: '#d59a70', gaya: 'hijab', hijab: '#2b3a67', baju: '#17191d', jas: true },
 };
 const gelap = (c, f = .82) => { const n = parseInt(c.slice(1), 16); return `rgb(${[16, 8, 0].map(k => Math.round(((n >> k) & 255) * f)).join()})`; };
@@ -25,6 +26,7 @@ function wajah(k, { t = 0, mulut = 0, rasa = 'biasa', lirik = 0 }) {
     if (rasa === 'senang') bulat(s * 74, 28, 18, 11, 'rgba(240,90,90,.28)');
   });
   garis([[0, 8], [9, 24], [-3, 28]], 6, gelap(SIAPA[k].kulit, .78));
+  if (SIAPA[k].kumis) bentuk(SIAPA[k].kumis, () => { g.moveTo(0, 32); g.quadraticCurveTo(36, 26, 50, 50); g.quadraticCurveTo(22, 46, 0, 46); g.quadraticCurveTo(-22, 46, -50, 50); g.quadraticCurveTo(-36, 26, 0, 32); });
   const m = jepit(mulut);
   if (m > .08) { bentuk('#6d1f25', () => g.ellipse(0, 58, 21 + m * 9, 5 + m * 24, 0, 0, 7)); g.save(); g.beginPath(); g.ellipse(0, 58, 21 + m * 9, 5 + m * 24, 0, 0, 7); g.clip(); g.fillStyle = '#fff'; g.fillRect(-20, 58 - 5 - m * 24, 40, 9); bulat(0, 60 + m * 24, 18, 12, '#e8757c'); g.restore(); } else if (kaget) bulat(0, 60, 14, 17, '#6d1f25');
   else if (rasa === 'senang') garis([[-28, 48], [0, 76], [28, 48]], 8, '#6d1f25'); else if (rasa === 'sedih' || rasa === 'marah') garis([[-22, 66], [0, 48], [22, 66]], 8, '#6d1f25'); else garis([[-20, 56], [0, 66], [20, 56]], 8, '#6d1f25');
