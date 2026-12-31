@@ -466,7 +466,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   let rak = 'tokoh', cariBahan = '', latarMalam = {}, sudutBahan = 'depan';
   const hidupKah = id => HIDUP.includes(objekKatalog(id).jenis), dipakaiDi = id => (TOKOH[id] ? 'Video dan gambar' : 'Video');
   const pemeranSuara = v => Object.entries(KATALOG.objek).filter(([, o]) => o.suara && SUARA[o.suara] && SUARA[o.suara][0] === v).map(([, o]) => o.nama);
-  const butirObjek = saring => Object.entries(KATALOG.objek).filter(([id]) => saring(id)).map(([id, o]) => ({ id, nama: o.nama, ket: dipakaiDi(id), kata: [id, ...(o.alias || [])], grup: { orang: 'Orang', hewan: 'Hewan dan benda yang bisa bicara', benda_hidup: 'Hewan dan benda yang bisa bicara' }[o.jenis] || '' }));
+  const butirObjek = saring => Object.entries(KATALOG.objek).filter(([id]) => saring(id)).map(([id, o]) => ({ id, nama: o.nama, ket: dipakaiDi(id), umur: (o.profil || {}).umur, kata: [id, ...(o.alias || []), ...Object.values(o.profil || {})], grup: { orang: 'Orang', hewan: 'Hewan dan benda yang bisa bicara', benda_hidup: 'Hewan dan benda yang bisa bicara' }[o.jenis] || '' }));
   const RAK = {
     tokoh: ['Tokoh', 'Klik tokoh untuk melihat semua sudut dan ekspresinya.', () => butirObjek(hidupKah)],
     benda: ['Benda', 'Pelengkap adegan video. Bisa ditaruh di latar atau dipegang tokoh.', () => butirObjek(id => !hidupKah(id))],
@@ -480,7 +480,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   function kartuBahan(x) {
     const cari = aman([x.nama, x.ket, ...x.kata].join(' ').toLowerCase());
     if (BERSUARA[rak]) return `<div class="bahan bunyi" data-cari="${cari}"><button class="ikon" data-contoh-${BERSUARA[rak]}="${aman(x.id)}" aria-label="Putar contoh ${aman(x.nama)}" title="Putar contoh">${I.main}</button><span><b>${aman(x.nama)}</b><small>${aman(x.ket)}</small></span></div>`;
-    const isi = `<canvas data-lukis="${aman(x.id)}"></canvas><b>${aman(x.nama)}</b><small>${aman(x.ket)}</small>`, dua = rak === 'latar' && KATALOG.latar[x.id].waktu.length > 1;
+    const isi = `<canvas data-lukis="${aman(x.id)}"></canvas><b>${aman(x.nama)}</b>${x.umur ? `<small>${aman(x.umur)}</small>` : ''}<small>${aman(x.ket)}</small>`, dua = rak === 'latar' && KATALOG.latar[x.id].waktu.length > 1;
     if (rak === 'tokoh') return `<button class="bahan" data-bahan="${aman(x.id)}" data-cari="${cari}">${isi}</button>`;
     return `<div class="bahan" data-cari="${cari}">${isi}${dua ? `<button class="btn kecil-btn" data-waktu-latar="${aman(x.id)}">${latarMalam[x.id] ? 'Lihat siang' : 'Lihat malam'}</button>` : ''}</div>`;
   }
@@ -501,11 +501,16 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     const h = $('#bahan-hampa'); h.hidden = !!$('.rak:not([hidden])'); if (h.hidden) return; const lain = Object.entries(RAK).filter(([k, [, , f]]) => k !== rak && f().some(x => [x.nama, x.ket, ...x.kata].join(' ').toLowerCase().includes(s))).map(([, [n]]) => n);
     h.textContent = `Tidak ada "${cariBahan.trim()}" di ${RAK[rak][0]}.${lain.length ? ` Ada di ${lain.join(', ')}.` : ''}`;
   }
-  /** Rincian satu tokoh: ekspresi per sudut, gerakan tangan, dan suara bawaannya. */
+  /** Suara yang dipakai tokoh ini di cerita baru: [nama suara, keterangan]. Tanpa suara tetap atau tebakan yang pasti, namanya kosong. */
+  function suaraTokoh(id) {
+    const o = objekKatalog(id); if (o.suara && SUARA[o.suara]) return [SUARA[o.suara][0], 'Suara bawaan, bisa diganti saat menyunting video'];
+    const h = coba(() => P.periksa(JSON.stringify({ judul: 'x', adegan: [{ objek: [id], dialog: [{ siapa: id, ucap: 'Halo.' }] }] }), KATALOG, { suara: SUARA })); return h && h.rencana && h.isi.some(x => /ditebak dari namanya/.test(x.pesan)) ? [h.rencana.adegan[0].dialog[0].suara.nama, 'Dipilih otomatis dari namanya, bisa diganti saat menyunting video'] : ['', ''];
+  }
+  /** Rincian satu tokoh: profil, ekspresi per sudut, gerakan tangan, dan suara bawaannya. */
   function rincianBahan(id) {
-    const o = objekKatalog(id), sudut = Object.keys(o.sudut); if (!sudut.includes(sudutBahan)) sudutBahan = 'depan'; const v = o.suara && SUARA[o.suara] ? SUARA[o.suara][0] : '';
-    dialog(`<h1 id="jb">${aman(o.nama)}</h1><div class="rinci"><div class="barisan"><span class="muted">Dipakai di: ${dipakaiDi(id)}</span><span class="muted">Nama di JSON: <code>${aman(id)}</code></span><button type="button" class="btn kecil-btn" data-salin-id="${aman(id)}">${I.salin}Salin nama</button></div>
-      ${v ? `<div class="bahan bunyi"><button type="button" class="ikon" data-contoh-suara="${v}" aria-label="Putar contoh ${v}" title="Putar contoh">${I.main}</button><span><b>${BANTU.suara(v)}</b><small>Suara bawaan, bisa diganti saat menyunting video</small></span></div>` : ''}
+    const o = objekKatalog(id), sudut = Object.keys(o.sudut); if (!sudut.includes(sudutBahan)) sudutBahan = 'depan'; const [v, ketSuara] = suaraTokoh(id), p = o.profil || {}, belum = '<span class="muted">Belum ditentukan</span>';
+    dialog(`<h1 id="jb">${aman(o.nama)}</h1><div class="rinci"><dl class="profil">${o.jenis === 'orang' ? `<dt>Umur</dt><dd>${p.umur ? aman(p.umur) : belum}</dd>` : ''}<dt>Penampilan</dt><dd>${p.rupa ? aman(p.rupa) : belum}</dd><dt>Cara bicara</dt><dd>${p.bicara ? aman(p.bicara) : belum}</dd></dl><div class="barisan"><span class="muted">Dipakai di: ${dipakaiDi(id)}</span><span class="muted">Nama di JSON: <code>${aman(id)}</code></span><button type="button" class="btn kecil-btn" data-salin-id="${aman(id)}">${I.salin}Salin nama</button></div>
+      ${v ? `<div class="bahan bunyi"><button type="button" class="ikon" data-contoh-suara="${v}" aria-label="Putar contoh ${v}" title="Putar contoh">${I.main}</button><span><b>${BANTU.suara(v)}</b><small>${ketSuara}</small></span></div>` : '<p class="muted">Belum punya suara tetap. Saat dipakai di video, suaranya dipilih otomatis dan bisa berbeda di tiap cerita.</p>'}
       <div class="barisan"><h3>Ekspresi</h3>${sudut.length > 1 ? `<div class="pilih">${sudut.map(k => `<button type="button" data-sudut-bahan="${k}" data-id="${aman(id)}" aria-pressed="${k === sudutBahan}">${huruf1(k)}</button>`).join('')}</div>` : ''}</div>
       <div class="kisi">${o.sudut[sudutBahan].map(r => `<div class="contoh-raut"><canvas data-raut="${r}"></canvas><span>${huruf1(r)}</span></div>`).join('')}</div>
       ${TOKOH[id] && SIAPA[id] ? `<h3>Gerakan tangan untuk gambar slide</h3><div class="kisi">${Object.entries(TANGAN).map(([k, [n]]) => `<div class="contoh-raut"><canvas data-gerak="${k}"></canvas><span>${n}</span></div>`).join('')}</div>` : ''}</div>`, '', null, d => {
