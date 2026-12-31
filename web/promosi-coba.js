@@ -140,6 +140,12 @@
   const toples = (x, y, s) => di(x, y, s, () => { bayangan(() => blok(-230, -420, 460, 640, 70, '#eefafa')); g.save(); g.beginPath(); g.roundRect(-206, -330, 412, 526, [10, 10, 50, 50]); g.clip(); let b = 196; PERSEN.forEach((p, i) => { const h = 526 * p / 100; blok(-206, b - h, 412, h + 1, 0, POS[i]); t(p + '%', 0, b - h / 2 + 17, JUDUL(48), i === 4 || i === 2 ? TUA : '#fff', 'center'); b -= h; }); g.restore(); blok(-190, -480, 380, 80, 22, KUNING); });
   const tangga = (n, aktif) => { const isi = ['Kuota internet', 'Listrik', 'Makan', 'Semuanya'], a = ['Rp100.000', 'Rp300.000', 'Rp1.500.000', 'Rp5.000.000'], b = ['Rp30 juta', 'Rp90 juta', 'Rp450 juta', 'Rp1,5 miliar']; isi.forEach((s, i) => { const y = 1060 - i * 196, x = 60 + i * 40; bayangan(() => blok(x, y, 960 - i * 40, 176, 28, i === 3 ? KUNING : '#fff'), 20, 6, .12); t(s, x + 40, y + 74, JUDUL(52), TUA); t(a[i] + ' sebulan', x + 40, y + 130, BIASA(33, 700), ABU); t(b[i], 980, y + 108, JUDUL(58), i === 3 ? TUA : TOSKA, 'right'); }); };
 
+  // ---------- Harga dalam jam kerja ----------
+  const lama = (harga, gaji) => { const j = harga / (gaji / 173); return j < 1 ? Math.round(j * 60) + ' mnt' : Math.round(j) + ' jam'; };
+  const jamDinding = (x, y, s) => di(x, y, s, () => { bayangan(() => bulat(0, 0, 250, 250, TUA)); bulat(0, 0, 218, 218, '#fff'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 3 ? 184 : 172; garis([[Math.sin(a) * r, -Math.cos(a) * r], [Math.sin(a) * 198, -Math.cos(a) * 198]], i % 3 ? 7 : 13, TUA); } garis([[0, 0], [-95, -55]], 20, TUA); garis([[0, 0], [0, -158]], 13, TUA); bulat(0, 0, 18, 18, MERAH); });
+  /** Sepatu lari menghadap kanan, titik nol di tengah sol. */
+  const sepatu = () => { bulat(0, 66, 330, 20, 'rgba(4,31,34,.3)'); bentuk(MERAH, () => { g.moveTo(-290, 10); g.quadraticCurveTo(-318, -110, -276, -214); g.quadraticCurveTo(-230, -178, -150, -186); g.quadraticCurveTo(-96, -196, -70, -236); g.quadraticCurveTo(10, -140, 130, -104); g.quadraticCurveTo(290, -72, 312, 10); }); bentuk('#a32c22', () => { g.moveTo(-290, 10); g.quadraticCurveTo(-308, -76, -294, -140); g.quadraticCurveTo(-210, -110, -196, 10); }); bentuk('#e8786c', () => { g.moveTo(170, 10); g.quadraticCurveTo(186, -60, 236, -72); g.quadraticCurveTo(302, -44, 312, 10); }); bulat(-96, -84, 44, 44, KUNING); bulat(-96, -84, 22, 22, MERAH); [[-46, -176], [-4, -146], [44, -120], [94, -98]].forEach(([x, y]) => garis([[x - 26, y + 34], [x + 22, y - 10]], 13, '#fff')); blok(-306, 4, 632, 56, 28, '#fff'); blok(-300, 38, 620, 22, 11, KUNING); };
+
   const TAMBAH = [
     pos('b-bagi', 'coba', 'Aturan bagi gaji 5 pos', [
       sampul('coba', 'Rumus bagi gaji', 'Gaji masuk. Dibagi ke mana dulu?', () => toples(540, 1110, 1.12), 128),
@@ -275,6 +281,19 @@
       kosong('Isi punyamu', 'Pelampungku', [['Kebutuhan pokok sebulan', 'Rp'], ['Kali berapa bulan', '×'], ['Targetku', 'Rp', 1], ['Setoran pertama, tanggal', '']]),
       tutup('Pos pertamamu Rp1.000.000. Sudah lewat?', 'Yang sudah, angkat tangan. Yang belum, mulai minggu ini.')],
       'Dana darurat = kebutuhan pokok sebulan × jumlah bulan.\n\nSendiri: 3 sampai 6 bulan (anjuran OJK)\nBerdua: sekitar 6 bulan\nSudah punya anak: 9 sampai 12 bulan\n\nAngka untuk keluarga adalah saran umum dan bisa berbeda. Jangan lihat ujungnya dulu. Pos pertama cukup Rp1.000.000.\n\nSudah lewat pos pertama?', 'Dana darurat = kebutuhan pokok sebulan × jumlah bulan. Sendiri 3 sampai 6, punya anak 9 sampai 12. Pos pertamanya cukup Rp1.000.000.'),
+
+    pos('b-jam', 'coba', 'Harga dalam jam kerja', [
+      sampul('coba', 'Rumus jam kerja', 'Sepatu ini harganya 21 jam.', () => { jamDinding(745, 690, 1.05); di(500, 1130, 1.3, sepatu, -.06); di(262, 790, 1, () => { bayangan(() => blok(-190, -62, 380, 124, 24, KUNING)); t('Rp600.000', 0, 22, JUDUL(62), TUA, 'center'); }, -.08); }, 140),
+      rumus('Rumusnya', 'Berapa harga satu jammu?', 'Gaji sebulan', ':', '173 jam', '= bayaranmu per jam', '173 itu jam kerja sebulan: 40 jam seminggu × 52 minggu : 12 bulan.'),
+      tabel('Simpan ini', 'Tinggal cari gajimu', ['Gaji', 'Satu jam', 'Sehari'], [3, 4, 5, 8, 12].map(n => [n + ' juta', ...[1, 8].map(j => (Math.round(n * 1e4 * j / 173) * 100).toLocaleString('id-ID'))]), 'Sehari dihitung 8 jam. Dibulatkan ke ratusan rupiah.', { isi: 50, kol: [0, 680, 985] }),
+      tabel('Harga jadi jam', 'Barang sama, jamnya beda', ['Kalau gajimu', '3 juta', '5 juta', '8 juta'], [['Kopi 25 ribu', 25e3], ['Nonton 100 ribu', 1e5], ['Sepatu 600 ribu', 6e5], ['HP 3 juta', 3e6]].map(([s, h]) => [s, ...[3e6, 5e6, 8e6].map(n => lama(h, n))]), 'Makanya jangan ikut-ikutan belanjaan orang. Jamnya nggak sama.', { isi: 38, kol: [0, 600, 795, 985] }),
+      tabel('Tapi tunggu dulu', 'Jam aslimu lebih murah', null, [['Gaji', 'Rp5.000.000'], ['Bensin dan makan siang', '− Rp600.000'], ['Jam kerja', '173 jam'], ['Di jalan, 2 jam × 22 hari', '+ 44 jam'], ['Satu jam aslimu', 'Rp20.300']], '4.400.000 : 217 jam. Sepatu tadi jadi 30 jam, bukan 21.', { isi: 44, px: 100, total: 1, kol: [0, 985] }),
+      coba('Satu pertanyaan sebelum bayar: mau nggak aku kerja 21 jam lagi buat ini? Mau: beli, dan nikmati. Nggak: taruh lagi.', () => { judul('Sebelum bayar, tanya ini', 'Mau nggak aku kerja 21 jam lagi buat ini?', 104); tokoh('nina', 540, 1080, .98, { rasa: 'biasa', lirik: 1 }); blok(-700, 1000, 2480, 900, 0, '#0b4f55'); [['Mau', 'Beli. Nikmati tanpa rasa bersalah.', KUNING], ['Nggak', 'Taruh lagi. Kamu baru hemat 21 jam.', '#fff']].forEach(([a, b, c], i) => { const x = 60 + i * 490; blok(x, 1040, 470, 250, 32, c); t(a, x + 36, 1120, JUDUL(68), TUA); par(b, x + 38, 1182, 400, BIASA(40, 600), 52, TUA); }); }),
+      daftar('Jangan dipakai buat ini', 'Ada yang nggak perlu dihitung', [['Makan dan obat', 'Itu kebutuhan. Beli saja.'], ['Sekolah anak', 'Jammu hari ini, bekal dia nanti.'], ['Kirim orang tua', 'Dulu mereka juga nggak menghitung jamnya.']], { warna: [TOSKA, EMAS, MERAH], isi: 52 }),
+      coba('Sekarang dibalik. Nabung Rp500.000 dengan gaji 5 juta sama dengan menyimpan 17 jam kerja. Setahun 208 jam, lebih dari sebulan kerja.', () => { judul('Sekarang dibalik', 'Nabung itu menyimpan jam.', 116); kartu(480, 560); t('Rp500.000 sebulan', 540, 590, JUDUL(72), TUA, 'center'); t('17 jam', 540, 800, JUDUL(210), TOSKA, 'center'); g.fillStyle = '#dcebec'; g.fillRect(100, 866, 880, 3); t('Setahun: 208 jam', 540, 976, JUDUL(80), TUA, 'center'); par('Lebih dari sebulan kerja yang sudah kamu bayar duluan. Hitungan untuk gaji 5 juta.', 80, 1130, 920, BIASA(46, 600), 62, '#fff'); }),
+      kosong('Isi punyamu', 'Jamku', [['Gaji sebulan', 'Rp'], ['Dibagi 173 = satu jamku', 'Rp'], ['Barang yang kumau', ''], ['Harganya', 'Rp'], ['Harga : satu jamku', 'Berapa jam:', 1]]),
+      tutup('Barang terakhir yang kamu beli, berapa jam?', 'Tulis barangnya dan jamnya. Harganya nggak usah.')],
+      'Gaji sebulan : 173 = bayaranmu per jam.\n\nGaji Rp5.000.000 berarti sekitar Rp28.900 per jam. Sepatu Rp600.000 jadi 21 jam kerja.\n\nGambar ke-3 ada hitungan untuk gaji 3 sampai 12 juta. Gambar ke-9 kosong, buat kamu isi. Kalau kerjamu nggak 40 jam seminggu, ganti 173 dengan jam kerjamu sebulan.\n\nIni bukan buat melarang. Kalau jamnya sepadan, beli dan nikmati.\n\nBarang terakhir yang kamu beli, berapa jam?', 'Gaji sebulan : 173 = bayaranmu per jam. Gaji 5 juta, sepatu Rp600.000 = 21 jam kerja. Barang terakhir yang kamu beli, berapa jam?'),
   ];
 
   // Sampul perjalanan: judul di atas jalan
@@ -283,4 +302,6 @@
   /** Senin, urut minggu 1 sampai 12. */
   const SENIN = ['b-bagi', 'j-jalan', 'b-bebas', 'p-putar', 'b-cicilan', 'g-rumah', 'b-nabung', 'p-miring', 'j-perahu', 'b-tujuan', 'g-warung', 'b-darurat'];
   SIAP.SEMUA.unshift(...TAMBAH); SENIN.forEach((id, m) => SIAP.URUT[m].unshift(id));
+  /** Selingan: minggu ke berapa (0 = minggu 1) diganti apa, hanya di putaran genap. */
+  SIAP.SELANG = { 0: 'b-jam' };
 })();
