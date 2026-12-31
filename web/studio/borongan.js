@@ -1,20 +1,83 @@
 /**
  * Buat banyak (studio.html#banyak): satu topik → banyak ide → JSON tiap ide → masuk ke Buat konten.
  * Kumpulan ide tersimpan di browser ini (IndexedDB 'dk_studio_banyak'), terpisah dari konten.
- * Satu kumpulan: { id, topik, bentuk, detik, n, resep, dibuat, ide: [{ id, judul, isi, json, galat, karya }] }. JSON-nya sama dengan yang diterima "Konten baru → Dari JSON".
+ * Sekali Buat ide = satu kumpulan bernama topiknya, berisi seluruh isi halaman. Membukanya lagi mengembalikan semuanya: isian, pengaturan, ide, JSON, centang, dan saringan.
+ * Satu kumpulan: { id, topik, bentuk, jumlah, detik, n, resep, saring, pilih, dibuat, dibuka, ide: [{ id, judul, isi, json, galat, karya }] }. JSON-nya sama dengan yang diterima "Konten baru → Dari JSON".
  * s: sambungan dari studio.js (lihat BORONGAN({...}) di sana).
  */
 const BORONGAN = s => {
   const { $, $$, aman, I, opsi, kabar, dialog, yakin, unduh, slug, kapan } = s, BENTUK = { video: 'Video', gambar: 'Gambar' }, JUMLAH = [5, 10, 15, 20, 30], idBaru = () => crypto.randomUUID();
   let db = null, semua = null, kini = '', bentuk = 'video', topik = '', jumlah = 10, saring = '', mencari = false, pilih = new Set(), antre = [], tulis = null, total = 0, berhenti = null, stop = false;
 
+  // ---------- Saran topik ----------
+  const SARAN = `Pertengkaran kecil soal uang di rumah tangga muda
+Gaji pertama dan godaan yang datang bersamanya
+Belanja bulanan yang selalu lebih mahal dari rencana
+Keranjang belanja online yang menunggu tengah malam
+Anak kos bertahan sampai akhir bulan
+Paylater dan cicilan kecil yang diam-diam menumpuk
+Uang jajan anak dan pelajaran pertama soal uang
+Kondangan beruntun di bulan yang sama
+THR yang habis sebelum Lebaran selesai
+Teman yang pinjam uang lalu pura-pura lupa
+Pasangan yang baru mulai terbuka soal gaji
+Dana darurat yang akhirnya benar-benar terpakai
+Usaha kecil yang uangnya tercampur uang rumah
+Langganan digital yang lupa dihentikan
+Kopi, jajan, dan ongkir yang tidak pernah dihitung
+Emak dan ilmu hematnya yang ternyata masuk akal
+Menabung untuk nikah tanpa bikin stres
+Patungan nongkrong yang selalu berantakan
+Generasi sandwich: menanggung orang tua dan anak
+Tanggal tua dari sudut pandang isi dompet
+Biaya masuk sekolah yang datang tiap tahun
+Diskon yang bikin belanja lebih banyak
+Freelancer dengan penghasilan tidak tetap
+Kebiasaan mencatat uang yang gagal di hari ketiga
+Mudik dan pengeluaran yang tidak masuk rencana
+Pedagang kaki lima menghitung untung yang sebenarnya
+Barang di rumah yang protes karena jarang dipakai
+Pasangan hemat menikah dengan pasangan royal
+Kebutuhan bayi pertama yang bikin kaget
+Arisan keluarga dan drama di baliknya
+Renovasi rumah yang biayanya membengkak
+Utang keluarga yang sulit dibicarakan
+Tukang ojek online mengatur uang harian
+Liburan keluarga dengan uang pas-pasan
+Beli motor: tunai atau cicil
+Mitos soal uang yang masih dipercaya
+Bagi tugas mengurus uang antara suami dan istri
+Belanja ke pasar dengan uang seratus ribu
+Resolusi keuangan awal tahun yang realistis
+Kiriman uang untuk orang tua di kampung
+Kaget lihat mutasi rekening akhir bulan
+Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
+  let saranAI = { video: [], gambar: [] }, halSaran = 0, mencariSaran = false;
+  /** Saran dari AI lebih dulu; topik yang sudah pernah dibuat tidak disarankan lagi. */
+  const daftarSaran = () => { const ada = new Set(semua.map(k => k.topik.toLowerCase())); return [...new Set([...saranAI[bentuk], ...SARAN])].filter(x => !ada.has(x.toLowerCase())); };
+  function isiSaran() {
+    const q = daftarSaran(), n = Math.max(1, Math.ceil(q.length / PER)); halSaran = (halSaran + n) % n;
+    return `<div class="bo-saran-atas"><b>Saran topik</b><button type="button" class="ikon" data-bo="saranLalu" title="Saran sebelumnya" aria-label="Saran sebelumnya" ${n < 2 ? 'disabled' : ''}>${I.kiri}</button><small class="muted" role="status">${halSaran + 1} dari ${n}</small><button type="button" class="ikon" data-bo="saranLanjut" title="Saran berikutnya" aria-label="Saran berikutnya" ${n < 2 ? 'disabled' : ''}>${I.kanan}</button><button type="button" class="btn kecil-btn" data-bo="saranAI" ${mencariSaran ? 'disabled' : ''}>${mencariSaran ? '<i class="pusar"></i>Mencari…' : I.bintang + 'Minta saran AI'}</button></div>
+      <div class="bo-saran-isi">${q.slice(halSaran * PER, halSaran * PER + PER).map(x => `<button type="button" data-bo="pakaiSaran" data-k="${aman(x)}" aria-pressed="${x === topik.trim()}">${aman(x)}</button>`).join('')}</div>`;
+  }
+  /** aksi: tombol yang baru ditekan, supaya fokus papan ketik tidak hilang saat digambar ulang. */
+  const segarSaran = aksi => { const a = $('#bo-saran'); if (!a) return; a.innerHTML = isiSaran(); const b = aksi && a.querySelector(`[data-bo=${aksi}]`); if (b) b.focus(); }, geserSaran = (n, aksi) => { halSaran += n; segarSaran(aksi); };
+  async function mintaSaran() {
+    if (mencariSaran) return; const b = bentuk; mencariSaran = true; segarSaran(); try { const lama = daftarSaran().concat(semua.map(k => k.topik)), kenal = new Set(lama.map(x => x.toLowerCase())), baru = (await s.cariTema(b, lama)).filter(x => !kenal.has(x.toLowerCase())); if (!baru.length) throw Error('AI belum punya saran baru. Coba lagi.'); saranAI[b] = [...baru, ...saranAI[b]]; halSaran = 0; } catch (e) { kabar(e.message); }
+    mencariSaran = false; segarSaran();
+  }
+
   // ---------- Simpanan ----------
   const toko = (cara, isi) => new Promise((ok, gagal) => { if (!db) return ok(cara === 'getAll' ? [] : undefined); const t = db.transaction('kumpulan', cara === 'getAll' ? 'readonly' : 'readwrite').objectStore('kumpulan'), r = isi === undefined ? t[cara]() : t[cara](isi); r.onsuccess = () => ok(r.result); r.onerror = () => gagal(r.error); });
   async function muat() {
     if (semua) return; db = await new Promise(ok => { const r = indexedDB.open('dk_studio_banyak', 1); r.onupgradeneeded = () => r.result.createObjectStore('kumpulan', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
-    semua = (await toko('getAll')).sort((a, b) => b.dibuat - a.dibuat); if (semua[0]) { kini = semua[0].id; bentuk = semua[0].bentuk; }
+    semua = (await toko('getAll')).sort((a, b) => b.dibuat - a.dibuat); const k = [...semua].sort((a, b) => (b.dibuka || b.dibuat) - (a.dibuka || a.dibuat))[0]; if (k) pulihkan(k);
   }
-  const simpan = k => toko('put', JSON.parse(JSON.stringify(k))).catch(() => kabar('Ide gagal disimpan di browser ini')), aktif = () => semua.find(k => k.id === kini), cari = id => { const k = aktif(); return k && k.ide.find(x => x.id === id); };
+  const catat = k => { if (k.id === kini) { k.pilih = [...pilih]; k.saring = saring; } };
+  /** Seluruh isi halaman kembali seperti saat kumpulan ini terakhir dibuka; tanpa k: halaman kosong untuk topik baru. */
+  function pulihkan(k) { kini = k ? k.id : ''; topik = k ? k.topik : ''; if (k) { bentuk = k.bentuk; jumlah = k.jumlah || jumlah; } saring = (k && k.saring) || ''; pilih = new Set((k && k.pilih) || []); halSaran = 0; }
+  const bukaKumpulan = async k => { pulihkan(k); if (k) { k.dibuka = Date.now(); await simpan(k); } await gambar(); };
+  const simpan = k => (catat(k), toko('put', JSON.parse(JSON.stringify(k)))).catch(() => kabar('Ide gagal disimpan di browser ini')), aktif = () => semua.find(k => k.id === kini), cari = id => { const k = aktif(); return k && k.ide.find(x => x.id === id); };
 
   // ---------- Keadaan satu ide ----------
   const keadaan = x => (tulis === x.id ? 'tulis' : antre.some(z => z.x.id === x.id) ? 'antre' : x.galat ? 'gagal' : x.json ? (x.karya && s.ada(x.karya) ? 'masuk' : 'siap') : 'belum');
@@ -48,11 +111,11 @@ const BORONGAN = s => {
   }
   async function gambar() {
     await muat(); if (s.layar() !== 'banyak') return; const y = $('#bo') ? $('.isi').scrollTop : 0;
-    $('#layar').innerHTML = s.kerangka('daftar', `<div id="bo"><div class="kepala"><div class="bo-kepala"><button class="ikon" data-ke="daftar" title="Kembali ke daftar konten" aria-label="Kembali ke daftar konten">${I.kembali}</button><div><small>Satu topik jadi banyak ide, lalu tiap ide jadi JSON siap pakai</small><h1>Buat banyak</h1></div></div><button class="btn" data-bo="panduan">Panduan AI</button></div>
-      <form class="bo-form" id="bo-form"><div class="pilih">${Object.entries(BENTUK).map(([k, n]) => `<button type="button" data-bo="bentuk" data-k="${k}" aria-pressed="${k === bentuk}">${n}</button>`).join('')}</div>
+    $('#layar').innerHTML = s.kerangka('daftar', `<div id="bo"><div class="kepala"><div class="bo-kepala"><button class="ikon" data-ke="daftar" title="Kembali ke daftar konten" aria-label="Kembali ke daftar konten">${I.kembali}</button><div><small>Satu topik jadi banyak ide, lalu tiap ide jadi JSON siap pakai</small><h1>Buat banyak</h1></div></div><div class="kepala-kanan"><button class="btn" data-bo="panduan">Panduan AI</button><button class="btn" data-bo="baru" ${mencari ? 'disabled' : ''}>${I.tambah}Topik baru</button></div></div>
+      <form class="bo-form" id="bo-form"><div class="barisan"><div class="pilih">${Object.entries(BENTUK).map(([k, n]) => `<button type="button" data-bo="bentuk" data-k="${k}" aria-pressed="${k === bentuk}">${n}</button>`).join('')}</div>${semua.length ? `<span class="bo-riwayat"><label class="bo-jumlah">Tersimpan<select class="isian kecil-isi" id="bo-riwayat" ${mencari ? 'disabled' : ''}>${kini ? '' : '<option value="">Pilih judul</option>'}${semua.map(k => `<option value="${k.id}" ${k.id === kini ? 'selected' : ''}>${aman(k.topik.slice(0, 60))} (${BENTUK[k.bentuk].toLowerCase()}, ${k.ide.length} ide, ${kapan(k.dibuat)})</option>`).join('')}</select></label><button type="button" class="ikon" data-bo="buangTopik" title="Hapus simpanan ini" aria-label="Hapus simpanan ini" ${kini ? '' : 'disabled'}>${I.hapus}</button></span>` : ''}</div>
         <label class="kolom">Topik<textarea class="isian" id="bo-topik" rows="2" maxlength="500" placeholder="Misalnya: pertengkaran kecil soal uang di rumah tangga muda">${aman(topik)}</textarea></label>
-        <div class="barisan"><label class="bo-jumlah">Jumlah ide<select class="isian kecil-isi" id="bo-jumlah">${opsi(JUMLAH.map(n => [String(n), String(n)]), String(jumlah))}</select></label><button class="btn utama" ${mencari ? 'disabled' : ''}>${mencari ? '<i class="pusar"></i>Mencari ide…' : I.bintang + 'Buat ide'}</button><button type="button" class="btn" data-bo="sendiri">Masukkan ide sendiri</button>
-        ${semua.length ? `<span class="bo-riwayat"><select class="isian kecil-isi" id="bo-riwayat" aria-label="Riwayat topik">${semua.map(k => `<option value="${k.id}" ${k.id === kini ? 'selected' : ''}>${aman(k.topik.slice(0, 60))} (${BENTUK[k.bentuk].toLowerCase()}, ${k.ide.length})</option>`).join('')}</select><button type="button" class="ikon" data-bo="buangTopik" title="Hapus topik ini dari riwayat" aria-label="Hapus topik ini dari riwayat">${I.hapus}</button></span>` : ''}</div><p class="galat" id="bo-pesan" role="alert"></p></form>
+        <div class="bo-saran" id="bo-saran">${isiSaran()}</div>
+        <div class="barisan"><label class="bo-jumlah">Jumlah ide<select class="isian kecil-isi" id="bo-jumlah">${opsi(JUMLAH.map(n => [String(n), String(n)]), String(jumlah))}</select></label><button class="btn utama" ${mencari ? 'disabled' : ''}>${mencari ? '<i class="pusar"></i>Mencari ide…' : I.bintang + 'Buat ide'}</button><button type="button" class="btn" data-bo="sendiri">Masukkan ide sendiri</button></div><p class="galat" id="bo-pesan" role="alert"></p></form>
       <div id="bo-hasil">${hasil()}</div></div>`); $('.isi').scrollTop = y; pasang();
   }
   /** Hanya bagian yang berubah yang digambar ulang, supaya ketikan di ide lain tidak terputus saat antrean berjalan. */
@@ -65,11 +128,11 @@ const BORONGAN = s => {
 
   // ---------- Ide ----------
   const tambahIde = (k, q) => { const ada = new Set(k.ide.map(x => x.judul.toLowerCase().trim())), baru = q.map(x => ({ id: idBaru(), judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), json: null, galat: '', karya: '' })).filter(x => x.judul && !ada.has(x.judul.toLowerCase()) && ada.add(x.judul.toLowerCase())); k.ide.push(...baru); baru.forEach(x => pilih.add(x.id)); return baru.length; };
-  const kumpulanBaru = t => { const k = { id: idBaru(), topik: t, bentuk, detik: 30, n: 5, resep: '', dibuat: Date.now(), ide: [] }; pilih.clear(); saring = ''; return k; }, pakai = k => { semua.unshift(k); kini = k.id; };
+  const kumpulanBaru = t => { const k = { id: idBaru(), topik: t, bentuk, jumlah, detik: 30, n: 5, resep: '', dibuat: Date.now(), dibuka: Date.now(), ide: [] }; pilih.clear(); saring = ''; return k; }, pakai = k => { semua.unshift(k); kini = k.id; };
   /** k: kumpulan yang ditambah; kosong berarti topik baru. */
   async function cariIde(k) {
     const t = k ? k.topik : topik.trim(); if (!t) { $('#bo-pesan').textContent = 'Tulis topiknya dulu.'; return $('#bo-topik').focus(); } if (mencari) return;
-    mencari = true; let galat = ''; await gambar(); try { const b = k ? k.bentuk : bentuk, h = await s.cariIde(b, t, jumlah, k ? k.ide.map(x => x.judul) : []); if (!h.length) throw Error('AI tidak memberi ide. Ubah topiknya, lalu coba lagi.'); const z = k || { ...kumpulanBaru(t), bentuk: b }; if (k) pilih.clear(); const n = tambahIde(z, h.slice(0, jumlah)); if (!k) pakai(z); await simpan(z); kabar(n ? `${n} ide ditambahkan` : 'Ide yang didapat sudah ada semua. Coba lagi.'); } catch (e) { galat = e.message; }
+    mencari = true; const nIde = jumlah; let galat = ''; await gambar(); try { const b = k ? k.bentuk : bentuk, h = await s.cariIde(b, t, nIde, k ? k.ide.map(x => x.judul) : []); if (!h.length) throw Error('AI tidak memberi ide. Ubah topiknya, lalu coba lagi.'); const z = k || { ...kumpulanBaru(t), bentuk: b, jumlah: nIde }; if (k) pilih.clear(); const n = tambahIde(z, h.slice(0, nIde)); if (!k) pakai(z); await simpan(z); kabar(n ? `${n} ide ditambahkan` : 'Ide yang didapat sudah ada semua. Coba lagi.'); } catch (e) { galat = e.message; }
     mencari = false; await gambar(); if (galat) { if ($('#bo-pesan')) $('#bo-pesan').textContent = galat; else kabar(galat); }
   }
   /** Satu ide per baris "judul | isi", atau JSON [{ judul, isi }] (deskripsi juga dikenali). */
@@ -77,8 +140,8 @@ const BORONGAN = s => {
     const t = teks.trim(); if (!t) throw Error('Tempel idenya dulu.'); if (!/^[[{`]/.test(t)) return t.split('\n').map(b => b.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').split('|')).map(([a, ...b]) => ({ judul: a, isi: b.join('|') })).filter(x => x.judul.trim());
     const j = JSONSLIDE.urai(t), q = Array.isArray(j) ? j : j.topik || j.ide || [j]; return (Array.isArray(q) ? q : []).filter(x => x && typeof x === 'object' && x.judul).map(x => ({ judul: x.judul, isi: x.isi || x.deskripsi || '' }));
   }
-  const dialogSendiri = () => dialog(`<h1 id="jb">Masukkan ide sendiri</h1><p class="muted">Satu ide per baris. Beri tanda | kalau ada penjelasannya.</p><label class="kolom">Daftar ide untuk ${BENTUK[bentuk].toLowerCase()}<textarea class="isian" id="bo-tempel" rows="10" placeholder="Gaji habis di tanggal 10 | Raka kaget lihat saldo, padahal cuma jajan kopi"></textarea></label>`, 'Masukkan', async () => {
-    const q = baca($('#bo-tempel').value); if (!q.length) throw Error('Tidak ada ide yang terbaca.'); const k = kumpulanBaru(topik.trim() || 'Ide sendiri'), n = tambahIde(k, q); pakai(k); await simpan(k); await gambar(); kabar(`${n} ide dimasukkan`);
+  const dialogSendiri = () => dialog(`<h1 id="jb">Masukkan ide sendiri</h1><p class="muted">Satu ide per baris. Beri tanda | kalau ada penjelasannya.</p><label class="kolom">Judul simpanan<input class="isian" id="bo-nama" maxlength="200" placeholder="Ide sendiri" value="${aman(aktif() && aktif().topik === topik.trim() ? '' : topik.trim())}"></label><label class="kolom">Daftar ide untuk ${BENTUK[bentuk].toLowerCase()}<textarea class="isian" id="bo-tempel" rows="10" placeholder="Gaji habis di tanggal 10 | Raka kaget lihat saldo, padahal cuma jajan kopi"></textarea></label>`, 'Masukkan', async () => {
+    const q = baca($('#bo-tempel').value); if (!q.length) throw Error('Tidak ada ide yang terbaca.'); const t = $('#bo-nama').value.trim() || 'Ide sendiri', k = kumpulanBaru(t), n = tambahIde(k, q); pakai(k); topik = t; await simpan(k); await gambar(); kabar(`${n} ide dimasukkan`);
   });
 
   // ---------- JSON ----------
@@ -109,13 +172,13 @@ const BORONGAN = s => {
 
   // ---------- Klik dan ketikan ----------
   const ATURAN = {
-    bentuk: (d) => { bentuk = d.k; $$('#bo-form [data-bo=bentuk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === bentuk)); }, panduan: () => s.panduan(), sendiri: dialogSendiri, tambah: () => cariIde(aktif()), berhenti: hentikan, saring: d => { saring = d.k; segarHasil(); },
+    bentuk: (d) => { bentuk = d.k; $$('#bo-form [data-bo=bentuk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === bentuk)); halSaran = 0; segarSaran(); }, saranLalu: () => geserSaran(-1, 'saranLalu'), saranLanjut: () => geserSaran(1, 'saranLanjut'), saranAI: mintaSaran, pakaiSaran: d => { topik = d.k; $('#bo-topik').value = topik; $('#bo-pesan').textContent = ''; $$('.bo-saran-isi button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === topik)); }, panduan: () => s.panduan(), sendiri: dialogSendiri, tambah: () => cariIde(aktif()), berhenti: hentikan, saring: d => { saring = d.k; simpan(aktif()); segarHasil(); }, baru: async () => { await bukaKumpulan(); $('#bo-topik').focus(); },
     tulis: (d, x) => kerjakan([{ k: aktif(), x }]), tulisBanyak: () => { const k = aktif(); return kerjakan(dipilih().filter(x => !x.json).map(x => ({ k, x }))); }, json: (d, x) => lihatJson(aktif(), x), prompt: (d, x) => lihatPrompt(aktif(), x), buka: (d, x) => s.buka(x.karya),
     masuk: async (d, x) => { const [z] = await masukkan(aktif(), [x]); segar(x.id); kabar(z ? 'Masuk ke Buat konten' : 'JSON-nya belum bisa dipakai'); },
     masukBanyak: async () => { const q = dipilih().filter(x => keadaan(x) === 'siap'), jadi = await masukkan(aktif(), q); segar(...q.map(x => x.id)); if (jadi.length) s.selesai(jadi); if (jadi.length < q.length) kabar(`${jadi.length} masuk, ${q.length - jadi.length} belum bisa dipakai`); },
     salin: async () => { const q = dipilih(); await navigator.clipboard.writeText(teksJson(q)); kabar(`${q.filter(x => x.json).length} JSON disalin`); }, unduh: () => unduh(new Blob([teksJson(dipilih())], { type: 'application/json' }), slug(aktif().topik) + '.json'),
     buang: (d, x) => hapusIde([x]), buangBanyak: () => hapusIde(dipilih().filter(x => !sibuk(x))),
-    buangTopik: () => { const k = aktif(); if (k.ide.some(sibuk)) return kabar('Tunggu sampai JSON-nya selesai ditulis'); return yakin('Hapus topik ini?', `"${k.topik.slice(0, 80)}" beserta ${k.ide.length} ide dan JSON-nya dihapus. Konten yang sudah masuk ke Buat konten tetap ada.`, 'Hapus', async () => { await toko('delete', k.id); semua = semua.filter(z => z !== k); kini = semua[0] ? semua[0].id : ''; pilih.clear(); saring = ''; await gambar(); }); },
+    buangTopik: () => { const k = aktif(); if (k.ide.some(sibuk)) return kabar('Tunggu sampai JSON-nya selesai ditulis'); return yakin('Hapus topik ini?', `"${k.topik.slice(0, 80)}" beserta ${k.ide.length} ide dan JSON-nya dihapus. Konten yang sudah masuk ke Buat konten tetap ada.`, 'Hapus', async () => { await toko('delete', k.id); semua = semua.filter(z => z !== k); await bukaKumpulan(semua[0]); }); },
   };
   function hapusIde(q) { if (!q.length) return; const k = aktif(), kerja = async () => { k.ide = k.ide.filter(x => !q.includes(x)); q.forEach(x => pilih.delete(x.id)); await simpan(k); segarHasil(); }; return q.some(x => x.json) || q.length > 1 ? yakin(`Hapus ${q.length > 1 ? q.length + ' ide' : 'ide ini'}?`, 'JSON yang sudah ditulis ikut terhapus. Konten yang sudah masuk ke Buat konten tetap ada.', 'Hapus', kerja) : kerja(); }
   function pasang() {
@@ -123,8 +186,8 @@ const BORONGAN = s => {
     a.addEventListener('click', e => { const b = e.target.closest('[data-bo]'); if (!b || b.disabled) return; const t = b.closest('tr'), x = t && cari(t.dataset.ide); Promise.resolve(ATURAN[b.dataset.bo](b.dataset, x)).catch(z => kabar(z.message)); });
     a.addEventListener('input', e => { const x = e.target; if (x.id === 'bo-topik') { topik = x.value; $('#bo-pesan').textContent = ''; } if (x.dataset.boUbah) { const k = aktif(), z = cari(x.closest('tr').dataset.ide); z[x.dataset.boUbah] = x.value; clearTimeout(pasang.t); pasang.t = setTimeout(() => simpan(k), 400); } });
     a.addEventListener('change', e => {
-      const x = e.target, d = x.dataset; if (x.id === 'bo-jumlah') jumlah = +x.value; if (x.id === 'bo-riwayat') { kini = x.value; saring = ''; pilih.clear(); return gambar(); } if (d.boAtur) { const k = aktif(); k[d.boAtur] = d.boAtur === 'resep' ? x.value : +x.value; return simpan(k); }
-      if (d.boPilih) { if (x.checked) pilih.add(d.boPilih); else pilih.delete(d.boPilih); return segar(); } if (x.id === 'bo-semua') { $$('[data-bo-pilih]').forEach(c => { c.checked = x.checked; if (x.checked) pilih.add(c.dataset.boPilih); else pilih.delete(c.dataset.boPilih); }); return segar(); }
+      const x = e.target, d = x.dataset; if (x.id === 'bo-jumlah') jumlah = +x.value; if (x.id === 'bo-riwayat') return bukaKumpulan(semua.find(k => k.id === x.value)); if (d.boAtur) { const k = aktif(); k[d.boAtur] = d.boAtur === 'resep' ? x.value : +x.value; return simpan(k); }
+      if (d.boPilih) { if (x.checked) pilih.add(d.boPilih); else pilih.delete(d.boPilih); simpan(aktif()); return segar(); } if (x.id === 'bo-semua') { $$('[data-bo-pilih]').forEach(c => { c.checked = x.checked; if (x.checked) pilih.add(c.dataset.boPilih); else pilih.delete(c.dataset.boPilih); }); simpan(aktif()); return segar(); }
     });
   }
   addEventListener('beforeunload', e => { if (adaPekerjaan()) e.preventDefault(); });

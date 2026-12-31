@@ -27,6 +27,13 @@ ${akun(bidang)}
 
 ${aturan()}`;
 
+  /** Topik luas untuk Buat banyak: satu topik harus cukup untuk puluhan ide. */
+  const perintahTema = (bentuk, lama = []) => `Sarankan 12 topik besar untuk membuat banyak ${bentuk === 'video' ? 'video cerita pendek' : 'postingan gambar geser'} tentang uang sehari-hari. "judul" adalah topiknya, 4 sampai 12 kata, cukup luas untuk 20 ide berbeda tapi tetap khusus soal situasi atau orangnya. "isi" satu kalimat singkat tentang sudut pandangnya. Buat beragam: pasangan, orang tua, anak kos, pekerja, usaha kecil, kebiasaan, musim.
+${lama.length ? `\nSudah disarankan, jangan mengulang:\n${lama.map(x => '- ' + x).join('\n')}\n` : ''}
+${akun('')}
+
+${aturan()}`;
+
   // ---------- Cerita video ----------
   const HIDUP = ['orang', 'hewan', 'benda_hidup'];
   /** Tokoh yang gambarnya tidak punya semua emosi → { kode: [emosi yang ada] }, supaya AI tidak memilih yang belum digambar. */
@@ -247,6 +254,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
