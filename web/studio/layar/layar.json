@@ -1,0 +1,185 @@
+{
+ "dibuat": "2026-12-31T12:12:18.942Z",
+ "layar": {
+  "beranda": {
+   "nama": "Beranda",
+   "grup": "Keluarga",
+   "v": "f7a4562e"
+  },
+  "beranda-gelap": {
+   "nama": "Beranda mode gelap",
+   "grup": "Keluarga",
+   "v": "564ed700"
+  },
+  "riwayat": {
+   "nama": "Riwayat",
+   "grup": "Keluarga",
+   "v": "f085ca65"
+  },
+  "dompet": {
+   "nama": "Dompet",
+   "grup": "Keluarga",
+   "v": "1a921130"
+  },
+  "laporan": {
+   "nama": "Laporan",
+   "grup": "Keluarga",
+   "v": "e7afcf30"
+  },
+  "laporan-gelap": {
+   "nama": "Laporan mode gelap",
+   "grup": "Keluarga",
+   "v": "ba28c43d"
+  },
+  "bandingkan": {
+   "nama": "Bandingkan bulan",
+   "grup": "Keluarga",
+   "v": "4355d206"
+  },
+  "catatan": {
+   "nama": "Kalender catatan",
+   "grup": "Keluarga",
+   "v": "035de241"
+  },
+  "kebiasaan": {
+   "nama": "Kebiasaan",
+   "grup": "Keluarga",
+   "v": "711e1d8c"
+  },
+  "lainnya": {
+   "nama": "Menu lainnya",
+   "grup": "Keluarga",
+   "v": "3efb35f7"
+  },
+  "catat-transaksi": {
+   "nama": "Catat transaksi",
+   "grup": "Keluarga",
+   "v": "3cce48d3"
+  },
+  "anggaran": {
+   "nama": "Rincian anggaran",
+   "grup": "Keluarga",
+   "v": "69cb1e2d"
+  },
+  "atur-anggaran": {
+   "nama": "Atur anggaran",
+   "grup": "Keluarga",
+   "v": "423ef1c3"
+  },
+  "papan": {
+   "nama": "Papan catatan",
+   "grup": "Keluarga",
+   "v": "84d067cd"
+  },
+  "ringkasan": {
+   "nama": "Ringkasan periode",
+   "grup": "Keluarga",
+   "v": "705c5bf9"
+  },
+  "aman-belanja": {
+   "nama": "Aman dibelanjakan",
+   "grup": "Keluarga",
+   "v": "0e858a3a"
+  },
+  "rutin": {
+   "nama": "Transaksi rutin",
+   "grup": "Keluarga",
+   "v": "abced1dd"
+  },
+  "zakat": {
+   "nama": "Zakat",
+   "grup": "Keluarga",
+   "v": "57e7d7e9"
+  },
+  "emas": {
+   "nama": "Tabungan emas",
+   "grup": "Keluarga",
+   "v": "8f108761"
+  },
+  "patungan": {
+   "nama": "Patungan",
+   "grup": "Keluarga",
+   "v": "37dc245b"
+  },
+  "cari": {
+   "nama": "Pencarian",
+   "grup": "Keluarga",
+   "v": "25e779c5"
+  },
+  "buku": {
+   "nama": "Daftar buku",
+   "grup": "Keluarga",
+   "v": "d6ef1438"
+  },
+  "aktivitas": {
+   "nama": "Aktivitas keluarga",
+   "grup": "Keluarga",
+   "v": "662eba7f"
+  },
+  "usaha-beranda": {
+   "nama": "Beranda usaha",
+   "grup": "Usaha",
+   "v": "0bb1a3c5"
+  },
+  "usaha-gelap": {
+   "nama": "Beranda usaha mode gelap",
+   "grup": "Usaha",
+   "v": "1162fcce"
+  },
+  "usaha-riwayat": {
+   "nama": "Riwayat usaha",
+   "grup": "Usaha",
+   "v": "ccd02961"
+  },
+  "usaha-laporan": {
+   "nama": "Laporan usaha",
+   "grup": "Usaha",
+   "v": "b6efa03e"
+  },
+  "usaha-uang": {
+   "nama": "Tempat uang usaha",
+   "grup": "Usaha",
+   "v": "3b503bd8"
+  },
+  "usaha-pesanan": {
+   "nama": "Pesanan",
+   "grup": "Usaha",
+   "v": "8e75f843"
+  },
+  "usaha-pesanan-rinci": {
+   "nama": "Rincian pesanan",
+   "grup": "Usaha",
+   "v": "f9e57b9f"
+  },
+  "usaha-pelanggan": {
+   "nama": "Pelanggan",
+   "grup": "Usaha",
+   "v": "196df2d0"
+  },
+  "usaha-kasbon": {
+   "nama": "Kasbon",
+   "grup": "Usaha",
+   "v": "284dfb9e"
+  },
+  "usaha-kas": {
+   "nama": "Kas laci",
+   "grup": "Usaha",
+   "v": "45d0d70f"
+  },
+  "usaha-jual": {
+   "nama": "Catat penjualan",
+   "grup": "Usaha",
+   "v": "bb8656da"
+  },
+  "usaha-belanja": {
+   "nama": "Catat belanja usaha",
+   "grup": "Usaha",
+   "v": "9e5d6bb9"
+  },
+  "usaha-tutup-kas": {
+   "nama": "Tutup kas",
+   "grup": "Usaha",
+   "v": "94a9276b"
+  }
+ }
+}

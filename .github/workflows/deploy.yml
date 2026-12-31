@@ -39,6 +39,14 @@ jobs:
         run: npm i --no-save --no-package-lock playwright@1.47.2 && npx playwright install --with-deps chromium
       - name: Uji asap (mode coba, semua tab & dialog utama)
         run: node .github/uji-asap.js
+      # Layar aplikasi difoto ulang untuk Pustaka studio. Kalau gagal, foto terakhir di repo yang dipakai dan deploy tetap jalan.
+      - name: Tangkapan layar aplikasi
+        continue-on-error: true
+        run: node .github/tangkap-layar.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layar
+          path: web/studio/layar
 
   deploy:
     needs: cek
@@ -50,6 +58,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0 # seluruh riwayat, untuk menghitung jumlah commit
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: layar
+          path: web/studio/layar
       # Penanda versi "1.<jumlah commit>" (tampil sebagai v1.66 di menu Lainnya). Aplikasi yang sudah
       # terpasang di HP membandingkan ini untuk memuat ulang otomatis.
       - run: echo "1.$(git rev-list --count HEAD)" > web/versi.txt
