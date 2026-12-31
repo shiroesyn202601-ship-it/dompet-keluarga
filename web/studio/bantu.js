@@ -31,7 +31,7 @@ Memakai data dan hubungan itu:
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) });
   /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
-  const perintahIde = (topik, bentuk, lama, n) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
+  const perintahIde = (topik, bentuk, lama, n) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
 
 "${topik}"
 
@@ -48,7 +48,7 @@ ${akun(topik)}
 ${aturan()}
 
 Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
-  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 40 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
+  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
 Judulnya memakai kejadian yang khusus, bukan topik umum. Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
 ${sudahAda(lama)}
@@ -76,8 +76,41 @@ Penonton yang tidak tahu apa-apa harus bisa menyebutkan lagi isinya setelah sele
   const HIDUP = ['orang', 'hewan', 'benda_hidup'];
   /** Tokoh yang gambarnya tidak punya semua emosi → { kode: [emosi yang ada] }, supaya AI tidak memilih yang belum digambar. */
   const emosiTerbatas = (K, P) => Object.fromEntries(Object.entries(K.objek).filter(([, o]) => HIDUP.includes(o.jenis)).map(([k, o]) => [k, P.EMOSI.filter(e => ((o.sudut || {}).depan || []).includes(e))]).filter(([, q]) => q.length && q.length < P.EMOSI.length));
+  /** Ukuran naskah untuk panjang video tertentu: jumlah adegan, kata seluruhnya, lalu dialog dan kata tiap adegan selain penutup. */
+  const ukuranCerita = detik => { const n = detik <= 20 ? 3 : detik <= 35 ? 5 : 6, dari = Math.round(detik * 2), sampai = Math.round(detik * 2.4), per = Math.round(((dari + sampai) / 2 - 8) / (n - 1)), dialog = Math.max(2, Math.round(per / 6.5)); return { n, dari, sampai, per, dialog, ucap: Math.round(per / dialog) }; };
+  /** Panjang video yang diminta sebuah perintah cerita (juga kalau angkanya diubah pengguna), atau 0. */
+  const detikDiminta = perintah => +(/cerita video vertikal sekitar (\d+) detik/.exec(perintah) || [])[1] || 0;
+  /** Perkiraan durasi masih cocok dengan yang diminta? Suara asli rata-rata sedikit lebih cepat dari perkiraan, jadi batas atasnya lebih longgar. */
+  const panjangPas = (kira, detik) => kira >= detik * .95 && kira <= detik * 1.25;
+  const hitungKata = a => (a.dialog || []).reduce((n, q) => n + String(q.ucap || '').split(/\s+/).filter(Boolean).length, 0);
+  /** Perintah lanjutan supaya AI menulis ulang cerita yang kependekan atau kepanjangan. j: jawaban sebelumnya, kira: perkiraan durasinya. */
+  function perintahPanjang(perintah, j, kira, detik) {
+    const kata = (j.adegan || []).map(hitungKata), jumlah = kata.reduce((a, b) => a + b, 0), kurang = kira < detik, u = ukuranCerita(detik), n = Math.max(kata.length, kurang ? u.n : 2), mau = Math.round((u.dari + u.sampai) / 2), per = Math.round((mau - 8) / (n - 1)), dialog = Math.max(1, Math.round(per / 6.5));
+    return `${perintah}
+
+Ini jawaban Anda sebelumnya:
+${JSON.stringify(j)}
+
+Panjangnya belum sesuai. Setelah diukur, videonya jadi sekitar ${Math.round(kira)} detik (${jumlah} kata), padahal yang diminta ${detik} detik (sekitar ${mau} kata). Tulis ulang cerita yang sama secara lengkap dengan ukuran ini:
+${Array.from({ length: n }, (_, i) => `- Adegan ${i + 1}: ${i < kata.length ? `sekarang ${kata[i]} kata, jadikan` : 'tambahkan,'} ${i === n - 1 ? 'sekitar 8 kata (penutup)' : `sekitar ${per} kata dalam ${dialog} "dialog"`}`).join('\n')}
+${kurang ? 'Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang.' : 'Buang dialog yang paling tidak penting dan pendekkan sisanya.'} Balas hanya dengan JSON lengkapnya.`;
+  }
+  /**
+   * Meminta cerita sampai panjangnya sesuai, paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
+   * Kalau tetap meleset, atau AI-nya berhenti menjawab di tengah jalan, yang dipakai jawaban yang paling mendekati.
+   */
+  async function tulisPas({ perintah, minta, ukur, lapor = () => {} }) {
+    const detik = detikDiminta(perintah); let j = await minta(perintah), baik = null;
+    for (let k = 0; ; k++) {
+      let u; try { u = ukur(structuredClone(j)); } catch (e) { if (!baik) throw e; break; }
+      if (!baik || panjangPas(u.kira, detik) || Math.abs(u.kira - detik) < Math.abs(baik.kira - detik)) baik = u; if (!detik || panjangPas(u.kira, detik) || k > 1) break;
+      const lagi = perintahPanjang(perintah, j, u.kira, detik); if (lagi.length > 60000) break;
+      lapor(`Baru sekitar ${Math.round(u.kira)} detik. Gemini sedang ${u.kira < detik ? 'memanjangkannya' : 'memendekkannya'} jadi ${detik} detik…`); try { j = await minta(lagi); } catch { break; }
+    }
+    return { ...baik, detik, pas: !detik || panjangPas(baik.kira, detik) };
+  }
   function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [], topik = '' } = {}) {
-    const narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n');
+    const u = ukuranCerita(detik), narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n');
     return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan.
@@ -112,7 +145,7 @@ ${PD.isi('cerita')}
 
 ${alur(resep)}
 
-Contoh cerita yang bagus. Tiru mutunya, jangan ide, tokoh, atau leluconnya:
+Contoh cerita yang bagus. Tiru mutunya, jangan ide, tokoh, leluconnya, atau panjangnya:
 ${PD.isi('contoh')}
 ${sudahAda(lama)}
 Yang boleh dipakai. Tulis kodenya persis, jangan membuat kode baru. Keterangan setelah "=" menjelaskan sifat atau kegunaannya.
@@ -142,7 +175,8 @@ Pilihan lain:
 - Gaya suara: ${Object.keys(GS).join(', ')}. Tiap tokoh sudah punya suara sendiri, jadi "suara" hanya diisi kalau ceritanya butuh yang lain, misalnya narator horor. Kalau tidak, kosongkan: [].
 
 Susunan:
-- ${detik <= 20 ? '3' : detik <= 35 ? '4 sampai 5' : '5 sampai 7'} adegan, total ${Math.round(detik * 1.9)} sampai ${Math.round(detik * 2.4)} kata yang diucapkan. Tiap adegan selain penutup berisi 2 atau 3 "dialog" yang saling menjawab, dan semua yang bicara di adegan itu (kecuali narator) ada di "objek". Paling banyak 3 objek per adegan.
+- Panjang videonya ditentukan oleh jumlah kata yang diucapkan, jadi ini wajib: ${u.n} adegan, total ${u.dari} sampai ${u.sampai} kata di semua "ucap". Tiap adegan selain penutup berisi ${u.dialog} "dialog" yang masing-masing sekitar ${u.ucap} kata, jadi sekitar ${u.per} kata per adegan. Penutup sekitar 8 kata. Hitung dulu sebelum menjawab; kalau kurang dari ${u.dari} kata, videonya kependekan.
+- Dialog dalam satu adegan saling menjawab, dan semua yang bicara di adegan itu (kecuali narator) ada di "objek". Paling banyak 3 objek per adegan.
 - Ceritanya percakapan: minimal dua tokoh yang saling menjawab, dengan keinginan yang bertentangan. Narator paling banyak dua kalimat di seluruh cerita, kecuali alurnya parodi dokumenter.
 - Kalau idenya berupa daftar atau tips, ubah jadi kejadian. Jangan membacakan "pertama, kedua, ketiga".
 - Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan di luar daftar gerak, seperti memeluk atau membuka sesuatu.
@@ -154,7 +188,7 @@ Susunan:
 - Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton.
 ${aturan()}${pokok(topik, true)}${ide ? `
 
-Sekarang tulis ceritanya. Idenya: ${ide}` : ''}`;
+Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sampai} kata yang diucapkan. Idenya: ${ide}` : ''}`;
   }
   function skemaCerita(K, P) {
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
@@ -335,6 +369,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

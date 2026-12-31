@@ -47,4 +47,10 @@ uji('tiap kolom dihapus atau dirusak satu per satu: tidak pernah macet, tidak ad
   jalur.forEach(p => [undefined, null, '', 0, -99, 'zzzz', [], {}, [null], true].forEach(nilai => { const j = salin(lengkap); let o = j; p.slice(0, -1).forEach(k => (o = o[k])); if (nilai === undefined) { if (Array.isArray(o)) o.splice(+p.at(-1), 1); else delete o[p.at(-1)]; } else o[p.at(-1)] = nilai; let h; try { h = cek(j); } catch (e) { throw Error(`${p.join('.')} = ${JSON.stringify(nilai)}: ${e.stack.slice(0, 300)}`); } if (h.status === 'ditolak') { tolak++; assert(h.tolak.every(x => x.di && x.pesan)); } else { lolos++; try { buruk(h.rencana, 'rencana'); } catch (e) { throw Error(`${p.join('.')} = ${JSON.stringify(nilai)}: ${e.message}`); } } }));
   console.log(`   ${tolak + lolos} percobaan: ${lolos} lolos, ${tolak} ditolak dengan pesan`);
 });
-console.log(`\n${n} uji lolos`);
+(async () => {
+  const B = require('../../../web/studio/bantu.js'), P = require('../../../web/studio/periksa.js'), kira = d => ({ kira: d }), jalan = async (detik, q) => { const minta = []; const h = await B.tulisPas({ perintah: B.panduanCerita(katalog, P, { ide: 'x', detik }), minta: async p => { minta.push(p); const d = q.shift(); if (d instanceof Error) throw d; return { d, adegan: [{ dialog: [{ ucap: 'satu dua tiga' }] }] }; }, ukur: j => kira(j.d) }); return [h.kira, h.pas, minta.length, minta]; };
+  for (const [detik, q, harap] of [[45, [46], [46, true, 1]], [45, [20, 44], [44, true, 2]], [30, [26.6, 26.6, 33.5], [33.5, true, 3]], [45, [20, 30, 70], [30, false, 3]], [45, [20, Error('habis')], [20, false, 2]], [20, [60, 21], [21, true, 2]]]) assert.deepStrictEqual((await jalan(detik, q)).slice(0, 3), harap);
+  await assert.rejects(jalan(45, [Error('habis')]), /habis/); const p = (await jalan(45, [20, 45]))[3][1]; assert.match(p, /sekarang 3 kata, jadikan[\s\S]*Adegan 6: tambahkan/); assert.strictEqual(B.detikDiminta('Tulis satu cerita video vertikal sekitar 60 detik dalam'), 60); [20, 30, 45].forEach(d => assert(B.panduanCerita(katalog, P, { ide: 'x', detik: d }).includes(`${d * 2} sampai`)));
+  n++; console.log('ok', 'cerita yang durasinya meleset diminta ulang, dan yang terbaik dipakai');
+  console.log(`\n${n} uji lolos`);
+})().catch(e => { console.error(e); process.exitCode = 1; });

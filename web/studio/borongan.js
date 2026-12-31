@@ -113,11 +113,12 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
   const adaPekerjaan = () => !!tulis || antre.length > 0, maju = () => `${Math.min(total, total - antre.length)} dari ${total}`;
 
   // ---------- Tampilan ----------
+  const lamaJson = x => { const k = aktif(), d = k && k.bentuk === 'video' && x.json && ['siap', 'masuk'].includes(keadaan(x)) ? s.lama(x.json) : 0; return d ? `<small class="muted">sekitar ${Math.round(d)} detik</small>` : ''; };
   function isiBaris(x, no) {
     const k = keadaan(x), kunci = sibuk(x) ? 'disabled' : '';
     return `<td><input type="checkbox" data-bo-pilih="${x.id}" aria-label="Pilih ${aman(x.judul)}" ${pilih.has(x.id) ? 'checked' : ''}></td><td class="muted">${no}</td>
       <td class="bo-ide"><input class="isian" data-bo-ubah="judul" value="${aman(x.judul)}" aria-label="Judul ide ${no}" maxlength="160" ${kunci}><textarea class="isian" data-bo-ubah="isi" rows="1" aria-label="Isi ide ${no}" ${kunci}>${aman(x.isi)}</textarea></td>
-      <td><span class="bo-status ${k}">${k === 'tulis' ? '<i class="pusar"></i>' : ''}${NAMA[k]}</span>${k === 'gagal' ? `<small class="galat">${aman(x.galat)}</small>` : ''}</td>
+      <td><span class="bo-status ${k}">${k === 'tulis' ? '<i class="pusar"></i>' : ''}${NAMA[k]}</span>${lamaJson(x)}${k === 'gagal' ? `<small class="galat">${aman(x.galat)}</small>` : ''}</td>
       <td><div class="bo-aksi">${k === 'belum' || k === 'gagal' ? `<button class="btn kecil-btn" data-bo="tulis">${I.bintang}${k === 'gagal' ? 'Coba lagi' : 'Buat JSON'}</button>` : k === 'siap' ? `<button class="btn kecil-btn utama" data-bo="masuk">Masukkan</button>` : k === 'masuk' ? `<button class="btn kecil-btn" data-bo="buka">Buka</button>` : ''}${x.json && !sibuk(x) ? '<button class="btn kecil-btn" data-bo="json">Lihat JSON</button>' : ''}${sibuk(x) ? '' : `<button class="btn kecil-btn" data-bo="prompt" title="Lihat dan ubah prompt, atau pakai AI lain">Prompt</button><button class="ikon" data-bo="buang" title="Hapus ide" aria-label="Hapus ide ${no}">${I.hapus}</button>`}</div></td>`;
   }
   function isiAlat() {
@@ -196,7 +197,7 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
     dialog(`<h1 id="jb">JSON ${aman(x.judul)}</h1><textarea class="isian" id="bo-json" rows="18" spellcheck="false" aria-label="Isi JSON">${aman(teksJson([x]))}</textarea><div class="barisan"><button type="button" class="btn kecil-btn" id="bo-salin">${I.salin}Salin</button><button type="button" class="btn kecil-btn" id="bo-unduh">${I.unduh}Unduh</button></div>`, 'Simpan', async () => { const j = s.periksa(k.bentuk, $('#bo-json').value), karya = x.karya; if (JSON.stringify(j) === JSON.stringify(x.json)) return; await terima(k, x, j); segar(x.id); kabar(karya && s.ada(karya) ? 'JSON disimpan. Konten yang sudah masuk tidak ikut berubah.' : 'JSON disimpan'); },
       d => { const t = d.querySelector('#bo-json'); setTimeout(() => { t.setSelectionRange(0, 0); t.scrollTop = 0; }); d.querySelector('#bo-salin').onclick = async () => { await navigator.clipboard.writeText(t.value); $('#b-status').className = ''; $('#b-status').textContent = 'JSON disalin.'; }; d.querySelector('#bo-unduh').onclick = () => unduh(new Blob([t.value], { type: 'application/json' }), slug(x.judul) + '.json'); });
   }
-  const lihatPrompt = (k, x) => s.dialogPrompt({ perintah: promptUntuk(k, x), tombol: 'Simpan JSON', kirim: async (p, lapor) => { lapor('Gemini sedang menulis…'); await terima(k, x, await s.tulis(k.bentuk, p)); segar(x.id); }, tempel: async t => { const j = JSONSLIDE.urai(t); await terima(k, x, s.rapikan(k.bentuk, Array.isArray(j) ? j[0] : j)); segar(x.id); } });
+  const lihatPrompt = (k, x) => s.dialogPrompt({ perintah: promptUntuk(k, x), tombol: 'Simpan JSON', kirim: async (p, lapor) => { lapor('Gemini sedang menulis…'); await terima(k, x, await s.tulis(k.bentuk, p, lapor)); segar(x.id); }, tempel: async t => { const j = JSONSLIDE.urai(t); await terima(k, x, s.rapikan(k.bentuk, Array.isArray(j) ? j[0] : j)); segar(x.id); } });
   /** Memasukkan JSON ke Buat konten. Hasilnya konten baru, tanpa yang gagal. */
   async function masukkan(k, q) { const jadi = []; for (const x of q) try { const z = await s.masukkan(k.bentuk, x.json); x.karya = z.id; jadi.push(z); } catch (e) { x.galat = e.message; } await simpan(k); return jadi; }
 

@@ -159,19 +159,23 @@
   const rapikanAI = x => rapikanLetak(BANTU.rapikanCerita(x, KATALOG, P));
   /** JSON satu konten untuk Buat banyak: dirapikan kalau dari AI, lalu dipastikan bisa disusun. */
   const cekVideo = j => { const h = P.periksa(JSON.stringify(j), KATALOG, { suara: SUARA }); if (h.tolak.length) throw Error(`JSON-nya belum bisa dipakai. ${h.tolak.slice(0, 2).map(z => `${z.di}: ${z.pesan}`).join(' ')}`); return j; };
+  const lamaCerita = j => P.periksa(JSON.stringify(j), KATALOG, { suara: SUARA }).rencana.durasi_total;
+  /** Menulis cerita dengan Gemini, diulang otomatis kalau durasinya meleset dari yang dipilih. */
+  const tulisCerita = (perintah, lapor) => BANTU.tulisPas({ perintah, lapor, minta: async p => (await api({ aksi: 'tulisAI', perintah: p, skema: BANTU.skemaCerita(KATALOG, P) })).hasil, ukur: j => { const hasil = cekVideo(rapikanAI(j)); return { hasil, kira: lamaCerita(hasil) }; } });
+  const kabarMeleset = (kira, detik) => { if (detik && !BANTU.panjangPas(kira, detik)) kabar(`Videonya sekitar ${Math.round(kira)} detik, ${kira < detik ? 'lebih pendek' : 'lebih panjang'} dari ${detik} detik yang diminta`); };
   const rapikanJson = (bentuk, j) => { if (bentuk === 'video') return cekVideo(rapikanAI(j)); if (JSONSLIDE.lengkap(j)) { JSONSLIDE.baca(j, KATALOG); return j; } return BANTU.rapikanGambar(j, KATALOG, SUSUN); };
   const banyak = BORONGAN({ $, $$, aman, I, opsi, kabar, dialog, yakin, unduh, slug, kapan, dialogPrompt, get JUMLAH_SLIDE() { return editor.JUMLAH; }, resep: () => PANDUAN.resep().map(x => [x[0], x[0]]), panduan: () => dialogPanduan(), kerangka: (k, isi) => admin(k, isi), layar: () => layar, rapikan: rapikanJson,
     cariIde: async (bentuk, ide, n, lama) => ((await api({ aksi: 'tulisAI', perintah: BANTU.perintahTopik(ide, bentuk, [...lama, ...karya.map(x => x.nama)].slice(0, 120), n), skema: BANTU.SKEMA_TOPIK })).hasil.topik || []).filter(x => x.judul),
     api: isi => api(isi, true), token: () => GOOGLE.token(),
     cariTema: async (bentuk, lama) => ((await api({ aksi: 'tulisAI', perintah: BANTU.perintahTema(bentuk, lama.slice(-100)), skema: BANTU.SKEMA_TOPIK })).hasil.topik || []).map(x => String(x.judul || '').trim()).filter(Boolean),
     perintah: (k, ide, lama) => { const o = { ide, detik: k.detik, n: k.n, resep: k.resep, topik: k.topik === 'Ide sendiri' ? '' : k.topik, lama: [...lama, ...sudahAda(k.bentuk)].slice(0, 30) }; return k.bentuk === 'video' ? BANTU.panduanCerita(KATALOG, P, o) : BANTU.perintahGambar(KATALOG, P, o); },
-    tulis: async (bentuk, perintah) => rapikanJson(bentuk, (await api({ aksi: 'tulisAI', perintah, skema: bentuk === 'video' ? BANTU.skemaCerita(KATALOG, P) : BANTU.skemaGambar(KATALOG, P, SUSUN) })).hasil),
+    tulis: async (bentuk, perintah, lapor) => (bentuk === 'video' ? (await tulisCerita(perintah, lapor)).hasil : rapikanJson(bentuk, (await api({ aksi: 'tulisAI', perintah, skema: BANTU.skemaGambar(KATALOG, P, SUSUN) })).hasil)), lama: j => coba(() => lamaCerita(j)) || 0,
     periksa: (bentuk, teks) => { const j = JSONSLIDE.urai(teks); if (bentuk === 'video') return cekVideo(BANTU.pasangSuara(j)); bacaGambar(teks); return j; }, ada: id => karya.some(x => x.id === id), buka: id => buka(karya.find(x => x.id === id)), selesai: q => { dipilih = new Set(q.map(x => x.id)); saring = 'Semua'; saringStatus = ''; pindah('daftar'); kabar(`${q.length} konten masuk`); },
     masukkan: async (bentuk, j) => { if (bentuk === 'video') return (await tambahCerita(JSON.stringify(j)))[0]; const [h] = bacaGambar(JSON.stringify(j)); return tambahKarya('gambar', h.judul, h.isi); } });
   function promptBaru() {
     const video = bentukBaru === 'video', o = { ide: ideBaru.trim(), detik: detikBaru, n: nSlide, resep: resepBaru, lama: sudahAda(bentukBaru) }, ceritaAI = j => tambahCerita(JSON.stringify((Array.isArray(j) ? j : [j]).map(rapikanAI)));
-    dialogPrompt(video ? { perintah: BANTU.panduanCerita(KATALOG, P, o), tombol: 'Susun video', kembali: dialogBaru, tempel: async s => bukaHasil(await ceritaAI(JSONSLIDE.urai(s)), 'video'),
-      kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis ceritanya…'); const h = await api({ aksi: 'tulisAI', perintah, skema: BANTU.skemaCerita(KATALOG, P) }); await bukaHasil(await ceritaAI(h.hasil), 'video'); } }
+    dialogPrompt(video ? { perintah: BANTU.panduanCerita(KATALOG, P, o), tombol: 'Susun video', kembali: dialogBaru, tempel: async s => { const j = JSONSLIDE.urai(s), q = await ceritaAI(j); await bukaHasil(q, 'video'); if (q.length === 1) kabarMeleset(lamaCerita(q[0].isi), o.detik); },
+      kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis ceritanya…'); const h = await tulisCerita(perintah, lapor); await bukaHasil(await tambahCerita(JSON.stringify(h.hasil)), 'video'); kabarMeleset(h.kira, h.detik); } }
       : { perintah: BANTU.perintahGambar(KATALOG, P, o), tombol: 'Susun slide', kembali: dialogBaru, tempel: async s => { const q = []; for (const h of bacaGambar(s)) q.push(await tambahKarya('gambar', h.judul, h.isi)); await bukaHasil(q, 'konten gambar'); },
         kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis isinya…'); const h = await tulisGambar(perintah); await bukaHasil([await tambahKarya('gambar', h.judul, h.isi)], ''); } });
   }
