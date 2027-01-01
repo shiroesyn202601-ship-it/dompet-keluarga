@@ -372,6 +372,7 @@ const PILIHAN_UNIT_52 = { naik: [5000, 10000, 20000, 50000], tetap: [10000, 2500
 
 /** Jumlah ambil(hari) untuk setiap hari di jejak antara dari..sampai (inklusif). */
 function jumlahJejak(dari, sampai, ambil) {
+  if (DEMO.aktif() && sampai > hariIni()) sampai = hariIni(); // data contoh terisi sampai Desember; setoran yang belum tiba tidak dihitung
   const j = S.data.jejak || {};
   let n = 0;
   Object.keys(j).forEach(x => { if (x >= dari && x <= sampai) n += ambil(j[x]) || 0; });

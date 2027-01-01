@@ -917,7 +917,7 @@ function viewLaporan() {
         <div class="pemilih-bulan">
           <button type="button" data-aksi="lap-geser" data-geser="-1" aria-label="${T('Periode sebelumnya')}">${svg('kembali')}</button>
           <span>${esc(namaBulan(pilih))}</span>
-          <button type="button" data-aksi="lap-geser" data-geser="1" aria-label="${T('Periode berikutnya')}" ${pilih < periodeSekarang() ? '' : 'disabled'}>${svg('maju')}</button>
+          <button type="button" data-aksi="lap-geser" data-geser="1" aria-label="${T('Periode berikutnya')}" ${pilih < periodeTerakhir() ? '' : 'disabled'}>${svg('maju')}</button>
         </div>
       </div>
       <nav class="lap-tab" aria-label="${T('Bagian laporan')}">${layar.map(([nama], i) =>
@@ -937,7 +937,7 @@ function viewLaporan() {
 function harianMini(pilih) {
   const keluar = (trxLaporan(pilih) || []).filter(t => t.tipe === TIPE.KELUAR);
   if (!keluar.length) return '';
-  const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1), per = {}, hari = [], kini = hariIni();
+  const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1), per = {}, hari = [], kini = hariTerakhirLaporan();
   keluar.forEach(t => { per[t.tanggal] = (per[t.tanggal] || 0) + t.jumlah; });
   for (const d = keTanggal(rentang.awal); ; d.setDate(d.getDate() + 1)) {
     const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1325,7 +1325,7 @@ const TOMBOL_SEMUA = () => `<button type="button" class="tombol-teks lap-semua" 
  */
 function rataPengeluaran(bulan, data) {
   const kini = periodeSekarang();
-  const selesai = data.filter((x, i) => bulan[i] < kini && adaIsi(x));
+  const selesai = data.filter((x, i) => (DEMO.aktif() || bulan[i] < kini) && adaIsi(x)); // mode coba: semua bulan terisi penuh
   if (selesai.length) {
     return { nilai: Math.round(selesai.reduce((a, x) => a + x.keluar, 0) / selesai.length), ket: T('per bulan · {n} periode selesai', { n: selesai.length }) };
   }
@@ -1347,7 +1347,7 @@ function kartuRincianMenunggu(pilih) {
  * tabungan, aset, dan utang tidak mengubah totalnya, jadi akhir periode k = sekarang − Σ (masuk − keluar) setelah k.
  */
 function deretKekayaan(bulan) {
-  const kini = periodeSekarang();
+  const kini = periodeTerakhir();
   const semua = Object.keys(S.data.bulanan || {}).sort();
   if (!semua.length) return [];
   const pertama = semua[0];
@@ -1982,7 +1982,7 @@ function bukaTrenKategori(nama, tipe) {
   const nilai = bulan.map(k => kategoriRingkas(ringkasBulan(k), tipe)[nama] || 0);
   const pilih = periodeLaporan();
   const kini = periodeSekarang();
-  const selesai = nilai.filter((v, i) => bulan[i] < kini && adaIsi(ringkasBulan(bulan[i])));
+  const selesai = nilai.filter((v, i) => (DEMO.aktif() || bulan[i] < kini) && adaIsi(ringkasBulan(bulan[i])));
   const rata = selesai.length ? Math.round(selesai.reduce((a, v) => a + v, 0) / selesai.length) : 0;
   const totalTahun = nilai.reduce((a, v) => a + v, 0);
   const kat = tipe === TIPE.KELUAR ? S.data.kategori.find(k => k.nama === nama && k.tipe === tipe) : null;
@@ -2079,7 +2079,7 @@ function kartuSorotan(pilih) {
   const r = ringkasBulan(pilih);
   const trx = trxLaporan(pilih);
   const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1);
-  const hari = hariIni();
+  const hari = hariTerakhirLaporan();
   const akhir = rentang.akhir < hari ? rentang.akhir : hari;
   const jumlahHari = Math.max(1, Math.round((keTanggal(akhir) - keTanggal(rentang.awal)) / 864e5) + 1);
   const butir = [];
@@ -2243,7 +2243,7 @@ function kartuPolaBelanja(pilih) {
   const perHari = {}, jumlahTrx = {};
   keluar.forEach(t => { perHari[t.tanggal] = (perHari[t.tanggal] || 0) + t.jumlah; jumlahTrx[t.tanggal] = (jumlahTrx[t.tanggal] || 0) + 1; });
   const maks = Math.max(1, ...Object.values(perHari));
-  const hari = hariIni();
+  const hari = hariIni(), batas = hariTerakhirLaporan();
   const awal = keTanggal(rentang.awal);
   const geser = (awal.getDay() + 6) % 7; // Senin = 0
   const sel = Array.from({ length: geser }, () => '<span class="sel-panas kosong"></span>');
@@ -2258,7 +2258,7 @@ function kartuPolaBelanja(pilih) {
     const d = keTanggal(iso);
     const n = perHari[iso] || 0;
     const tingkat = n ? Math.min(4, Math.ceil(n / maks * 4)) : 0;
-    const nanti = iso > hari;
+    const nanti = iso > batas;
     if (!nanti) { perPekan[(d.getDay() + 6) % 7] += n; hitungPekan[(d.getDay() + 6) % 7]++; }
     sel.push(`<button type="button" class="sel-panas t${tingkat} ${iso === hari ? 'hari-ini' : ''} ${nanti ? 'nanti' : ''}" data-aksi="hari-laporan"
       data-tgl="${iso}" data-n="${n}" data-k="${jumlahTrx[iso] || 0}" aria-label="${esc(labelHariPendek(iso))}: ${rp(n)}"><span>${d.getDate()}</span>${n ? `<small class="lap-rinci">${rpPendek(n)}</small>` : ''}</button>`);
@@ -2271,7 +2271,7 @@ function kartuPolaBelanja(pilih) {
     <div class="tiga-angka lap-tambahan">${[
       [T('Rata-rata per hari'), rpPendek(Math.round(perPekan.reduce((a, v) => a + v, 0) / Math.max(1, hitungPekan.reduce((a, v) => a + v, 0))))],
       [T('Hari terbanyak'), rpPendek(maks)],
-      [T('Tanpa belanja'), T('{n} hari', { n: hitungPekan.reduce((a, v) => a + v, 0) - Object.keys(perHari).filter(t => t <= hari).length })],
+      [T('Tanpa belanja'), T('{n} hari', { n: hitungPekan.reduce((a, v) => a + v, 0) - Object.keys(perHari).filter(t => t <= batas).length })],
     ].map(([a, b]) => `<span><small>${a}</small><b>${b}</b></span>`).join('')}</div>
     <div class="kal-panas">
       <div class="kepala-panas">${NAMA_HARI_SEMINGGU.map(h => `<span>${h}</span>`).join('')}</div>

@@ -24,7 +24,7 @@ const DEMO = (() => {
   const EMAIL_PASANGAN = 'andi@coba.invalid';
 
   let nyala = false;
-  const VERSI_CONTOH = 6; // naikkan kalau data contoh ditambah fitur baru
+  const VERSI_CONTOH = 7; // naikkan kalau data contoh ditambah fitur baru
   let st = null;          // { email, n, ss: { id: { sheets: [{ sheetId, title, rows, lindung }] } }, files: { id: {...} }, izin: { id: [...] } }
   const isiFoto = new Map(); // foto lampiran (Blob) hanya di memori; tidak muat di localStorage
   let asli = null;        // fungsi GOOGLE yang asli, dipasang lagi saat mode coba berakhir
@@ -357,6 +357,18 @@ const DEMO = (() => {
   const serial = (d, jam = 0) => (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5 + jam / 24;
   const geser = (d, hari) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + hari);
 
+  /** n hari lalu, tapi tidak sebelum awal tahun: semua data contoh ada di tahun berjalan. */
+  const lampau = (awal, hariIni, n) => (geser(hariIni, -n) < awal ? new Date(awal) : geser(hariIni, -n));
+  /** Tagihan yang jatuh tempo dalam 7 hari ke depan sengaja belum dicatat, supaya pengingat tagihan ada isinya. */
+  const belumDibayar = (d, hariIni) => d >= hariIni && d <= geser(hariIni, 7);
+  /** Jatuh tempo berikutnya (tanggal `hari` tiap bulan) yang belum dicatat; yang sudah dicatat bulan ini pindah ke bulan depan. */
+  const jatuhTempo = (hari, hariIni, tunda = true) => {
+    const d = new Date(hariIni.getFullYear(), hariIni.getMonth(), hari);
+    if (d < hariIni) d.setMonth(d.getMonth() + 1);
+    if (!tunda || !belumDibayar(d, hariIni)) { if (d.getMonth() === hariIni.getMonth()) d.setMonth(d.getMonth() + 1); }
+    return d;
+  };
+
   const KOLOM = {
     Transaksi: ['ID', 'Tanggal', 'Tipe', 'Jumlah', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Catatan', 'Dibuat Oleh', 'Dibuat Pada', 'Diubah Pada', 'Lampiran'],
     Kategori: ['Nama', 'Tipe', 'Ikon', 'Anggaran', 'Bawa Sisa', 'Wajib'],
@@ -371,11 +383,12 @@ const DEMO = (() => {
   };
 
   /**
-   * Buku usaha contoh (toko kue milik keluarga yang sama), 3 bulan terakhir. Susunannya sama dengan buku buatan
+   * Buku usaha contoh (toko kue milik keluarga yang sama), Januari s.d. Desember tahun ini. Susunannya sama dengan buku buatan
    * SERVER.buatBukuUsaha; nama bawaan ditulis di sini karena demo.js dimuat sebelum db.js & app-usaha.js.
    * diambil: [[tanggal, jumlah, jam]] = "Hasil jualan kue" di buku Keluarga, supaya angka kedua buku cocok.
    */
-  function contohUsaha(L, awal, hariIni, jamSekarang, diambil) {
+  function contohUsaha(L, awal, akhir, hariIni, jamSekarang, diambil) {
+    const lalu = n => lampau(awal, hariIni, n);
     const acak = pembangkit(20261229);
     const antara = (a, b, bulat = 1000) => Math.round((a + acak() * (b - a)) / bulat) * bulat;
     const pilih = daftar => daftar[Math.floor(acak() * daftar.length)];
@@ -438,17 +451,22 @@ const DEMO = (() => {
     const KUE_PESANAN = [[L('Kue ulang tahun', 'Birthday cake'), 280000, 420000], [L('Kue tart mini', 'Mini tart cake'), 150000, 220000], [L('Snack box 20 kotak', '20 snack boxes'), 300000, 400000]];
     for (let i = 1; ; i += 4) {
       const d0 = geser(awal, i), d1 = geser(d0, 2 + Math.floor(acak() * 3));
-      if (d1 >= hariIni) break;
+      if (d1 > akhir) break;
       const [kue, a, b] = pilih(KUE_PESANAN), siapa = pilih(ORANG);
       const rincian = [barang(kue, antara(a, b, 5000))].concat(acak() < 0.4 ? [jasa(L('Ongkir', 'Delivery'), 20000)] : []);
+      if (d1 >= hariIni) { // pesanannya belum ada; cukup uang masuknya, supaya laporan setahun terisi
+        const masuk = rincian[0].h;
+        pada(d1, () => catat('', d1, MASUK, masuk, JUAL, BANK, '', siapa + ' · ' + kue, 15));
+        continue;
+      }
       pesan(siapa, d0, d1, pilih(['10:00', '13:00', '16:00']), kue === KUE_PESANAN[2][0] ? { j: 'j4', i2: '20' } : { j: 'j1', i1: pilih(rasa), i2: pilih(['16 cm', '20 cm', '22 cm']) }, rincian, antara(80000, 140000, 10000), pilih([QRIS, BANK]), 'selesai', pilih([LACI, QRIS, BANK]));
     }
-    pesan('Maya', geser(hariIni, -4), hariIni, '16:00', { j: 'j1', i1: rasa[0], i2: '20 cm', i3: L('Selamat ulang tahun, Dinda', 'Happy birthday, Dinda') },
+    pesan('Maya', lalu(4), hariIni, '16:00', { j: 'j1', i1: rasa[0], i2: '20 cm', i3: L('Selamat ulang tahun, Dinda', 'Happy birthday, Dinda') },
       [barang(KUE_PESANAN[0][0], 350000), barang(L('Lilin angka', 'Number candles'), 15000)], 150000, QRIS, 't2');
-    pesan('Hendra', geser(hariIni, -2), geser(hariIni, 1), '10:00', { j: 'j3', i1: 'Hendra, S.T.', i2: tglIso(geser(hariIni, 1)), i3: L('Selamat wisuda, semoga ilmunya berkah', 'Congratulations on your graduation') },
+    pesan('Hendra', lalu(2), geser(hariIni, 1), '10:00', { j: 'j3', i1: 'Hendra, S.T.', i2: tglIso(geser(hariIni, 1)), i3: L('Selamat wisuda, semoga ilmunya berkah', 'Congratulations on your graduation') },
       [barang(L('Kue wisuda', 'Graduation cake'), 400000), jasa(L('Ongkir', 'Delivery'), 20000)], 200000, BANK, 't1');
-    pesan('Putri', geser(hariIni, -1), geser(hariIni, 3), '09:00', { j: 'j4', i1: L('Arisan RT', 'Neighborhood gathering'), i2: '20', i3: L('Tanpa kacang', 'No peanuts') }, [barang(KUE_PESANAN[2][0], 360000), barang(KUE[3][0], 40000)], 0, '', 't1');
-    pesan('Budi', geser(hariIni, -1), geser(hariIni, 6), '13:00', { j: 'j2', i1: L('Ibu Sri', 'Mrs. Sri'), i2: L('Terima kasih, Ibu, untuk kasih sayang yang tidak pernah habis.', 'Thank you, Mom, for love that never runs out.'), i3: rasa[3], i4: 'Budi' }, [barang(L('Kue Hari Ibu', "Mother's Day cake"), 185000)], 50000, QRIS, 't1');
+    pesan('Putri', lalu(1), geser(hariIni, 3), '09:00', { j: 'j4', i1: L('Arisan RT', 'Neighborhood gathering'), i2: '20', i3: L('Tanpa kacang', 'No peanuts') }, [barang(KUE_PESANAN[2][0], 360000), barang(KUE[3][0], 40000)], 0, '', 't1');
+    pesan('Budi', lalu(1), geser(hariIni, 6), '13:00', { j: 'j2', i1: L('Ibu Sri', 'Mrs. Sri'), i2: L('Terima kasih, Ibu, untuk kasih sayang yang tidak pernah habis.', 'Thank you, Mom, for love that never runs out.'), i3: rasa[3], i4: 'Budi' }, [barang(L('Kue Hari Ibu', "Mother's Day cake"), 185000)], 50000, QRIS, 't1');
 
     // Nota penjualan langsung: satu lunas, satu kasbon (titip jual di warung).
     const nota = (siapa, d, rincian, dompet, isian) => {
@@ -456,19 +474,19 @@ const DEMO = (() => {
       pesanan.push([id, 'Nota', siapa, serial(d), '', isian ? JSON.stringify(isiJenis(isian)) : '{}', JSON.stringify(rincian), total, 'selesai', EMAIL, serial(d, 11), serial(d)]);
       pada(d, () => catat(id + '-sisa', d, MASUK, total, JUAL, dompet, '', [siapa, ringkas(rincian)].filter(Boolean).join(' · '), 11));
     };
-    nota('Dewi', geser(hariIni, -2), [barang(KUE[0][0], 65000), barang(KUE[5][0], 85000)], QRIS);
-    nota(WARUNG, geser(hariIni, -5), [barang(L('Roti sobek 8 pcs', '8 pull-apart breads'), 200000), barang(L('Donat isi 6, 3 kotak', '3 boxes of 6 donuts'), 120000)], WARUNG);
+    nota('Dewi', lalu(2), [barang(KUE[0][0], 65000), barang(KUE[5][0], 85000)], QRIS);
+    nota(WARUNG, lalu(5), [barang(L('Roti sobek 8 pcs', '8 pull-apart breads'), 200000), barang(L('Donat isi 6, 3 kotak', '3 boxes of 6 donuts'), 120000)], WARUNG);
 
-    nota('Maya', geser(hariIni, -1), [barang(L('Kue kering', 'Cookies'), 85000)], QRIS, { j: 'j5', i1: 'Nastar', i2: '500 g' });
-    nota('', geser(hariIni, -3), [barang(L('Kue kering', 'Cookies'), 50000)], QRIS, { j: 'j5', i1: 'Kastengel', i2: '250 g' });
+    nota('Maya', lalu(1), [barang(L('Kue kering', 'Cookies'), 85000)], QRIS, { j: 'j5', i1: 'Nastar', i2: '500 g' });
+    nota('', lalu(3), [barang(L('Kue kering', 'Cookies'), 50000)], QRIS, { j: 'j5', i1: 'Kastengel', i2: '250 g' });
 
     // Kasbon pelanggan & belanja yang belum dibayar ke pemasok.
     const utang = (d, n, dompet, tujuan, tipe, kategori, ket) => pada(d, () => catat('', d, tipe, n, kategori, dompet, tujuan, ket, 12));
-    utang(geser(hariIni, -9), 250000, 'Rina', '', MASUK, JUAL, L('Kue arisan', 'Cakes for a gathering'));
-    utang(geser(hariIni, -3), 100000, 'Rina', LACI, TRANSFER, '', '');
-    utang(geser(hariIni, -40), 600000, PEMASOK, '', KELUAR, BAHAN, L('Tepung & mentega', 'Flour & butter'));
-    utang(geser(hariIni, -30), 600000, BANK, PEMASOK, TRANSFER, '', '');
-    utang(geser(hariIni, -6), 750000, PEMASOK, '', KELUAR, BAHAN, L('Cokelat, keju & mentega', 'Chocolate, cheese & butter'));
+    utang(lalu(9), 250000, 'Rina', '', MASUK, JUAL, L('Kue arisan', 'Cakes for a gathering'));
+    utang(lalu(3), 100000, 'Rina', LACI, TRANSFER, '', '');
+    utang(lalu(40), 600000, PEMASOK, '', KELUAR, BAHAN, L('Tepung & mentega', 'Flour & butter'));
+    utang(lalu(30), 600000, BANK, PEMASOK, TRANSFER, '', '');
+    utang(lalu(6), 750000, PEMASOK, '', KELUAR, BAHAN, L('Cokelat, keju & mentega', 'Chocolate, cheese & butter'));
 
     utang(geser(awal, 36), 1500000, PRIBADI, BANK, TRANSFER, '', L('Beli mixer baru', 'For a new mixer'));
     diambil.forEach(([d, jumlah, jam]) => pada(d, () => catat('', d, TRANSFER, jumlah, '', BANK, PRIBADI, L('Untuk belanja rumah', 'For the household'), jam)));
@@ -481,25 +499,25 @@ const DEMO = (() => {
     ];
     const BEDA = { 8: [-5000, 'Salah kembalian'], 19: [10000, 'Tidak tahu'], 31: [-12000, 'Lupa dicatat'] }; // hari ke belakang → selisih kas
 
-    for (let d = new Date(awal), sisaHari = Math.round((hariIni - awal) / 864e5); sisaHari >= 0; d = geser(d, 1), sisaHari--) {
-      const hari = d.getDay(), akhirPekan = hari === 0 || hari === 6, lalu = sisaHari > 0;
+    for (let d = new Date(awal), sisaHari = Math.round((hariIni - awal) / 864e5); d <= akhir; d = geser(d, 1), sisaHari--) {
+      const hari = d.getDay(), akhirPekan = hari === 0 || hari === 6;
       const banyak = (akhirPekan ? 4 : 2) + Math.floor(acak() * 3);
       for (let i = 0; i < banyak; i++) {
         const [kue, harga] = pilih(KUE), n = acak() < 0.3 ? 2 : 1, r = acak();
         catat('', d, MASUK, harga * n, JUAL, r < 0.45 ? LACI : r < 0.85 ? QRIS : BANK, '', kue + (n > 1 ? ' x' + n : ''), 8 + acak() * 10, acak() < 0.8 ? EMAIL : EMAIL_PASANGAN);
       }
       (acara[+d] || []).forEach(f => f());
-      if (!lalu) continue;
+      if (!sisaHari) continue; // hari ini belum selesai
       if (hari === 2 || hari === 5) catat('', d, KELUAR, antara(280000, 420000), BAHAN, BANK, '', pilih([L('Telur, tepung & gula', 'Eggs, flour & sugar'), L('Mentega & cokelat', 'Butter & chocolate'), L('Keju & susu', 'Cheese & milk')]), 7);
       if (d.getDate() === 10) catat('', d, KELUAR, antara(150000, 250000), 'Kemasan', BANK, '', L('Dus & plastik kue', 'Cake boxes & bags'), 9);
       if (acak() < 0.25) catat('', d, KELUAR, antara(15000, 25000), 'Ongkir & bensin', LACI, '', L('Antar pesanan', 'Order delivery'), 17, EMAIL_PASANGAN);
-      RUTIN.forEach(r => { if (r.hari === d.getDate()) catat('', d, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 9); });
+      RUTIN.forEach(r => { if (r.hari === d.getDate() && !belumDibayar(d, hariIni)) catat('', d, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 9); });
       if (hari === 0 || hari === 3) { // setor uang laci & cairkan QRIS ke rekening
         const setor = Math.floor((saldo[LACI] - 300000) / 50000) * 50000;
         if (setor > 0) catat('', d, TRANSFER, setor, '', LACI, BANK, L('Setor uang laci', 'Cash deposit'), 19);
         if (saldo[QRIS] > 0) catat('', d, TRANSFER, saldo[QRIS], '', QRIS, BANK, L('Pencairan QRIS', 'QRIS payout'), 19.2);
       }
-      if (sisaHari <= 45) {
+      if (sisaHari > 0 && sisaHari <= 45) {
         const id = 'kas-' + uuid(), seharusnya = saldo[LACI], [selisih, alasan] = BEDA[sisaHari] || [0, ''];
         if (selisih) catat(id, d, selisih > 0 ? MASUK : KELUAR, Math.abs(selisih), SELISIH, LACI, '', alasan, 20.5);
         tutupKas.push([id, serial(d), seharusnya, seharusnya + selisih, selisih, alasan, EMAIL, serial(d, 20.5)]);
@@ -533,8 +551,7 @@ const DEMO = (() => {
         tahap: [{ id: 't1', nama: 'Dibuat' }, { id: 't2', nama: 'Siap diambil' }, { id: 'selesai', nama: 'Selesai' }] },
     };
     const rutin = RUTIN.map(r => {
-      const bulanIni = new Date(hariIni.getFullYear(), hariIni.getMonth(), r.hari);
-      const berikut = bulanIni >= hariIni ? bulanIni : new Date(hariIni.getFullYear(), hariIni.getMonth() + 1, r.hari);
+      const berikut = jatuhTempo(r.hari, hariIni);
       return [uuid(), r.nama, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 'Bulanan', serial(new Date(awal.getFullYear(), awal.getMonth(), r.hari)), serial(berikut)];
     });
     return {
@@ -572,7 +589,9 @@ const DEMO = (() => {
     const sekarang = new Date();
     const hariIni = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
     const jamSekarang = sekarang.getHours() + sekarang.getMinutes() / 60;
-    const awal = new Date(hariIni.getFullYear(), hariIni.getMonth() - 3, 1);
+    // Selalu setahun penuh di tahun berjalan, termasuk bulan yang belum tiba. Tahunnya ikut berganti: lihat `tahun` di bawah.
+    const awal = new Date(hariIni.getFullYear(), 0, 1), akhir = new Date(hariIni.getFullYear(), 11, 31);
+    const lalu = n => lampau(awal, hariIni, n);
 
     const trx = [];
     const catat = (d, tipe, jumlah, kategori, dompet, tujuan, catatan, oleh, jam) => {
@@ -586,7 +605,7 @@ const DEMO = (() => {
     const keluar = (d, jumlah, kategori, dompet, catatan, oleh, jam) => catat(d, KELUAR, jumlah, kategori, dompet, '', catatan, oleh, jam);
     const masuk = (d, jumlah, kategori, dompet, catatan, oleh, jam) => catat(d, MASUK, jumlah, kategori, dompet, '', catatan, oleh, jam);
 
-    // Tagihan & transaksi rutin: dicatat tiap bulan sebelum hari ini; jatuh tempo berikutnya ≥ hari ini.
+    // Tagihan & transaksi rutin: dicatat tiap bulan, kecuali tagihan yang jatuh tempo dalam 7 hari ke depan.
     // Catatan transaksinya = nama rutin, supaya kartu "Sepertinya rutin" tidak menyarankannya lagi (db.js → saranRutin_).
     const hariBpjs = Math.min(geser(hariIni, 3).getDate(), 28);
     const RUTIN = [
@@ -614,60 +633,106 @@ const DEMO = (() => {
       rumah: [[L('Gas LPG', 'Cooking gas'), 25, 25, 'Tunai'], [L('Sabun & deterjen', 'Soap & detergent'), 40, 90, 'BCA'], [L('Galon air minum', 'Drinking water'), 20, 22, 'Tunai']],
     };
 
-    // Label acara (#label di catatan): dua acara tiap bulan. Di bulan berjalan yang pertama jatuh di tanggal 1, jadi selalu sudah ada isinya.
-    // [bulan ke-, label, [[tanggal, jumlah, kategori, dompet, catatan, oleh, jam]]]; jamnya ditulis supaya acak() untuk transaksi lain tidak bergeser.
+    // Label acara (#label di catatan): dua acara tiap bulan, Januari s.d. Desember.
+    // [bulan (0 = Januari), label, [[tanggal, jumlah, kategori, dompet, catatan, oleh, jam]]]
     const ACARA = [
-      [0, L('sekolah', 'school'), [
-        [11, 375000, 'Pakaian', 'BCA', L('Seragam & sepatu', 'Uniform & shoes'), DIA, 10],
-        [12, 225000, 'Pendidikan', 'BCA', L('Buku & alat tulis', 'Books & stationery'), SAYA, 16]]],
-      [0, L('nikahansepupu', 'cousinswedding'), [
-        [23, 260000, 'Pakaian', 'BCA', L('Baju batik', 'Batik outfit'), DIA, 14],
-        [25, 300000, 'Sosial & Donasi', 'Tunai', L('Amplop', 'Cash gift'), SAYA, 10],
-        [25, 150000, 'Transportasi', 'BCA', L('Bensin & tol', 'Fuel & tolls'), SAYA, 8]]],
+      [0, L('kumpulkeluarga', 'familybbq'), [
+        [1, 185000, 'Belanja Harian', 'Tunai', L('Ayam & bumbu bakaran', 'Chicken & BBQ seasoning'), DIA, 9],
+        [1, 95000, 'Makan & Minum', 'GoPay', L('Minuman & camilan', 'Drinks & snacks'), SAYA, 10]]],
+      [0, L('piknik', 'picnic'), [
+        [16, 110000, 'Belanja Harian', 'Tunai', L('Bekal & camilan', 'Packed lunch & snacks'), DIA, 17],
+        [17, 120000, 'Hiburan', 'BCA', L('Tiket masuk kebun raya', 'Botanical garden tickets'), SAYA, 9],
+        [17, 75000, 'Transportasi', 'Tunai', L('Bensin & parkir', 'Fuel & parking'), SAYA, 15]]],
+      [1, L('ultahibu', 'momsbirthday'), [
+        [8, 250000, 'Pakaian', 'BCA', L('Kado kerudung', 'Scarf gift'), SAYA, 13],
+        [9, 320000, 'Makan & Minum', 'BCA', L('Makan malam', 'Birthday dinner'), SAYA, 19]]],
       [1, L('arisankeluarga', 'familygathering'), [
-        [9, 450000, 'Makan & Minum', 'BCA', L('Nasi kotak 15 porsi', '15 meal boxes'), DIA, 10],
-        [9, 130000, 'Belanja Harian', 'Tunai', L('Kue & minuman', 'Cakes & drinks'), DIA, 9]]],
-      [1, L('liburan', 'holiday'), [
-        [22, 850000, 'Transportasi', 'BCA', L('Tiket kereta', 'Train tickets'), SAYA, 8],
-        [22, 1200000, 'Hiburan', 'BCA', L('Hotel', 'Hotel'), SAYA, 14],
-        [24, 300000, 'Belanja Harian', 'Tunai', L('Oleh-oleh', 'Souvenirs'), DIA, 16]]],
-      [2, L('ulangtahun', 'birthday'), [
+        [20, 450000, 'Makan & Minum', 'BCA', L('Nasi kotak 15 porsi', '15 meal boxes'), DIA, 10],
+        [20, 130000, 'Belanja Harian', 'Tunai', L('Kue & minuman', 'Cakes & drinks'), DIA, 9]]],
+      [2, L('nikahansepupu', 'cousinswedding'), [
+        [12, 260000, 'Pakaian', 'BCA', L('Baju batik', 'Batik outfit'), DIA, 14],
+        [14, 300000, 'Sosial & Donasi', 'Tunai', L('Amplop', 'Cash gift'), SAYA, 10],
+        [14, 150000, 'Transportasi', 'BCA', L('Bensin & tol', 'Fuel & tolls'), SAYA, 8]]],
+      [2, L('wisudatante', 'graduation'), [
+        [20, 175000, 'Sosial & Donasi', 'BCA', L('Buket bunga & kado', 'Bouquet & gift'), DIA, 9],
+        [21, 280000, 'Makan & Minum', 'BCA', L('Makan siang bersama', 'Lunch together'), SAYA, 12]]],
+      [3, L('reuni', 'reunion'), [
+        [10, 200000, 'Makan & Minum', 'GoPay', L('Iuran makan', 'Shared meal'), SAYA, 12],
+        [10, 85000, 'Transportasi', 'Tunai', L('Bensin & parkir', 'Fuel & parking'), SAYA, 9]]],
+      [3, L('pentasseni', 'artshow'), [
+        [18, 175000, 'Anak', 'BCA', L('Sewa kostum Kakak', 'Costume rental'), DIA, 15],
+        [20, 60000, 'Anak', 'Tunai', L('Cetak foto', 'Photo prints'), SAYA, 13],
+        [20, 145000, 'Makan & Minum', 'GoPay', L('Makan siang bersama', 'Lunch together'), SAYA, 12]]],
+      [4, L('ulangtahun', 'birthday'), [
         [14, 350000, 'Makan & Minum', 'BCA', L('Kue & makanan', 'Cake & food'), DIA, 10],
         [14, 400000, 'Anak', 'BCA', L('Kado Adik', 'Present for the little one'), SAYA, 13],
         [14, 150000, 'Rumah Tangga', 'Tunai', L('Balon & dekorasi', 'Balloons & decorations'), DIA, 9]]],
-      [2, L('piknik', 'picnic'), [
-        [19, 110000, 'Belanja Harian', 'Tunai', L('Bekal & camilan', 'Packed lunch & snacks'), DIA, 17],
-        [20, 120000, 'Hiburan', 'BCA', L('Tiket masuk kebun raya', 'Botanical garden tickets'), SAYA, 9],
-        [20, 75000, 'Transportasi', 'Tunai', L('Bensin & parkir', 'Fuel & parking'), SAYA, 15]]],
-      [3, L('kumpulkeluarga', 'familybbq'), [
-        [1, 185000, 'Belanja Harian', 'Tunai', L('Ayam & bumbu bakaran', 'Chicken & BBQ seasoning'), DIA, 9],
-        [1, 95000, 'Makan & Minum', 'GoPay', L('Minuman & camilan', 'Drinks & snacks'), SAYA, 10]]],
-      [3, L('ultahibu', 'momsbirthday'), [
-        [8, 250000, 'Pakaian', 'BCA', L('Kado kerudung', 'Scarf gift'), SAYA, 13],
-        [9, 320000, 'Makan & Minum', 'BCA', L('Makan malam', 'Birthday dinner'), SAYA, 19]]],
+      [4, L('aqiqah', 'babyshower'), [
+        [22, 250000, 'Sosial & Donasi', 'BCA', L('Kado bayi', 'Baby gift'), DIA, 11],
+        [23, 70000, 'Transportasi', 'Tunai', L('Bensin & parkir', 'Fuel & parking'), SAYA, 9]]],
+      [5, L('kebunbinatang', 'zoo'), [
+        [5, 180000, 'Hiburan', 'BCA', L('Tiket masuk', 'Entrance tickets'), SAYA, 9],
+        [5, 140000, 'Makan & Minum', 'Tunai', L('Makan siang', 'Lunch'), DIA, 12]]],
+      [5, L('liburan', 'holiday'), [
+        [22, 850000, 'Transportasi', 'BCA', L('Tiket kereta', 'Train tickets'), SAYA, 8],
+        [22, 1200000, 'Hiburan', 'BCA', L('Hotel', 'Hotel'), SAYA, 14],
+        [24, 300000, 'Belanja Harian', 'Tunai', L('Oleh-oleh', 'Souvenirs'), DIA, 16]]],
+      [6, L('sekolah', 'school'), [
+        [11, 375000, 'Pakaian', 'BCA', L('Seragam & sepatu', 'Uniform & shoes'), DIA, 10],
+        [12, 225000, 'Pendidikan', 'BCA', L('Buku & alat tulis', 'Books & stationery'), SAYA, 16]]],
+      [6, L('kemah', 'camping'), [
+        [24, 220000, 'Hiburan', 'BCA', L('Sewa tenda', 'Tent rental'), SAYA, 9],
+        [24, 160000, 'Belanja Harian', 'Tunai', L('Bekal & arang', 'Food & charcoal'), DIA, 8]]],
+      [7, L('tujuhbelasan', 'independenceday'), [
+        [16, 120000, 'Sosial & Donasi', 'Tunai', L('Iuran lomba RT', 'Neighborhood games fund'), SAYA, 19],
+        [17, 90000, 'Belanja Harian', 'Tunai', L('Kerupuk & hadiah lomba', 'Crackers & prizes'), DIA, 7]]],
+      [7, L('syukuran', 'thanksgiving'), [
+        [28, 420000, 'Makan & Minum', 'BCA', L('Tumpeng', 'Tumpeng rice platter'), DIA, 10],
+        [28, 110000, 'Belanja Harian', 'Tunai', L('Buah & minuman', 'Fruit & drinks'), DIA, 9]]],
+      [8, L('nikahanteman', 'friendswedding'), [
+        [11, 250000, 'Sosial & Donasi', 'Tunai', L('Amplop', 'Cash gift'), SAYA, 10],
+        [11, 130000, 'Transportasi', 'BCA', L('Bensin & tol', 'Fuel & tolls'), SAYA, 8]]],
+      [8, L('museum', 'museumtrip'), [
+        [19, 80000, 'Hiburan', 'Tunai', L('Tiket masuk', 'Entrance tickets'), DIA, 10],
+        [19, 165000, 'Makan & Minum', 'GoPay', L('Makan siang', 'Lunch'), SAYA, 13]]],
+      [9, L('renovasi', 'renovation'), [
+        [3, 480000, 'Rumah Tangga', 'BCA', L('Cat tembok & kuas', 'Wall paint & brushes'), SAYA, 10],
+        [5, 350000, 'Rumah Tangga', 'BCA', L('Ongkos tukang', 'Handyman'), SAYA, 16]]],
+      [9, L('lombamewarnai', 'coloringcontest'), [
+        [24, 50000, 'Anak', 'Tunai', L('Pendaftaran', 'Registration'), DIA, 9],
+        [24, 85000, 'Anak', 'Tunai', L('Krayon baru', 'New crayons'), DIA, 8]]],
+      [10, L('pantai', 'beach'), [
+        [13, 220000, 'Transportasi', 'BCA', L('Bensin & tol', 'Fuel & tolls'), SAYA, 6],
+        [13, 260000, 'Makan & Minum', 'BCA', L('Ikan bakar', 'Grilled fish'), SAYA, 13],
+        [14, 90000, 'Belanja Harian', 'Tunai', L('Oleh-oleh', 'Souvenirs'), DIA, 10]]],
+      [10, L('hariguru', 'teachersday'), [
+        [24, 150000, 'Pendidikan', 'Tunai', L('Kado wali kelas', 'Gift for the teacher'), DIA, 15],
+        [25, 60000, 'Pendidikan', 'Tunai', L('Bunga', 'Flowers'), DIA, 7]]],
+      [11, L('hariibu', 'mothersday'), [
+        [22, 185000, 'Makan & Minum', 'BCA', L('Kue Hari Ibu', "Mother's Day cake"), SAYA, 10],
+        [22, 200000, 'Pakaian', 'BCA', L('Kado Ibu', 'Present for Mom'), SAYA, 14]]],
+      [11, L('akhirtahun', 'yearend'), [
+        [30, 260000, 'Belanja Harian', 'BCA', L('Jagung & ayam bakar', 'Corn & grilled chicken'), DIA, 16],
+        [31, 140000, 'Hiburan', 'Tunai', L('Kembang api', 'Fireworks'), SAYA, 19]]],
     ];
 
-    for (let d = new Date(awal); d <= hariIni; d = geser(d, 1)) {
+    for (let d = new Date(awal); d <= akhir; d = geser(d, 1)) {
       const tgl = d.getDate();
-      const lalu = d < hariIni;
       const akhirPekan = d.getDay() === 0 || d.getDay() === 6;
-      const bulanKe = (d.getFullYear() - awal.getFullYear()) * 12 + d.getMonth() - awal.getMonth();
 
-      if (lalu) {
-        RUTIN.forEach(r => {
-          if (r.hari !== tgl) return;
-          const jumlah = r.naikTurun ? antara(r.jumlah - 40000, r.jumlah + 40000) : r.jumlah;
-          catat(d, r.tipe, jumlah, r.kategori || '', r.dompet, r.tujuan, r.nama, r.oleh, 8 + acak() * 3);
-        });
-        if (tgl === 3) catat(d, TRANSFER, 400000, '', 'BCA', 'GoPay', L('Isi saldo GoPay', 'GoPay top-up'), SAYA);
-        if (tgl === 2 || tgl === 16) catat(d, TRANSFER, 1500000, '', 'BCA', 'Tunai', L('Tarik tunai', 'Cash withdrawal'), DIA);
-        if (tgl === 4) keluar(d, antara(550000, 750000), 'Belanja Harian', 'BCA', L('Belanja bulanan di supermarket', 'Monthly supermarket run'), SAYA);
-        if (tgl === 15) masuk(d, antara(2000000, 3000000, 50000), 'Usaha', 'Mandiri', L('Hasil jualan kue', 'Cake sales'), DIA);
-        if (tgl === 20) catat(d, TRANSFER, 500000, '', 'Mandiri', LIBURAN, L('Nabung liburan', 'Holiday savings'), DIA);
-      }
+      RUTIN.forEach(r => {
+        if (r.hari !== tgl || (r.tipe !== MASUK && belumDibayar(d, hariIni))) return;
+        const jumlah = r.naikTurun ? antara(r.jumlah - 40000, r.jumlah + 40000) : r.jumlah;
+        catat(d, r.tipe, jumlah, r.kategori || '', r.dompet, r.tujuan, r.nama, r.oleh, 8 + acak() * 3);
+      });
+      if (tgl === 3) catat(d, TRANSFER, 400000, '', 'BCA', 'GoPay', L('Isi saldo GoPay', 'GoPay top-up'), SAYA);
+      if (tgl === 2 || tgl === 16) catat(d, TRANSFER, 1500000, '', 'BCA', 'Tunai', L('Tarik tunai', 'Cash withdrawal'), DIA);
+      if (tgl === 4) keluar(d, antara(550000, 750000), 'Belanja Harian', 'BCA', L('Belanja bulanan di supermarket', 'Monthly supermarket run'), SAYA);
+      if (tgl === 15) masuk(d, antara(2000000, 3000000, 50000), 'Usaha', 'Mandiri', L('Hasil jualan kue', 'Cake sales'), DIA);
+      if (tgl === 20) catat(d, TRANSFER, 500000, '', 'Mandiri', LIBURAN, L('Nabung liburan', 'Holiday savings'), DIA);
 
       ACARA.forEach(([bulan, label, isi]) => isi.forEach(([hari, jumlah, kategori, dompet, ket, oleh, jam]) => {
-        if (bulan === bulanKe && hari === tgl) keluar(d, jumlah, kategori, dompet, ket + ' #' + label, oleh, jam);
+        if (bulan === d.getMonth() && hari === tgl) keluar(d, jumlah, kategori, dompet, ket + ' #' + label, oleh, jam);
       }));
 
       // Pengeluaran harian
@@ -700,17 +765,17 @@ const DEMO = (() => {
       if (acak() < 0.03) keluar(d, antara(35000, 250000), 'Kesehatan', 'Tunai', pilih([L('Obat flu', 'Cold medicine'), L('Periksa ke dokter', 'Doctor visit')]), DIA);
       if (acak() < 0.025) keluar(d, antara(120000, 300000), 'Pakaian', 'BCA', pilih([L('Baju anak', 'Kids clothes'), L('Sepatu sekolah', 'School shoes')]), DIA);
       if (acak() < 0.05) keluar(d, antara(20000, 50000), 'Sosial & Donasi', 'Tunai', L('Sumbangan masjid', 'Mosque donation'), SAYA);
-      // Tiga minggu terakhir selalu ada catatan, supaya streak 🔥 terlihat.
-      if (trx.length === sebelum && d >= geser(hariIni, -21)) {
+      // Tiga minggu sebelum & sesudah hari ini selalu ada catatan, supaya streak 🔥 terlihat.
+      if (trx.length === sebelum && d >= geser(hariIni, -21) && d <= geser(hariIni, 21)) {
         keluar(d, antara(18000, 30000, 500), 'Makan & Minum', 'GoPay', L('Kopi susu', 'Iced coffee'), SAYA);
       }
     }
 
     // Emas (dalam gram): beli 1 gram 40 hari lalu, dibayar dari BCA.
-    const beliEmas = catat(geser(hariIni, -40), TRANSFER, 2390000, '', 'BCA', EMAS, L('Beli emas 1 gram', 'Bought 1 gram of gold'), SAYA, 10);
+    const beliEmas = catat(lalu(40), TRANSFER, 2390000, '', 'BCA', EMAS, L('Beli emas 1 gram', 'Bought 1 gram of gold'), SAYA, 10);
 
     // Piutang: teman meminjam, jatuh tempo 10 hari lagi.
-    catat(geser(hariIni, -12), TRANSFER, 500000, '', 'BCA', PEMINJAM, L('Pinjam untuk servis motor', 'Loan for motorbike repair'), SAYA);
+    catat(lalu(12), TRANSFER, 500000, '', 'BCA', PEMINJAM, L('Pinjam untuk servis motor', 'Loan for motorbike repair'), SAYA);
 
     trx.sort((a, b) => a[9] - b[9]);
 
@@ -763,8 +828,7 @@ const DEMO = (() => {
 
     const rutin = RUTIN.map(r => {
       const mulai = new Date(awal.getFullYear(), awal.getMonth(), r.hari);
-      const bulanIni = new Date(hariIni.getFullYear(), hariIni.getMonth(), r.hari);
-      const berikut = bulanIni >= hariIni ? bulanIni : new Date(hariIni.getFullYear(), hariIni.getMonth() + 1, r.hari);
+      const berikut = jatuhTempo(r.hari, hariIni, r.tipe !== MASUK);
       return [idTrx(), r.nama, r.tipe, r.jumlah, r.kategori || '', r.dompet, r.tujuan || '', r.nama, 'Bulanan', serial(mulai), serial(berikut)];
     });
 
@@ -801,14 +865,14 @@ const DEMO = (() => {
     const pengaturan = [
       ['EMAS', JSON.stringify({ [EMAS]: {
         gram: 6, platform: 'antam', modal: 13390000, hargaBeli: 2470000, hargaJual: 2430000,
-        riwayat: [{ id: beliEmas[0], tgl: iso(geser(hariIni, -40)), gram: 1, rp: 2390000, dompet: 'BCA' }],
+        riwayat: [{ id: beliEmas[0], tgl: iso(lalu(40)), gram: 1, rp: 2390000, dompet: 'BCA' }],
       } })],
       ['TANTANGAN', JSON.stringify({
         aktif: [
-          { id: 'coba-t1', jenis: '52', mulai: iso(geser(hariIni, -20)), oleh: SAYA, unit: 50000, pola: 'tetap', tabungan: LIBURAN, sumber: 'BCA' },
-          { id: 'coba-t2', jenis: 'batas', mulai: iso(geser(hariIni, -9)), oleh: DIA, kategori: 'Makan & Minum', batas: 800000, minggu: 4 },
-          { id: 'coba-t3', jenis: 'bebas', mulai: iso(geser(hariIni, -10)), oleh: SAYA, nama: L('Olahraga', 'Exercise'), ikon: '🏃', per: 3, hari: 30,
-            cek: [-10, -8, -5, -3].map(n => iso(geser(hariIni, n))) },
+          { id: 'coba-t1', jenis: '52', mulai: iso(lalu(20)), oleh: SAYA, unit: 50000, pola: 'tetap', tabungan: LIBURAN, sumber: 'BCA' },
+          { id: 'coba-t2', jenis: 'batas', mulai: iso(lalu(9)), oleh: DIA, kategori: 'Makan & Minum', batas: 800000, minggu: 4 },
+          { id: 'coba-t3', jenis: 'bebas', mulai: iso(lalu(10)), oleh: SAYA, nama: L('Olahraga', 'Exercise'), ikon: '🏃', per: 3, hari: 30,
+            cek: [-10, -8, -5, -3].map(n => geser(hariIni, n)).filter(d => d >= awal).map(iso) },
         ],
         selesai: [
           { id: 'coba-t0', jenis: 'hemat', judul: L('5 hari tanpa belanja', '5 no-spend days'), mulai: iso(geser(hariIni, -75)), selesai: iso(geser(hariIni, -46)), hasil: 'berhasil', cfg: { target: 5, hari: 30 } },
@@ -819,12 +883,13 @@ const DEMO = (() => {
     ];
 
     const hasilKue = trx.filter(r => r[2] === MASUK && r[4] === 'Usaha').map(r => [geser(new Date(1899, 11, 30), r[1]), r[3], (r[9] - r[1]) * 24]);
-    const usaha = contohUsaha(L, awal, hariIni, jamSekarang, hasilKue);
+    const usaha = contohUsaha(L, awal, akhir, hariIni, jamSekarang, hasilKue);
     const idDb = 'coba-' + acakId(28);
     const idUsaha = 'coba-' + acakId(28);
     const lembar = (title, sheetId, rows) => ({ sheetId, title, rows: [KOLOM[title]].concat(rows), lindung: 'Dompet Keluarga: dikelola aplikasi' });
     const s = {
       versi: VERSI_CONTOH,
+      tahun: hariIni.getFullYear(),
       email: SAYA,
       ss: {
         [idDb]: {
@@ -911,7 +976,8 @@ const DEMO = (() => {
 
   if (nyala) {
     const lama = bacaSimpanan();
-    st = lama && lama.versi === VERSI_CONTOH ? lama : buatContoh();
+    // Ganti tahun = data contoh dibuat ulang di tahun yang baru.
+    st = lama && lama.versi === VERSI_CONTOH && lama.tahun === new Date().getFullYear() ? lama : buatContoh();
     if (st !== lama) {
       try { hapusLokal(EMAIL); } catch (e) { /* mode privat */ } // buku aktif yang tercatat di HP menunjuk ke data contoh lama
       simpan();

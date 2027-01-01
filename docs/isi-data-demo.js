@@ -5,7 +5,7 @@
 // Yang ditambahkan (data lama TIDAK dihapus):
 //   • Kategori & dompet contoh yang belum ada (Tunai, BCA, Mandiri, GoPay, tabungan Dana Darurat & Liburan Bali,
 //     piutang Joko, emas Antam) beserta saldo awalnya
-//   • Transaksi sampai total isi sheet Transaksi = TARGET (data demo 3 bulan terakhir, ditambah transaksi lebih lama kalau kurang)
+//   • Transaksi sampai total isi sheet Transaksi = TARGET (data demo tahun ini sampai hari ini, ditambah transaksi lebih lama kalau kurang)
 //   • Tagihan & transaksi rutin, catatan (berpengingat, checklist, disematkan, diarsipkan)
 //   • Tantangan (52 minggu, batas belanja, kebiasaan) & emas di sheet Pengaturan (menimpa isi TANTANGAN / EMAS yang lama)
 // Semua "Dibuat Oleh" memakai email akun yang sedang masuk.
@@ -37,7 +37,8 @@
   // Transaksi: sampai total TARGET.
   const sudah = (await baca("'Transaksi'!A2:A")).filter(r => r[0]).length;
   const kurang = Math.max(0, TARGET - sudah);
-  let trx = c.Transaksi.map(r => r.map(ganti));
+  const kini = (Date.now() - Date.UTC(1899, 11, 30)) / 864e5;
+  let trx = c.Transaksi.filter(r => r[1] <= kini).map(r => r.map(ganti)); // mode coba terisi sampai Desember; yang belum tiba tidak ikut
   if (trx.length > kurang) trx = trx.slice(trx.length - kurang); // yang terbaru
   const keluar = trx.filter(r => r[2] === 'Pengeluaran');
   const awal = Math.min(...trx.map(r => r[1]).concat([Math.floor((Date.now() - Date.UTC(1899, 11, 30)) / 864e5)]));

@@ -758,7 +758,7 @@ const AKSI = {
   // ‹ › di atas kartu rincian: pindah periode (boleh melewati pergantian tahun), tidak melewati periode berjalan.
   'lap-geser': el => {
     const geser = Number(el.dataset.geser), k = geserPeriode(periodeLaporan(), geser);
-    if (geser > 0 && k > periodeSekarang()) return;
+    if (geser > 0 && k > periodeTerakhir()) return;
     S.bulan = k;
     S.tahun = Number(k.slice(0, 4));
     render();

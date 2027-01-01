@@ -203,6 +203,13 @@ function namaBulan(b) {
 function periodeSekarang() {
   return S.data && S.data.mulaiPeriode > 1 ? SERVER.periodeDari(hariIni(), S.data.mulaiPeriode) : bulanSekarang();
 }
+/** Periode terakhir yang bisa dibuka di Laporan. Data contoh mode coba terisi sampai Desember, jadi boleh melewati periode berjalan. */
+function periodeTerakhir() {
+  const kini = periodeSekarang();
+  return DEMO.aktif() ? [kini, ...Object.keys(S.data && S.data.bulanan || {})].sort().pop() : kini;
+}
+/** Hari terakhir yang dihitung di Laporan (rata-rata per hari, tanpa belanja): hari ini; di mode coba akhir tahun, karena datanya sudah terisi penuh. */
+const hariTerakhirLaporan = () => (DEMO.aktif() ? hariIni().slice(0, 4) + '-12-31' : hariIni());
 function labelTanggal(s) {
   if (s === hariIni()) return T('Hari ini');
   const kemarin = new Date(); kemarin.setDate(kemarin.getDate() - 1);
