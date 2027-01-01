@@ -790,7 +790,6 @@ function render() {
   if (!usaha) setTimeout(() => { if (typeof cekKilasBalik === 'function') cekKilasBalik(); }, 900); // kilas balik awal periode
   setTimeout(() => { if (typeof cekPetunjuk === 'function' && !kilas) cekPetunjuk(); }, 1400);
   if (S.tab !== 'laporan') kunciAnimasiGrafik = ''; // kembali ke Laporan nanti: animasi diputar lagi
-  pasangGeserGrafik();
   pasangLaporan();
   if (S.tab === 'catatan') pasangGeserKalender();
   if (S.tab === 'riwayat' && !usaha) setTimeout(() => petunjukSekali('seret-kal', document.querySelector('.daftar-hari-kal .trx-geser'),

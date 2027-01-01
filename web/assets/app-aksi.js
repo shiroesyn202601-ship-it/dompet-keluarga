@@ -743,10 +743,8 @@ const AKSI = {
     render();
     muat(); // muat ulang transaksi bulan terpilih untuk tab lain, di latar belakang
   },
-  'jenis-grafik': el => {
-    const g = $('#geser-grafik');
-    if (g) g.scrollTo({ left: Number(el.dataset.i) * g.clientWidth, behavior: 'smooth' });
-  },
+  'tabel-setahun': () => bukaTabelSetahun(),
+  'lap-buka-bulan': () => (lapLebar() ? keLayarLaporan(tujuanTab(0)) : pindahTabLaporan(0)), // bulannya sudah terpilih
   'lap-bulan': el => {
     S.bulan = el.dataset.bulan;
     render();
