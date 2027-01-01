@@ -109,8 +109,34 @@ ${kurang ? 'Tambahannya harus alasan, bantahan, atau kejadian baru yang memperku
     }
     return { ...baik, detik, pas: !detik || panjangPas(baik.kira, detik) };
   }
+  // Daftar Pustaka di dalam perintah. Dipakai bersama oleh pisahPustaka, jadi tulisannya harus dari sini.
+  const daftarTokoh = (K, P) => { const terbatas = emosiTerbatas(K, P); return bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n'); };
+  const daftarBenda = K => bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n'), kodeLatar = K => Object.keys(K.latar).join(', ');
+  const daftarLatar = K => `${bahan(K.latar, 'latar', () => true, '\n')}
+Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'siang').join(', ')}. Hanya ada malam: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'malam').join(', ')}. Yang lain bisa siang atau malam.`;
+  const AWAL_PISAH = `Berkas pustaka.json dilampirkan bersama pesan ini. Baca semuanya dulu: isinya tokoh, benda, dan latar yang boleh dipakai. Kalau berkasnya tidak ada, minta dulu dan jangan mengarang kodenya.
+
+`;
+  /** Mengeluarkan daftar Pustaka dari perintah supaya jadi pendek. Daftar yang sudah diubah pengguna dibiarkan. Hasil: { teks, isi: [[penunjuk, daftar asli]] } */
+  function pisahPustaka(teks, K, P) {
+    const isi = []; [['tokoh', daftarTokoh(K, P)], ['tokoh', bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')], ['data" tiap "tokoh', PD.isi('data')], ['hubungan" tiap "tokoh', PD.isi('hubungan')], ['benda', daftarBenda(K)], ['latar', daftarLatar(K)], ['latar', kodeLatar(K)]].forEach(([n, q]) => {
+      if (q.length < 40 || !teks.includes(q)) return; const tunjuk = `[lihat "${n}" di pustaka.json, tulis "kode"-nya persis]`; teks = teks.replace(q, () => tunjuk); isi.push([tunjuk, q]); });
+    return { teks: isi.length ? AWAL_PISAH + teks : teks, isi };
+  }
+  /** Kebalikan pisahPustaka: perintah lengkap lagi, termasuk perubahan pengguna di bagian lain. */
+  const gabungPustaka = (teks, isi) => isi.reduce((t, [tunjuk, q]) => t.replace(tunjuk, () => q), teks.replace(AWAL_PISAH, ''));
+  /** Isi Pustaka untuk dilampirkan ke AI lain. */
+  function berkasPustaka(K, P) {
+    const ada = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length))), sifat = PD.urai('tokoh'), guna = PD.urai('benda'), tempat = PD.urai('latar'), terbatas = emosiTerbatas(K, P), q = Object.entries(K.objek), kunci = n => n.toLowerCase().replace(/ /g, '_');
+    return {
+      cara_pakai: 'Pakai "kode" persis seperti tertulis dan jangan membuat kode baru. "emosi" hanya ditulis untuk tokoh yang pilihannya terbatas. "hubungan" menyebut siapa orang itu bagi tokoh ini. "waktu" adalah pilihan waktu untuk latar itu.',
+      tokoh: [...q.filter(([, o]) => HIDUP.includes(o.jenis)).map(([kode, o]) => ada({ kode, nama: o.nama, jenis: o.jenis, sifat: sifat[kode], ...(o.profil ? { umur: o.profil.umur, rupa: o.profil.rupa, bicara: o.profil.bicara } : {}), data: Object.fromEntries(PD.data(kode, o.jenis === 'orang').filter(x => x[1]).map(([n, v]) => [kunci(n), v])), hubungan: PD.hubungan(kode).map(([k, peran]) => ({ kode: k, peran })), emosi: terbatas[kode] })), { kode: 'narator', nama: 'Narator', sifat: sifat.narator || 'tidak terlihat, hanya suaranya' }],
+      benda: q.filter(([, o]) => !HIDUP.includes(o.jenis)).map(([kode, o]) => ada({ kode, nama: o.nama, kelompok: o.grup, guna: guna[kode] })),
+      latar: Object.entries(K.latar).map(([kode, o]) => ada({ kode, nama: o.nama, kelompok: o.grup, guna: tempat[kode], waktu: o.waktu })),
+    };
+  }
   function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [], topik = '' } = {}) {
-    const u = ukuranCerita(detik), narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n');
+    const u = ukuranCerita(detik), narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = daftarTokoh(K, P);
     return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan.
@@ -166,11 +192,10 @@ narator = ${narator || 'tidak terlihat, hanya suaranya'}
 ${dataTokoh()}
 
 Benda (tidak bisa bicara):
-${bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n')}
+${daftarBenda(K)}
 
 Latar:
-${bahan(K.latar, 'latar', () => true, '\n')}
-Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'siang').join(', ')}. Hanya ada malam: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'malam').join(', ')}. Yang lain bisa siang atau malam.
+${daftarLatar(K)}
 
 Pilihan lain:
 - Emosi: ${P.EMOSI.join(', ')}.${Object.keys(terbatas).length ? ' Tokoh yang bertanda [emosi hanya: ...] cuma punya gambar untuk emosi itu, jadi "emosi" di objek dan dialognya harus salah satunya. Perasaan lain cukup ditulis di "intonasi".' : ''}
@@ -322,9 +347,9 @@ Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil
 Yang boleh dipakai (tulis persis):
 - tokoh, atau benda sebagai pengganti tokoh; kosongkan kalau tidak perlu. Keterangan setelah "=" menjelaskan sifat atau kegunaannya:
 ${bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')}
-${bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n')}
+${daftarBenda(K)}
 - rasa: ${P.EMOSI.join(', ')}.
-- latar: ${Object.keys(K.latar).join(', ')}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
+- latar: ${kodeLatar(K)}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
   const perintahGambar = (K, P, { ide = '', n = 5, resep = '', lama = [], topik = '' } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
@@ -389,6 +414,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
