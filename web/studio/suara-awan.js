@@ -3,6 +3,7 @@
  *   - videonya dihapus → bot menghapus berkas suaranya dalam permintaan yang sama;
  *   - kalimat diganti atau dibuang → berkasnya ditulis ulang hanya dengan suara yang masih dipakai;
  *   - video tanpa suara → berkasnya dihapus.
+ * Closing yang punya suara tagline diperlakukan sama seperti video.
  * Rekaman dipadatkan dengan Opus (sekitar 0,5 MB per menit). Yang dikirim hanya versi yang dipakai; "versi lama" tetap di laptop masing-masing.
  * Kalau dua laptop punya suara berbeda untuk kalimat yang sama, yang terakhir dipilih (sejak) yang menang, dan yang kalah disimpan sebagai versi lama.
  */
@@ -38,7 +39,7 @@ const SUARA_AWAN = al => {
   const samaIsi = (a, b) => { const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => a[x] === b[x]); };
   /** jauh: suara di Drive (id video → { diubah }). siap(x): konten ini sudah sama dengan versi Drive, jadi daftar kalimatnya bisa dipercaya. */
   async function samakan({ jauh, siap, coba, lapor }) {
-    const kunciAda = await simpanan('suara', 'getAllKeys'); if (!kunciAda) return; const ada = new Set(kunciAda), semua = al.karya().filter(x => x.jenis === 'video');
+    const kunciAda = await simpanan('suara', 'getAllKeys'); if (!kunciAda) return; const ada = new Set(kunciAda), semua = al.karya().filter(x => x.jenis !== 'gambar');
     ubah(b => { const id = new Set(semua.map(x => x.id)), k = new Set(kunciAda.map(sidik)); Object.keys(b.konten).forEach(x => id.has(x) || delete b.konten[x]); Object.keys(b.klip).forEach(x => k.has(x) || delete b.klip[x]); });
     const antre = new Map(); semua.sort((a, b) => (b.diubah || 0) - (a.diubah || 0)).forEach(x => { const k = siap(x) && al.kunciSuara(x); if (k) antre.set(x.id, { x, k }); });
     const perluAmbil = (id, k) => { const s = jauh.get(id), c = baca().konten[id]; return !!s && (!c || c.awan !== s.diubah || k.some(z => !ada.has(z) && c.isi[sidik(z)])); }; tunggu = new Set([...antre].filter(([id, z]) => perluAmbil(id, z.k)).map(([id]) => id)); const total = antre.size;
@@ -64,7 +65,7 @@ const SUARA_AWAN = al => {
   }
   /** Rekaman di browser ini yang sudah sehari tidak dipakai konten mana pun (sisa kalimat yang diganti) dihapus. */
   async function bersihkan() {
-    const dipakai = new Set(); for (const x of al.karya()) if (x.jenis === 'video') { const k = al.kunciSuara(x); if (!k) return; k.forEach(z => dipakai.add(z)); }
+    const dipakai = new Set(); for (const x of al.karya()) if (x.jenis !== 'gambar') { const k = al.kunciSuara(x); if (!k) return; k.forEach(z => dipakai.add(z)); }
     for (const k of (await simpanan('suara', 'getAllKeys')) || []) { if (dipakai.has(k)) continue; let w = baca().klip[sidik(k)]; if (!w) { const r = await simpanan('suara', 'get', k); if (!r) continue; w = sejak(r); catat(r); } if (Date.now() - w > 864e5) { if (al.ini() || al.sibuk()) return; al.buang(k); await simpanan('suara', 'delete', k); } }
   }
   /** Suara yang dipakai konten ini tidak lagi sama dengan berkasnya di Drive, misalnya setelah satu adegan dibuang atau dikembalikan. */

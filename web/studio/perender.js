@@ -15,7 +15,7 @@ const PERENDER = (() => {
     let awal = 0; R = { ...rencana, adegan: rencana.adegan.map(s => {
       let kini = 0, taksiran = 0; const dialog = s.dialog.map((q, j) => { const v = suara[`${rencana.id}-${s.id}-${j}`], d = v ? v.d : q.kira_kira, t0 = kini + Math.max(0, q.mulai - taksiran); taksiran = q.mulai + q.kira_kira; kini = t0 + d; return { ...q, t0, d, a: v && v.a, kunci: `${rencana.id}-${s.id}-${j}` }; });
       const baca = Math.max(0, ...s.teks_layar.map(x => x.mulai + (x.sampai_akhir ? x.teks.length / 14 + 1 : x.durasi))), d = !dialog.length ? s.durasi : Math.max(s.durasi_ikut_suara ? baca : s.durasi, kini + .45), o = { ...s, dialog, d, awal }; awal += d / laju(s); return o;
-    }) }; R.isi = awal; if (R.closing) awal += R.closing.d; R.durasi = awal; return awal;
+    }) }; R.isi = awal; if (R.closing) { const c = R.closing, v = suara.closing; c.d = Math.max(c.lama, v ? c.mulai + v.d + .8 : 0); awal += c.d; } R.durasi = awal; return awal;
   }
   /** Urutan menggambar, dari belakang ke depan. Benda yang dipegang selalu sesudah pemegangnya, karena letaknya ikut tangan. */
   const lapis = (s, x) => (x.dipegang ? Math.max(x.lapis, (s.objek.find(z => z.siapa === x.dipegang) || x).lapis) : x.lapis), urut = s => [...s.objek].sort((a, b) => lapis(s, a) - lapis(s, b) || (a.dipegang ? 1 : 0) - (b.dipegang ? 1 : 0));
