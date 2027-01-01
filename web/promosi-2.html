@@ -35,6 +35,7 @@
       .tab { position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: 1px solid var(--garis); } .tab > div { display: flex; gap: 28px; } .tab button { padding: 0; min-height: 50px; border-radius: 0; background: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; font-size: 15px; } .tab button[aria-selected="true"] { color: var(--text); border-color: var(--text); }
       main.lebar { padding-top: 24px; padding-bottom: 72px; }
 
+      .antar { display: flex; gap: 6px; padding-top: 14px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; } .antar a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; } .antar a:hover { background: var(--isi); } .antar a[aria-current] { background: var(--text); color: var(--bg); }
       /* Kalender */
       .bulan { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; } .bulan h2 { min-width: 190px; font-size: 22px; font-weight: 800; } .bulan button { width: 44px; padding: 0; display: grid; place-items: center; background: none; } .bulan button:hover:not(:disabled) { background: var(--isi); } .arti { display: flex; gap: 6px 18px; margin-left: auto; flex-wrap: wrap; color: var(--muted); }
       .namahari, .baris { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .namahari { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 8px; }
@@ -75,6 +76,7 @@
     </style>
   </head>
   <body>
+    <nav class="lebar antar" aria-label="Halaman promosi"><a href="promosi.html">Bahan promosi</a><a href="promosi-2.html" aria-current="page">Rencana konten 2027</a><a href="promosi-3.html">Galeri konten</a></nav>
     <header class="lebar">
       <div><h1>Rencana konten 2027</h1><p id="ringkas"></p></div>
       <div class="menu"><button type="button" class="utama" id="unduh" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Unduh paket</span></button><div class="pilihan" id="paket" hidden></div></div>
@@ -115,7 +117,6 @@
           <li>Hanya satu postingan per putaran yang menyebut aplikasi. Sisanya biarkan bersih, jangan ditambahi ajakan mengunduh.</li>
           <li>Pasang tautan <b>bit.ly/dompet-keluarga</b> di bio saja.</li>
         </ul>
-        <p style="margin-top:28px"><a href="promosi.html">← Bahan promosi sebelumnya</a></p>
       </section>
     </main>
     <dialog id="detail" aria-labelledby="judul-detail"><div id="isi-detail" style="height:100%"></div><div class="toast" role="status" hidden></div></dialog>

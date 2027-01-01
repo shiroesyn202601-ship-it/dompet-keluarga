@@ -200,6 +200,13 @@ function doGet(e) {
   // ?jual=1 → pengaturan penjualan untuk aplikasi (harga, rekening, kapan ditagih); ?qris=1&rek=<i> → gambar QRIS rekening ke-i.
   if (p.jual) return json(jualPublik_());
   if (p.qris) return json({ qris: gambarQris_(p.rek) });
+  // ?galeri=daftar|sampul|isi → galeri konten untuk umum (web/promosi-3.html), tanpa login dan hanya membaca.
+  if (p.galeri) {
+    try { return json(galeriUmum_(p)); } catch (err) {
+      console.warn('galeri umum: ' + err.message);
+      return json({ galat: err.umum ? err.message : 'Galeri belum bisa dibuka. Coba lagi sebentar.' });
+    }
+  }
   const id = String(p.lisensi || '');
   if (id) {
     let isi = { galat: 'ID tidak valid' };
@@ -3784,7 +3791,7 @@ function tglPanjang_(iso) {
 // ----------------------------------------------------------------------
 // Galeri konten (web/studio/galeri.js): hasil render di Drive, akun sosial media, dan posting.
 // Folder "Dompet keluarga/Admin/Galeri konten": satu konten = satu folder. Daftarnya ada di berkas galeri.json di folder yang sama:
-// [{ id, karya, nama, jenis, uk, durasi, ai, teks, dibuat, folder, kecil, berkas: [{ id, nama, mime, ukuran }], posting: { youtube: { status, waktu, url, galat, ... } } }]
+// [{ id, karya, nama, jenis, uk, durasi, ai, teks, dibuat, folder, kecil, berkas: [{ id, nama, mime, ukuran }], posting: { youtube: { status, waktu, url, galat, ... } }, sembunyi }]
 // ----------------------------------------------------------------------
 const POTONG_GALERI = 24 * 262144; // Drive dan YouTube minta kelipatan 256 KB
 const KODE_DRIVE = /^[\w-]{10,100}$/;
@@ -3884,6 +3891,7 @@ function galeriSelesai_(x) {
   const item = { id: Utilities.getUuid(), karya: String(x.karya || '').slice(0, 64), nama: String(x.nama || 'Tanpa nama').slice(0, 80), jenis: x.jenis, uk: x.uk === 'story' ? 'story' : 'feed', durasi: Number(x.durasi) || 0, ai: !!x.ai,
     teks: String(x.teks || '').slice(0, 5000), dibuat: Date.now(), folder: x.folder, kecil: x.kecil, berkas, posting: {} };
   const lama = ubahGaleri_(d => {
+    if (d.some(z => z.sembunyi && z.karya && z.karya === item.karya)) item.sembunyi = true; // render ulang tidak membuka konten yang disembunyikan
     const ganti = d.filter(z => z.karya && z.karya === item.karya && !Object.keys(z.posting || {}).length);
     ganti.forEach(z => d.splice(d.indexOf(z), 1));
     d.unshift(item);
@@ -3908,11 +3916,13 @@ function galeriAmbil_(b) {
   return { isi: Utilities.base64Encode(potongDrive_(b.berkas, dari, Math.min(total, dari + POTONG_GALERI)).getBytes()) };
 }
 
-/** Teks postingan, atau tanda "diunggah sendiri" untuk satu media sosial. */
+/** Teks postingan, tampil atau tidaknya di halaman publik, atau tanda "diunggah sendiri" untuk satu media sosial. */
 function galeriUbah_(b) {
   return { item: ubahGaleri_(d => {
     const x = cariGaleri_(d, b.id);
     if (typeof b.teks === 'string') x.teks = b.teks.slice(0, 5000);
+    if (b.sembunyi === true) x.sembunyi = true;
+    if (b.sembunyi === false) delete x.sembunyi;
     if (b.sendiri && SOSMED[b.sendiri]) x.posting[b.sendiri] = { status: 'sendiri', waktu: Date.now() };
     if (b.lupakan && (x.posting[b.lupakan] || {}).status !== 'terbit') delete x.posting[b.lupakan];
     return x;
@@ -3925,6 +3935,43 @@ function galeriHapus_(b) {
   const ids = [].concat(b.ids || []).map(String);
   ubahGaleri_(d => { const q = d.filter(x => ids.indexOf(x.id) >= 0); q.forEach(x => d.splice(d.indexOf(x), 1)); return q; }).forEach(x => buangBerkas_(x.folder));
   return {};
+}
+
+// ---------- Galeri untuk umum (web/promosi-3.html) ----------
+
+const BATAS_UMUM_HARIAN = 4000; // jatah UrlFetch Google dipakai bersama bot Telegram, jadi pengunjung galeri tidak boleh menghabiskannya
+const galatUmum_ = pesan => Object.assign(new Error(pesan), { umum: true });
+
+/** Media gambar atau video satu konten, tanpa teks.txt dan sampul video. */
+const mediaGaleri_ = x => x.berkas.filter(f => f.mime === (x.jenis === 'video' ? 'video/mp4' : 'image/jpeg'));
+
+/**
+ * ?galeri=daftar → { konten }; ?galeri=sampul&id=a,b → { sampul: { id: data URL } }; ?galeri=isi&id=a&ke=0&dari=0 → { isi } (base64, sepotong).
+ * Pengunjung hanya mengenal id konten. ID berkas Drive, folder, dan galat posting tidak ikut dikirim, dan konten yang disembunyikan dianggap tidak ada.
+ */
+function galeriUmum_(p) {
+  const ids = String(p.id || '').split(',').filter(Boolean).slice(0, 12), cache = CacheService.getScriptCache(), kunci = 'umum_' + hariIni_();
+  const n = (Number(cache.get(kunci)) || 0) + 1 + (p.galeri === 'sampul' ? ids.length : 1);
+  if (n > BATAS_UMUM_HARIAN) throw galatUmum_('Galeri sedang ramai. Coba lagi besok.');
+  cache.put(kunci, String(n), 21600);
+  const daftar = bacaGaleri_().filter(x => !x.sembunyi);
+  if (p.galeri === 'daftar') return { konten: daftar.map(kontenUmum_) };
+  const q = daftar.filter(x => ids.indexOf(x.id) >= 0);
+  if (p.galeri === 'sampul') {
+    const s = galeriSampul_(q.map(x => x.kecil)).sampul, sampul = {};
+    q.forEach(x => { if (s[x.kecil]) sampul[x.id] = s[x.kecil]; });
+    return { sampul };
+  }
+  const f = q[0] && mediaGaleri_(q[0])[Number(p.ke) || 0], dari = Number(p.dari) || 0;
+  if (p.galeri !== 'isi' || !f || !(dari >= 0 && dari < f.ukuran)) throw galatUmum_('Konten ini sudah tidak ada di galeri.');
+  return galeriAmbil_({ berkas: f.id, dari, total: f.ukuran });
+}
+
+/** Bagian yang boleh dilihat siapa saja. Tautan hanya untuk yang tayang untuk semua orang. */
+function kontenUmum_(x) {
+  const tautan = {};
+  Object.keys(x.posting || {}).forEach(k => { const p = x.posting[k]; if (p.status === 'terbit' && /^https:\/\//.test(p.url || '') && ['private', 'unlisted'].indexOf(p.siapa) < 0) tautan[k] = p.url; });
+  return { id: x.id, nama: x.nama, jenis: x.jenis, uk: x.uk, durasi: x.durasi, teks: x.teks, dibuat: x.dibuat, ukuran: mediaGaleri_(x).map(f => f.ukuran), tautan };
 }
 
 // ---------- Akun sosial media ----------

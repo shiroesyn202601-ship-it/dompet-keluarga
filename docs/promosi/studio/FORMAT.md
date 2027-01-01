@@ -7,7 +7,7 @@ node periksa.js ../../../web/studio/contoh.json         # periksa dan isi yang k
 node buat.js ../../../web/studio/contoh.json --lembar   # lembar contoh bingkai saja
 node buat.js ../../../web/studio/contoh.json --bisu     # video tanpa suara tokoh, untuk mengoreksi gambar
 node buat.js ../../../web/studio/contoh.json            # video lengkap
-node uji.js && node uji-gambar.js && node uji-suara.js && node uji-bot.js && node uji-halaman.js   # uji
+node uji.js && node uji-gambar.js && node uji-suara.js && node uji-bot.js && node uji-halaman.js && node uji-galeri-umum.js   # uji
 ```
 
 Hasilnya masuk ke `hasil/<id>/`: videonya, `lembar.jpg`, `sampul.jpg`, `teks.txt`, `rencana.json` (semua kolom sudah terisi), dan `generate.json` (gambar dan suara yang belum ada).

@@ -20,6 +20,7 @@
       button:disabled { opacity: .55; cursor: wait; }
       :focus-visible { outline: 3px solid color-mix(in srgb, var(--utama) 55%, transparent); outline-offset: 2px; }
       .lebar { max-width: 935px; margin: 0 auto; }
+      .antar { display: flex; gap: 6px; padding-top: 14px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; } .antar a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; color: var(--muted); font-size: 14px; font-weight: 700; text-decoration: none; } .antar a:hover { background: var(--isi); } .antar a[aria-current] { background: var(--text); color: var(--bg); }
       /* Kepala bergaya halaman profil */
       .profil { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 48px; align-items: center; padding: 36px 24px 28px; }
       .foto { width: 150px; height: 150px; border-radius: 50%; padding: 5px; border: 3px solid var(--utama); grid-row: span 3; }
@@ -111,11 +112,12 @@
     </style>
   </head>
   <body>
+    <nav class="lebar antar" aria-label="Halaman promosi"><a href="promosi.html" aria-current="page">Bahan promosi</a><a href="promosi-2.html">Rencana konten 2027</a><a href="promosi-3.html">Galeri konten</a></nav>
     <header class="lebar profil">
       <div class="foto"><img src="ikon/ikon-192.png" alt="" width="192" height="192"></div>
       <h1>Dompet Keluarga</h1>
       <ul class="angka" id="angka"></ul>
-      <div class="bawah"><p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a><br><a href="promosi-2.html">Rencana konten setahun →</a></p>
+      <div class="bawah"><p class="bio">Biar gaji nggak cuma numpang lewat.<br><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></p>
         <div class="menu"><button type="button" id="semua" data-menu aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15"/></svg><span>Unduh semua</span></button><div class="pilihan" hidden><button type="button" id="semua-video">Semua video</button><button type="button" id="semua-gambar">Semua gambar</button></div></div></div>
     </header>
     <main class="lebar"><div class="tab" id="tab" role="group" aria-label="Tema konten"></div><div class="grid" id="daftar"></div></main>

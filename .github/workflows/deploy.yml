@@ -29,7 +29,7 @@ jobs:
       # Salah ketik di JavaScript langsung ketahuan (termasuk kode bot, yang juga JavaScript).
       - name: Cek sintaks
         run: |
-          for f in web/assets/*.js web/studio/*.js web/sw.js .github/*.js; do node --check "$f" || exit 1; done
+          for f in web/assets/*.js web/studio/*.js web/promosi-*.js web/sw.js .github/*.js; do node --check "$f" || exit 1; done
           cp bot/Kode.gs /tmp/Kode.js && node --check /tmp/Kode.js
       - name: Cek kamus bahasa
         run: node .github/cek-bahasa.js
@@ -66,8 +66,8 @@ jobs:
       # Penanda versi "1.<jumlah commit>" (tampil sebagai v1.66 di menu Lainnya). Aplikasi yang sudah
       # terpasang di HP membandingkan ini untuk memuat ulang otomatis.
       - run: echo "1.$(git rev-list --count HEAD)" > web/versi.txt
-      # Halaman admin dan studio: tiap berkas diberi nomor versi, supaya browser tidak mencampur berkas lama dari cache dengan yang baru.
-      - run: sed -i -E "s#(src|href)=\"((assets|studio/|promosi-)[^\"?]*\.(js|css))\"#\1=\"\2?v=$(cat web/versi.txt)\"#" web/studio.html web/admin.html
+      # Halaman admin, studio, dan galeri publik: tiap berkas diberi nomor versi, supaya browser tidak mencampur berkas lama dari cache dengan yang baru.
+      - run: sed -i -E "s#(src|href)=\"((assets|studio/|promosi-)[^\"?]*\.(js|css))\"#\1=\"\2?v=$(cat web/versi.txt)\"#" web/studio.html web/admin.html web/promosi-3.html
       # Log update "Apa yang baru" di aplikasi (Lainnya), diambil dari judul pesan commit.
       - run: node .github/changelog.js
       - uses: actions/configure-pages@v5

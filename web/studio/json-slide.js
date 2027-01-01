@@ -4,7 +4,7 @@ const JSONSLIDE = (() => {
   const satu = s => ({ latar: { ...s.latar }, unsur: s.unsur.map(({ id, asal, ...u }) => Object.fromEntries(Object.entries(u).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, typeof v === 'number' && !['pudar', 'jarak', 'lirik', 'ekor', 'geser'].includes(k) ? bulat(v) : v]))) });
   /** Satu unsur per baris, supaya mudah dibaca dan diubah. */
   const tulisSatu = s => { const j = satu(s); return `{\n  "latar": ${JSON.stringify(j.latar)},\n  "unsur": [${j.unsur.map(u => '\n    ' + JSON.stringify(u)).join(',')}\n  ]\n}`; };
-  const tulis = (nama, isi) => `{\n"judul": ${JSON.stringify(nama)},\n"uk": "${isi.uk}",\n"tema": "${isi.tema || 'toska'}",\n"teks": ${JSON.stringify(isi.teks || '')},\n"slide": [\n${isi.slide.map(tulisSatu).join(',\n')}\n]\n}`;
+  const tulis = (nama, isi) => `{\n"judul": ${JSON.stringify(nama)},\n"uk": "${isi.uk}",\n"tema": "${isi.tema || 'toska'}",\n"teks": ${JSON.stringify(isi.teks || '')},\n"tagar": ${JSON.stringify(BANTU.tagar(isi.tagar))},\n"slide": [\n${isi.slide.map(tulisSatu).join(',\n')}\n]\n}`;
   /** Satu slide dari JSON → slide yang aman dipakai. Yang salah dijelaskan dengan letaknya. */
   function bacaSatu(s, K, di = 'Slide') {
     const U = SUSUN, tolak = p => { throw Error(`${di}: ${p}`); }, warna = (v, n, tanpa) => { if (v === undefined || v === '') return undefined; if (WARNA.test(v) || (tanpa && v === 'tanpa')) return v; return tolak(`${n} "${v}" bukan warna. Tulis seperti "#0e7c86".`); }, angka = (v, n, a, b, awal) => { if (v === undefined) return awal; if (typeof v !== 'number' || !Number.isFinite(v)) return tolak(`${n} harus angka.`); return Math.max(a, Math.min(b, v)); }, ada = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
@@ -24,7 +24,7 @@ const JSONSLIDE = (() => {
   }
   const urai = s => { try { return JSON.parse(String(s).replace(/^\uFEFF/, '').replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '')); } catch (e) { const m = /position (\d+)/.exec(e.message), b = m ? String(s).slice(0, +m[1]).split('\n').length : 0; throw Error(`JSON-nya belum benar${b ? `, periksa sekitar baris ${b}` : ''}. Biasanya kurang koma, tanda kutip, atau kurung.`); } };
   const lengkap = j => !!j && Array.isArray(j.slide) && j.slide.some(s => s && Array.isArray(s.unsur));
-  /** Konten lengkap { judul, uk, tema, teks, slide } → { judul, isi }. */
-  const baca = (j, K) => ({ judul: String(j.judul || 'Gambar baru').slice(0, 80), isi: { uk: SUSUN.UK[j.uk] ? j.uk : 'feed', tema: SUSUN.TEMA[j.tema] ? j.tema : 'toska', teks: String(j.teks || ''), slide: j.slide.slice(0, 40).map((s, i) => bacaSatu(s, K, 'Slide ' + (i + 1))) } });
+  /** Konten lengkap { judul, uk, tema, teks, tagar, slide } → { judul, isi }. */
+  const baca = (j, K) => ({ judul: String(j.judul || 'Gambar baru').slice(0, 80), isi: { uk: SUSUN.UK[j.uk] ? j.uk : 'feed', tema: SUSUN.TEMA[j.tema] ? j.tema : 'toska', teks: String(j.teks || ''), tagar: BANTU.tagar(j.tagar), slide: j.slide.slice(0, 40).map((s, i) => bacaSatu(s, K, 'Slide ' + (i + 1))) } });
   return { tulis, tulisSatu, baca, bacaSatu, urai, lengkap };
 })();

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!-- Galeri konten untuk umum: isi menu Galeri konten di halaman admin, dibaca lewat bot tanpa login. Logikanya di promosi-galeri.js. -->
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com;">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Video dan gambar Dompet Keluarga tentang uang sehari-hari.">
+    <title>Galeri konten · Dompet Keluarga</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="ikon/favicon-32.png">
+    <style>
+      :root { color-scheme: light; --bg: #fff; --isi: #efefef; --text: #0c1014; --muted: #65686c; --garis: #dbdbdb; --tipis: #efefef; --biru: #4a5df9; --tautan: #2b4a9b; --menu: #fff; --hover: rgba(0, 0, 0, .05); }
+      :root[data-tema="gelap"] { color-scheme: dark; --bg: #0c1014; --isi: #25282c; --text: #f8f9f9; --muted: #a8adb3; --garis: #363a3f; --tipis: #212328; --biru: #4a5df9; --tautan: #a5b6ff; --menu: #212328; --hover: rgba(255, 255, 255, .1); }
+      * { box-sizing: border-box; } [hidden] { display: none !important; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 400 14px/18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } a { color: inherit; text-decoration: none; }
+      h1, h2, p, ul, figure { margin: 0; padding: 0; list-style: none; }
+      :focus-visible { outline: 2px solid var(--biru); outline-offset: 2px; }
+      svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+      .foto { display: block; border-radius: 50%; object-fit: cover; }
+
+      /* Menu kiri (desktop) dan bilah bawah (HP) */
+      .samping { position: fixed; z-index: 5; inset: 0 auto 0 0; width: 244px; padding: 8px 12px 20px; display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--garis); }
+      .merek { display: flex; align-items: center; gap: 12px; padding: 25px 12px 16px; margin-bottom: 19px; font-size: 18px; font-weight: 700; white-space: nowrap; } .merek img { width: 28px; height: 28px; }
+      .samping .butir { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 48px; padding: 12px; margin: 4px 0; border-radius: 8px; font-size: 16px; line-height: 24px; text-align: left; } .samping .butir[aria-current] { font-weight: 700; } .samping .butir[aria-current] svg { stroke-width: 2.7; }
+      .samping .ujung { margin-top: auto; }
+      .atas { display: none; }
+
+      main { margin-left: 244px; padding: 30px 20px 0; } .lebar { max-width: 935px; margin: 0 auto; }
+      .profil { display: grid; grid-template-columns: 291px minmax(0, 1fr); align-items: center; margin-bottom: 36px; } .profil > .foto { width: 150px; height: 150px; margin: 0 auto; border: 1px solid var(--garis); }
+      .nama { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; } .nama h1 { font-size: 20px; line-height: 25px; font-weight: 400; margin-right: 12px; }
+      .tombol { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 16px; border-radius: 8px; background: var(--isi); font-weight: 600; } .tombol.biru { background: var(--biru); color: #fff; }
+      .angka { display: flex; gap: 40px; margin-bottom: 20px; font-size: 16px; } .angka b { font-weight: 600; } .bio b { font-weight: 600; } .bio a { color: var(--tautan); font-weight: 600; }
+      .sorotan { display: flex; gap: 6px; margin: 0 0 44px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; } .sorotan a { flex: none; width: 117px; display: grid; justify-items: center; gap: 12px; padding: 4px 0; font-size: 12px; line-height: 16px; font-weight: 600; text-align: center; }
+      .sorotan span { width: 87px; height: 87px; padding: 4px; border: 1px solid var(--garis); border-radius: 50%; } .sorotan i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--isi); } .sorotan svg { width: 30px; height: 30px; stroke-width: 1.7; } .sorotan [aria-current] span { border: 2px solid var(--text); }
+      .tab { display: flex; justify-content: center; gap: 60px; border-top: 1px solid var(--garis); } .tab button { display: grid; place-items: center; min-width: 64px; height: 52px; margin-top: -1px; border-top: 1px solid transparent; color: var(--muted); } .tab [aria-selected="true"] { color: var(--text); border-color: var(--text); }
+      .saring { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 16px; } .saring h2 { font-size: 20px; line-height: 26px; overflow-wrap: anywhere; }
+
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .grid.reels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .petak { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; background: var(--isi); overflow: hidden; } .reels .petak { aspect-ratio: 9 / 16; } .petak img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; } .petak img[src] { opacity: 1; }
+      .petak > svg { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; color: #fff; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .55)); } .petak:focus-visible { outline-offset: -3px; }
+      .petak > span { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); color: #fff; font-size: 16px; line-height: 21px; font-weight: 700; text-align: center; opacity: 0; } @media (hover: hover) { .petak:hover > span { opacity: 1; } } .petak:focus-visible > span { opacity: 1; }
+      .hampa { padding: 60px 30px; display: grid; justify-items: center; gap: 14px; text-align: center; } .hampa > span { display: grid; place-items: center; width: 62px; height: 62px; border: 2px solid var(--text); border-radius: 50%; } .hampa svg { width: 30px; height: 30px; stroke-width: 1.6; } .hampa h2 { font-size: 30px; line-height: 36px; font-weight: 800; }
+      .rangka { animation: denyut 1.4s ease-in-out infinite alternate; } @keyframes denyut { to { opacity: .5; } }
+      footer { padding: 52px 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+      /* Satu postingan */
+      dialog { color: var(--text); border: 0; padding: 0; } #buka { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; background: none; overflow: hidden; } #buka::backdrop { background: rgba(0, 0, 0, .65); }
+      #buka .daftar { height: 100%; display: grid; place-items: center; }
+      .pos { --r: .8; --t: min(100dvh - 48px, (100vw - 530px) / var(--r)); display: grid; grid-template: "media kepala" auto "media cap" minmax(0, 1fr) "media aksi" auto / auto 405px; height: var(--t); background: var(--bg); border-radius: 4px; overflow: hidden; }
+      .pos > header { grid-area: kepala; display: flex; align-items: center; gap: 12px; padding: 14px 8px 14px 16px; border-bottom: 1px solid var(--tipis); } .pos header .foto, .cap .foto { width: 32px; height: 32px; } .pos header b { flex: 1; font-weight: 600; } .ikon { display: grid; place-items: center; min-width: 40px; height: 40px; }
+      .media { grid-area: media; position: relative; height: var(--t); aspect-ratio: var(--r); background: #000; overflow: hidden; }
+      .rel { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .rel::-webkit-scrollbar, .sorotan::-webkit-scrollbar { display: none; }
+      .rel figure { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; } .rel :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .rel .buram { filter: blur(6px); transform: scale(1.03); object-fit: cover; }
+      .rel figure[data-st="muat"]::after { content: ''; position: absolute; left: calc(50% - 24px); top: calc(50% - 24px); width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255, 255, 255, .3) 0); -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 88%); mask: radial-gradient(closest-side, transparent 86%, #000 88%); }
+      .ulang { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 18px; border-radius: 8px; background: rgba(0, 0, 0, .75); color: #fff; font-weight: 600; text-align: center; }
+      .panah { position: absolute; z-index: 1; top: calc(50% - 15px); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .85); color: #0c1014; } .panah svg { width: 16px; height: 16px; stroke-width: 2.6; } .panah.kiri { left: 10px; } .panah.kanan { right: 10px; }
+      .titik { position: absolute; z-index: 1; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; pointer-events: none; } .titik i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .4; } .titik i.kini { opacity: 1; } .ke { display: none; }
+      .bisu { position: absolute; z-index: 1; right: 14px; bottom: 14px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba(38, 38, 38, .8); color: #fff; } .bisu svg { width: 15px; height: 15px; } .putar { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; pointer-events: none; color: #fff; fill: #fff; filter: drop-shadow(0 0 8px rgba(0, 0, 0, .5)); }
+      .cap { grid-area: cap; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-content: start; } .cap p { white-space: pre-line; overflow-wrap: anywhere; } .cap b { font-weight: 600; } .cap time { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); } .tag { color: var(--tautan); } .lagi { display: none; color: var(--muted); }
+      .aksi { grid-area: aksi; display: flex; flex-wrap: wrap; align-items: center; padding: 6px 8px 14px; border-top: 1px solid var(--tipis); } .aksi .simpan { margin-left: auto; } .aksi time { flex: 1 0 100%; padding: 2px 8px 0; font-size: 12px; color: var(--muted); } .aksi [aria-pressed="true"].suka svg { color: #ff3040; fill: #ff3040; animation: detak .3s; } .aksi [aria-pressed="true"].simpan svg { fill: currentColor; } @keyframes detak { 50% { transform: scale(1.25); } }
+      .hati { position: absolute; inset: 0; margin: auto; width: 110px; height: 110px; fill: #ff3040; stroke: none; pointer-events: none; animation: hati .9s forwards; } @keyframes hati { 0% { transform: scale(0); } 20% { transform: scale(1.15); } 35%, 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+      .luar { position: fixed; z-index: 2; color: #fff; display: grid; place-items: center; width: 44px; height: 44px; } .luar.tutup { top: 8px; right: 12px; } .luar.lalu, .luar.lanjut { top: calc(50% - 16px); width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #0c1014; } .luar.lalu svg, .luar.lanjut svg { width: 16px; height: 16px; stroke-width: 2.6; } .luar.lalu { left: 16px; } .luar.lanjut { right: 16px; } .bar { display: none; }
+      #menu { width: min(400px, 100vw - 64px); border-radius: 12px; background: var(--menu); overflow: hidden; } #menu::backdrop { background: rgba(0, 0, 0, .65); } #menu :is(button, a) { display: grid; place-items: center; width: 100%; min-height: 48px; border-top: 1px solid var(--garis); } #menu :first-child { border: 0; }
+      .toast { position: fixed; z-index: 9; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; border: 0; padding: 14px 16px; background: #262626; color: #fff; }
+      @media (hover: hover) { .butir:hover { background: var(--hover); } .tombol:hover { filter: brightness(.94); } .ikon:hover { opacity: .6; } }
+      @media (hover: none) { .panah { display: none; } }
+      @media (max-width: 1263px) { .samping { width: 73px; } .samping span, .merek span { display: none; } main { margin-left: 73px; } }
+      @media (max-width: 935px) { .profil { grid-template-columns: 200px minmax(0, 1fr); } }
+
+      @media (max-width: 735px) {
+        .samping { inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--garis); } .samping .merek, .samping .ujung { display: none; } .samping .butir { width: auto; flex: 1; justify-content: center; margin: 0; }
+        .atas { position: sticky; z-index: 4; top: 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 44px; background: var(--bg); border-bottom: 1px solid var(--garis); text-align: center; font-size: 16px; font-weight: 700; } .atas > * { place-self: center; } .atas .ikon { width: 44px; }
+        main { margin: 0; padding: 0 0 calc(49px + env(safe-area-inset-bottom)); }
+        .profil { grid-template-columns: 77px minmax(0, 1fr); gap: 12px 28px; padding: 16px 16px 0; margin-bottom: 20px; } .profil > .foto { width: 77px; height: 77px; } .profil > div { display: contents; } .nama { margin: 0; align-self: center; } .nama h1 { flex: 1 0 100%; } .tombol { flex: 1; } .bio { grid-column: 1 / -1; }
+        .angka { grid-column: 1 / -1; order: 3; justify-content: space-around; gap: 0; margin: 4px -16px 0; padding: 12px 0; border-top: 1px solid var(--garis); font-size: 14px; text-align: center; color: var(--muted); } .angka b { display: block; color: var(--text); }
+        .sorotan { margin-bottom: 20px; padding: 0 8px; gap: 0; } .sorotan a { width: 88px; gap: 6px; font-weight: 400; } .sorotan span { width: 64px; height: 64px; padding: 3px; } .sorotan svg { width: 23px; height: 23px; }
+        .tab { gap: 0; } .tab button { flex: 1; height: 44px; } .tab [aria-selected="true"] { border-color: transparent; color: var(--text); box-shadow: inset 0 -1px var(--text); } .saring { padding: 12px 16px; } .grid, .grid.reels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        /* Di HP postingan dibuka sebagai deretan yang digulir, bukan jendela */
+        #buka { background: var(--bg); } #buka .daftar { display: block; place-items: normal; height: calc(100dvh - 44px); overflow-y: auto; overscroll-behavior: contain; } .luar { display: none; } .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 44px; border-bottom: 1px solid var(--garis); text-align: center; font-size: 16px; } .bar b { font-weight: 700; }
+        .pos { --t: auto; display: block; height: auto; border-radius: 0; overflow: visible; margin-bottom: 16px; } .pos > header { padding: 6px 4px 6px 14px; border: 0; } .media { width: 100%; max-height: 78dvh; } .aksi { padding: 2px 4px 0; border: 0; } .cap { display: block; overflow: visible; padding: 2px 14px 0; } .cap .foto, .aksi time { display: none; } .cap time { margin-top: 6px; }
+        .cap.ringkas p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .cap.ringkas .lagi { display: block; min-height: 30px; } .ke { display: block; position: absolute; z-index: 1; top: 14px; right: 14px; padding: 4px 10px; border-radius: 99px; background: rgba(38, 38, 38, .8); color: #fff; font-size: 12px; }
+        /* Reels: satu layar penuh per video */
+        #buka.reels { background: #000; color: #fff; --text: #fff; --muted: #ddd; --tautan: #fff; } .reels .bar { position: absolute; z-index: 3; inset: 0 0 auto; border: 0; } .reels .daftar { height: 100dvh !important; scroll-snap-type: y mandatory; }
+        .reels .pos { position: relative; height: 100dvh; margin: 0; background: #000; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; } .reels .media { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; } .reels .pos::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); pointer-events: none; }
+        .reels .pos > header { position: absolute; z-index: 2; left: 0; right: 64px; bottom: calc(76px + env(safe-area-inset-bottom)); } .reels .pos header .ikon { display: none; } .reels .cap { position: absolute; z-index: 2; left: 0; right: 64px; bottom: calc(14px + env(safe-area-inset-bottom)); max-height: 50dvh; overflow-y: auto; } .reels .cap time { display: none; } .reels .cap.ringkas { height: 60px; overflow: hidden; } .reels .cap:not(.ringkas) { background: rgba(0, 0, 0, .6); padding-top: 12px; } .reels .pos:has(.cap:not(.ringkas)) > header { visibility: hidden; } .reels .cap.ringkas p { -webkit-line-clamp: 1; }
+        .reels .aksi { position: absolute; z-index: 2; right: 6px; bottom: calc(16px + env(safe-area-inset-bottom)); flex-direction: column; gap: 10px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .5)); } .reels .aksi .simpan { margin: 0; } .reels .bisu { top: 60px; bottom: auto; }
+      }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <nav class="samping" aria-label="Menu utama">
+      <a class="merek" href="promosi-3.html"><img src="ikon/logo.svg" alt=""><span>Dompet Keluarga</span></a>
+      <button type="button" class="butir" data-aksi="tab" data-nilai="semua" aria-label="Galeri konten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Galeri konten</span></button>
+      <button type="button" class="butir" data-aksi="tab" data-nilai="reels" aria-label="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8h18M8.5 3l3 5M14 3l3 5M10 11.5v6l5-3z"/></svg><span>Reels</span></button>
+      <a class="butir" href="promosi.html" aria-label="Bahan promosi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5zM19.5 9.5a4 4 0 010 5M7 14l1.5 6H11l-1-4.5"/></svg><span>Bahan promosi</span></a>
+      <a class="butir" href="promosi-2.html" aria-label="Rencana konten 2027"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg><span>Rencana konten 2027</span></a>
+      <a class="butir" href="./?coba" aria-label="Coba aplikasi"><img class="foto" src="ikon/ikon-192.png" alt="" width="24" height="24"><span>Coba aplikasi</span></a>
+      <button type="button" class="butir ujung" data-aksi="tema" aria-label="Ganti tampilan terang atau gelap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span>Ganti tampilan</span></button>
+    </nav>
+    <main>
+      <div class="atas"><button type="button" class="ikon" data-aksi="tema" aria-label="Ganti tampilan terang atau gelap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button><span>dompetkeluarga</span></div>
+      <div class="lebar">
+        <header class="profil">
+          <img class="foto" src="ikon/ikon-192.png" alt="" width="150" height="150">
+          <div>
+            <div class="nama"><h1>dompetkeluarga</h1><a class="tombol biru" href="./?coba">Coba aplikasi</a><button type="button" class="tombol" data-aksi="bagikan-profil">Bagikan profil</button></div>
+            <ul class="angka" id="angka"></ul>
+            <div class="bio"><b>Dompet Keluarga</b><p>Biar gaji nggak cuma numpang lewat.</p><a href="https://bit.ly/dompet-keluarga" target="_blank" rel="noopener">bit.ly/dompet-keluarga</a></div>
+          </div>
+        </header>
+        <nav class="sorotan" aria-label="Halaman promosi">
+          <a href="promosi.html"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5zM19.5 9.5a4 4 0 010 5M7 14l1.5 6H11l-1-4.5"/></svg></i></span>Bahan promosi</a>
+          <a href="promosi-2.html"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg></i></span>Rencana 2027</a>
+          <a href="promosi-3.html" aria-current="page"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></i></span>Galeri konten</a>
+        </nav>
+        <div class="tab" role="tablist" aria-label="Jenis konten">
+          <button type="button" role="tab" data-aksi="tab" data-nilai="semua" aria-label="Semua postingan" title="Semua postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+          <button type="button" role="tab" data-aksi="tab" data-nilai="reels" aria-label="Reels" title="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8h18M8.5 3l3 5M14 3l3 5M10 11.5v6l5-3z"/></svg></button>
+          <button type="button" role="tab" data-aksi="tab" data-nilai="simpan" aria-label="Tersimpan di perangkat ini" title="Tersimpan di perangkat ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-6.5L5 21z"/></svg></button>
+        </div>
+        <div id="isi"></div>
+        <footer>Cerita dan tokohnya rekaan. Suara di video dibuat dengan AI.</footer>
+      </div>
+    </main>
+    <dialog id="buka" aria-label="Postingan"></dialog>
+    <dialog id="menu" aria-label="Pilihan postingan"></dialog>
+    <div class="toast" id="toast" role="status" popover="manual"></div>
+    <script src="assets/config.js"></script>
+    <script src="promosi-galeri.js"></script>
+  </body>
+</html>
