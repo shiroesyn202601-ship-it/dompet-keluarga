@@ -52,9 +52,19 @@ Memakai data dan hubungan itu:
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) });
   /** Ide yang tidak punya taruhan tidak bisa diselamatkan naskah sebagus apa pun. */
-  const IDE_KUAT = '- "isi" untuk video juga menyebut siapa yang sedang terjepit, apa taruhannya, dan apa yang membalik keadaan di akhir. Ide yang akhirnya sudah tertebak dari judulnya jangan dipakai.';
+  const ideKuat = ({ detik = 0, resep = '' } = {}) => { const q = PD.resep(), x = q.find(z => z[0] === resep), orang = Object.entries(PD.urai('data')).map(([k, v]) => [k, v.split('|').map(z => z.trim())]).filter(([, v]) => v.length > 2); return `
+Ide videonya harus membuat orang menonton sampai habis:
+- Pikirkan dua kali lebih banyak dari yang diminta, lalu kirim hanya yang paling kuat.
+- Berangkat dari orang yang sedang terjepit saat ini juga, bukan dari kebiasaan umum. Ada yang ia mau, ada yang menghalangi, dan ada yang hilang atau terbongkar kalau ia gagal.
+- "isi" untuk video dua atau tiga kalimat pendek: kejadian pertamanya dengan barang dan angkanya, apa yang mempersulit, lalu apa yang membalik keadaan di akhir. Tulis kejutannya dengan jelas, karena "isi" dibaca penulis naskah, bukan penonton.
+- "judul" dibaca penonton: sebut masalahnya, jangan bocorkan akhirnya. Ide yang akhirnya sudah tertebak dari judulnya jangan dipakai.
+- Kalau topiknya tips, rumus, atau hitungan, cara itulah yang melepaskan tokohnya dari jepitan, dan tetap disebut lengkap.
+- Harus muat dalam ${detik || '20 sampai 45'} detik: satu kejadian, dua atau tiga tokoh, satu atau dua tempat. Bisa diceritakan hanya lewat percakapan.
+- Contoh ide lemah: "Bapak suka boros, lalu Ibu menasihatinya." Contoh ide kuat: "Sepuluh menit lagi Ibu menghitung uang di kaleng biskuit, padahal Bapak sudah memakai 200 ribu. Ia meminjam ke Bimo yang minta bunga. Ternyata Ibu pulang juga untuk diam-diam mengembalikan 200 ribu." Tiru kekuatannya, jangan ceritanya.
+${x ? `- Semua ide memakai alur "${x[0]}":\n${x[1]}` : `- Bagi rata ke alur yang berbeda: ${q.map(z => z[0]).join(', ')}.`}
+- Pilih tokoh yang cocok dan jangan itu-itu saja. Hewan dan benda juga boleh bicara. Orang yang tersedia: ${orang.map(([k, v]) => `${k} (${v[0]}, ${v[1]})`).join('; ')}.`; };
   /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
-  const perintahIde = (topik, bentuk, lama, n) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
+  const perintahIde = (topik, bentuk, lama, n, atur) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
 
 "${topik}"
 
@@ -62,25 +72,27 @@ Topik itu yang paling penting. Kalau ada petunjuk lain di bawah yang berbenturan
 - Kenali dulu apa yang diminta topik: tips, rumus, hitungan, langkah, daftar, perbandingan, fakta, atau cerita. Semua ide harus memberikan hal itu, bukan sekadar menyebut katanya.
 - Tiap ide membahas satu pokok nyata yang berbeda dari dalam topik. Topik tentang rumus: tiap ide satu rumus yang berbeda, lengkap dengan cara menghitungnya. Topik tentang tips: tiap ide satu cara yang bisa langsung dilakukan. Topik tentang cerita atau situasi: tiap ide satu kejadian.
 - "judul" paling banyak 9 kata. Pokoknya langsung terbaca, sehingga orang yang hanya melihat judulnya tahu isinya dan tahu itu bagian dari topik. Untuk topik rumus, "Rumus Dana Darurat: Pengeluaran Dikali Enam" benar, sedangkan "Dompetku Menangis Tiap Malam" salah karena rumusnya tidak terlihat.
-- "isi" satu atau dua kalimat yang langsung menyebut pokoknya secara lengkap: rumusnya beserta contoh angka yang hitungannya benar, langkahnya, faktanya, atau kejadiannya. Jangan menulis "kamu akan tahu cara..." tanpa menyebut caranya.
+- "isi" ${bentuk === 'video' ? 'dua atau tiga' : 'satu atau dua'} kalimat yang langsung menyebut pokoknya secara lengkap: rumusnya beserta contoh angka yang hitungannya benar, langkahnya, faktanya, atau kejadiannya. Jangan menulis "kamu akan tahu cara..." tanpa menyebut caranya.
 - Tokoh, drama, dan lelucon hanya cara menyampaikan. Jangan jadikan pokok idenya, kecuali topiknya memang meminta cerita.
-${bentuk === 'video' ? IDE_KUAT + '\n' : ''}- Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
-${sudahAda(lama)}
+- Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
+${bentuk === 'video' ? ideKuat(atur) + '\n' : ''}${sudahAda(lama)}
 ${akun(topik)}
 
 ${aturan()}
 
 Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
-  const perintahTopik = (bidang, bentuk, lama = [], n = 8) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
-Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
-Judulnya memakai kejadian yang khusus, bukan topik umum.${bentuk === 'video' ? '\n' + IDE_KUAT + '\n' : ' '}Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
+  /** atur: { detik, resep } yang sudah dipilih pengguna, hanya untuk video. */
+  const perintahTopik = (bidang, bentuk, lama = [], n = 8, atur = {}) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n, atur) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
+Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" ${bentuk === 'video' ? 'ringkasan ceritanya' : 'satu kalimat tentang apa yang didapat pembaca'}.
+Judulnya memakai kejadian yang khusus, bukan topik umum.${bentuk === 'video' ? '\n' + ideKuat(atur) : ' Buat beragam: tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu.'}
 ${sudahAda(lama)}
 ${akun(bidang)}
 
 ${aturan()}`;
 
   /** Topik luas untuk Buat banyak: satu topik harus cukup untuk puluhan ide. */
-  const perintahTema = (bentuk, lama = []) => `Sarankan 12 topik besar untuk membuat banyak ${bentuk === 'video' ? 'video cerita pendek' : 'postingan gambar geser'} tentang uang sehari-hari. "judul" adalah topiknya, 4 sampai 12 kata, cukup luas untuk 20 ide berbeda tapi tetap khusus soal situasi atau orangnya. "isi" satu kalimat singkat tentang sudut pandangnya. Buat beragam: pasangan, orang tua, anak kos, pekerja, usaha kecil, kebiasaan, musim.
+  const perintahTema = (bentuk, lama = []) => `Sarankan 12 topik besar untuk membuat banyak ${bentuk === 'video' ? 'video cerita pendek' : 'postingan gambar geser'} tentang uang sehari-hari. "judul" adalah topiknya, 4 sampai 12 kata, cukup luas untuk 20 ide berbeda tapi tetap khusus soal situasi atau orangnya. "isi" satu kalimat singkat tentang sudut pandangnya. Buat beragam: pasangan, orang tua, anak kos, pekerja, usaha kecil, kebiasaan, musim.${bentuk === 'video' ? `
+Pilih topik yang di dalamnya orang mudah terjepit, supaya tiap idenya bisa jadi cerita yang ditonton sampai habis: dua orang dengan keinginan bertentangan, rahasia yang bisa terbongkar, gengsi, atau waktu yang hampir habis. "Uang yang disembunyikan dari pasangan" kuat, sedangkan "Pentingnya menabung sejak muda" lemah karena tidak ada kejadiannya.` : ''}
 ${lama.length ? `\nSudah disarankan, jangan mengulang:\n${lama.map(x => '- ' + x).join('\n')}\n` : ''}
 ${akun('')}
 

@@ -163,7 +163,7 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
   /** k: kumpulan yang ditambah; kosong berarti topik baru. */
   async function cariIde(k) {
     const t = k ? k.topik : topik.trim(); if (!t) { $('#bo-pesan').textContent = 'Tulis topiknya dulu.'; return $('#bo-topik').focus(); } if (mencari) return;
-    mencari = true; const nIde = jumlah; let galat = ''; await gambar(); try { const b = k ? k.bentuk : bentuk, h = await s.cariIde(b, t, nIde, k ? k.ide.map(x => x.judul) : []); if (!h.length) throw Error('AI tidak memberi ide. Ubah topiknya, lalu coba lagi.'); const z = k || { ...kumpulanBaru(t), bentuk: b, jumlah: nIde }; if (k) pilih.clear(); const n = tambahIde(z, h.slice(0, nIde)); if (!k) pakai(z); await simpan(z); kabar(n ? `${n} ide ditambahkan` : 'Ide yang didapat sudah ada semua. Coba lagi.'); } catch (e) { galat = e.message; }
+    mencari = true; const nIde = jumlah; let galat = ''; await gambar(); try { const b = k ? k.bentuk : bentuk, h = await s.cariIde(b, t, nIde, k ? k.ide.map(x => x.judul) : [], k ? { detik: k.detik, resep: k.resep } : {}); if (!h.length) throw Error('AI tidak memberi ide. Ubah topiknya, lalu coba lagi.'); const z = k || { ...kumpulanBaru(t), bentuk: b, jumlah: nIde }; if (k) pilih.clear(); const n = tambahIde(z, h.slice(0, nIde)); if (!k) pakai(z); await simpan(z); kabar(n ? `${n} ide ditambahkan` : 'Ide yang didapat sudah ada semua. Coba lagi.'); } catch (e) { galat = e.message; }
     mencari = false; await gambar(); if (galat) { if ($('#bo-pesan')) $('#bo-pesan').textContent = galat; else kabar(galat); }
   }
   /** Satu ide per baris "judul | isi", atau JSON [{ judul, isi }] (deskripsi juga dikenali). */
