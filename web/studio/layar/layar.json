@@ -1,185 +1,799 @@
 {
- "dibuat": "2026-12-31T12:12:18.942Z",
+ "dibuat": "2027-01-01T06:38:09.564Z",
  "layar": {
   "beranda": {
    "nama": "Beranda",
    "grup": "Keluarga",
-   "v": "f7a4562e"
+   "v": "3467ee2a",
+   "sorot": {
+    "saldo": [
+     "total saldo semua dompet",
+     27,
+     134,
+     336,
+     38
+    ],
+    "masuk-keluar": [
+     "pemasukan dan pengeluaran bulan ini",
+     27,
+     188,
+     336,
+     58
+    ],
+    "aman": [
+     "uang yang aman dibelanjakan per hari",
+     36,
+     258,
+     318,
+     48
+    ],
+    "pintas": [
+     "tombol foto struk, suara, dan transfer",
+     7,
+     415,
+     376,
+     82
+    ],
+    "jadwal": [
+     "gaji atau tagihan berikutnya beserta tanggalnya",
+     24,
+     643,
+     342,
+     68
+    ]
+   }
   },
   "beranda-gelap": {
    "nama": "Beranda mode gelap",
    "grup": "Keluarga",
-   "v": "564ed700"
+   "v": "316dec59",
+   "sorot": {
+    "saldo": [
+     "total saldo semua dompet",
+     27,
+     134,
+     336,
+     38
+    ],
+    "masuk-keluar": [
+     "pemasukan dan pengeluaran bulan ini",
+     27,
+     188,
+     336,
+     58
+    ],
+    "aman": [
+     "uang yang aman dibelanjakan per hari",
+     36,
+     258,
+     318,
+     48
+    ],
+    "pintas": [
+     "tombol foto struk, suara, dan transfer",
+     7,
+     415,
+     376,
+     82
+    ],
+    "jadwal": [
+     "gaji atau tagihan berikutnya beserta tanggalnya",
+     24,
+     643,
+     342,
+     68
+    ]
+   }
   },
   "riwayat": {
    "nama": "Riwayat",
    "grup": "Keluarga",
-   "v": "f085ca65"
+   "v": "ae3b7851",
+   "sorot": {
+    "transaksi": [
+     "satu catatan pengeluaran beserta kategorinya",
+     33,
+     228,
+     324,
+     66
+    ]
+   }
   },
   "dompet": {
    "nama": "Dompet",
    "grup": "Keluarga",
-   "v": "1a921130"
+   "v": "1c413e71",
+   "sorot": {
+    "total": [
+     "total saldo dan total tabungan",
+     16,
+     71,
+     358,
+     132
+    ],
+    "rekening": [
+     "saldo satu dompet atau rekening",
+     16,
+     262,
+     358,
+     58
+    ]
+   }
   },
   "laporan": {
    "nama": "Laporan",
    "grup": "Keluarga",
-   "v": "e7afcf30"
+   "v": "586caec5",
+   "sorot": {
+    "masuk": [
+     "jumlah pemasukan",
+     16,
+     74,
+     173,
+     76
+    ],
+    "keluar": [
+     "jumlah pengeluaran",
+     201,
+     74,
+     173,
+     76
+    ],
+    "selisih": [
+     "selisih pemasukan dan pengeluaran",
+     16,
+     162,
+     173,
+     110
+    ],
+    "grafik": [
+     "grafik pemasukan dan pengeluaran per bulan",
+     24,
+     549,
+     342,
+     202
+    ]
+   }
   },
   "laporan-gelap": {
    "nama": "Laporan mode gelap",
    "grup": "Keluarga",
-   "v": "ba28c43d"
+   "v": "ea93681c",
+   "sorot": {
+    "masuk": [
+     "jumlah pemasukan",
+     16,
+     74,
+     173,
+     76
+    ],
+    "keluar": [
+     "jumlah pengeluaran",
+     201,
+     74,
+     173,
+     76
+    ],
+    "selisih": [
+     "selisih pemasukan dan pengeluaran",
+     16,
+     162,
+     173,
+     110
+    ],
+    "grafik": [
+     "grafik pemasukan dan pengeluaran per bulan",
+     24,
+     549,
+     342,
+     202
+    ]
+   }
   },
   "bandingkan": {
    "nama": "Bandingkan bulan",
    "grup": "Keluarga",
-   "v": "4355d206"
+   "v": "6d916b64",
+   "sorot": {
+    "keluar": [
+     "pengeluaran tiap bulan berdampingan",
+     8,
+     196,
+     375,
+     29
+    ],
+    "makan": [
+     "belanja makan dan minum tiap bulan berdampingan",
+     8,
+     367,
+     375,
+     29
+    ],
+    "selisih": [
+     "selisih tiap bulan berdampingan",
+     8,
+     254,
+     375,
+     29
+    ]
+   }
   },
   "catatan": {
    "nama": "Kalender catatan",
    "grup": "Keluarga",
-   "v": "035de241"
+   "v": "02e8df7c",
+   "sorot": {
+    "belanja": [
+     "daftar belanja yang bisa dicentang",
+     29,
+     520,
+     332,
+     218
+    ]
+   }
   },
   "kebiasaan": {
    "nama": "Kebiasaan",
    "grup": "Keluarga",
-   "v": "711e1d8c"
+   "v": "2421a5c2",
+   "sorot": {
+    "beruntun": [
+     "hitungan hari beruntun mencatat",
+     26,
+     95,
+     338,
+     77
+    ],
+    "menabung": [
+     "tantangan menabung mingguan",
+     35,
+     443,
+     320,
+     205
+    ]
+   }
   },
   "lainnya": {
    "nama": "Menu lainnya",
    "grup": "Keluarga",
-   "v": "3efb35f7"
+   "v": "7fe9c6f9"
   },
   "catat-transaksi": {
    "nama": "Catat transaksi",
    "grup": "Keluarga",
-   "v": "3cce48d3"
+   "v": "95c4250e",
+   "sorot": {
+    "cepat": [
+     "mengetik singkat untuk mencatat, misalnya bakso 25rb",
+     9,
+     312,
+     372,
+     50
+    ],
+    "ulang": [
+     "mencatat ulang yang sering dibeli dengan sekali ketuk",
+     9,
+     372,
+     372,
+     44
+    ],
+    "struk": [
+     "tombol foto struk",
+     9,
+     428,
+     372,
+     40
+    ]
+   }
   },
   "anggaran": {
    "nama": "Rincian anggaran",
    "grup": "Keluarga",
-   "v": "69cb1e2d"
+   "v": "d5bffceb",
+   "sorot": {
+    "total": [
+     "sisa anggaran seluruhnya",
+     9,
+     145,
+     372,
+     74
+    ],
+    "makan": [
+     "anggaran makan dan minum: terpakai berapa dari batasnya",
+     9,
+     402,
+     372,
+     74
+    ],
+    "belanja": [
+     "anggaran belanja harian: terpakai berapa dari batasnya",
+     9,
+     310,
+     372,
+     92
+    ]
+   }
   },
   "atur-anggaran": {
    "nama": "Atur anggaran",
    "grup": "Keluarga",
-   "v": "423ef1c3"
+   "v": "73e712a7",
+   "sorot": {
+    "otomatis": [
+     "mengisi batas belanja otomatis dari kebiasaan",
+     18,
+     222,
+     354,
+     64
+    ],
+    "batas": [
+     "batas belanja satu kategori",
+     9,
+     298,
+     372,
+     96
+    ]
+   }
   },
   "papan": {
    "nama": "Papan catatan",
    "grup": "Keluarga",
-   "v": "84d067cd"
+   "v": "84d067cd",
+   "sorot": {
+    "catatan": [
+     "catatan bersama keluarga",
+     16,
+     296,
+     174,
+     212
+    ]
+   }
   },
   "ringkasan": {
    "nama": "Ringkasan periode",
    "grup": "Keluarga",
-   "v": "705c5bf9"
+   "v": "d99f39df",
+   "sorot": {
+    "selisih": [
+     "sisa uang setelah pemasukan dikurangi pengeluaran",
+     9,
+     655,
+     372,
+     41
+    ],
+    "banding": [
+     "perbandingan pengeluaran dengan bulan lalu",
+     18,
+     704,
+     354,
+     53
+    ]
+   }
   },
   "aman-belanja": {
    "nama": "Aman dibelanjakan",
    "grup": "Keluarga",
-   "v": "0e858a3a"
+   "v": "37a5904f",
+   "sorot": {
+    "sisa": [
+     "sisa anggaran setelah dikurangi yang terpakai",
+     9,
+     560,
+     372,
+     41
+    ],
+    "harian": [
+     "boleh belanja berapa per hari",
+     9,
+     601,
+     372,
+     41
+    ],
+    "cek": [
+     "tombol cek dulu sebelum membeli sesuatu",
+     9,
+     706,
+     372,
+     52
+    ]
+   }
   },
   "rutin": {
    "nama": "Transaksi rutin",
    "grup": "Keluarga",
-   "v": "abced1dd"
+   "v": "4400f634",
+   "sorot": {
+    "listrik": [
+     "tagihan listrik beserta tanggal berikutnya",
+     9,
+     492,
+     372,
+     69
+    ],
+    "sekolah": [
+     "SPP sekolah beserta tanggal berikutnya",
+     9,
+     630,
+     372,
+     69
+    ],
+    "iuran": [
+     "iuran kesehatan beserta tanggal berikutnya",
+     9,
+     216,
+     372,
+     69
+    ]
+   }
   },
   "zakat": {
    "nama": "Zakat",
    "grup": "Keluarga",
-   "v": "57e7d7e9"
+   "v": "06557e60",
+   "sorot": {
+    "harta": [
+     "perkiraan zakat harta",
+     18,
+     391,
+     354,
+     190
+    ],
+    "penghasilan": [
+     "perkiraan zakat penghasilan",
+     18,
+     592,
+     354,
+     190
+    ]
+   }
   },
   "emas": {
    "nama": "Tabungan emas",
    "grup": "Keluarga",
-   "v": "8f108761"
+   "v": "efe92387",
+   "sorot": {
+    "nilai": [
+     "nilai jual emas sekarang",
+     9,
+     145,
+     372,
+     55
+    ],
+    "modal": [
+     "total modal yang dipakai membeli emas",
+     9,
+     598,
+     372,
+     41
+    ]
+   }
   },
   "patungan": {
    "nama": "Patungan",
    "grup": "Keluarga",
-   "v": "37dc245b"
+   "v": "bd8af9cd",
+   "sorot": {
+    "orang": [
+     "memasukkan siapa saja yang ikut patungan",
+     9,
+     405,
+     372,
+     109
+    ]
+   }
   },
   "cari": {
    "nama": "Pencarian",
    "grup": "Keluarga",
-   "v": "25e779c5"
+   "v": "1af5ee31"
   },
   "buku": {
    "nama": "Daftar buku",
    "grup": "Keluarga",
-   "v": "d6ef1438"
+   "v": "f1c93f5f",
+   "sorot": {
+    "keluarga": [
+     "buku keuangan keluarga yang dipakai bersama",
+     18,
+     384,
+     354,
+     118
+    ],
+    "usaha": [
+     "buku keuangan usaha yang terpisah",
+     9,
+     511,
+     372,
+     118
+    ]
+   }
   },
   "aktivitas": {
    "nama": "Aktivitas keluarga",
    "grup": "Keluarga",
-   "v": "662eba7f"
+   "v": "cdffa6bd",
+   "sorot": {
+    "catatan": [
+     "siapa yang mencatat dan untuk apa",
+     9,
+     191,
+     372,
+     74
+    ]
+   }
   },
   "usaha-beranda": {
    "nama": "Beranda usaha",
    "grup": "Usaha",
-   "v": "0bb1a3c5"
+   "v": "2583497a",
+   "sorot": {
+    "untung": [
+     "untung bulan ini",
+     27,
+     129,
+     336,
+     38
+    ],
+    "jual": [
+     "jumlah penjualan hari ini",
+     16,
+     405,
+     358,
+     213
+    ],
+    "pintas": [
+     "tombol jual, belanja stok, biaya, dan kasbon",
+     7,
+     319,
+     376,
+     68
+    ]
+   }
   },
   "usaha-gelap": {
    "nama": "Beranda usaha mode gelap",
    "grup": "Usaha",
-   "v": "1162fcce"
+   "v": "a15b6b69",
+   "sorot": {
+    "untung": [
+     "untung bulan ini",
+     27,
+     129,
+     336,
+     38
+    ],
+    "jual": [
+     "jumlah penjualan hari ini",
+     16,
+     405,
+     358,
+     213
+    ],
+    "pintas": [
+     "tombol jual, belanja stok, biaya, dan kasbon",
+     7,
+     319,
+     376,
+     68
+    ]
+   }
   },
   "usaha-riwayat": {
    "nama": "Riwayat usaha",
    "grup": "Usaha",
-   "v": "ccd02961"
+   "v": "7ffc3f16",
+   "sorot": {
+    "transaksi": [
+     "satu catatan penjualan",
+     33,
+     342,
+     324,
+     67
+    ]
+   }
   },
   "usaha-laporan": {
    "nama": "Laporan usaha",
    "grup": "Usaha",
-   "v": "b6efa03e"
+   "v": "443bc455",
+   "sorot": {
+    "jual": [
+     "jumlah penjualan",
+     26,
+     127,
+     338,
+     34
+    ],
+    "stok": [
+     "belanja stok sebulan",
+     26,
+     161,
+     338,
+     35
+    ],
+    "untung": [
+     "untung bersih usaha",
+     26,
+     403,
+     338,
+     38
+    ]
+   }
   },
   "usaha-uang": {
    "nama": "Tempat uang usaha",
    "grup": "Usaha",
-   "v": "3b503bd8"
+   "v": "991bc834",
+   "sorot": {
+    "laci": [
+     "uang di laci kas",
+     24,
+     192,
+     342,
+     69
+    ],
+    "rekening": [
+     "uang di rekening usaha",
+     24,
+     261,
+     342,
+     69
+    ]
+   }
   },
   "usaha-pesanan": {
    "nama": "Pesanan",
    "grup": "Usaha",
-   "v": "8e75f843"
+   "v": "44eba182",
+   "sorot": {
+    "total": [
+     "nilai pesanan yang belum selesai",
+     16,
+     76,
+     358,
+     117
+    ],
+    "pesanan": [
+     "satu pesanan, kapan diambil, dan sisa bayarnya",
+     24,
+     423,
+     342,
+     98
+    ]
+   }
   },
   "usaha-pesanan-rinci": {
    "nama": "Rincian pesanan",
    "grup": "Usaha",
-   "v": "f9e57b9f"
+   "v": "c322fcd4",
+   "sorot": {
+    "dibayar": [
+     "yang sudah dibayar pemesan",
+     26,
+     482,
+     338,
+     35
+    ],
+    "sisa": [
+     "sisa yang harus dibayar pemesan",
+     26,
+     517,
+     338,
+     35
+    ]
+   }
   },
   "usaha-pelanggan": {
    "nama": "Pelanggan",
    "grup": "Usaha",
-   "v": "196df2d0"
+   "v": "5718d3c6",
+   "sorot": {
+    "kasbon": [
+     "pelanggan yang masih punya kasbon",
+     24,
+     488,
+     342,
+     69
+    ],
+    "pelanggan": [
+     "satu pelanggan dan jumlah pesanannya",
+     24,
+     143,
+     342,
+     69
+    ]
+   }
   },
   "usaha-kasbon": {
    "nama": "Kasbon",
    "grup": "Usaha",
-   "v": "284dfb9e"
+   "v": "495f1531",
+   "sorot": {
+    "total": [
+     "total kasbon yang belum dibayar",
+     16,
+     142,
+     358,
+     117
+    ],
+    "orang": [
+     "siapa yang berutang, berapa, dan kapan jatuh temponya",
+     24,
+     279,
+     342,
+     69
+    ]
+   }
   },
   "usaha-kas": {
    "nama": "Kas laci",
    "grup": "Usaha",
-   "v": "45d0d70f"
+   "v": "9f0a9503",
+   "sorot": {
+    "cocok": [
+     "uang laci yang cocok dengan catatan",
+     24,
+     242,
+     342,
+     69
+    ]
+   }
   },
   "usaha-jual": {
    "nama": "Catat penjualan",
    "grup": "Usaha",
-   "v": "bb8656da"
+   "v": "8114d3a4",
+   "sorot": {
+    "bayar": [
+     "cara bayar: tunai, QRIS, transfer, atau kasbon",
+     9,
+     524,
+     372,
+     44
+    ]
+   }
   },
   "usaha-belanja": {
    "nama": "Catat belanja usaha",
    "grup": "Usaha",
-   "v": "9e5d6bb9"
+   "v": "108c9981",
+   "sorot": {
+    "nota": [
+     "tombol foto nota belanja",
+     9,
+     381,
+     372,
+     52
+    ],
+    "bayar": [
+     "dibayar dari uang yang mana",
+     9,
+     570,
+     372,
+     92
+    ]
+   }
   },
   "usaha-tutup-kas": {
    "nama": "Tutup kas",
    "grup": "Usaha",
-   "v": "94a9276b"
+   "v": "e29cbc3a",
+   "sorot": {
+    "seharusnya": [
+     "uang yang seharusnya ada di laci",
+     9,
+     419,
+     372,
+     35
+    ],
+    "lembar": [
+     "menghitung uang per lembar",
+     9,
+     530,
+     372,
+     192
+    ]
+   }
   }
  }
 }

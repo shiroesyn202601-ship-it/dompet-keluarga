@@ -21,10 +21,10 @@ const LAKON = 'Indonesian voice actor in a funny animated ad, native Jakarta acc
 const KOLOM = {
   '': 'versi id judul cerita pesan format gaya musik pemeran adegan unggahan', format: 'lebar tinggi fps durasi_maks', gaya: 'gambar palet takarir', musik: 'tema volume', pemeran: 'objek jenis nama ciri suara', suara: 'nama gaya laju',
   adegan: 'id judul durasi kecepatan latar kamera objek dialog teks_layar bunyi transisi_keluar', latar: 'id nama ciri waktu warna', kamera: 'jarak gerak', objek: 'pakai jenis nama ciri x y ukuran lapis sudut hadap emosi masuk gerak dipegang',
-  dialog: 'siapa ucap intonasi emosi sudut jeda_sebelum di_luar_layar dari', teks_layar: 'teks letak mulai durasi', bunyi: 'nama detik dialog saat', transisi: 'jenis durasi', unggahan: 'teks tagar',
+  dialog: 'siapa ucap intonasi emosi sudut jeda_sebelum di_luar_layar dari sorot', teks_layar: 'teks letak mulai durasi', bunyi: 'nama detik dialog saat', transisi: 'jenis durasi', unggahan: 'teks tagar',
 };
 /** Kolom yang isinya harus teks. */
-const TEKS = { '': 'id judul cerita pesan', gaya: 'gambar', musik: 'tema', pemeran: 'objek jenis nama ciri', suara: 'nama gaya', adegan: 'id judul', latar: 'id nama ciri waktu warna', kamera: 'jarak gerak', objek: 'pakai jenis nama ciri sudut hadap emosi masuk gerak dipegang', dialog: 'siapa ucap intonasi emosi sudut dari', teks_layar: 'teks letak', bunyi: 'nama saat', transisi: 'jenis', unggahan: 'teks' };
+const TEKS = { '': 'id judul cerita pesan', gaya: 'gambar', musik: 'tema', pemeran: 'objek jenis nama ciri', suara: 'nama gaya', adegan: 'id judul', latar: 'id nama ciri waktu warna', kamera: 'jarak gerak', objek: 'pakai jenis nama ciri sudut hadap emosi masuk gerak dipegang', dialog: 'siapa ucap intonasi emosi sudut dari sorot', teks_layar: 'teks letak', bunyi: 'nama saat', transisi: 'jenis', unggahan: 'teks' };
 /** Isi lengkap satu objek di library, supaya konten berikutnya tinggal pakai. */
 const SET_SUDUT = ['depan', 'serong', 'samping', 'belakang'], SET_EMOSI = ['biasa', 'senang', 'sedih', 'marah', 'kaget', 'malu'];
 
@@ -139,7 +139,7 @@ function periksa(teks, katalog, opsi = {}) {
       let em = emosi(q.emosi, dd + '.emosi'); if (!em) { em = tebakEmosi(q.intonasi, q.ucap); catat(isi, dd + '.emosi', `Diisi "${em}"${kosong(q.intonasi) ? '' : ' dari intonasi'}.`); }
       if (kosong(q.intonasi)) { q.intonasi = em === 'biasa' ? 'wajar, seperti ngobrol' : em; catat(isi, dd + '.intonasi', `Diisi "${q.intonasi}".`); }
       const v = suara(q.siapa, dd), jeda = angka(q.jeda_sebelum, k ? .16 : 0, 0, 5, dd + '.jeda_sebelum'), d = lamaUcap(q.ucap) / v.laju * 1.12; kini += jeda;
-      const u = { siapa: slug(q.siapa), ucap: String(q.ucap).trim(), intonasi: q.intonasi, emosi: em, ...(luar && { di_luar_layar: true }), ...(!kosong(q.dari) && { dari: slug(q.dari) }), mulai: +kini.toFixed(2), kira_kira: +d.toFixed(2), suara: { ...v, gaya: `${v.gaya}, ${q.intonasi}` }, _sudut: q.sudut, _di: dd }; kini += d; baris.push(u); ucapan.push({ kunci: `${j.id}-${id}-${baris.length - 1}`, ucap: u.ucap, suara: [v.nama, u.suara.gaya, v.laju] });
+      const u = { siapa: slug(q.siapa), ucap: String(q.ucap).trim(), intonasi: q.intonasi, emosi: em, ...(luar && { di_luar_layar: true }), ...(!kosong(q.dari) && { dari: slug(q.dari) }), ...(!kosong(q.sorot) && { sorot: slug(q.sorot) }), mulai: +kini.toFixed(2), kira_kira: +d.toFixed(2), suara: { ...v, gaya: `${v.gaya}, ${q.intonasi}` }, _sudut: q.sudut, _di: dd }; kini += d; baris.push(u); ucapan.push({ kunci: `${j.id}-${id}-${baris.length - 1}`, ucap: u.ucap, suara: [v.nama, u.suara.gaya, v.laju] });
     });
     // Letak, sudut, dan emosi yang kosong
     const tokoh = susun.filter(x => HIDUP.includes(x._o.jenis)), tanpaX = susun.filter(x => kosong(x._d.x));

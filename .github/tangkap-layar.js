@@ -19,14 +19,43 @@ const LAYAR = {
   'usaha-pesanan-rinci': ['Rincian pesanan', U, `S.pesananId = pesananTerbuka()[0].id; ${tab('pesanan-rinci')}`], 'usaha-pelanggan': ['Pelanggan', U, tab('pelanggan')], 'usaha-kasbon': ['Kasbon', U, tab('kasbon')], 'usaha-kas': ['Kas laci', U, tab('kas')],
   'usaha-jual': ['Catat penjualan', U, 'bukaJual()'], 'usaha-belanja': ['Catat belanja usaha', U, 'bukaBelanja()'], 'usaha-tutup-kas': ['Tutup kas', U, 'bukaTutupKas()'],
 };
+// Bagian layar yang bisa disorot (diperbesar) di konten promosi: kode layar → { kode bagian: [keterangan, pemilih, tulisan di dalamnya] }.
+// Letaknya diukur saat difoto dan ikut disimpan di layar.json, jadi sorotannya tetap pas walaupun tampilannya berubah. Yang tidak ketemu dilewati.
+const SOROT = {
+  beranda: { saldo: ['total saldo semua dompet', '.baris-saldo'], 'masuk-keluar': ['pemasukan dan pengeluaran bulan ini', '.ringkas'], aman: ['uang yang aman dibelanjakan per hari', '.aman'], pintas: ['tombol foto struk, suara, dan transfer', '.aksi-cepat'], jadwal: ['gaji atau tagihan berikutnya beserta tanggalnya', '.judul-bagian ~ * .baris', 'Rp'] },
+  riwayat: { transaksi: ['satu catatan pengeluaran beserta kategorinya', '#hasil-riwayat .trx'] }, dompet: { total: ['total saldo dan total tabungan', '.kartu-saldo'], rekening: ['saldo satu dompet atau rekening', '.kd-strip'] },
+  laporan: { masuk: ['jumlah pemasukan', '.tile', 'Pemasukan'], keluar: ['jumlah pengeluaran', '.tile', 'Pengeluaran'], selisih: ['selisih pemasukan dan pengeluaran', '.tile', 'Selisih'], grafik: ['grafik pemasukan dan pengeluaran per bulan', '.geser-grafik'] },
+  bandingkan: { keluar: ['pengeluaran tiap bulan berdampingan', 'tr', 'Pengeluaran'], makan: ['belanja makan dan minum tiap bulan berdampingan', 'tr', 'Makan'], selisih: ['selisih tiap bulan berdampingan', 'tr', 'Selisih'] }, catatan: { belanja: ['daftar belanja yang bisa dicentang', '.kal-tugas'] }, kebiasaan: { beruntun: ['hitungan hari beruntun mencatat', '.streak-besar'], menabung: ['tantangan menabung mingguan', '.kartu-tantangan'] },
+  'catat-transaksi': { cepat: ['mengetik singkat untuk mencatat, misalnya bakso 25rb', ':has(> input[placeholder*="etik cepat"])'], ulang: ['mencatat ulang yang sering dibeli dengan sekali ketuk', '.chips-geser'], struk: ['tombol foto struk', '.chips-struk'] },
+  anggaran: { total: ['sisa anggaran seluruhnya', '.bar-item', 'Total'], makan: ['anggaran makan dan minum: terpakai berapa dari batasnya', '.bar-item', 'Makan'], belanja: ['anggaran belanja harian: terpakai berapa dari batasnya', '.bar-item', 'Belanja'] }, 'atur-anggaran': { otomatis: ['mengisi batas belanja otomatis dari kebiasaan', '.tombol-pecah'], batas: ['batas belanja satu kategori', '.baris-input'] }, papan: { catatan: ['catatan bersama keluarga', '.kartu-papan'] },
+  ringkasan: { selisih: ['sisa uang setelah pemasukan dikurangi pengeluaran', '.baris-rincian', 'Selisih'], banding: ['perbandingan pengeluaran dengan bulan lalu', '.baris-banding'] }, 'aman-belanja': { sisa: ['sisa anggaran setelah dikurangi yang terpakai', '.baris-rincian', 'Sisa'], harian: ['boleh belanja berapa per hari', '.baris-rincian', '/hari'], cek: ['tombol cek dulu sebelum membeli sesuatu', '.tombol-tambah'] },
+  rutin: { listrik: ['tagihan listrik beserta tanggal berikutnya', '.baris', 'listrik'], sekolah: ['SPP sekolah beserta tanggal berikutnya', '.baris', 'SPP'], iuran: ['iuran kesehatan beserta tanggal berikutnya', '.baris', 'Iuran'] }, zakat: { harta: ['perkiraan zakat harta', '.kartu', 'harta'], penghasilan: ['perkiraan zakat penghasilan', '.kartu', 'penghasilan'] }, emas: { nilai: ['nilai jual emas sekarang', '.ringkas-tabungan'], modal: ['total modal yang dipakai membeli emas', '.baris-rincian', 'modal'] },
+  patungan: { orang: ['memasukkan siapa saja yang ikut patungan', '.grup-form', 'Siapa'] }, buku: { keluarga: ['buku keuangan keluarga yang dipakai bersama', '.kartu-buku', 'Keluarga'], usaha: ['buku keuangan usaha yang terpisah', '.kartu-buku', 'Usaha'] }, aktivitas: { catatan: ['siapa yang mencatat dan untuk apa', '.baris-aktivitas'] },
+  'usaha-beranda': { untung: ['untung bulan ini', '.baris-saldo'], jual: ['jumlah penjualan hari ini', '.kartu:not(.kartu-saldo)', 'Penjualan hari ini'], pintas: ['tombol jual, belanja stok, biaya, dan kasbon', '.aksi-cepat'] }, 'usaha-riwayat': { transaksi: ['satu catatan penjualan', '#hasil-riwayat .trx'] }, 'usaha-laporan': { jual: ['jumlah penjualan', 'tr', 'Penjualan'], stok: ['belanja stok sebulan', 'tr', 'Belanja stok'], untung: ['untung bersih usaha', 'tr', 'Untung bersih'] },
+  'usaha-uang': { laci: ['uang di laci kas', '.baris', 'Laci'], rekening: ['uang di rekening usaha', '.baris', 'Rekening'] }, 'usaha-pesanan': { total: ['nilai pesanan yang belum selesai', '.kartu', 'belum selesai'], pesanan: ['satu pesanan, kapan diambil, dan sisa bayarnya', '.baris'] }, 'usaha-pesanan-rinci': { dibayar: ['yang sudah dibayar pemesan', 'tr', 'Sudah dibayar'], sisa: ['sisa yang harus dibayar pemesan', 'tr', 'Sisa bayar'] },
+  'usaha-pelanggan': { kasbon: ['pelanggan yang masih punya kasbon', '.baris', 'kasbon'], pelanggan: ['satu pelanggan dan jumlah pesanannya', '.baris'] }, 'usaha-kasbon': { total: ['total kasbon yang belum dibayar', '.kartu', 'Belum dibayar'], orang: ['siapa yang berutang, berapa, dan kapan jatuh temponya', '.baris'] }, 'usaha-kas': { cocok: ['uang laci yang cocok dengan catatan', '.baris', 'Cocok'] },
+  'usaha-jual': { bayar: ['cara bayar: tunai, QRIS, transfer, atau kasbon', '.chips-lipat'] }, 'usaha-belanja': { nota: ['tombol foto nota belanja', '.tombol-tambah'], bayar: ['dibayar dari uang yang mana', '.chips-lipat'] }, 'usaha-tutup-kas': { seharusnya: ['uang yang seharusnya ada di laci', 'tr', 'Seharusnya'], lembar: ['menghitung uang per lembar', '.lembaran'] },
+};
 const JENIS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = () => new Promise(ok => { const s = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(AKAR, path.normalize(p)); if (!f.startsWith(AKAR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': JENIS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); s.listen(0, '127.0.0.1', () => ok(s)); });
+
+/** Di dalam halaman: letak tiap bagian yang terlihat utuh → { kode: [keterangan, x, y, lebar, tinggi] } dalam piksel layar 390 × 844. */
+const ukurSorot = daftar => {
+  const lembar = document.getElementById('sheet'), akar = lembar.hidden ? document.getElementById('view') : lembar, hasil = {};
+  for (const [kode, [ket, pemilih, tulisan]] of Object.entries(daftar)) for (const e of akar.querySelectorAll(pemilih)) {
+    if (tulisan && !(e.innerText || '').toLowerCase().includes(tulisan.toLowerCase())) continue; const r = e.getBoundingClientRect(), pad = getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).backgroundImage === 'none' ? 9 : 0 /* tanpa latar sendiri: diberi napas supaya tulisannya tidak menempel di bingkai */, x = Math.max(7, r.left - pad), w = Math.min(383, r.right + pad) - x, atas = document.elementFromPoint(x + w / 2, r.top + r.height / 2);
+    if (w < 60 || r.height < 20 || r.height > 260 || r.top < 0 || r.bottom > 836 || !atas || !(e.contains(atas) || atas.contains(e))) continue; hasil[kode] = [ket, x, r.top, w, r.height].map(v => (typeof v === 'number' ? Math.round(v) : v)); break;
+  } return hasil;
+};
+/** Di awal bulan data contohnya masih kosong (Rp0 di mana-mana), jadi jamnya dimundurkan ke tanggal 24 bulan lalu. */
+const jamFoto = () => { const k = new Date(); return k.getDate() >= 20 ? null : new Date(k.getFullYear(), k.getMonth() - 1, 24, 10); };
 
 /** Membuka satu buku contoh dengan satu tema, lalu memfoto semua layarnya berurutan. */
 async function foto(browser, alamat, buku, gelap, daftar, simpan, gagal) {
   const k = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', locale: 'id-ID', timezoneId: 'Asia/Jakarta', reducedMotion: 'reduce' }), p = await k.newPage();
   const tunggu = async (f, a, ms = 20000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await p.evaluate(f, a)) return; await p.waitForTimeout(150); } throw Error('aplikasi tidak siap'); };
   try {
+    if (jamFoto()) await p.clock.install({ time: jamFoto() });
     await p.addInitScript(t => { localStorage.setItem('dk_bahasa', 'id'); localStorage.setItem('dk_tema', t); }, gelap ? 'dark' : 'light');
     await p.goto(alamat + '?coba', { waitUntil: 'load' }); await tunggu(() => !!document.querySelector('.avatar-tombol')); await p.waitForTimeout(800);
     if (buku === U) { await p.evaluate(() => document.querySelector('[data-aksi="demo-pindah"]').click()); await tunggu(() => !!S.data && S.data.jenisBuku === 'Usaha' && document.getElementById('loading').hidden); }
@@ -34,20 +63,20 @@ async function foto(browser, alamat, buku, gelap, daftar, simpan, gagal) {
     for (const [kode, [, , isi]] of daftar) try {
       await p.evaluate(() => { tutupSheet(); bukaHalaman('beranda'); }); await p.evaluate(`(async () => { ${isi}; })()`); await p.waitForTimeout(500);
       if (/^buka(?!Halaman|Kalender)/.test(isi) && !(await p.evaluate(() => !document.getElementById('sheet').hidden))) throw Error('lembarnya tidak terbuka'); if (await p.evaluate(() => (document.getElementById('sheet').hidden ? document.getElementById('view') : document.getElementById('sheet')).innerText.trim().length) < 20) throw Error('layarnya kosong');
-      await p.evaluate(() => { if (document.activeElement) document.activeElement.blur(); if (document.getElementById('sheet').hidden) scrollTo(0, 0); }); simpan(kode, await p.screenshot());
+      await p.evaluate(() => { if (document.activeElement) document.activeElement.blur(); if (document.getElementById('sheet').hidden) scrollTo(0, 0); }); const bagian = SOROT[kode] || SOROT[{ 'usaha-gelap': 'usaha-beranda' }[kode] || kode.replace('-gelap', '')] || {}, letak = await p.evaluate(ukurSorot, bagian); Object.keys(bagian).filter(b => !letak[b]).forEach(b => console.log(`::warning file=.github/tangkap-layar.js::Bagian "${b}" di layar "${kode}" tidak ketemu`)); simpan(kode, await p.screenshot(), letak);
     } catch (e) { gagal.push([kode, e.message.split('\n')[0]]); }
   } catch (e) { daftar.forEach(([kode]) => gagal.push([kode, e.message.split('\n')[0]])); } finally { await k.close(); }
 }
 
 setTimeout(() => { console.error('::warning::Tangkapan layar macet lebih dari 4 menit.'); process.exit(1); }, 4 * 60000).unref();
 (async () => {
-  const pilih = process.argv.slice(2), dulu = fs.existsSync(INDEKS) ? JSON.parse(fs.readFileSync(INDEKS, 'utf8')).layar : {}, s = await server(), browser = await pw.chromium.launch(process.env.UJI_CHANNEL ? { channel: process.env.UJI_CHANNEL } : {}), jadi = {}, gagal = [];
+  const pilih = process.argv.slice(2), dulu = fs.existsSync(INDEKS) ? JSON.parse(fs.readFileSync(INDEKS, 'utf8')).layar : {}, s = await server(), browser = await pw.chromium.launch(process.env.UJI_CHANNEL ? { channel: process.env.UJI_CHANNEL } : {}), jadi = {}, letak = {}, gagal = [];
   fs.mkdirSync(KE, { recursive: true }); const alamat = `http://127.0.0.1:${s.address().port}/`, semua = Object.entries(LAYAR).filter(([k]) => !pilih.length || pilih.includes(k));
-  await Promise.all([[K, false], [K, true], [U, false], [U, true]].map(([b, gl]) => { const d = semua.filter(([, x]) => x[1] === b && !!x[3] === gl); return d.length && foto(browser, alamat, b, gl, d, (k, png) => { jadi[k] = png; }, gagal); }));
+  await Promise.all([[K, false], [K, true], [U, false], [U, true]].map(([b, gl]) => { const d = semua.filter(([, x]) => x[1] === b && !!x[3] === gl); return d.length && foto(browser, alamat, b, gl, d, (k, png, sorot) => { jadi[k] = png; letak[k] = sorot; }, gagal); }));
   const q = await browser.newPage(), layar = {};
   for (const [kode, [nama, grup]] of Object.entries(LAYAR)) {
     const f = path.join(KE, kode + '.webp');
-    if (jadi[kode]) { const w = Buffer.from(await q.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .84).split(',')[1]; }, jadi[kode].toString('base64')), 'base64'); fs.writeFileSync(f, w); layar[kode] = { nama, grup, v: crypto.createHash('sha1').update(w).digest('hex').slice(0, 8) }; }
+    if (jadi[kode]) { const w = Buffer.from(await q.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .84).split(',')[1]; }, jadi[kode].toString('base64')), 'base64'); fs.writeFileSync(f, w); layar[kode] = { nama, grup, v: crypto.createHash('sha1').update(w).digest('hex').slice(0, 8), ...(Object.keys(letak[kode]).length && { sorot: letak[kode] }) }; }
     else if (dulu[kode] && fs.existsSync(f)) layar[kode] = { ...dulu[kode], nama, grup, ...(gagal.some(([k]) => k === kode) && { lama: true }) };
   }
   fs.readdirSync(KE).filter(f => f.endsWith('.webp') && !layar[f.slice(0, -5)]).forEach(f => fs.unlinkSync(path.join(KE, f))); // layar yang sudah tidak ada di daftar

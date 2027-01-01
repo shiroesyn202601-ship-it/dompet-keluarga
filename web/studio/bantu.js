@@ -9,7 +9,9 @@ const BANTU = (() => {
   // ---------- Aturan isi, dipakai semua permintaan ke AI ----------
   // Isinya dari buku panduan (panduan.js), yang bisa diubah di studio.
   const PD = typeof PANDUAN !== 'undefined' ? PANDUAN : require('./panduan.js'), GS = typeof GAYA_SUARA !== 'undefined' ? GAYA_SUARA : require('./pemeran.js').GAYA_SUARA;
-  const aturan = () => `Aturan isi:\n${PD.isi('aturan')}`, akun = ide => `Tentang akunnya:\n${PD.isi('akun')}${/promosi|iklan|dompet keluarga/i.test(ide || '') ? `\n\nKonten ini untuk promosi:\n${PD.isi('promosi')}` : ''}`;
+  const aturan = () => `Aturan isi:\n${PD.isi('aturan')}`;
+  /** promosi: petunjuk sisipan dari sisipan.js, atau kosong. */
+  const akun = (ide, promosi) => `Tentang akunnya:\n${PD.isi('akun')}${promosi || /promosi|iklan|dompet keluarga/i.test(ide || '') ? `\n\nKonten ini untuk promosi:\n${PD.isi('promosi')}` : ''}`;
   const sudahAda = lama => (lama.length ? `\nSudah pernah dibuat, jangan mengulang ide atau leluconnya:\n${lama.map(x => '- ' + x).join('\n')}\n` : '');
   /** Resep yang dipilih, atau semuanya supaya AI memilih yang paling cocok. */
   const alur = nama => { const q = PD.resep(), x = q.find(z => z[0] === nama); return !q.length ? '' : x ? `Pakai alur ini, "${x[0]}":\n${x[1]}` : `Pilih satu alur yang paling cocok dengan idenya, lalu ikuti:\n${q.map(z => `${z[0]}\n${z[1]}`).join('\n\n')}`; };
@@ -64,7 +66,7 @@ Ide videonya harus membuat orang menonton sampai habis:
 ${x ? `- Semua ide memakai alur "${x[0]}":\n${x[1]}` : `- Bagi rata ke alur yang berbeda: ${q.map(z => z[0]).join(', ')}.`}
 - Pilih tokoh yang cocok dan jangan itu-itu saja. Hewan dan benda juga boleh bicara. Orang yang tersedia: ${orang.map(([k, v]) => `${k} (${v[0]}, ${v[1]})`).join('; ')}.`; };
   /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
-  const perintahIde = (topik, bentuk, lama, n, atur) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
+  const perintahIde = (topik, bentuk, lama, n, atur = {}) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
 
 "${topik}"
 
@@ -76,7 +78,7 @@ Topik itu yang paling penting. Kalau ada petunjuk lain di bawah yang berbenturan
 - Tokoh, drama, dan lelucon hanya cara menyampaikan. Jangan jadikan pokok idenya, kecuali topiknya memang meminta cerita.
 - Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
 ${bentuk === 'video' ? ideKuat(atur) + '\n' : ''}${sudahAda(lama)}
-${akun(topik)}
+${akun(topik, atur.promosi)}${atur.promosi ? '\n\n' + atur.promosi : ''}
 
 ${aturan()}
 
@@ -86,7 +88,7 @@ Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" ${bentuk === 'video' ? 'ringkasan ceritanya' : 'satu kalimat tentang apa yang didapat pembaca'}.
 Judulnya memakai kejadian yang khusus, bukan topik umum.${bentuk === 'video' ? '\n' + ideKuat(atur) : ' Buat beragam: tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu.'}
 ${sudahAda(lama)}
-${akun(bidang)}
+${akun(bidang, atur.promosi)}${atur.promosi ? '\n\n' + atur.promosi : ''}
 
 ${aturan()}`;
 
@@ -164,16 +166,17 @@ Panjangnya sudah pas, tapi bagian ini akan membuat penonton berhenti menonton:
 ${salah.map(x => '- ' + x).join('\n')}
 Perbaiki bagian itu saja. Cerita, jumlah adegan, dan jumlah katanya tetap. Balas hanya dengan JSON lengkapnya.`;
   /**
+   * periksa(jawaban): kelemahan tambahan, misalnya promosi yang belum disisipkan.
    * Meminta cerita, dan mengulangnya kalau kependekan atau masih lemah (lemah), paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
    * Cerita yang panjangnya sudah cukup diperbaiki sekali saja, dan hasilnya hanya dipakai kalau memang lebih baik.
    * Cerita yang kepanjangan tidak disentuh: pengguna melihatnya dulu di editor, lalu memilih sendiri mau dipendekkan atau tidak.
    * Kalau tetap kependekan, atau AI-nya berhenti menjawab di tengah jalan, yang dipakai jawaban yang paling panjang.
    */
-  async function tulisPas({ perintah, minta, ukur, lapor = () => {} }) {
+  async function tulisPas({ perintah, minta, ukur, lapor = () => {}, periksa = () => [] }) {
     const detik = detikDiminta(perintah); let j = await minta(perintah), baik = null, kurang = [], diperbaiki = false;
     for (let k = 0; ; k++) {
       let u; try { u = ukur(structuredClone(j)); } catch (e) { if (!baik) throw e; break; }
-      const cukup = x => !detik || x.kira >= detik * .95, salah = lemah(j);
+      const cukup = x => !detik || x.kira >= detik * .95, salah = [...lemah(j), ...periksa(j)];
       if (!baik || (cukup(u) && cukup(baik) ? salah.length < kurang.length : u.kira > baik.kira)) { baik = u; kurang = salah; }
       if (k > 1 || diperbaiki || (cukup(u) && !salah.length)) break; diperbaiki = cukup(u);
       const lagi = diperbaiki ? perintahPerbaiki(perintah, j, salah) : perintahPanjang(perintah, j, u.kira, detik) + (salah.length ? `\n\nSekalian perbaiki:\n${salah.map(x => '- ' + x).join('\n')}` : ''); if (lagi.length > 90000) break;
@@ -236,7 +239,7 @@ Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 
       latar: Object.entries(K.latar).map(([kode, o]) => ada({ kode, nama: o.nama, kelompok: o.grup, guna: tempat[kode], waktu: o.waktu })),
     };
   }
-  function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [], topik = '' } = {}) {
+  function panduanCerita(K, P, { ide = '', detik = 30, resep = '', lama = [], topik = '', promosi = '' } = {}) {
     const u = ukuranCerita(detik), narator = PD.urai('tokoh').narator, terbatas = emosiTerbatas(K, P), tokoh = daftarTokoh(K, P);
     return `Tulis satu cerita video vertikal sekitar ${detik} detik dalam bentuk JSON. ${ide ? `Idenya: ${ide}` : 'Idenya: [TULIS IDE ANDA DI SINI]'}
 
@@ -266,7 +269,7 @@ Balas hanya dengan JSON, tanpa penjelasan.
   "unggahan": { "teks": "caption postingan", "tagar": ["#..."] }
 }
 
-${akun(ide)}
+${akun(ide, promosi)}
 
 Cara bercerita:
 ${PD.isi('cerita')}
@@ -337,17 +340,17 @@ Susunan:
 
 ${aturanCaption(true)}
 
-${aturan()}${pokok(topik, true)}
+${aturan()}${pokok(topik, true)}${promosi ? '\n\n' + promosi : ''}
 
 Sebelum menjawab, periksa ceritanya: kalau jalan keluarnya sudah dipakai sejak awal, apakah masalahnya tetap terjadi? Kalau ya, jalan keluarnya salah; ganti jalan keluarnya atau masalahnya. Periksa juga apakah tiap dialog menjawab dialog sebelumnya. Terakhir, baca sebagai orang yang jempolnya siap menggeser: di adegan mana ia sudah bisa menebak akhirnya atau tidak punya alasan menunggu? Tulis ulang adegan itu.${ide ? `
 
-Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sampai} kata yang diucapkan. Idenya: ${ide}` : ''}`;
+Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sampai} kata yang diucapkan. Idenya: ${ide}` : ''}${promosi ? '\nSisipan promosinya wajib ada.' : ''}`;
   }
   function skemaCerita(K, P) {
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
     return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S, taruhan: S, penasaran: S, kalimat_akhir: S, kalimat_awal: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
       objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
-      dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI) })), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
+      dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI), sorot: S }, ['siapa', 'ucap', 'intonasi', 'emosi'])), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
   /** "suara": [{ siapa, gaya }] dari AI → suara di "pemeran", bentuk yang dipakai studio. Yang tidak dikenal dilewati. */
   function pasangSuara(j) {
@@ -459,6 +462,7 @@ Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sa
 - kamus: 2 sampai 4 baris "istilah | arti". kapur: 2 sampai 5 baris hitungan. fakta: satu fakta, lalu hitungan atau sumbernya.
 - waspada: 3 sampai 5 tanda bahaya. fokus: angka atau kata pendek, tipsnya, lalu penjelasannya.
 - penutup-ajak: tepat 3 baris "ajakan | keterangan". penutup-ringkas: 3 sampai 5 baris inti isi. penutup-komentar: judul = pertanyaan, "kecil" = contoh jawaban.
+- layar: tangkapan layar aplikasi dengan satu bagian yang diperbesar. "tokoh" = kode "layar-...", "sorot" = kode bagiannya, baris = satu kalimat pendek. Hanya untuk promosi yang diminta.
 Angka hasil survei, polling, atau contoh yang Anda karang wajib diberi "kecil": "Angka contoh."
 Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil" = keterangan satu kalimat; kosongkan kalau tidak perlu.
 Yang boleh dipakai (tulis persis):
@@ -467,13 +471,13 @@ ${bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')}
 ${daftarBenda(K)}
 - rasa: ${P.EMOSI.join(', ')}.
 - latar: ${kodeLatar(K)}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
-  const perintahGambar = (K, P, { ide = '', n = 5, resep = '', lama = [], topik = '' } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
+  const perintahGambar = (K, P, { ide = '', n = 5, resep = '', lama = [], topik = '', promosi = '' } = {}) => `Tulis isi postingan gambar geser (carousel) dalam bentuk JSON, tepat ${n} slide. ${ide ? `Topiknya: ${ide}` : 'Topiknya: [TULIS TOPIK ANDA DI SINI]'}
 
 Balas hanya dengan JSON, tanpa penjelasan. Gambarnya sudah ada, jadi Anda hanya menulis isi dan memilih bahannya.
 
 { "judul": "nama konten", "tema": "${Object.keys(SUSUN.TEMA).join(' | ')}", "teks": "caption postingan", "tagar": ["#..."], "slide": [ { "jenis": "sampul", "label": "", "judul": "...", "baris": [], "kecil": "", "tokoh": "raka", "rasa": "kaget", "latar": "polos" } ] }
 
-${akun(ide)}
+${akun(ide, promosi)}
 
 Cara bercerita:
 ${PD.isi('cerita')}
@@ -486,20 +490,20 @@ Susunan: ${n < 2 ? 'satu slide yang langsung lengkap isinya.' : `slide pertama s
 
 ${aturanCaption(false)}
 
-${aturan()}${pokok(topik)}`;
+${aturan()}${pokok(topik)}${promosi ? '\n\n' + promosi : ''}`;
   const perintahSlide = (K, P, { asal, teks, arahan }) => `Tulis ulang satu slide dari postingan gambar geser dalam bentuk JSON.
 Isi sekarang: ${JSON.stringify(asal || { teks })}${asal && teks.length ? `\nTulisan yang tampil: ${JSON.stringify(teks)}` : ''}
 Permintaannya: ${arahan.trim() || 'buat lebih menarik dan lebih jelas, dengan arti yang sama'}
 
-Balas hanya dengan JSON satu slide: { "jenis", "label", "judul", "baris", "kecil", "tokoh", "rasa", "latar" }
+Balas hanya dengan JSON satu slide: { "jenis", "label", "judul", "baris", "kecil", "tokoh", "rasa", "latar" }${asal && asal.sorot ? '. Pertahankan "jenis", "tokoh", dan "sorot"-nya' : ''}
 
 ${bahanSlide(K, P)}
 ${aturan()}`;
-  const skemaSlide = (K, P, U) => O({ jenis: pilihan(Object.keys(U.TEMPLAT)), label: S, judul: S, baris: daftar(S), kecil: S, tokoh: S, rasa: pilihan(P.EMOSI), latar: pilihan(Object.keys(K.latar)) }), skemaGambar = (K, P, U) => O({ judul: S, tema: pilihan(Object.keys(U.TEMA)), teks: S, tagar: daftar(S), slide: daftar(skemaSlide(K, P, U)) });
+  const skemaSlide = (K, P, U) => O({ jenis: pilihan(Object.keys(U.TEMPLAT)), label: S, judul: S, baris: daftar(S), kecil: S, tokoh: S, rasa: pilihan(P.EMOSI), latar: pilihan(Object.keys(K.latar)), sorot: S }, ['jenis', 'label', 'judul', 'baris', 'kecil', 'tokoh', 'rasa', 'latar']), skemaGambar = (K, P, U) => O({ judul: S, tema: pilihan(Object.keys(U.TEMA)), teks: S, tagar: daftar(S), slide: daftar(skemaSlide(K, P, U)) });
   /** Isi gambar dari AI atau tempelan: yang tidak dikenal diganti yang aman, bentuk yang salah dijelaskan. */
   function rapikanGambar(j, K, U) {
     if (!j || !Array.isArray(j.slide) || !j.slide.length) throw Error('JSON ini tidak punya "slide". Bentuknya: { "judul": "…", "slide": [ { "jenis": "sampul", "judul": "…" } ] }'); const s = v => (v === undefined || v === null ? '' : String(v).trim());
-    const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
+    const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), ...(o && o.sorot && o.sorot[s(x.sorot)] && { sorot: s(x.sorot) }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
     if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), tagar: tagar(j.tagar), slide };
   }
 
