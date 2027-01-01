@@ -2260,6 +2260,7 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
 .pratinjau-bagikan { width: fit-content; max-width: 78%; margin: 4px auto 14px; border-radius: 20px; overflow: hidden; background: var(--card-2); box-shadow: 0 12px 30px rgba(6, 42, 46, .22); }
 .pratinjau-bagikan :is(img, video, canvas) { display: block; width: auto; max-width: 100%; height: auto; max-height: 58vh; }
 .pratinjau-bagikan.video-rapor :is(video, canvas) { height: min(54vh, 560px); aspect-ratio: 9 / 16; }
+#aksi-video-rapor { flex-wrap: wrap; } .suara-video { grid-column: 1 / -1; flex: 1 0 100%; margin: 0; text-align: center; }
 .maju-video { position: relative; flex: 1; grid-column: 1 / -1; margin: 0; padding-bottom: 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); } .maju-video b { color: var(--text); font-variant-numeric: tabular-nums; }
 .maju-video i { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 6px; background: linear-gradient(var(--primary), var(--primary)) 0 / calc(var(--p, 0) * 100%) no-repeat var(--card-2); }
 /* ---------- Kartu dompet bergaya kartu fisik ---------- */

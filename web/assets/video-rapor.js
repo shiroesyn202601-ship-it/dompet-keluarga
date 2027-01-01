@@ -4,6 +4,8 @@
  * Slide-nya tidak digambar dua kali: tampilan asli (slideKilas + styles.css) ditata di bingkai tersembunyi 405×720, letak tiap kotak,
  * tulisan, dan gambarnya dibaca sekali, lalu dilukis ke kanvas per bingkai dengan gerak yang sama seperti di layar (kl-* di styles.css).
  * Jadi kalau slide rapor diubah, videonya ikut berubah. Semuanya dikerjakan di HP pengguna, tidak ada yang dikirim ke server.
+ * Ditambah musik (studio/bunyi, dicampur studio/suara.js) dan, kalau admin menayangkannya, closing dari studio konten (studio/tayang.js) di akhir.
+ * Musik dan closing hanya pelengkap: kalau salah satunya gagal, videonya tetap jadi tanpa itu.
  */
 const VIDEO_RAPOR = (() => {
   const LB = 405, TG = 720, FPS = 30, LAMA = 4, LAMA_AKHIR = 5, SAPU = .5; // detik per slide, slide terakhir, dan perpindahannya
@@ -164,37 +166,142 @@ const VIDEO_RAPOR = (() => {
     return hasil;
   }
 
+  // ---------- Closing dari admin ----------
+  const BOT = KONFIG.bayar && KONFIG.bayar.urlBot, LACI = 'dk-closing-rapor';
+  let ingat = null; // { waktu, isi: janji }
+  /** Closing yang sedang tayang (Uint8Array), atau null. Isinya disimpan di HP dan hanya diunduh lagi kalau versinya berganti. */
+  function closing() {
+    if (!ingat || Date.now() - ingat.waktu > 6e5) ingat = { waktu: Date.now(), isi: unduhClosing().catch(e => { console.warn('Closing rapor', e); ingat = null; return null; }) };
+    return ingat.isi;
+  }
+  async function unduhClosing() {
+    if (!BOT) return null;
+    const laci = await caches.open(LACI).catch(() => null), ada = laci && await laci.match('closing'), punya = ada ? ada.headers.get('X-Versi') : '', lama = async () => (ada ? new Uint8Array(await ada.arrayBuffer()) : null);
+    const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 25000);
+    let j;
+    try { j = await (await fetch(BOT + '?rapor=' + encodeURIComponent(punya), { signal: henti.signal })).json(); } catch (e) { return lama(); } finally { clearTimeout(batas); }
+    if (j.galat || typeof j.versi !== 'string') return lama();
+    if (!j.versi) { if (ada) await laci.delete('closing'); return null; }
+    if (!j.isi) return lama();
+    const isi = Uint8Array.from(atob(j.isi), c => c.charCodeAt(0));
+    if (laci) await laci.put('closing', new Response(isi, { headers: { 'X-Versi': j.versi } })).catch(() => {});
+    return isi;
+  }
+  /** Berkas dari studio/tayang.js → { n: jumlah bingkai, d, setelan, potongan video, vokal & efek: [[detik, Float32Array 48 kHz]] } */
+  function uraiClosing(b) {
+    if (new TextDecoder().decode(b.subarray(0, 8)) !== 'DKTUTUP1') throw Error('berkas closing rusak');
+    let i = 12 + new DataView(b.buffer, b.byteOffset).getUint32(8, true);
+    const k = JSON.parse(new TextDecoder().decode(b.subarray(12, i))), ambil = n => { if (i + n > b.length) throw Error('berkas closing tidak lengkap'); return b.slice(i, i += n); };
+    if (k.fps !== FPS || !(k.n > 0 && k.n <= 20 * FPS)) throw Error('closing tidak dikenal');
+    const video = k.video.map(([n, kunci, ke]) => new EncodedVideoChunk({ type: kunci ? 'key' : 'delta', timestamp: Math.round(ke * 1e6 / FPS), duration: Math.round(1e6 / FPS), data: ambil(n) }));
+    const suara = { vokal: [], efek: [] };
+    k.suara.forEach(([jenis, t, laju, n]) => {
+      const q = new Int16Array(ambil(n * 2).buffer), m = 48000 / laju, x = new Float32Array(Math.floor(n * m));
+      for (let j = 0; j < x.length; j++) { const p = j / m, a = Math.floor(p), z = q[a]; x[j] = (z + ((a + 1 < n ? q[a + 1] : z) - z) * (p - a)) / 32767; }
+      (suara[jenis] || []).push([t, x]);
+    });
+    const setelan = { codec: k.codec, codedWidth: k.lebar, codedHeight: k.tinggi }; if (k.tentang) setelan.description = Uint8Array.from(atob(k.tentang), c => c.charCodeAt(0));
+    return { n: k.n, d: k.n / FPS, setelan, video, ...suara };
+  }
+  /** Membuka bingkai closing satu per satu: ambil() → VideoFrame (harus ditutup pemakainya) atau null kalau habis. */
+  function pemutarClosing(c) {
+    const siap = []; let salah = null, k = 0, habis = false;
+    const vd = new VideoDecoder({ output: f => siap.push(f), error: e => { salah = e; } });
+    vd.configure(c.setelan);
+    return {
+      async ambil() {
+        for (const mulai = performance.now(); ;) {
+          if (salah) throw salah;
+          while (k < c.video.length && vd.decodeQueueSize < 3 && siap.length < 3) vd.decode(c.video[k++]);
+          if (siap.length) return siap.shift();
+          if (k === c.video.length && !habis) { habis = true; vd.flush().then(() => { habis = 'selesai'; }, e => { salah = salah || e; }); }
+          if (habis === 'selesai') return null;
+          if (performance.now() - mulai > BATAS_MACET) throw Error('pembaca closing macet');
+          await new Promise(ok => setTimeout(ok, 2));
+        }
+      },
+      tutup() { siap.forEach(f => f.close()); siap.length = 0; if (vd.state !== 'closed') vd.close(); },
+    };
+  }
+
+  // ---------- Musik ----------
+  const MUSIK = ['musik-rapor', 16 * 60 / 118], KUAT = 1.8; // satu putaran = 16 ketukan di 118 ketukan per menit (sama dengan PUTARAN di studio/periksa.js)
+  const ambilBunyi = async nama => {
+    const r = await fetch(`studio/bunyi/${nama}.webm`); if (!r.ok) throw Error('bunyi ' + r.status);
+    return (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await r.arrayBuffer())).getChannelData(0);
+  };
+  /** Musik, bunyi perpindahan, dan suara closing → potongan AAC [[chunk, meta]], atau null kalau HP ini tidak bisa. */
+  async function buatSuara(panjang, c) {
+    const setelan = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
+    if (!window.AudioEncoder || typeof SUARA_ALAT === 'undefined' || !(await AudioEncoder.isConfigSupported(setelan).catch(() => ({}))).supported) return null;
+    const [putaran, ganti, ting] = await Promise.all([MUSIK[0], 'efek-ganti', 'efek-ting'].map(ambilBunyi)), keras = x => x.map(v => v * 4);
+    const awal = []; let isi = 0; panjang.forEach(n => { awal.push(isi / FPS); isi += n; }); isi /= FPS;
+    const efek = [...awal.slice(1), ...(c ? [isi] : [])].map(t => [t, keras(ganti)]).concat([[awal[awal.length - 1] + .6, keras(ting)]], c ? c.efek.map(([t, x]) => [isi + t, keras(x)]) : []);
+    const x = SUARA_ALAT.campur({ durasi: isi + (c ? c.d : 0), vokal: c ? c.vokal.map(([t, v]) => [isi + t, v]) : [], efek, musik: putaran.slice(4800, 4800 + Math.round(MUSIK[1] * 48000)), kuat: KUAT });
+    const jadi = []; let salah = null, usai = false;
+    const ae = new AudioEncoder({ output: (p, m) => jadi.push([p, m]), error: e => { salah = e; } });
+    try {
+      ae.configure(setelan);
+      for (let i = 0; i < x.length; i += 48000) { const b = x.subarray(i, i + 48000), q = new Float32Array(b.length * 2); q.set(b); q.set(b, b.length); const f = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: b.length, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / 48000), data: q }); ae.encode(f); f.close(); }
+      ae.flush().then(() => { usai = true; }, e => { salah = salah || e; });
+      for (let maju = performance.now(), n = 0; !usai && !salah;) { await new Promise(ok => setTimeout(ok, 10)); if (jadi.length !== n) { n = jadi.length; maju = performance.now(); } if (performance.now() - maju > BATAS_MACET) throw Error('pembuat suara macet'); }
+      if (salah) throw salah;
+      return jadi.length ? jadi : null;
+    } finally { if (ae.state !== 'closed') ae.close(); }
+  }
+
   /**
    * slide: hasil slideKilas; kanvas: tempat melukis sekaligus pratinjau; lapor(0–1); batal() → true = berhenti (hasilnya null).
-   * → Blob MP4
+   * → Blob MP4, dengan tanda .bersuara (tetap Blob supaya cocok dengan aplikasi versi lama yang masih tersimpan di HP)
    */
   async function buat(slide, kanvas, lapor, batal) {
     const daftar = didukung() ? await cariSetelan() : [];
     if (!daftar.length) throw Error(T('Browser ini belum bisa membuat video'));
-    const isi = await tataSlide(slide);
+    const [isi, berkas] = await Promise.all([tataSlide(slide), window.VideoDecoder ? closing() : null]);
+    if (batal()) return null;
+    let tutup = null;
+    if (berkas) try { tutup = uraiClosing(berkas); if (!(await VideoDecoder.isConfigSupported(tutup.setelan)).supported) throw Error('tidak didukung'); } catch (e) { tutup = null; console.warn('Closing rapor', e); }
+    const panjang = isi.map((s, i) => Math.round((i === isi.length - 1 ? LAMA_AKHIR : LAMA) * FPS)), suaraUntuk = c => buatSuara(panjang, c).catch(e => { console.warn('Musik rapor', e); return null; });
+    let suara = await suaraUntuk(tutup);
     // Pembuat video bawaan sebagian HP macet atau menolak ukuran besar: lanjut ke setelan berikutnya, sampai 720×1280.
     const kecil = daftar.find(s => s.height < 1920), coba = [...new Set([daftar[0], daftar.find(s => s.hardwareAcceleration === 'prefer-software'), kecil, daftar[daftar.length - 1]])].filter(Boolean);
     let sebab;
     for (const setelan of coba) {
       if (batal()) return null;
-      try { return await rekam(isi, setelan, kanvas, lapor, batal); } catch (e) { sebab = e; console.warn('Video rapor', setelan.codec, setelan.width, e); }
+      const ulang = async () => { const blob = await rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal); return blob && Object.assign(blob, { bersuara: !!suara }); };
+      try {
+        try { return await ulang(); } catch (e) {
+          if (!e.closing) throw e; // closing-nya yang tidak terbaca di HP ini: videonya dibuat tanpa closing
+          console.warn('Closing rapor', e); tutup = null; suara = await suaraUntuk(null); return await ulang();
+        }
+      } catch (e) { sebab = e; console.warn('Video rapor', setelan.codec, setelan.width, e); }
     }
     throw sebab;
   }
 
   const BATAS_MACET = 8000; // ms tanpa kemajuan sama sekali
-  async function rekam(isi, setelan, kanvas, lapor, batal) {
+  async function rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal) {
     kanvas.width = setelan.width; kanvas.height = setelan.height;
     const g = kanvas.getContext('2d', { alpha: false }), besar = setelan.width / LB;
     const jadi = document.createElement('canvas'); jadi.width = setelan.width; jadi.height = setelan.height; // slide sebelumnya dalam keadaan diam
     const gj = jadi.getContext('2d', { alpha: false });
-    const tujuan = new Mp4Muxer.ArrayBufferTarget(), m = new Mp4Muxer.Muxer({ target: tujuan, fastStart: 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: setelan.width, height: setelan.height, frameRate: FPS } });
+    const tujuan = new Mp4Muxer.ArrayBufferTarget(), m = new Mp4Muxer.Muxer({ target: tujuan, fastStart: 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: setelan.width, height: setelan.height, frameRate: FPS }, ...(suara && { audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 48000 } }) });
     let tahan = null, galat = null, keluar = performance.now();
     const macet = () => { if (!galat && performance.now() - keluar > BATAS_MACET) galat = Error('pembuat video macet'); };
     const ve = new VideoEncoder({ output: (c, i) => { keluar = performance.now(); try { m.addVideoChunk(c, i); } catch (e) { galat = galat || e; } }, error: e => { galat = e; } });
     ve.configure(setelan);
-    const panjang = isi.map((s, i) => Math.round((i === isi.length - 1 ? LAMA_AKHIR : LAMA) * FPS)), semua = panjang.reduce((a, x) => a + x, 0);
-    let n = 0, napas = performance.now();
+    const semua = panjang.reduce((a, x) => a + x, 0) + (tutup ? tutup.n : 0);
+    let n = 0, napas = performance.now(), s = 0, putar = null;
+    /** Suara ikut dimasukkan seiring gambarnya, supaya pemutar tidak perlu melompat-lompat di dalam berkas. */
+    const isiSuara = batas => { while (suara && s < suara.length && suara[s][0].timestamp <= batas) { m.addAudioChunk(...suara[s]); s++; } };
+    const kirim = async bingkai => {
+      ve.encode(bingkai, { keyFrame: n % (FPS * 2) === 0 }); bingkai.close(); isiSuara(n * 1e6 / FPS);
+      while (ve.encodeQueueSize > 6 && !galat) { await new Promise(ok => setTimeout(ok, 4)); macet(); }
+      if (performance.now() - napas > 60) { lapor(n / semua); await new Promise(ok => setTimeout(ok)); napas = performance.now(); }
+      if (galat) throw galat;
+      return !batal();
+    };
+    const waktu = () => ({ timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
     try {
       for (let i = 0; i < isi.length; i++) {
         const diam = Math.ceil(Math.max(isi[i].diam, i ? SAPU : 0) * FPS) + 1;
@@ -208,24 +315,35 @@ const VIDEO_RAPOR = (() => {
             if (sapu < 1) { g.beginPath(); g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
             lukisSlide(g, isi[i], f === diam ? 1e3 : t, !i); g.restore();
           }
-          const bingkai = new VideoFrame(f > diam ? tahan : kanvas, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+          const bingkai = new VideoFrame(f > diam ? tahan : kanvas, waktu());
           if (f === diam) { if (tahan) tahan.close(); tahan = bingkai.clone(); } // gambar yang diam dipakai ulang, jauh lebih ringan di HP
-          ve.encode(bingkai, { keyFrame: n % (FPS * 2) === 0 }); bingkai.close();
-          while (ve.encodeQueueSize > 6 && !galat) { await new Promise(ok => setTimeout(ok, 4)); macet(); }
-          if (performance.now() - napas > 60) { lapor(n / semua); await new Promise(ok => setTimeout(ok)); napas = performance.now(); }
-          if (galat) throw galat;
-          if (batal()) return null;
+          if (!await kirim(bingkai)) return null;
         }
         gj.drawImage(kanvas, 0, 0);
+      }
+      if (tutup) {
+        const salahClosing = e => Object.assign(Error('closing: ' + e.message), { closing: true });
+        try { putar = pemutarClosing(tutup); } catch (e) { throw salahClosing(e); }
+        for (let f = 0; f < tutup.n; f++, n++) {
+          let b; try { b = await putar.ambil(); } catch (e) { throw salahClosing(e); }
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          if (b) { // kurang satu dua bingkai di ujung: bingkai terakhir bertahan
+            const sapu = f / FPS < SAPU ? SAPUAN(f / FPS / SAPU) : 1, { width: w, height: h } = kanvas;
+            if (sapu < 1) g.drawImage(jadi, 0, 0);
+            g.save(); g.beginPath(); g.rect(w * (1 - sapu), 0, w, h); g.clip(); g.drawImage(b, 0, 0, w, h); g.restore(); b.close();
+          } else if (!f) throw salahClosing(Error('kosong'));
+          keluar = Math.max(keluar, performance.now() - BATAS_MACET / 2); // menunggu pembaca bukan berarti pembuatnya macet
+          if (!await kirim(new VideoFrame(kanvas, waktu()))) return null;
+        }
       }
       let usai = false;
       keluar = performance.now();
       ve.flush().then(() => { usai = true; }, e => { galat = galat || e; });
       while (!usai && !galat) { await new Promise(ok => setTimeout(ok, 20)); macet(); }
       if (galat) throw galat;
-      m.finalize(); lapor(1);
+      isiSuara(Infinity); m.finalize(); lapor(1);
       return new Blob([tujuan.buffer], { type: 'video/mp4' });
-    } finally { if (tahan) tahan.close(); if (ve.state !== 'closed') ve.close(); }
+    } finally { if (putar) putar.tutup(); if (tahan) tahan.close(); if (ve.state !== 'closed') ve.close(); }
   }
   return { didukung, buat };
 })();

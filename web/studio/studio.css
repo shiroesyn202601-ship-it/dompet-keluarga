@@ -314,3 +314,5 @@ display: inline-grid; place-items: center; line-height: 1; color: var(--on-statu
 .e-pilihan { display: grid; gap: 6px; } .e-pilihan .btn { justify-content: flex-start; text-align: left; white-space: normal; } .e-pilihan .btn[aria-pressed=true] { background: var(--soft); color: var(--primary); }
 @media (max-width: 560px) { .promo-pilih { grid-template-columns: 1fr; } }
 .cc .kalimat .lama .isian.lebar { width: 176px; }
+.cl-rapor { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 16px; margin: 16px 0 24px; border-radius: 16px; background: var(--card); } .cl-rapor h2, .cl-rapor p { margin: 0; } .cl-rapor .galeri { grid-column: 1 / -1; margin-top: 4px; }
+.kolom:has([data-cl-untuk]) { display: grid; gap: 6px; } #cl-tayang { display: grid; gap: 8px; } #cl-tayang:empty { display: none; } .cl-lampu { margin: 0; } p.cl-lampu::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--muted); } .cl-lampu.tayang::before { background: var(--ok); } .cl-lampu.beda::before { background: var(--warn); }

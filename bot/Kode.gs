@@ -200,6 +200,10 @@ function doGet(e) {
   // ?jual=1 → pengaturan penjualan untuk aplikasi (harga, rekening, kapan ditagih); ?qris=1&rek=<i> → gambar QRIS rekening ke-i.
   if (p.jual) return json(jualPublik_());
   if (p.qris) return json({ qris: gambarQris_(p.rek) });
+  // ?rapor=<versi yang sudah dipunya> → closing untuk akhir video rapor bulanan; isinya hanya dikirim kalau versinya lain.
+  if ('rapor' in p) {
+    try { return json(raporUmum_(String(p.rapor || ''))); } catch (err) { console.warn('closing rapor: ' + err.message); return json({ galat: 'Closing belum bisa dibuka.' }); }
+  }
   // ?galeri=daftar|sampul|isi → galeri konten untuk umum (web/promosi-3.html), tanpa login dan hanya membaca.
   if (p.galeri) {
     try { return json(galeriUmum_(p)); } catch (err) {
@@ -2267,6 +2271,9 @@ function apiLisensi_(b) {
   if (b.aksi === 'studioAmbil') return studioAmbil_(b);
   if (b.aksi === 'studioSimpan') return studioSimpan_(b);
   if (b.aksi === 'studioHapus') return studioHapus_(b);
+  if (b.aksi === 'raporKini') return { rapor: raporKini_() };
+  if (b.aksi === 'raporTayang') return raporTayang_(b);
+  if (b.aksi === 'raporTurun') return gembokSuara_(() => { raporTurun_(); return { rapor: null }; });
   if (b.aksi === 'ideDaftar') return ideDaftar_();
   if (b.aksi === 'ideAmbil') return ideAmbil_(b.ids);
   if (b.aksi === 'ideSimpan') return ideSimpan_(b);
@@ -2497,12 +2504,63 @@ function studioHapus_(b) {
   if (b.jenis !== 'gambar') return gembokSuara_(() => {
     const f = b.jenis === 'karya' && studioCari_('karya', b.id), suara = studioSemua_('suara', b.id);
     suara.forEach(x => hapusPermanen_(x.id));
+    if (b.jenis === 'karya' && (raporKini_() || {}).id === b.id) raporTurun_();
     if (f) buangBerkas_(f.id);
     return { terhapus: !!f || suara.length > 0 };
   });
   const f = studioCari_(b.jenis, b.id);
   if (f) apiPemilik_(URL_DRIVE + '/' + f.id, { method: 'patch', contentType: 'application/json', payload: JSON.stringify({ trashed: true }) });
   return { terhapus: !!f };
+}
+
+// ---- Closing di akhir video rapor bulanan (web/studio/tayang.js → web/assets/video-rapor.js) ----
+// Script Property RAPOR_CLOSING: { id (closing di studio), nama, sidik (tanda desainnya), berkas (ID Drive), versi }. Hanya satu yang tayang.
+const BATAS_RAPOR_HARIAN = 4000; // tiap pengguna mengunduh isinya sekali per versi; lihat BATAS_UMUM_HARIAN
+
+function raporSimpan_() {
+  try { return JSON.parse(properti_('RAPOR_CLOSING') || 'null'); } catch (e) { return null; }
+}
+
+/** Untuk studio: tanpa ID Drive. */
+function raporKini_() {
+  const x = raporSimpan_();
+  return x ? { id: x.id, nama: x.nama, sidik: x.sidik } : null;
+}
+
+function raporTayang_(b) {
+  const isi = String(b.isi || '');
+  if (!/^[\w-]{1,64}$/.test(String(b.id)) || !/^\w{1,40}$/.test(String(b.sidik)) || !/^[A-Za-z0-9+/]+=*$/.test(isi) || isi.slice(0, 10) !== 'REtUVVRVUD') throw new Error('Closing tidak valid.');
+  if (isi.length > 1.6e7) throw new Error('Closing terlalu besar. Pendekkan lama tampilnya.');
+  return gembokSuara_(() => {
+    isiProperti_ = null;
+    const lama = raporSimpan_(), nama = String(b.nama || 'Closing').trim().slice(0, 80);
+    const f = unggahStudio_('', { name: 'Closing rapor.dktutup', mimeType: 'application/octet-stream', parents: [folderStudio_()] }, Utilities.base64Decode(isi));
+    simpanProp_('RAPOR_CLOSING', JSON.stringify({ id: String(b.id), nama, sidik: String(b.sidik), berkas: f.id, versi: Date.now().toString(36) }));
+    if (lama) hapusPermanen_(lama.berkas);
+    return { rapor: raporKini_() };
+  });
+}
+
+function raporTurun_() {
+  isiProperti_ = null;
+  const x = raporSimpan_();
+  if (!x) return;
+  simpanProp_('RAPOR_CLOSING', '');
+  hapusPermanen_(x.berkas);
+}
+
+/** Untuk aplikasi, tanpa login: { versi } (kosong = tidak ada closing), ditambah isi kalau versi itu belum dipunya. */
+function raporUmum_(punya) {
+  const x = raporSimpan_();
+  if (!x) return { versi: '' };
+  if (punya === x.versi) return { versi: x.versi };
+  const cache = CacheService.getScriptCache(), kunci = 'rapor_' + hariIni_(), n = (Number(cache.get(kunci)) || 0) + 1;
+  if (n > BATAS_RAPOR_HARIAN) throw new Error('batas harian');
+  cache.put(kunci, String(n), 21600);
+  const res = UrlFetchApp.fetch(URL_DRIVE + '/' + x.berkas + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if (res.getResponseCode() === 404) return { versi: '' }; // berkasnya dihapus dari Drive
+  if (res.getResponseCode() !== 200) throw new Error('Drive ' + res.getResponseCode());
+  return { versi: x.versi, isi: Utilities.base64Encode(res.getBlob().getBytes()) };
 }
 
 // ---- Buat banyak (tab "Ide Konten" di spreadsheet Pengajuan Aktivasi) ----

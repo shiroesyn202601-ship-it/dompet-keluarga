@@ -4,6 +4,7 @@
  *   - konten video: jadi bagian akhir video, isinya masuk satu per satu.
  * Desainnya disimpan seperti konten lain dengan jenis 'closing': { uk, tema, slide: [satu], gerak, durasi, bunyi, suara }.
  * suara: { ucap, pakai, gaya } = tagline yang diucapkan Gemini di video. Rekamannya disimpan seperti suara tokoh, dengan kunci closing-nya sendiri.
+ * untuk: 'rapor' = khusus ditampilkan di akhir video rapor bulanan yang dibuat pengguna di aplikasi (tayang.js); tanpa isian = untuk konten.
  * Konten hanya mencatat kuncinya (x.closing), jadi mengubah desain langsung mengubah semua konten yang memakainya.
  */
 const CLOSING = (() => {
@@ -20,6 +21,7 @@ const CLOSING = (() => {
   function kiri(latar, warna, kalimat, slogan) { const a = T(kalimat, 80, 660, 920, 134, { ...B, warna, jarak: 1.08 }), b = T(slogan, 80, bawah(a) + 34, 920, 70, { ...B, warna }); return { latar: { warna: latar }, unsur: [logo(80, 410, 190), T(MEREK, 300, 466, 720, 62, { ...B, warna }), a, b, ...pil(80, bawah(b) + 56, 770, warna, latar)] }; }
   const TEMPLAT = {
     level: ['Naik level', () => kiri('#1a1040', '#c9f24b', 'Naik level, bukan naik utang', 'Biar gaji nggak cuma numpang lewat.')],
+    rapor: ['Rapor bulanan', () => kiri('#111412', '#c9f24b', 'Rapor uangmu dapat nilai apa?', 'Catat belanja, rapornya jadi sendiri.')],
     usaha: ['Untuk usaha', () => kiri('#062a2e', '#ffc65c', 'Warung ramai, catatan rapi', 'Biar untung nggak cuma numpang lewat.')],
     tengah: ['Logo di tengah', () => { const o = { ...B, rata: 'center' }, a = T('Uang keluarga akur, sampai gajian berikutnya', 80, 820, 920, 100, { ...o, warna: '#062a2e', jarak: 1.1 }); return { latar: { warna: '#fff3dc' }, unsur: [logo(390, 380, 300), T(MEREK, 80, 700, 920, 66, { ...o, warna: '#0e7c86' }), a, ...pil(155, bawah(a) + 70, 770, '#0e7c86', '#ffffff')] }; }],
     tokoh: ['Dengan tokoh', () => { const o = { ...B, rata: 'center' }, a = T('Yuk, mulai catat malam ini', 80, 480, 920, 112, { ...o, warna: '#ffffff', jarak: 1.08 }); return { latar: { warna: '#0b4f55' }, unsur: [SUSUN.objek('dinda', { x: 280, y: 980, w: 520, h: 1050, rasa: 'senang', tangan: 'lambai' }), logo(190, 330, 110), T(MEREK, 320, 352, 620, 58, { ...B, warna: '#ffe0a0' }), a, ...pil(155, bawah(a) + 44, 770, '#ffc65c', '#062a2e')] }; }],

@@ -1137,6 +1137,7 @@ async function bagikanVideoRapor(k, aman) {
   try {
     if (typeof VIDEO_RAPOR === 'undefined') await muatSkrip('assets/video-rapor.js');
     if (typeof Mp4Muxer === 'undefined') await muatSkrip('studio/mp4-muxer.js');
+    if (typeof SUARA_ALAT === 'undefined') await muatSkrip('studio/suara.js').catch(() => {}); // tanpa ini videonya tetap jadi, hanya tidak bermusik
     const maju = $('#aksi-video-rapor .maju-video');
     const blob = await VIDEO_RAPOR.buat(slideKilas(k, aman), kotak.querySelector('canvas'), x => {
       maju.querySelector('b').textContent = Math.round(x * 100) + '%'; maju.style.setProperty('--p', x);
@@ -1147,6 +1148,7 @@ async function bagikanVideoRapor(k, aman) {
     const bisaBagi = siapkanBagikan(blob, 'rapor-' + k + '.mp4', judul, keterangan);
     kotak.innerHTML = `<video src="${GAMBAR_BAGIKAN.url}" controls autoplay muted loop playsinline aria-label="${esc(judul)}"></video>`;
     $('#aksi-video-rapor').innerHTML = `
+      <p class="info-kecil suara-video">${blob.bersuara ? T('🔊 Ada musiknya. Ketuk ikon suara di video untuk mendengar.') : T('HP ini belum bisa menambahkan musik, jadi videonya tanpa suara.')}</p>
       <button type="button" class="btn ${bisaBagi ? 'btn-kedua' : 'btn-utama'}" data-aksi="pratinjau-simpan">${T('⬇️ Unduh video')}</button>
       ${bisaBagi ? `<button type="button" class="btn btn-utama" data-aksi="pratinjau-bagikan">${T('📤 Bagikan')}</button>` : ''}`;
   } catch (e) {

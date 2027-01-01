@@ -1774,6 +1774,8 @@ Object.assign(KAMUS, {
   "⬇️ Unduh video": "⬇️ Download video",
   "Rapor {bulan}": "{bulan} report",
   "Membuat video…": "Creating video…",
+  "🔊 Ada musiknya. Ketuk ikon suara di video untuk mendengar.": "🔊 It has music. Tap the sound icon on the video to listen.",
+  "HP ini belum bisa menambahkan musik, jadi videonya tanpa suara.": "This phone can't add music yet, so the video has no sound.",
   "Video tidak bisa dibuat: {pesan}": "Couldn’t create the video: {pesan}",
   "Browser ini belum bisa membuat video": "This browser can’t create videos yet",
   "Tidak bisa memuat pembuat video. Periksa koneksi internet.": "Couldn’t load the video maker. Check your internet connection.",
