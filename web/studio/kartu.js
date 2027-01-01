@@ -5,7 +5,7 @@
  * Menambah kartu: satu baris di CONTOH. Kode layar dan bagiannya sama dengan SOROT di .github/tangkap-layar.js.
  */
 const KARTU = (() => {
-  const aman = { jenis: 'saldo', judul: 'Aman dibelanjakan', angka: 65000, akhir: '/hari', ket: '8 hari lagi gajian' }, bulan = { jenis: 'ringkasan', nama: 'Bulan ini', angka: 3900000, dari: 5200000 }, anggaran = { jenis: 'anggaran' }, batas = { jenis: 'baris', ket: 'Batas belanja sebulan' }, rutin = { jenis: 'baris' };
+  const aman = { jenis: 'saldo', judul: 'Aman dibelanjakan', angka: 65000, akhir: '/hari', ket: '8 hari lagi gajian' }, bulan = { jenis: 'ringkasan', nama: 'Bulan ini', angka: 3900000, dari: 5200000 }, anggaran = { jenis: 'anggaran' }, batas = { jenis: 'baris', ket: 'Batas belanja sebulan' }, rutin = { jenis: 'baris' }, tabungan = { jenis: 'target', nama: 'Liburan keluarga', angka: 3500000, dari: 8000000, ikon: 'liburan' };
   /**
    * layar → bagian → isi contoh. Yang tidak diisi cerita memakai contohnya. judul = tulisan tetap; nama, ket, angka, dari, ikon, daftar = boleh diganti.
    * angka dan dari: dua angka yang dibandingkan, artinya ada di ARTI.
@@ -13,7 +13,7 @@ const KARTU = (() => {
   const CONTOH = {
     beranda: { saldo: { jenis: 'saldo', judul: 'Total saldo dompet', angka: 4250000 }, 'masuk-keluar': bulan, aman, jadwal: { ...rutin, nama: 'Iuran BPJS', ket: '3 hari lagi', angka: 300000, ikon: 'obat' } },
     riwayat: { transaksi: { jenis: 'baris', nama: 'Makan siang', ket: 'Makan & Minum · Tunai', angka: 28500, ikon: 'makan', tanda: '−' } },
-    dompet: { total: { jenis: 'saldo', judul: 'Total saldo dompet', angka: 4250000 }, rekening: { jenis: 'saldo', nama: 'Uang tunai', angka: 650000 } },
+    dompet: { total: { jenis: 'saldo', judul: 'Total saldo dompet', angka: 4250000 }, rekening: { jenis: 'saldo', nama: 'Uang tunai', angka: 650000 }, tabungan },
     laporan: { masuk: { jenis: 'saldo', judul: 'Pemasukan bulan ini', angka: 5200000 }, keluar: bulan, selisih: bulan }, 'laporan-tahun': { bulan },
     bandingkan: { keluar: { jenis: 'banding', nama: 'Pengeluaran', angka: 3900000, dari: 3400000, ikon: 'umum' }, makan: { jenis: 'banding', nama: 'Makan & Minum', angka: 1250000, dari: 980000, ikon: 'makan' }, selisih: { jenis: 'banding', nama: 'Sisa uang', angka: 1300000, dari: 900000, ikon: 'tabungan', bagus: 'naik' } },
     catatan: { belanja: { jenis: 'daftar', nama: 'Belanja mingguan', daftar: '✓ Beras 5 kg; Telur 1 kg; Minyak goreng; Sabun cuci' } }, papan: { catatan: { jenis: 'daftar', nama: 'Rencana belanja', daftar: '✓ Blender; Rak buku; Sepatu sekolah' } },
@@ -23,6 +23,11 @@ const KARTU = (() => {
     ringkasan: { selisih: bulan, banding: { jenis: 'banding', nama: 'Pengeluaran', angka: 3900000, dari: 3400000, ikon: 'umum' } }, 'aman-belanja': { sisa: { jenis: 'saldo', judul: 'Sisa anggaran bulan ini', angka: 520000 }, harian: aman },
     rutin: { listrik: { ...rutin, nama: 'Token listrik', ket: 'Tiap bulan · tanggal 5', angka: 250000, ikon: 'listrik' }, sekolah: { ...rutin, nama: 'SPP sekolah', ket: 'Tiap bulan · tanggal 10', angka: 350000, ikon: 'sekolah' }, iuran: { ...rutin, nama: 'Iuran BPJS', ket: 'Tiap bulan · tanggal 27', angka: 300000, ikon: 'obat' } },
     emas: { nilai: { jenis: 'saldo', judul: 'Nilai jual emas sekarang', angka: 4300000 }, modal: { jenis: 'saldo', judul: 'Total modal beli emas', angka: 3900000 } },
+    'cek-beli': { hasil: { jenis: 'vonis', judul: 'Aman dibeli', nada: 'baik', nama: 'Mainan anak', angka: 90000 } }, 'cek-beli-hemat': { hasil: { jenis: 'vonis', judul: 'Bisa, tapi harus berhemat', nada: 'awas', nama: 'Sepatu lari', angka: 850000 } }, 'cek-beli-jangan': { hasil: { jenis: 'vonis', judul: 'Sebaiknya jangan dulu', nada: 'buruk', nama: 'HP baru', angka: 4500000 } },
+    struk: { nominal: { ...rutin, nama: 'Belanja mingguan', ket: 'Terbaca dari foto struk', angka: 168500, ikon: 'belanja', tanda: '−' } }, transfer: { jumlah: { ...rutin, nama: 'BCA ke GoPay', ket: 'Transfer antar dompet', angka: 500000, ikon: 'umum' } }, 'harga-barang': { termurah: { ...rutin, nama: 'Minyak goreng 2 L', ket: 'Termurah di Pasar Minggu', angka: 33000, ikon: 'belanja' } },
+    tabungan: { target: tabungan }, piutang: { orang: { jenis: 'orang', nama: 'Joko', ket: 'Jatuh tempo 10 hari lagi', angka: 500000 } }, 'laporan-kategori': { makan: { ...anggaran, nama: 'Makan & Minum', angka: 850000, dari: 1200000, ikon: 'makan' }, belanja: { ...anggaran, nama: 'Belanja Harian', angka: 1300000, dari: 1500000, ikon: 'belanja' } }, 'laporan-acara': { acara: { ...rutin, nama: 'Liburan ke pantai', ket: '2 hari · 3 transaksi', angka: 570000, ikon: 'liburan' } },
+    kekayaan: { total: { jenis: 'saldo', judul: 'Kekayaan bersih', angka: 73000000 } }, 'tren-kategori': { bulan: { jenis: 'banding', nama: 'Makan & Minum', angka: 1550000, dari: 1880000, ikon: 'makan' } },
+    'usaha-kasbon-rinci': { sisa: { jenis: 'orang', nama: 'Rina', ket: 'Jatuh tempo 4 hari lagi', angka: 150000 } }, 'usaha-pemasok': { orang: { jenis: 'orang', nama: 'Toko Bahan Makmur', ket: 'Jatuh tempo 5 hari lagi', angka: 750000 } }, 'usaha-ambil': { jumlah: { jenis: 'saldo', judul: 'Diambil untuk uang rumah', angka: 300000 } }, 'usaha-biaya': { jumlah: { ...rutin, nama: 'Ongkir & bensin', ket: 'Biaya usaha · Laci kas', angka: 85000, ikon: 'bensin', tanda: '−' } },
     'usaha-beranda': { untung: { jenis: 'saldo', judul: 'Untung bulan ini', angka: 2150000 }, jual: { jenis: 'saldo', judul: 'Penjualan hari ini', angka: 250000 } }, 'usaha-riwayat': { transaksi: { jenis: 'baris', nama: 'Penjualan', ket: 'Brownies x2 · Tunai', angka: 130000, ikon: 'paket', tanda: '+' } },
     'usaha-laporan': { jual: { jenis: 'saldo', judul: 'Penjualan bulan ini', angka: 5400000 }, stok: { jenis: 'saldo', judul: 'Belanja stok bulan ini', angka: 2600000 }, untung: { jenis: 'untung', nama: 'Bulan ini', angka: 3250000, dari: 5400000 } },
     'usaha-uang': { laci: { jenis: 'saldo', nama: 'Laci kas', angka: 480000 }, rekening: { jenis: 'saldo', nama: 'Rekening usaha', angka: 3600000 } }, 'usaha-pesanan': { total: { jenis: 'saldo', judul: 'Pesanan belum selesai', angka: 1370000 }, pesanan: { jenis: 'orang', nama: 'Hendra', ket: 'Kue wisuda · diambil besok', angka: 220000 } }, 'usaha-pesanan-rinci': { dibayar: { jenis: 'saldo', judul: 'Sudah dibayar', angka: 150000 }, sisa: { jenis: 'saldo', judul: 'Sisa bayar', angka: 215000 } },
@@ -49,7 +54,7 @@ const KARTU = (() => {
   const tampil = x => (arti(x) && x.dari ? [x.angka, x.dari, Math.abs(x.dari - x.angka)] : [x.angka]).filter(Boolean);
   /** Yang dibaca penonton, untuk dicocokkan AI. baca: pembaca daftar centang. */
   function terbaca(x, baca) {
-    const a = arti(x), nama = x.judul || x.nama; if (x.jenis === 'daftar') return `${nama}: ${baca(x.daftar).map(z => `${z.teks} (${z.selesai ? 'sudah' : 'belum'} dicentang)`).join(', ')}`; if (x.satuan === 'hari') return `${x.angka} hari beruntun | ${x.ket}`;
+    const a = arti(x), nama = x.judul || x.nama; if (x.jenis === 'daftar') return `${nama}: ${baca(x.daftar).map(z => `${z.teks} (${z.selesai ? 'sudah' : 'belum'} dicentang)`).join(', ')}`; if (x.satuan === 'hari') return `${x.angka} hari beruntun | ${x.ket}`; if (x.jenis === 'vonis') return `${x.judul} | ${x.nama} | ${uang(x.angka)}`;
     return [x.ikon && `[ikon ${x.ikon}]`, nama, x.ket, ...(a ? [`${a[0]} ${uang(x.angka)}`, `${a[1]} ${uang(x.dari)}`, (x.jenis === 'ringkasan' || x.jenis === 'untung' ? a[2] + ' ' : '') + hasil(x).teks] : [x.angka && (x.tanda || '') + uang(x.angka) + (x.akhir || '')])].filter(Boolean).join(' | ');
   }
   /**
@@ -66,7 +71,7 @@ const KARTU = (() => {
 
   // ---------- Menggambar (butuh kanvas g). Satuannya piksel layar HP, lebar kartu 330. ----------
   const W = 330, TEMA = { terang: { kartu: '#ffffff', teks: '#0c111d', redup: '#667085', garis: '#e9ecf1', baik: '#079455', awas: '#b76e00', buruk: '#d63c2f', biasa: '#475467' }, gelap: { kartu: '#273136', teks: '#f4f7f8', redup: '#a9b6bb', garis: '#3b484e', baik: '#a2e57b', awas: '#ffc46b', buruk: '#ff8593', biasa: '#c6d1d5' } };
-  const tinggi = (x, baca) => ({ baris: 84, orang: 84, anggaran: 130, target: 130, ringkasan: 158, untung: 158, kas: 158, beruntun: 146, banding: 172, daftar: 92 + 34 * (x.daftar ? baca(x.daftar).length : 0), saldo: x.ket ? 124 : 106 })[x.jenis];
+  const tinggi = (x, baca) => ({ baris: 84, orang: 84, vonis: 112, anggaran: 130, target: 130, ringkasan: 158, untung: 158, kas: 158, beruntun: 146, banding: 172, daftar: 92 + 34 * (x.daftar ? baca(x.daftar).length : 0), saldo: x.ket ? 124 : 106 })[x.jenis];
   /** Satu tulisan. Yang terlalu panjang dikecilkan sampai 70%, lalu dipotong dengan titik-titik. Hasilnya lebar tulisan. */
   function kata(s, x, y, px, tebal, warna, { kanan, lega = 400, rapat = 0 } = {}) {
     const huruf = p => { g.font = `${tebal} ${p}px "Plus Jakarta Sans", sans-serif`; g.letterSpacing = rapat * p + 'px'; return g.measureText(s).width; }; s = String(s); let w = huruf(px); if (w > lega) { w = huruf(Math.max(px * .7, px * lega / w)); while (w > lega && s.length > 2) { s = s.replace(/…$/, '').slice(0, -1).trimEnd() + '…'; w = g.measureText(s).width; } }
@@ -82,6 +87,11 @@ const KARTU = (() => {
       kata(nama, 20, 36, 14.5, 600, 'rgba(255,255,255,.86)', { lega: 290 }); const akhir = x.akhir || '', l = kata(uang(x.angka), 20, 78, 35, 800, '#ffffff', { lega: akhir ? 220 : 290, rapat: -.02 }); if (akhir) kata(akhir, 24 + l, 78, 17, 700, 'rgba(255,255,255,.86)'); if (x.ket) kata(x.ket, 20, 104, 13.5, 500, 'rgba(255,255,255,.8)', { lega: 290 }); return;
     }
     g.fillStyle = T.kartu; g.fillRect(0, 0, W, H);
+    if (x.jenis === 'vonis') { // hasil "Cek sebelum beli": tandanya mengikuti nada, centang, seru, atau silang
+      const c = T[x.nada]; g.globalAlpha *= .12; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalAlpha /= .12; g.fillStyle = c; g.beginPath(); g.arc(46, 56, 25, 0, 7); g.fill(); g.strokeStyle = T.kartu; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath();
+      (x.nada === 'baik' ? [[35, 57, 43, 65, 58, 48]] : x.nada === 'awas' ? [[46, 44, 46, 58], [46, 68, 46, 68.1]] : [[37, 47, 55, 65], [55, 47, 37, 65]]).forEach(q => { g.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); }); g.stroke();
+      kata(x.judul, 86, 51, 19, 800, T.teks, { lega: 228 }); kata(`${x.nama} · ${uang(x.angka)}`, 86, 76, 14, 600, T.redup, { lega: 228 }); return;
+    }
     if (x.jenis === 'baris' || x.jenis === 'orang') {
       if (x.jenis === 'orang') { kotak(18, 20, 44, 44, 13, gelap ? '#37406a' : '#dfe8fb'); g.textAlign = 'center'; const s = (x.nama.replace(/^((warung|toko|bu|ibu|pak|bapak|mbak|mas|kak)\s+)+/i, '') || x.nama)[0].toUpperCase(); g.font = '800 20px "Plus Jakarta Sans", sans-serif'; g.fillStyle = gelap ? '#c9d6ff' : '#2653a3'; g.fillText(s, 40, 49); g.textAlign = 'left'; } else gambarIkon(x.ikon, 18, 20, 44);
       const n = x.angka ? kata((x.tanda || '') + uang(x.angka), W - 18, 48, 17, 800, x.tanda === '+' ? T.baik : T.teks, { kanan: true, lega: 130 }) : 0, lega = W - 18 - 74 - n - (n ? 12 : 0); kata(nama, 74, 38, 16.5, 700, T.teks, { lega }); kata(x.ket, 74, 59, 12.5, 500, T.redup, { lega }); return;

@@ -1,5 +1,5 @@
 {
- "dibuat": "2027-01-01T18:29:19.863Z",
+ "dibuat": "2027-01-01T19:19:15.436Z",
  "ikon": {
   "ikon": {
    "v": "12a386af",
@@ -206,6 +206,14 @@
      358,
      58,
      "Rp Tunai Rp4.139.500"
+    ],
+    "tabungan": [
+     "tabungan bertarget: terkumpul berapa dari targetnya",
+     0,
+     0,
+     0,
+     0,
+     ""
     ]
    }
   },
@@ -243,7 +251,7 @@
   "laporan-tahun": {
    "nama": "Laporan setahun",
    "grup": "Keluarga",
-   "v": "8d5c1fe0",
+   "v": "937647b4",
    "sorot": {
     "grafik": [
      "pengeluaran tiap bulan dalam kotak, makin terang makin besar",
@@ -343,7 +351,7 @@
   "kebiasaan": {
    "nama": "Kebiasaan",
    "grup": "Keluarga",
-   "v": "582ecd56",
+   "v": "39a6e886",
    "sorot": {
     "beruntun": [
      "hitungan hari beruntun mencatat",
@@ -669,15 +677,549 @@
   "aktivitas": {
    "nama": "Aktivitas keluarga",
    "grup": "Keluarga",
-   "v": "ba246257",
+   "v": "fdb27e3a",
    "sorot": {
     "catatan": [
      "siapa yang mencatat dan untuk apa",
+     23,
+     229,
+     344,
+     69,
+     "👨 Sayur & lauk di pasar Andi · Belanja Harian −Rp159.000 09.48"
+    ]
+   }
+  },
+  "cek-beli": {
+   "nama": "Cek sebelum beli: aman",
+   "grup": "Keluarga",
+   "v": "28c7269b",
+   "sorot": {
+    "hasil": [
+     "hasil cek: barangnya aman dibeli",
+     18,
+     448,
+     354,
+     82,
+     "✅ Aman dibeli Mainan anak · Rp90.000"
+    ],
+    "jatah": [
+     "jatah per hari setelah membeli",
      9,
-     191,
+     598,
      372,
-     90,
-     "➕ 👨 Andi mencatat Belanja Harian Rp159.000 · Sayur & lauk di pasar 12 mnt lalu"
+     58,
+     "📅 Jatah harian Rp182.500 → Rp171.000/hari sampai 31 Des 2026"
+    ],
+    "target": [
+     "tombol menjadikannya target tabungan",
+     18,
+     778,
+     172,
+     52,
+     "🎯 Jadikan target"
+    ]
+   }
+  },
+  "cek-beli-hemat": {
+   "nama": "Cek sebelum beli: harus berhemat",
+   "grup": "Keluarga",
+   "v": "071c3ebe",
+   "sorot": {
+    "hasil": [
+     "hasil cek: bisa dibeli, tetapi harus berhemat",
+     18,
+     448,
+     354,
+     82,
+     "⚠️ Bisa, tapi harus berhemat Sepatu lari · Rp850.000"
+    ],
+    "jatah": [
+     "jatah per hari setelah membeli",
+     9,
+     598,
+     372,
+     58,
+     "📅 Jatah harian Rp182.500 → Rp76.000/hari sampai 31 Des 2026"
+    ]
+   }
+  },
+  "cek-beli-jangan": {
+   "nama": "Cek sebelum beli: jangan dulu",
+   "grup": "Keluarga",
+   "v": "7ded45fd",
+   "sorot": {
+    "hasil": [
+     "hasil cek: sebaiknya jangan dibeli dulu",
+     18,
+     448,
+     354,
+     82,
+     "⛔ Sebaiknya jangan dulu HP baru · Rp4.500.000"
+    ],
+    "jatah": [
+     "sisa uang jadi minus kalau dibeli",
+     9,
+     540,
+     372,
+     58,
+     "💰 Sisa aman periode ini Rp1.461.500 → setelah beli −Rp3.038.500"
+    ]
+   }
+  },
+  "suara": {
+   "nama": "Catat dengan suara",
+   "grup": "Keluarga",
+   "v": "3911a543",
+   "sorot": {
+    "ucapan": [
+     "kalimat yang diucapkan",
+     25,
+     278,
+     340,
+     39,
+     "“makan siang 35 ribu, parkir 5 ribu dan bensin 30 ribu pakai tunai”"
+    ],
+    "daftar": [
+     "tiga pengeluaran yang terbaca dari satu kalimat",
+     34,
+     330,
+     322,
+     171,
+     "Makan siang Makan & Minum · Tunai · Hari ini −Rp35.000 ✕ Parkir Transportasi · Tunai · Hari ini −Rp5.000 ✕ Ben"
+    ],
+    "total": [
+     "jumlah semua yang diucapkan",
+     25,
+     513,
+     340,
+     25,
+     "Total pengeluaran Rp70.000"
+    ]
+   }
+  },
+  "struk": {
+   "nama": "Hasil foto struk",
+   "grup": "Keluarga",
+   "v": "dd9d0888",
+   "sorot": {
+    "nominal": [
+     "total belanja yang terbaca dari foto struk",
+     25,
+     176,
+     340,
+     64,
+     "Pengeluaran −Rp168.500"
+    ],
+    "kategori": [
+     "kategori yang dipilihkan otomatis",
+     37,
+     283,
+     316,
+     57,
+     "Kategori Belanja Harian Ubah"
+    ]
+   }
+  },
+  "buku-baru": {
+   "nama": "Buku baru: keluarga atau usaha",
+   "grup": "Keluarga",
+   "v": "b062fdc2",
+   "sorot": {
+    "keluarga": [
+     "buku untuk uang rumah tangga",
+     18,
+     435,
+     354,
+     130,
+     "👨‍👩‍👧 Keuangan keluarga Uang rumah tangga atau pribadi Pemasukan, pengeluaran, dan anggaran Tagihan rutin d"
+    ],
+    "usaha": [
+     "buku terpisah untuk uang usaha",
+     18,
+     577,
+     354,
+     130,
+     "🏪 Catatan usaha Toko, bengkel, jualan online, atau jasa Penjualan, belanja stok, dan untung Pesanan pelanggan"
+    ]
+   }
+  },
+  "transfer": {
+   "nama": "Transfer antar dompet",
+   "grup": "Keluarga",
+   "v": "c2107777",
+   "sorot": {
+    "jumlah": [
+     "jumlah yang dipindahkan antar dompet",
+     18,
+     211,
+     354,
+     83,
+     "Rp 500.000"
+    ]
+   }
+  },
+  "harga-barang": {
+   "nama": "Riwayat harga barang",
+   "grup": "Keluarga",
+   "v": "86d7c511",
+   "sorot": {
+    "turun": [
+     "barang yang harganya turun sejak dibeli terakhir",
+     9,
+     526,
+     372,
+     83,
+     "Telur 1 kg Terakhir Rp29.500 · Warung Bu Yati · 15 Des 2026 ▼ Rp1.500"
+    ],
+    "termurah": [
+     "harga termurah satu barang dan tokonya",
+     0,
+     0,
+     0,
+     0,
+     ""
+    ]
+   }
+  },
+  "tabungan": {
+   "nama": "Tabungan bertarget",
+   "grup": "Keluarga",
+   "v": "b4c68666",
+   "sorot": {
+    "target": [
+     "terkumpul berapa dari targetnya",
+     9,
+     504,
+     372,
+     55,
+     "🏝️ Terkumpul Rp7.500.000"
+    ],
+    "perkiraan": [
+     "perkiraan kapan targetnya tercapai",
+     18,
+     632,
+     354,
+     59,
+     "🔮 Dengan rata-rata setoran Rp666.667/bulan, target tercapai sekitar Januari 2027 (bulan depan!)."
+    ]
+   }
+  },
+  "piutang": {
+   "nama": "Utang dan piutang",
+   "grup": "Keluarga",
+   "v": "a9129225",
+   "sorot": {
+    "orang": [
+     "siapa yang meminjam, berapa, dan kapan jatuh temponya",
+     9,
+     443,
+     372,
+     55,
+     "🤝 Berutang ke Anda Rp500.000"
+    ],
+    "ingatkan": [
+     "tombol mengingatkan lewat WhatsApp",
+     9,
+     601,
+     372,
+     52,
+     "💬 Ingatkan lewat WhatsApp"
+    ]
+   }
+  },
+  "tantangan": {
+   "nama": "Pilihan tantangan",
+   "grup": "Keluarga",
+   "v": "f1057dcd",
+   "sorot": {
+    "jajan": [
+     "tantangan beberapa hari tanpa satu kategori, misalnya jajan kopi",
+     24,
+     268,
+     342,
+     99,
+     "🙅 Tanpa satu kategori… Beberapa hari tanpa satu kategori pengeluaran, mis. jajan kopi atau ojek online."
+    ],
+    "celengan": [
+     "tantangan menabung nominal kecil tiap hari",
+     24,
+     547,
+     342,
+     99,
+     "🪙 Celengan harian Setor nominal kecil yang sama setiap hari ke tabungan, mis. Rp10.000/hari selama 30 hari."
+    ]
+   }
+  },
+  "periode": {
+   "nama": "Periode gajian",
+   "grup": "Keluarga",
+   "v": "5f9016fe",
+   "sorot": {
+    "tanggal": [
+     "memilih tanggal gajian",
+     9,
+     539,
+     372,
+     185,
+     "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28"
+    ]
+   }
+  },
+  "laporan-kategori": {
+   "nama": "Laporan per kategori",
+   "grup": "Keluarga",
+   "v": "3ec5952b",
+   "sorot": {
+    "makan": [
+     "anggaran makan dan minum sebulan: terpakai berapa dari batasnya",
+     0,
+     0,
+     0,
+     0,
+     ""
+    ],
+    "belanja": [
+     "anggaran belanja harian sebulan: terpakai berapa dari batasnya",
+     0,
+     0,
+     0,
+     0,
+     ""
+    ]
+   }
+  },
+  "laporan-harian": {
+   "nama": "Pola belanja harian",
+   "grup": "Keluarga",
+   "v": "dc735df3",
+   "sorot": {
+    "kalender": [
+     "kalender sebulan, makin terang makin besar belanja hari itu",
+     26,
+     204,
+     338,
+     227,
+     "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31"
+    ],
+    "boros": [
+     "tanggal dengan pengeluaran terbanyak bulan ini",
+     26,
+     121,
+     338,
+     51,
+     "Rabu, 2 Des · hari terbanyak Rp1.105.000 3,9× rata-rata harian (283,6rb)"
+    ]
+   }
+  },
+  "laporan-acara": {
+   "nama": "Laporan acara",
+   "grup": "Keluarga",
+   "v": "ce5ceab9",
+   "sorot": {
+    "acara": [
+     "total biaya satu acara",
+     24,
+     269,
+     342,
+     94,
+     "#hariibu 22 Des · 2 transaksi Rp385.000"
+    ]
+   }
+  },
+  "laporan-bagikan": {
+   "nama": "Bagikan laporan",
+   "grup": "Keluarga",
+   "v": "b72b6706",
+   "sorot": {
+    "rapor": [
+     "rapor bulanan yang bisa diputar atau dijadikan video",
+     16,
+     104,
+     358,
+     233,
+     "Rapor bulanan Desember 2026 24% pemasukan tersisa 24% Putar Buat video"
+    ],
+    "tahun": [
+     "kilas balik setahun yang bisa dijadikan video",
+     16,
+     349,
+     358,
+     250,
+     "Kilas balik setahun Rp122.061.500 keluar 2026 J F M A M J J A S O N D Putar Buat video"
+    ]
+   }
+  },
+  "kekayaan": {
+   "nama": "Kekayaan bersih",
+   "grup": "Keluarga",
+   "v": "fc7afe10",
+   "sorot": {
+    "total": [
+     "semua dompet, tabungan, aset, dan piutang dikurangi utang",
+     24,
+     155,
+     342,
+     46,
+     "Rp71.398.500 akhir Desember 2026 ▲ Rp17.847.500 sejak Jan"
+    ]
+   }
+  },
+  "tren-kategori": {
+   "nama": "Tren satu kategori",
+   "grup": "Keluarga",
+   "v": "701f892c",
+   "sorot": {
+    "bulan": [
+     "pengeluaran kategori itu bulan ini",
+     18,
+     264,
+     171,
+     94,
+     "Desember 2026 Rp1.555.000 anggaran Rp1.200.000"
+    ],
+    "grafik": [
+     "pengeluaran kategori itu tiap bulan selama setahun",
+     9,
+     474,
+     372,
+     177,
+     "2,5jt 5jt Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des"
+    ]
+   }
+  },
+  "rapor": {
+   "nama": "Rapor keuangan",
+   "grup": "Keluarga",
+   "v": "ff9d9b7a",
+   "sorot": {
+    "nilai": [
+     "nilai keuangan bulan itu beserta persen yang disisihkan",
+     14,
+     692,
+     361,
+     48,
+     "22% pemasukan berhasil disisihkan. Pertahankan!"
+    ]
+   }
+  },
+  "kilas-balik": {
+   "nama": "Kilas balik setahun",
+   "grup": "Keluarga",
+   "v": "535f25da",
+   "sorot": {
+    "angka": [
+     "angka besar dari cerita uang setahun",
+     14,
+     763,
+     361,
+     47,
+     "Rp122.061.500"
+    ]
+   }
+  },
+  "story": {
+   "nama": "Rangkuman untuk story",
+   "grup": "Keluarga",
+   "v": "f7c3aacd",
+   "sorot": {
+    "aman": [
+     "pilihan membagikan tanpa nominal atau dengan nominal",
+     9,
+     145,
+     372,
+     44,
+     "🔒 Tanpa nominal Dengan nominal"
+    ]
+   }
+  },
+  "anggota": {
+   "nama": "Anggota keluarga",
+   "grup": "Keluarga",
+   "v": "ad2b3d1a",
+   "sorot": {
+    "pasangan": [
+     "anggota keluarga yang bisa ikut mencatat",
+     9,
+     306,
+     372,
+     68,
+     "👤 Andi Bisa mencatat ✕"
+    ],
+    "undang": [
+     "tombol mengundang lewat WhatsApp",
+     18,
+     649,
+     354,
+     52,
+     "💬 Kirim lewat WhatsApp"
+    ]
+   }
+  },
+  "samar": {
+   "nama": "Angka disamarkan",
+   "grup": "Keluarga",
+   "v": "ed5a3ce3",
+   "sorot": {
+    "saldo": [
+     "saldo yang disamarkan supaya tidak terbaca orang lain",
+     27,
+     134,
+     336,
+     38,
+     "angkanya disamarkan, tidak terbaca"
+    ]
+   }
+  },
+  "sholat": {
+   "nama": "Jadwal sholat dan kiblat",
+   "grup": "Keluarga",
+   "v": "c42a15a1",
+   "sorot": {
+    "berikut": [
+     "waktu sholat berikutnya dan sisa waktunya",
+     16,
+     118,
+     358,
+     70,
+     "Berikutnya Dzuhur · 11:54 1 j 54 m lagi"
+    ],
+    "jadwal": [
+     "jadwal sholat lima waktu hari ini",
+     7,
+     198,
+     376,
+     60,
+     "Subuh 04:14 Dzuhur 11:54 Ashar 15:21 Maghrib 18:09 Isya 19:25"
+    ]
+   }
+  },
+  "pintasan": {
+   "nama": "Atur pintasan",
+   "grup": "Keluarga",
+   "v": "d3d923c7",
+   "sorot": {
+    "cek": [
+     "pintasan yang bisa dipasang di Beranda",
+     18,
+     674,
+     113,
+     83,
+     "Cek beli"
+    ]
+   }
+  },
+  "cadangan": {
+   "nama": "Unduh data",
+   "grup": "Keluarga",
+   "v": "c3e86f56",
+   "sorot": {
+    "unduh": [
+     "tombol mengunduh semua catatan ke Excel",
+     18,
+     663,
+     354,
+     52,
+     "Unduh semua transaksi"
     ]
    }
   },
@@ -746,7 +1288,7 @@
   "usaha-riwayat": {
    "nama": "Riwayat usaha",
    "grup": "Usaha",
-   "v": "121c45d2",
+   "v": "12a18f03",
    "sorot": {
     "transaksi": [
      "satu catatan penjualan",
@@ -815,7 +1357,7 @@
   "usaha-pesanan": {
    "nama": "Pesanan",
    "grup": "Usaha",
-   "v": "fafa39f1",
+   "v": "ceeab3d2",
    "sorot": {
     "total": [
      "nilai pesanan yang belum selesai",
@@ -916,6 +1458,165 @@
      342,
      69,
      "✅ Rabu, 23 Des oleh Anda Cocok"
+    ]
+   }
+  },
+  "usaha-nota": {
+   "nama": "Nota untuk pelanggan",
+   "grup": "Usaha",
+   "v": "bfcf3e30",
+   "sorot": {
+    "qris": [
+     "QRIS ikut jadi satu gambar dengan nota",
+     9,
+     145,
+     372,
+     64,
+     "Sertakan QRIS Jadi satu gambar dengan nota"
+    ],
+    "pesan": [
+     "pesan WhatsApp yang ikut terkirim",
+     18,
+     670,
+     354,
+     83,
+     "Halo Maya, pre-order di Dapur Kue Sari (Kue ulang tahun +1 lainnya) sekarang siap diambil. Sisa bayar Rp215.00"
+    ]
+   }
+  },
+  "usaha-qris": {
+   "nama": "QRIS usaha",
+   "grup": "Usaha",
+   "v": "ef4d717e",
+   "sorot": {
+    "tunjuk": [
+     "tombol menunjukkan QRIS ke pembeli",
+     16,
+     548,
+     358,
+     52,
+     "Tunjukkan ke pembeli"
+    ]
+   }
+  },
+  "usaha-pesanan-baru": {
+   "nama": "Pesanan baru",
+   "grup": "Usaha",
+   "v": "c0ef45f1",
+   "sorot": {
+    "rasa": [
+     "isian pesanan yang tinggal diketuk, seperti rasa kue",
+     9,
+     229,
+     372,
+     92,
+     "Cokelat Vanila Keju Red velvet Lainnya"
+    ]
+   }
+  },
+  "usaha-pelanggan-rinci": {
+   "nama": "Riwayat pelanggan",
+   "grup": "Usaha",
+   "v": "1e62ac64",
+   "sorot": {
+    "total": [
+     "total pesanan satu pelanggan",
+     26,
+     126,
+     338,
+     45,
+     "Total pesanan Rp3.290.000 Jumlah 11 kali"
+    ]
+   }
+  },
+  "usaha-kasbon-rinci": {
+   "nama": "Rincian kasbon",
+   "grup": "Usaha",
+   "v": "9119ffd6",
+   "sorot": {
+    "sisa": [
+     "sisa kasbon satu pelanggan dan jatuh temponya",
+     16,
+     76,
+     358,
+     183,
+     "Sisa kasbon Rp150.000 4 hari lagi · 28 Des 2026 Ingatkan Terima bayar"
+    ],
+    "pesan": [
+     "pesan pengingat yang sudah siap dikirim",
+     16,
+     273,
+     358,
+     128,
+     "Pesan pengingat Halo Rina, mengingatkan kasbon di Dapur Kue Sari sisa Rp150.000, jatuh tempo 28 Des 2026. Teri"
+    ]
+   }
+  },
+  "usaha-pemasok": {
+   "nama": "Utang ke pemasok",
+   "grup": "Usaha",
+   "v": "766b9bfb",
+   "sorot": {
+    "orang": [
+     "utang ke pemasok dan jatuh temponya",
+     24,
+     279,
+     342,
+     68,
+     "🚚 Toko Bahan Makmur 5 hari lagi · 29 Des 2026 Rp750.000"
+    ]
+   }
+  },
+  "usaha-ambil": {
+   "nama": "Ambil uang untuk pribadi",
+   "grup": "Usaha",
+   "v": "041722e8",
+   "sorot": {
+    "jumlah": [
+     "uang usaha yang diambil untuk rumah",
+     18,
+     154,
+     354,
+     83,
+     "Rp 300.000"
+    ],
+    "untung": [
+     "yang sudah diambil bulan ini dibanding untungnya",
+     18,
+     688,
+     354,
+     63,
+     "Bulan ini sudah diambil Rp2.100.000 dari untung Rp4.187.000. Tidak mengurangi untung."
+    ]
+   }
+  },
+  "usaha-biaya": {
+   "nama": "Catat biaya usaha",
+   "grup": "Usaha",
+   "v": "e5c2c62c",
+   "sorot": {
+    "jumlah": [
+     "biaya usaha yang dicatat",
+     18,
+     145,
+     354,
+     83,
+     "Rp 85.000"
+    ]
+   }
+  },
+  "usaha-jenis": {
+   "nama": "Jenis pesanan",
+   "grup": "Usaha",
+   "v": "ca15f993",
+   "sorot": {
+    "jenis": [
+     "jenis pesanan dengan isiannya sendiri",
+     24,
+     122,
+     342,
+     69,
+     "🎂 Kue ulang tahun Bertahap · Rasa, Ukuran, Tulisan di kue"
     ]
    }
   },
