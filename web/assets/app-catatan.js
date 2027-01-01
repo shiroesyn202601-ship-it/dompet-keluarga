@@ -45,10 +45,10 @@ function labelHariPendek(iso) {
 /** Pindah ke halaman penuh (Catatan / Sholat), menutup lembar bawah yang mungkin masih terbuka. */
 function bukaHalaman(tab) {
   if (!$('#sheet').hidden) tutupSheet();
-  const pindah = S.tab !== tab;
+  const asal = S.tab;
   S.tab = tab;
   render();
-  if (pindah) window.scrollTo(0, 0);
+  if (asal !== tab) keAtasHalaman(asal);
 }
 
 /**

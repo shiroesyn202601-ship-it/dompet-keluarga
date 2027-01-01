@@ -815,11 +815,12 @@ function kelompokkanBagian() {
 // Disimpan di localStorage (sessionStorage hilang saat aplikasi dibuka ulang), berlaku POSISI_BERLAKU_MS.
 const POSISI_BERLAKU_MS = 60 * 60 * 1000;
 function simpanPosisi() {
-  try { localStorage.setItem('dk_posisi', JSON.stringify({ tab: S.tab, bulan: S.bulan, tahun: S.tahun, waktu: Date.now() })); } catch (e) { /* mode privat */ }
+  try { localStorage.setItem('dk_posisi', JSON.stringify({ tab: S.tab, bulan: S.bulan, tahun: S.tahun, lap: letakLaporan ? letakLaporan.i : 0, waktu: Date.now() })); } catch (e) { /* mode privat */ }
 }
 /** Keluar: masuk berikutnya mulai lagi dari Beranda. */
 function keHalamanAwal() {
   S.tab = 'beranda';
+  letakLaporan = null;
   S.pilih = null;
   try { localStorage.removeItem('dk_posisi'); } catch (e) { /* mode privat */ }
 }
@@ -832,6 +833,7 @@ function pulihkanPosisi() {
     // Periode sengaja TIDAK dipulihkan: refresh selalu membuka periode berjalan. Dulu periode lama (mis. Juli)
     // terbawa terus karena waktunya diperbarui tiap render, jadi Beranda tampak kosong (Rp0) walau di-refresh.
     S.tahun = p.tahun || S.tahun;
+    if (p.lap > 0) letakLaporan = { i: p.lap, geser: 0 }; // tab Laporan yang terakhir dibuka
   } catch (e) { /* abaikan */ }
 }
 

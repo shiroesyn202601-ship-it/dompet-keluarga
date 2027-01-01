@@ -6,7 +6,8 @@
 const AKSI = {
   'tab': el => {
     if (!$('#sheet').hidden) tutupSheet(); // dari tombol di dalam lembar (cari fitur, rincian periode)
-    S.tab = el.dataset.tab; render(); window.scrollTo(0, 0);
+    const asal = S.tab;
+    S.tab = el.dataset.tab; render(); keAtasHalaman(asal);
   },
   'bulan': async el => {
     const d = keTanggal(S.bulan);
@@ -769,7 +770,7 @@ const AKSI = {
     render();
     muat();
   },
-  'lap-ke': el => keLayarLaporan(document.querySelector(lapLebar() ? `.lap-layar[data-i="${el.dataset.i}"]` : `.lap-layar[data-i="${el.dataset.i}"] .lap-panel`)),
+  'lap-ke': el => (lapLebar() ? keLayarLaporan(tujuanTab(el.dataset.i)) : pindahTabLaporan(Number(el.dataset.i))),
   'lap-lanjut': el => { const p = halamanLaporan(); keLayarLaporan(p[p.indexOf(el.closest('.lap-panel')) + 1]); },
   'lap-semua': el => { // daftar lengkap yang di layarnya dipotong
     const kartu = el.closest('.kartu'), daftar = kartu.querySelector('.lap-daftar').cloneNode(true);
@@ -830,11 +831,6 @@ const AKSI = {
   // Lembar pratinjau gambar bagikan (bagikanKanvas di app-halaman.js)
   'pratinjau-bagikan': () => { const g = GAMBAR_BAGIKAN; if (g) kirimGambar(g.blob, g.nama, g.judul, g.keterangan); },
   'pratinjau-simpan': () => { const g = GAMBAR_BAGIKAN; if (g) kirimGambar(g.blob, g.nama, g.judul, g.keterangan, true); },
-  'bagikan-tahunan': async el => {
-    el.disabled = true;
-    try { await bagikanTahunan(S.tahun); } catch (e) { toast(T('Gambar tidak bisa dibuat: {galat}', { galat: pesanError(e) }), true); }
-    el.disabled = false;
-  },
   // Cetak lewat dialog browser (pilih "Simpan sebagai PDF"); tampilan cetak diatur di @media print (styles.css).
   'cetak-laporan': () => {
     document.querySelectorAll('#view details').forEach(d => { d.open = true; });
@@ -1055,7 +1051,7 @@ const AKSI = {
  */
 const AKSI_TANPA_SEGARKAN = new Set([
   'masuk', 'pilih-akun', 'lupakan-akun', 'ganti-akun', 'lanjut-sesi', 'demo-mulai', 'demo-masuk', 'pilih-db', 'pin', 'pin-hapus', 'buka-bio', 'lupa-pin', 'simpan-kunci',
-  'foto-struk', 'cepat-struk', 'lampiran-pilih', 'bagikan-laporan', 'bagikan-tahunan', 'pratinjau-bagikan', 'pratinjau-simpan', 'kilas-bagikan', 'video-rapor-mode', 'cetak-laporan','salin-link', 'salin-rekening', 'pasang-aplikasi', 'suara', 'cepat-suara', 'contoh-suara', 'ketuk-catat', 'tugas-jadi-trx', 'pakai-saran-anggaran', 'isi-saran-anggaran', 'buang-banyak', 'kilas-maju', 'kilas-mundur', 'kilas-tutup', 'kilas-bagikan', 'kilas-putar', 'tawaran-ai-ya', 'tawaran-ai-tidak', 'suara-versi-aturan', 'suara-versi-ai', 'suara-catatan', 'ringkas-koreksi', 'ringkas-ulang', 'cek-undangan', 'kompas', 'lokasi-gps',
+  'foto-struk', 'cepat-struk', 'lampiran-pilih', 'bagikan-laporan', 'pratinjau-bagikan', 'pratinjau-simpan', 'kilas-bagikan', 'video-rapor-mode', 'cetak-laporan','salin-link', 'salin-rekening', 'pasang-aplikasi', 'suara', 'cepat-suara', 'contoh-suara', 'ketuk-catat', 'tugas-jadi-trx', 'pakai-saran-anggaran', 'isi-saran-anggaran', 'buang-banyak', 'kilas-maju', 'kilas-mundur', 'kilas-tutup', 'kilas-bagikan', 'kilas-putar', 'tawaran-ai-ya', 'tawaran-ai-tidak', 'suara-versi-aturan', 'suara-versi-ai', 'suara-catatan', 'ringkas-koreksi', 'ringkas-ulang', 'cek-undangan', 'kompas', 'lokasi-gps',
   'ajak-ai-lanjut', 'ajak-ai-tolak', // meneruskan ke kamera / mikrofon
   'ajak-keluarga', 'bagikan-wa-undangan', // menu berbagi HP
 ]);

@@ -672,6 +672,7 @@ async function gantiBuku(fungsi, args, pesan) {
     S.cariData = null;
     S.filter = Object.assign({}, FILTER_KOSONG);
     S.tab = 'beranda';
+    letakLaporan = null;
     await muatDariAwal();
     toast(pesan);
   } catch (e) {
@@ -897,10 +898,10 @@ function viewLaporan() {
   const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
   const data = bulan.map(ringkasBulan);
   const rinci = trxLaporan(pilih);
-  // [nama di tab, [[nama panel, isi], …]]; panel tanpa isi dilewati.
+  // Urutan tab dipakai styles.css (.lap-layar[data-i]). [nama di tab, [[nama panel, isi], …]]; panel tanpa isi dilewati.
   const layar = [
     [T('Ringkasan'), [[T('Ringkasan'), kartuRingkasLaporan(pilih) + kartuSorotan(pilih)], [T('Perbandingan'), kartuBanding(pilih) + kartuPintuBanding()]]],
-    [T('Kategori'), [[T('Kategori'), kartuKategoriLaporan(pilih, data)], [T('Anggaran'), kartuAnggaranLaporan(bulan, data, pilih)]]],
+    [T('Kategori'), [[T('Kategori'), kartuKategoriLaporan(pilih, data)], [T('Anggaran'), kartuAnggaranLaporan(pilih)]]],
     [T('Harian'), [[T('Pola belanja harian'), rinci ? kartuPolaBelanja(pilih) || `<section class="kartu"><h3>${T('Pola belanja harian')}</h3>${kosong('🗓️', T('Belum ada pengeluaran.'))}</section>` : kartuRincianMenunggu(pilih)],
       [T('Pengeluaran terbesar'), kartuTerbesar(pilih) + kartuAnggota(pilih) + kartuSelaTerbesar(pilih)]]],
     [T('Setahun'), [[T('Setahun {tahun}', { tahun: th }), kartuSetahun(bulan, data, pilih)], [T('Kekayaan bersih'), kartuKekayaan(bulan)]]],
@@ -926,7 +927,7 @@ function viewLaporan() {
     <div class="lap">${layar.map(([nama, panel], i) => `
       <div class="lap-layar ${panel.length < 2 ? 'satu' : ''}" data-i="${i}">${panel.map(p => {
         const lanjut = urut[urut.indexOf(p) + 1];
-        return `<section class="lap-panel ${p[1].startsWith('<div class="acara-') ? 'panel-acara' : ''}" aria-label="${p[0]}">${p[1]}
+        return `<section class="lap-panel ${p[1].startsWith('<section class="kartu acara-') ? 'panel-acara' : ''}" aria-label="${p[0]}">${p[1]}
           ${lanjut ? `<button type="button" class="lap-lanjut" data-aksi="lap-lanjut">${lanjut[0]}${svg('maju')}</button>` : ''}</section>`;
       }).join('')}</div>`).join('')}
     </div>`;
@@ -988,22 +989,31 @@ function kartuSetahun(bulan, data, pilih) {
     </section>`;
 }
 
-/** Layar terakhir: semua tombol bagikan & alat dikumpulkan di satu tempat, tidak lagi menyela kartu angka. */
+/** Layar terakhir: dua cerita (sebulan & setahun) yang bisa diputar atau dijadikan video, lalu gambar ringkasan dan alat lain. */
 function kartuAlatLaporan(pilih) {
-  const k = `data-bulan="${esc(pilih)}"`, bln = esc(namaBulan(pilih));
+  const r = ringkasBulan(pilih), nilai = nilaiRapor(r), th = S.tahun;
+  const data = Array.from({ length: 12 }, (_, i) => ringkasBulan(th + '-' + String(i + 1).padStart(2, '0'))).filter(adaIsi);
+  const keluar = data.reduce((a, x) => a + x.keluar, 0);
+  const cerita = (judul, waktu, kiri, utama, ket, k, ada) => `<section class="kartu kartu-cerita">
+      <div class="kepala-kartu"><h3>${judul}</h3><small>${waktu}</small></div>
+      <div class="baris">${kiri}<span class="isi"><b>${utama}</b><small>${ket}</small></span></div>
+      <div class="aksi-form">
+        <button type="button" class="btn btn-kedua" data-aksi="kilas-putar" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('▶ Putar')}</button>
+        <button type="button" class="btn btn-utama" data-aksi="kilas-bagikan" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('⬇️ Buat video')}</button>
+      </div></section>`;
   const baris = (ikon, judul, ket, aksi, atribut = '') => `
-      <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${ikon}</span>
+      <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${ilus(ikon)}</span>
         <span class="isi"><b>${judul}</b><small>${ket}</small></span><span class="panah">${svg('maju')}</span></button>`;
-  return `<section class="kartu"><h3>${T('Bagikan')}</h3><div class="kisi-alat">
-      ${baris('▶️', T('Rapor bulanan'), T('Putar cerita uang {bulan}', { bulan: bln }), 'kilas-putar', k)}
-      ${baris('🖼️', T('Ringkasan {bulan}', { bulan: bln }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', k)}
-      ${baris('📱', T('Story'), T('Bisa tanpa nominal'), 'bagikan-story', k)}
-      ${baris('📅', T('Kilas balik {tahun}', { tahun: S.tahun }), T('Rangkuman setahun dalam satu gambar'), 'bagikan-tahunan')}
-    </div></section>
-    <section class="kartu"><h3>${T('Alat lain')}</h3><div class="kisi-alat">
+  const selesai = pilih < periodeSekarang(), belum = T('Belum ada transaksi.');
+  return cerita(T('Rapor bulanan'), esc(namaBulan(pilih)), selesai && nilai.rasio !== null ? `<span class="ikon-bulat huruf">${nilai.huruf}</span>` : `<span class="ikon-bulat">${ilus('📈')}</span>`,
+    !adaIsi(r) ? belum : selesai && nilai.rasio !== null ? nilai.label : T('Cerita uang sebulan'),
+    nilai.rasio === null ? T('Ke mana uangnya pergi, dalam beberapa slide') : nilai.rasio >= 0 ? T('{persen}% pemasukan tersisa', { persen: nilai.rasio }) : T('Pengeluaran melebihi pemasukan'), pilih, adaIsi(r))
+    + cerita(T('Kilas balik setahun'), th, `<span class="ikon-bulat">${ilus('💰')}</span>`, data.length ? T('{jumlah} keluar', { jumlah: rp(keluar) }) : belum,
+      data.length ? T('Dari {n} bulan yang tercatat', { n: data.length }) : T('Cerita uang setahun penuh dalam beberapa slide'), String(th), !!data.length)
+    + `<section class="kartu kartu-baris kartu-alat">
+      ${baris('🖼️', T('Ringkasan {bulan}', { bulan: esc(namaBulan(pilih)) }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', `data-bulan="${esc(pilih)}"`)}
       ${baris('🧾', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
-      ${baris('🖨️', T('Cetak / simpan PDF'), T('Semua bagian laporan dalam satu berkas'), 'cetak-laporan')}
-    </div></section>`;
+    </section>`;
 }
 
 // ---------- Laporan: layar penuh ----------
@@ -1100,20 +1110,109 @@ function tandaiLaporan() {
     if (g) putarGrafik(g, S.grafikLaporan || 0, gerakSedikit());
   }
   panelLaporan = kini;
+  const dulu = letakLaporan && letakLaporan.i;
   letakLaporan = { i: halamanLaporan().indexOf(kini), geser: scrollY - awalLaporan(kini) };
+  if (letakLaporan.i !== dulu) simpanPosisi();
 }
 /** Posisi gulir halaman saat satu layar tepat di tempatnya. */
 const awalLaporan = el => (el === halamanLaporan()[0] ? 0 : Math.max(0, scrollY + el.getBoundingClientRect().top - document.querySelector('.lap-atas').offsetHeight * skalaLaporan()));
 const skalaLaporan = () => ({ besar: 1.12, sangat: 1.25 })[document.documentElement.dataset.ukuran] || 1;
-let letakLaporan = null; // layar yang sedang dilihat: dipulihkan setelah render ulang (ganti bulan, filter, data baru)
+let letakLaporan = null; // layar yang terakhir dilihat: dipulihkan setelah render ulang (ganti bulan, filter, data baru) dan saat kembali ke Laporan
 const gerakSedikit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const keLayarLaporan = el => { if (el) scrollTo({ top: awalLaporan(el), behavior: gerakSedikit() ? 'auto' : 'smooth' }); };
 
+/** Halaman yang baru dibuka tampil dari atas, kecuali Laporan: kembali ke tab yang terakhir dilihat (sudah diatur pasangLaporan). */
+const keAtasHalaman = asal => { if (S.tab !== 'laporan' || asal === 'laporan' || !document.querySelector('.lap') || !letakLaporan || !letakLaporan.i) window.scrollTo(0, 0); };
+
+// ---------- Laporan: pindah tab dengan geser kiri/kanan ----------
+// Tab sebelah ditaruh sementara tepat di samping layar yang terlihat (hanya lewat transform), ikut jari, lalu halaman melompat ke tempat aslinya.
+const tujuanTab = i => { const l = document.querySelector(`.lap-layar[data-i="${i}"]`); return l && (lapLebar() ? l : l.querySelector('.lap-panel')); };
+const tabLaporanKini = () => { const b = document.querySelector('.lap-tab .aktif'); return b ? Number(b.dataset.i) : 0; };
+let geserLap = null; // { lap, lebar, skala, ke: nomor tab tujuan, el, arah, dx, jalan }
+function siapkanGeserLap(ke, arah) {
+  const lap = document.querySelector('.lap'), atas = document.querySelector('.lap-atas'), skala = skalaLaporan();
+  const g = { lap, lebar: lap.offsetWidth + 32, skala, ke, arah, el: tujuanTab(ke), dx: 0, jalan: false };
+  document.documentElement.style.scrollSnapType = 'none';
+  lap.style.willChange = 'transform';
+  if (g.el) g.el.style.transform = `translate(${arah * g.lebar}px, ${(atas.getBoundingClientRect().bottom - g.el.getBoundingClientRect().top) / skala}px)`;
+  return g;
+}
+function beresGeserLap(pindah) {
+  const g = geserLap;
+  geserLap = null;
+  if (!g) return;
+  g.lap.style.transform = g.lap.style.willChange = '';
+  if (g.el) g.el.style.transform = '';
+  if (pindah && g.el && g.el.isConnected) scrollTo({ top: awalLaporan(g.el), behavior: 'instant' });
+  document.documentElement.style.scrollSnapType = '';
+  tandaiLaporan();
+}
+/** Menyelesaikan geseran: ke tab tujuan, atau kembali ke tempat semula. */
+function lepasGeserLap(pindah) {
+  const g = geserLap;
+  if (!g || g.jalan) return;
+  g.jalan = true;
+  g.pindah = pindah;
+  const ujung = pindah ? -g.arah * g.lebar : 0;
+  const a = g.lap.animate([{ transform: `translateX(${g.dx}px)` }, { transform: `translateX(${ujung}px)` }], { duration: gerakSedikit() ? 0 : Math.max(140, 300 * Math.abs(ujung - g.dx) / g.lebar), easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  g.lap.style.transform = `translateX(${ujung}px)`;
+  a.onfinish = a.oncancel = () => { if (geserLap === g) beresGeserLap(pindah); };
+}
+function pindahTabLaporan(i) {
+  if (geserLap) beresGeserLap(false);
+  const kini = tabLaporanKini();
+  if (i === kini || !tujuanTab(i)) return keLayarLaporan(tujuanTab(i));
+  geserLap = siapkanGeserLap(i, i > kini ? 1 : -1);
+  lepasGeserLap(true);
+}
+{
+  let awal = null;
+  /** Ada bagian yang bisa digeser sendiri (grafik, deretan) dan belum mentok ke arah itu? */
+  const bisaSendiri = (el, arah) => {
+    for (; el && !el.classList.contains('lap'); el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX) && (arah > 0 ? el.scrollLeft < el.scrollWidth - el.clientWidth - 2 : el.scrollLeft > 2)) return true;
+    }
+    return false;
+  };
+  addEventListener('touchstart', e => {
+    if (geserLap && geserLap.jalan) beresGeserLap(geserLap.pindah); // digeser lagi sebelum selesai
+    const t = e.touches[0];
+    awal = e.touches.length === 1 && e.target.closest && e.target.closest('.lap') && $('#sheet').hidden ? { x: t.clientX, y: t.clientY, t: performance.now(), el: e.target } : null;
+    if (!awal && geserLap && !geserLap.jalan) lepasGeserLap(false); // jari kedua: batal
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!awal) return;
+    const t = e.touches[0], dx = t.clientX - awal.x, dy = t.clientY - awal.y;
+    if (!geserLap) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dx) < 1.3 * Math.abs(dy) || bisaSendiri(awal.el, dx < 0 ? 1 : -1)) { awal = null; return; }
+      if (tarik.awal != null) { tarik.awal = null; tarik.jarak = 0; aturIndikatorTarik(); } // bukan tarik-untuk-memperbarui
+    }
+    const arah = dx < 0 ? 1 : -1;
+    if (!geserLap || geserLap.arah !== arah) {
+      if (geserLap && geserLap.el) geserLap.el.style.transform = '';
+      if (geserLap) geserLap.lap.style.transform = '';
+      geserLap = siapkanGeserLap(tabLaporanKini() + arah, arah);
+    }
+    geserLap.dx = dx / geserLap.skala * (geserLap.el ? 1 : .22); // tab paling ujung: terasa mentok
+    geserLap.lap.style.transform = `translateX(${geserLap.dx}px)`;
+  }, { passive: true });
+  const selesai = batal => {
+    const g = geserLap, a = awal;
+    awal = null;
+    if (!a || !g || g.jalan) return;
+    const laju = Math.abs(g.dx) / Math.max(1, performance.now() - a.t);
+    lepasGeserLap(!batal && !!g.el && (Math.abs(g.dx) > g.lebar * .25 || (Math.abs(g.dx) > 30 && laju > .35)));
+  };
+  addEventListener('touchend', () => selesai(false), { passive: true });
+  addEventListener('touchcancel', () => selesai(true), { passive: true });
+}
+
 /** Dipanggil render(). */
 function pasangLaporan() {
+  if (geserLap) { geserLap = null; document.documentElement.style.scrollSnapType = ''; } // digambar ulang di tengah geseran
   const ada = !!document.querySelector('.lap'), dulu = ada ? letakLaporan : null;
   document.documentElement.classList.toggle('lap-halaman', ada);
-  if (!ada) letakLaporan = null;
   muatkanLaporan();
   const el = dulu && dulu.i > 0 && halamanLaporan()[dulu.i];
   if (el) scrollTo({ top: awalLaporan(el) + dulu.geser, behavior: 'instant' });
@@ -1481,8 +1580,12 @@ function gambarPetaKotak(g, peta, total, [X, Y, LB, TG], latar, aman) {
   });
 }
 
-/** Kilas balik satu tahun sebagai poster 1080×1920 (9:16), segaya Rapor bulanan: peta kategori, grafik 12 bulan, bulan terhemat/terboros, tiga angka. */
-async function bagikanTahunan(th) {
+/**
+ * Kilas balik satu tahun sebagai satu gambar 1080×1920: cadangan untuk browser yang belum bisa membuat video (slide-nya di app-interaksi.js).
+ * aman: tanpa nominal.
+ */
+async function bagikanTahunan(th, aman) {
+  const rpA = v => (aman ? 'Rp•••' : rp(v)), rpPendekA = v => (aman ? 'Rp•••' : 'Rp' + rpPendek(v));
   const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
   const data = bulan.map(ringkasBulan);
   const masuk = data.reduce((a, x) => a + x.masuk, 0), keluar = data.reduce((a, x) => a + x.keluar, 0);
@@ -1516,7 +1619,7 @@ async function bagikanTahunan(th) {
   rapat('0px');
 
   const peta = bagianKategori({ kategori: per });
-  if (peta.length) gambarPetaKotak(g, peta, keluar, [P, 500, LB, 520], latar);
+  if (peta.length) gambarPetaKotak(g, peta, keluar, [P, 500, LB, 520], latar, aman);
   else teks(T('Belum ada pengeluaran.'), P, 620, 44, HITAM, 700);
 
   // Jumlah setahun, sekaligus keterangan warna grafik: pemasukan putih, pengeluaran hitam.
@@ -1525,7 +1628,7 @@ async function bagikanTahunan(th) {
     kotak(x, 1066, 28, 28, warna, 6);
     teks(label, x + 42, 1092, 32, HITAM, 600, 'left', LB / 2 - 62);
     rapat('-2px');
-    teks(rp(v), x, 1158, muat(rp(v), 58, LB / 2 - 30), HITAM, 800);
+    teks(rpA(v), x, 1158, muat(rpA(v), 58, LB / 2 - 30), HITAM, 800);
     rapat('0px');
   });
 
@@ -1542,7 +1645,7 @@ async function bagikanTahunan(th) {
     teks(NAMA_BULAN_PENDEK[i], kx + bw, dasar + 40, 26, HITAM, 700, 'center');
   });
   if (sorot) {
-    const isi = o => ({ bulan: NAMA_BULAN_PENDEK[bulan.indexOf(o.k)], jumlah: 'Rp' + rpPendek(o.x.keluar) });
+    const isi = o => ({ bulan: NAMA_BULAN_PENDEK[bulan.indexOf(o.k)], jumlah: rpPendekA(o.x.keluar) });
     const polos = t => t.replace(/^\S+\s/, ''); // tanpa emoji di depan
     teks(polos(T('🌱 Paling hemat: {bulan} ({jumlah})', isi(hemat))), P, 1482, 30, HITAM, 700, 'left', LB / 2 - 16);
     teks(polos(T('🔥 Paling boros: {bulan} ({jumlah})', isi(boros))), W - P, 1482, 30, HITAM, 700, 'right', LB / 2 - 16);
@@ -1551,7 +1654,7 @@ async function bagikanTahunan(th) {
   // Tiga angka, dipisah garis
   const selisih = masuk - keluar;
   g.fillStyle = HITAM; g.fillRect(P, 1512, LB, 5);
-  const angka = [[T('Selisih'), (selisih < 0 ? '−' : '') + 'Rp' + rpPendek(Math.abs(selisih))], [T('Rata-rata / bulan'), 'Rp' + rpPendek(rata.nilai)],
+  const angka = [[T('Selisih'), (selisih < 0 && !aman ? '−' : '') + rpPendekA(Math.abs(selisih))], [T('Rata-rata / bulan'), rpPendekA(rata.nilai)],
     [T('Disisihkan'), masuk ? Math.round(selisih / masuk * 100) + '%' : '–']];
   const besar = Math.min(...angka.map(([, isi]) => muat(isi, 84, LB / 3 - 40)));
   angka.forEach(([label, isi], i) => {
@@ -1565,8 +1668,13 @@ async function bagikanTahunan(th) {
   kotak(P, 1734, LB, 116, HITAM, 58);
   teks(TAUTAN_PROMO, W / 2, 1806, 42, '#ffffff', 800, 'center');
 
-  const keterangan = T('Kilas balik keuangan {tahun}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { tahun: th, masuk: rp(masuk), keluar: rp(keluar), selisih: rp(masuk - keluar) });
-  await bagikanKanvas(c, 'kilas-balik-' + th + '.png', T('Kilas balik {tahun}', { tahun: th }), keterangan);
+  await bagikanKanvas(c, 'kilas-balik-' + th + '.png', T('Kilas balik {tahun}', { tahun: th }), keteranganTahun(th, aman));
+}
+function keteranganTahun(th, aman) {
+  if (aman) return T('Kilas balik keuangan saya sepanjang {tahun}', { tahun: th });
+  const t = [0, 0];
+  for (let i = 1; i < 13; i++) { const x = ringkasBulan(th + '-' + String(i).padStart(2, '0')); t[0] += x.masuk; t[1] += x.keluar; }
+  return T('Kilas balik keuangan {tahun}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { tahun: th, masuk: rp(t[0]), keluar: rp(t[1]), selisih: rp(t[0] - t[1]) });
 }
 
 /** Grafik batang berkelompok: 2 seri, satu sumbu, ujung atas membulat 4px, celah 2px antar batang. */
@@ -1744,8 +1852,12 @@ function pasangGeserGrafik() {
   if (!el) return;
   el.scrollLeft = (S.grafikLaporan || 0) * el.clientWidth;
   putarGrafik(el, S.grafikLaporan || 0, el.dataset.diam === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Di grafik pertama dan terakhir, geseran yang sudah mentok diteruskan jadi pindah tab.
+  const izin = () => { el.style.touchAction = (el.scrollLeft < 2 ? 'pan-right' : el.scrollLeft > el.scrollWidth - el.clientWidth - 2 ? 'pan-left' : 'pan-x') + ' pan-y'; };
+  izin();
   let timer = 0;
   el.addEventListener('scroll', () => {
+    izin();
     clearTimeout(timer);
     timer = setTimeout(() => {
       const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
@@ -1865,10 +1977,10 @@ function bukaTrenKategori(nama, tipe) {
 }
 
 /**
- * Laporan → Anggaran vs realisasi: tiap kategori beranggaran, 12 kotak kecil (aman / hampir / lewat) untuk
- * tahun yang dilihat, dan berapa kali lewat. Memakai anggaran yang berlaku sekarang (riwayat anggaran tidak disimpan).
+ * Laporan → Anggaran: tiap kategori beranggaran, terpakai berapa dari batasnya di periode yang dilihat, lalu batang beberapa
+ * periode terakhir terhadap garis batas. Memakai anggaran yang berlaku sekarang (riwayat anggaran tidak disimpan).
  */
-function kartuAnggaranLaporan(bulan, data, pilih) {
+function kartuAnggaranLaporan(pilih) {
   const kat = S.data.kategori.filter(k => k.tipe === TIPE.KELUAR && k.anggaran > 0);
   if (!kat.length) {
     return `<section class="kartu" style="padding:4px 16px">
@@ -1876,39 +1988,33 @@ function kartuAnggaranLaporan(bulan, data, pilih) {
         <span class="isi"><b>${T('Anggaran vs realisasi')}</b><small>${T('Atur anggaran per kategori untuk melihat bulan mana yang kebablasan')}</small></span>
         <span class="panah">${svg('maju')}</span></button></section>`;
   }
-  const kini = periodeSekarang();
-  const baris = kat.map(k => {
-    const sel = bulan.map((b, i) => {
-      const v = data[i].kategori[k.nama] || 0;
-      if (b > kini) return { b, v, st: 'nanti' };
-      if (!adaIsi(data[i])) return { b, v, st: 'kosong' };
-      return { b, v, st: v > k.anggaran ? 'lewat' : v >= k.anggaran * 0.8 ? 'hampir' : 'aman' };
-    });
-    const dihitung = sel.filter(s => s.st !== 'nanti' && s.st !== 'kosong');
-    const lewat = dihitung.filter(s => s.st === 'lewat').length;
-    const kiniV = ringkasBulan(pilih).kategori[k.nama] || 0;
-    return { k, sel, lewat, n: dihitung.length, kiniV };
-  }).sort((a, b) => b.lewat - a.lewat || b.kiniV / b.k.anggaran - a.kiniV / a.k.anggaran);
-  const pakai = baris.reduce((a, x) => a + x.kiniV, 0), batas = kat.reduce((a, k) => a + k.anggaran, 0);
-  const namaSt = { aman: T('aman'), hampir: T('hampir habis'), lewat: T('lewat anggaran'), kosong: T('belum ada data'), nanti: T('belum terjadi') };
+  // Batang riwayat: sampai 6 periode terakhir yang ada isinya, berakhir di periode yang dilihat.
+  const deret = Array.from({ length: 6 }, (_, i) => geserPeriode(pilih, i - 5)).filter(b => b === pilih || adaIsi(ringkasBulan(b)));
+  const status = (v, batas) => (v > batas ? 'lewat' : v >= batas * 0.8 ? 'hampir' : 'aman');
+  const baris = kat.map(k => ({ k, v: ringkasBulan(pilih).kategori[k.nama] || 0, riwayat: deret.map(b => ({ b, v: ringkasBulan(b).kategori[k.nama] || 0 })) }))
+    .sort((a, b) => b.v / b.k.anggaran - a.v / a.k.anggaran);
+  const pakai = baris.reduce((a, x) => a + x.v, 0), batas = kat.reduce((a, k) => a + k.anggaran, 0);
+  const grafik = ({ k, riwayat }) => {
+    const maks = Math.max(k.anggaran * 1.15, ...riwayat.map(x => x.v));
+    return `<span class="riwayat-anggaran lap-rinci"><span class="ra-batang" style="--batas:${(k.anggaran / maks * 100).toFixed(1)}%" aria-hidden="true">${riwayat.map(x => `<span><i class="${status(x.v, k.anggaran)}" style="height:${(x.v / maks * 100).toFixed(1)}%"></i></span>`).join('')}</span>
+          <span class="ra-ket">${riwayat.map(x => `<small class="${x.b === pilih ? 'kini' : ''}">${esc(NAMA_BULAN_PENDEK[Number(x.b.slice(5, 7)) - 1])}<b>${rpPendek(x.v)}</b></small>`).join('')}</span></span>`;
+  };
   return `<section class="kartu">
-    <h3>${T('Anggaran vs realisasi · {tahun}', { tahun: S.tahun })}</h3>
-    <div class="total-anggaran lap-tambahan"><small>${esc(namaBulan(pilih))}</small><b>${rp(pakai)} <span>/ ${rp(batas)}</span></b>
+    <h3>${T('Anggaran')}</h3>
+    <div class="total-anggaran lap-tambahan"><small>${T('Total')} · ${esc(namaBulan(pilih))}</small><b>${rp(pakai)} <span>/ ${rp(batas)}</span></b>
       <i class="lap-meter ${pakai > batas ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, pakai / batas * 100)}%"></i></i>
       <small>${pakai > batas ? T('Lewat {jumlah} dari total anggaran', { jumlah: rp(pakai - batas) }) : T('Sisa {jumlah} dari total anggaran', { jumlah: rp(batas - pakai) })}</small></div>
-    <div class="daftar-anggaran-lap lap-daftar">${baris.map(x => `
-      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="${esc(x.k.nama)}" data-tipe="${esc(TIPE.KELUAR)}">
+    <div class="daftar-anggaran-lap lap-daftar" data-rinci>${baris.map(x => { const st = status(x.v, x.k.anggaran), sisa = x.k.anggaran - x.v; return `
+      <button type="button" class="baris-anggaran-lap ${st}" data-aksi="tren-kategori" data-nama="${esc(x.k.nama)}" data-tipe="${esc(TIPE.KELUAR)}">
         <span class="ikon">${ilus(ikonKategori(x.k.nama, TIPE.KELUAR))}</span>
         <span class="isi"><b>${esc(namaT(x.k.nama))}</b>
-          <small>${x.n ? (x.lewat ? T('Lewat {n} dari {m} bulan', { n: x.lewat, m: x.n }) : T('Aman {m} bulan 👍', { m: x.n })) : T('Belum ada data')}</small></span>
-        <span class="nilai">${rp(x.kiniV)}<small>/ ${rp(x.k.anggaran)}</small></span>
-        <span class="strip-anggaran" aria-hidden="true">${x.sel.map((s, i) => `<i class="${s.st} ${s.b === pilih ? 'dipilih' : ''}" title="${esc(NAMA_BULAN_PENDEK[i])}: ${rp(s.v)} · ${namaSt[s.st]}"></i>`).join('')}</span>
-      </button>`).join('')}</div>
+          <small class="ra-status">${st === 'lewat' ? T('Lewat {jumlah}', { jumlah: rp(-sisa) }) : st === 'hampir' ? T('Hampir habis, sisa {jumlah}', { jumlah: rp(sisa) }) : T('Sisa {jumlah}', { jumlah: rp(sisa) })}</small></span>
+        <span class="nilai">${rp(x.v)}<small>${T('dari {jumlah}', { jumlah: rp(x.k.anggaran) })}</small></span>
+        <span class="bar"><i style="width:${Math.min(100, x.v / x.k.anggaran * 100)}%"></i></span>
+        ${deret.length > 1 ? grafik(x) : ''}
+      </button>`; }).join('')}</div>
     ${TOMBOL_SEMUA()}
-    <div class="legenda-anggaran">
-      <i class="aman"></i><small>${T('aman')}</small><i class="hampir"></i><small>${T('≥80%')}</small><i class="lewat"></i><small>${T('lewat')}</small>
-    </div>
-    <p class="info-kecil" style="text-align:left;margin-top:6px">${T('Dibanding anggaran yang berlaku sekarang; tambahan sisa amplop tidak dihitung.')}</p>
+    ${deret.length > 1 ? `<p class="info-kecil ket-batas lap-tambahan">${T('Garis putus-putus = batas anggaran sekarang. Batang yang melewatinya berwarna merah.')}</p>` : ''}
   </section>`;
 }
 

@@ -1616,7 +1616,6 @@ Object.assign(AKSI, {
     await bagikanKanvas(c, 'pencapaian-dompet-keluarga.png', T('Bagikan pencapaian'), p.judul + ' · ' + T('Dicatat dengan Dompet Keluarga'), KOTAK_AJAK());
   },
   'ajak-keluarga': () => ajakKeluargaLain(),
-  'bagikan-story': el => bukaBagikanStory(el.dataset.bulan),
   'story-mode': async el => {
     if (!STORY) return;
     STORY.aman = el.dataset.aman === '1';

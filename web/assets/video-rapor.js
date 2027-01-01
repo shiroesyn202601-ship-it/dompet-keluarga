@@ -1,5 +1,5 @@
 /**
- * Rapor bulanan → video MP4 1080×1920 (9:16) untuk Status WhatsApp, Story, dan Reels. Dimuat saat tombol Bagikan di rapor diketuk.
+ * Rapor bulanan & kilas balik setahun → video MP4 1080×1920 (9:16) untuk Status WhatsApp, Story, dan Reels. Dimuat saat tombol Bagikan di rapor diketuk.
  *
  * Slide-nya tidak digambar dua kali: tampilan asli (slideKilas + styles.css) ditata di bingkai tersembunyi 405×720, letak tiap kotak,
  * tulisan, dan gambarnya dibaca sekali, lalu dilukis ke kanvas per bingkai dengan gerak yang sama seperti di layar (kl-* di styles.css).
@@ -37,6 +37,12 @@ const VIDEO_RAPOR = (() => {
     ['.kl-peta > div', e => dariPusat(.25 + urutan(e, ':scope > div') * .11, .45, NAIK, .6, true, 0)],
     ['.kl-kalender i', e => dariPusat(.3 + [...e.closest('.kl-kalender').querySelectorAll('i')].indexOf(e) * .022, .4, TITIK, 0, false, .5)],
     ['.kl-ilus', () => ({ mulai: .35, lama: .7, e: ILUS, tetap: true /* saat diam pun miring −8° */, atur(g, p, k) { const x = k.x + k.w / 2, y = k.y + k.h / 2; g.translate(x, y + k.h * .6 * (1 - p)); g.rotate((20 - 28 * p) * Math.PI / 180); g.translate(-x, -y); } })],
+    // Kilas balik setahun: koin-koin yang jatuh ke tempatnya
+    ['.kt-tumpuk i', e => { const n = urutan(e.parentElement, ':scope > span') + urutan(e, 'i'); return { mulai: .3 + n * .05, lama: .35, e: NAIK, atur(g, p) { g.translate(0, -60 * (1 - p)); g.globalAlpha *= jepit(p * 2); } }; }],
+    ['.kt-seratus i', e => dariPusat(.25 + urutan(e, 'i') * .012, .4, TITIK, 0, false, .5)],
+    ['.kt-juara em', e => dariPusat(.25 + [...e.closest('.kt-juara').querySelectorAll('em')].indexOf(e) * .08, .45, TITIK, 0, false, .5)],
+    ['.kt-angka b, .kt-koin', e => dariPusat(.2 + urutan(e, ':scope > *') * .14, .55, TITIK, 0, false, .5)],
+    ['.kt-raksasa', () => dariPusat(.15, .7, ILUS, .2, false, .5)],
     ['.kl-skala i', e => { const x = e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left; return { mulai: .5, lama: .9, e: JARUM, atur(g, p) { g.translate(-x * (1 - p), 0); } }; }],
   ];
 
@@ -55,7 +61,7 @@ const VIDEO_RAPOR = (() => {
       }));
       const s = d.createElement('style');
       s.textContent = `.kilas { --u: ${LB / 100}px !important; } .kilas-slide { visibility: visible !important; } .kilas-slide, .kilas-slide * { animation: none !important; transition: none !important; } .kl-ilus { transform: none !important; }
-        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; }`;
+        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; } [data-suasana^="th-"] .kl-tautan { background: var(--kuning); color: var(--hitam); }`;
       d.head.appendChild(s);
       d.body.innerHTML = `<div class="kilas"><div class="kilas-panggung">${slide.map(x => `<section class="kilas-slide" data-suasana="${x.s}">${x.h}</section>`).join('')}</div></div>`;
       const aksi = d.querySelector('.kilas-aksi');
@@ -126,7 +132,7 @@ const VIDEO_RAPOR = (() => {
     };
     jalan(slide, 1e9);
     await Promise.all(gambar);
-    return { latar: w.getComputedStyle(slide).backgroundColor, unsur, diam: Math.max(0, ...[...gerakDari.values()].map(x => x.mulai + x.lama)) };
+    return { latar: w.getComputedStyle(slide).backgroundColor, tinta: w.getComputedStyle(slide).color, bulat: slide.dataset.suasana.startsWith('th-'), unsur, diam: Math.max(0, ...[...gerakDari.values()].map(x => x.mulai + x.lama)) };
   }
 
   function lukisUnsur(g, u) {
@@ -146,7 +152,7 @@ const VIDEO_RAPOR = (() => {
   function lukisSlide(g, s, t, pertama) {
     g.fillStyle = s.latar; g.fillRect(0, 0, LB, TG);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    if (pertama) kopMerek(g, LB * .06, 48, 15, '#111412');
+    if (pertama) kopMerek(g, LB * .06, 48, 15, s.tinta);
     for (const u of s.unsur) {
       const k = u.gerak, p = k ? k.e(jepit((t - k.mulai) / k.lama)) : 1;
       if (p === 1 && !(k && k.tetap)) { lukisUnsur(g, u); continue; }
@@ -312,7 +318,7 @@ const VIDEO_RAPOR = (() => {
             const sapu = i && t < SAPU ? SAPUAN(t / SAPU) : 1;
             if (sapu < 1) g.drawImage(jadi, 0, 0);
             g.save(); g.scale(besar, besar);
-            if (sapu < 1) { g.beginPath(); g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
+            if (sapu < 1) { g.beginPath(); if (isi[i].bulat) g.arc(LB / 2, TG / 2, Math.hypot(LB, TG) / 2 * sapu, 0, 7); else g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
             lukisSlide(g, isi[i], f === diam ? 1e3 : t, !i); g.restore();
           }
           const bingkai = new VideoFrame(f > diam ? tahan : kanvas, waktu());
