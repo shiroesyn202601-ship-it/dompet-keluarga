@@ -429,7 +429,16 @@ document.addEventListener('visibilitychange', () => {
 // 2× dalam JEDA_KELUAR_MS untuk keluar.
 
 // Posisi gulir diatur aplikasi sendiri. Kalau dipulihkan browser, menutup dialog dengan tombol kembali ikut melempar halaman ke posisi lama (di Laporan: ke tab pertama).
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const gulirSendiri = () => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; };
+gulirSendiri();
+let gulirTerakhir = scrollY; // dicatat dari kejadian gulir, jadi saat popstate isinya masih posisi sebelum browser sempat melompat
+addEventListener('scroll', () => { gulirTerakhir = scrollY; }, { passive: true });
+/** Dialog ditutup dengan tombol kembali: halaman di bawahnya tetap di tempatnya, walau entri riwayatnya dibuat sebelum aturan di atas berlaku (mis. aplikasi baru memperbarui diri). */
+function tahanGulir(y) {
+  const tab = S.tab, balik = () => { if (S.tab === tab && Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' }); };
+  balik();
+  requestAnimationFrame(() => { balik(); requestAnimationFrame(balik); });
+}
 const JEDA_KELUAR_MS = 2000;
 let adaPenjaga = !!(history.state && history.state.dkJaga); // halaman dimuat ulang: penjaganya masih ada
 let timerPenjaga = 0;
@@ -471,7 +480,9 @@ function tutupLapisanAtas() {
 window.addEventListener('popstate', e => {
   if (e.state && e.state.dkJaga) { adaPenjaga = true; return; } // maju lagi ke entri penjaga
   adaPenjaga = false;
-  if (tutupLapisanAtas()) return pasangPenjaga();
+  const letak = gulirTerakhir;
+  gulirSendiri(); // aturan ini tersimpan per entri riwayat
+  if (tutupLapisanAtas()) { tahanGulir(letak); return pasangPenjaga(); }
   if (S.tab === 'catatan-edit') { AKSI['keluar-catatan'](); return pasangPenjaga(); }
   if (S.tab === 'bandingkan' && KOMP.asal !== 'beranda' && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(KOMP.asal); return pasangPenjaga(); }
   if (bukuUsaha() && INDUK_USAHA[S.tab] && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(S.tab === 'pesanan-rinci' && S.asalPesanan ? S.asalPesanan : INDUK_USAHA[S.tab]); return pasangPenjaga(); }
