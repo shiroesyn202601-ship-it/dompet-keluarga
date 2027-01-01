@@ -1039,50 +1039,62 @@ function kartuKekayaan(bulan) {
 }
 
 /**
- * Gambar ringkasan satu periode (1080×1350, pas untuk WhatsApp/Instagram), lalu dibagikan lewat menu berbagi HP;
- * kalau browser tidak mendukung berbagi file, gambarnya diunduh.
+ * Poster ringkasan satu periode (1080×1350, pas untuk WhatsApp/Instagram), segaya Rapor & kilas balik: peta kategori,
+ * pemasukan vs pengeluaran, tiga angka. Dibagikan lewat menu berbagi HP; kalau tidak didukung, gambarnya diunduh.
  */
 async function bagikanLaporan(k) {
   const r = ringkasBulan(k);
-  const top = Object.keys(r.kategori).map(n => ({ n, v: r.kategori[n] })).sort((a, b) => b.v - a.v).slice(0, 5);
-  const W = 1080, H = 1350, P = 80;
+  const W = 1080, H = 1350, P = 80, LB = W - P * 2;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
   if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); }; // browser lama: sudut kotak biasa
   try { await document.fonts.ready; } catch (e) { /* font cadangan */ }
-  const font = (ukuran, tebal) => `${tebal || 700} ${ukuran}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  const teks = (s, x, y, ukuran, warna, tebal, rata) => {
-    g.font = font(ukuran, tebal); g.fillStyle = warna; g.textAlign = rata || 'left'; g.fillText(s, x, y);
-  };
+  const { teks, kotak, muat, rapat } = alatPoster(g);
+  const { HITAM } = POSTER;
+  const nilai = k < periodeSekarang() ? nilaiRapor(r) : null; // periode berjalan belum dinilai
+  const latar = latarPoster(nilai);
+  g.fillStyle = latar; g.fillRect(0, 0, W, H);
 
-  latarMeriah(g, W, H, nilaiRapor(r).kelas); // warna mengikuti nilai rapor periode ini
+  kopMerek(g, P, 116, 34, HITAM);
+  teks(T('Ringkasan keuangan'), P, 206, 36, HITAM, 700);
+  rapat('-4px');
+  teks(namaBulan(k), P, 314, muat(namaBulan(k), 116, LB), HITAM, 800);
+  rapat('0px');
 
-  kopMerek(g, P, 130, 34, 'rgba(255,255,255,.92)');
-  teks(T('Ringkasan keuangan'), P, 220, 44, '#ffffff', 600);
-  teks(namaBulan(k), P, 290, 60, '#ffffff', 800);
+  const peta = bagianKategori(r);
+  if (peta.length) gambarPetaKotak(g, peta, r.keluar, [P, 350, LB, 470], latar);
+  else teks(T('Belum ada pengeluaran.'), P, 460, 44, HITAM, 700);
 
-  const kotak = (x, y, w, label, nilai, warna) => {
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.roundRect(x, y, w, 170, 28); g.fill();
-    teks(label, x + 32, y + 62, 30, 'rgba(255,255,255,.7)', 600);
-    teks(nilai, x + 32, y + 128, 46, warna, 800);
-  };
-  const lebar = (W - P * 2 - 24) / 2;
-  kotak(P, 350, lebar, T('Pemasukan'), rp(r.masuk), '#3ccb8b');
-  kotak(P + lebar + 24, 350, lebar, T('Pengeluaran'), rp(r.keluar), '#ff8a7a');
-  kotak(P, 544, W - P * 2, T('Selisih') + (r.masuk ? ' · ' + T('{persen}% dari pemasukan', { persen: Math.round((r.masuk - r.keluar) / r.masuk * 100) }) : ''), rp(r.masuk - r.keluar), '#ffffff');
-
-  teks(T('Pengeluaran terbesar'), P, 800, 36, '#ffffff', 700);
-  const maks = Math.max(1, ...top.map(x => x.v));
-  top.forEach((x, i) => {
-    const y = 856 + i * 78;
-    teks(ikonKategori(x.n, TIPE.KELUAR) + '  ' + namaT(x.n), P, y + 30, 32, '#ffffff', 600);
-    teks(rp(x.v) + (r.keluar ? `  ${Math.round(x.v / r.keluar * 100)}%` : ''), W - P, y + 30, 32, 'rgba(255,255,255,.85)', 700, 'right');
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(P, y + 46, W - P * 2, 12, 6); g.fill();
-    g.fillStyle = '#5fd0c8'; g.beginPath(); g.roundRect(P, y + 46, Math.max(12, (W - P * 2) * x.v / maks), 12, 6); g.fill();
+  // Pemasukan (putih) dan pengeluaran (hitam): angkanya, lalu dua batang dengan skala yang sama.
+  const maks = Math.max(1, r.masuk, r.keluar);
+  [[T('Pemasukan'), r.masuk, '#ffffff'], [T('Pengeluaran'), r.keluar, HITAM]].forEach(([label, v, warna], i) => {
+    const x = P + i * LB / 2;
+    kotak(x, 846, 28, 28, warna, 6);
+    teks(label, x + 42, 872, 32, HITAM, 600, 'left', LB / 2 - 62);
+    rapat('-2px');
+    teks(rp(v), x, 938, muat(rp(v), 58, LB / 2 - 30), HITAM, 800);
+    rapat('0px');
+    if (v > 0) { g.fillStyle = warna; g.fillRect(P, 962 + i * 22, Math.max(6, LB * v / maks), 22); }
   });
-  if (!top.length) teks(T('Belum ada pengeluaran.'), P, 900, 32, 'rgba(255,255,255,.7)', 600);
-  kakiMerek(g, W, H - 44, 28, 'rgba(255,255,255,.6)');
+
+  // Tiga angka, dipisah garis
+  const selisih = r.masuk - r.keluar;
+  g.fillStyle = HITAM; g.fillRect(P, 1030, LB, 5);
+  const angka = [[T('Selisih'), (selisih < 0 ? '−' : '') + 'Rp' + rpPendek(Math.abs(selisih))],
+    [T('Disisihkan'), r.masuk ? Math.round(selisih / r.masuk * 100) + '%' : '–'],
+    nilai ? [T('Nilai'), nilai.huruf] : [T('Tanpa belanja'), T('{n} hari', { n: hariTanpaBelanja(k) })]];
+  const besar = Math.min(...angka.map(([, isi]) => muat(isi, 80, LB / 3 - 40)));
+  angka.forEach(([label, isi], i) => {
+    const x = P + i * LB / 3;
+    teks(label, x, 1084, 32, HITAM, 600, 'left', LB / 3 - 20);
+    rapat('-3px');
+    teks(isi, x, 1168, besar, HITAM, 800);
+    rapat('0px');
+  });
+
+  kotak(P, 1206, LB, 96, HITAM, 48);
+  teks(TAUTAN_PROMO, W / 2, 1267, 38, '#ffffff', 800, 'center');
 
   const keterangan = T('Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { bulan: namaBulan(k), masuk: rp(r.masuk), keluar: rp(r.keluar), selisih: rp(r.masuk - r.keluar) });
   await bagikanKanvas(c, 'ringkasan-' + k + '.png', T('Ringkasan {bulan}', { bulan: namaBulan(k) }), keterangan);
@@ -1114,72 +1126,6 @@ function gambarLogo(g, x, y, s) {
   g.fillStyle = g.strokeStyle = '#0e7c86'; g.lineWidth = 20; g.lineJoin = 'round'; g.fill(atap); g.stroke(atap);
   g.fillStyle = '#f5a524'; bulat(300, 278, 138, 84, 42);
   g.fillStyle = '#fff4e3'; g.beginPath(); g.arc(352, 320, 17, 0, Math.PI * 2); g.fill();
-  g.restore();
-}
-/**
- * Latar gambar yang dibagikan, senada dengan slide Rapor Keuangan: dasar selalu teal tema aplikasi; yang berganti per suasana
- * hanya dekorasinya (dua bola cahaya). Suasana: 'a' (sangat sehat) | 'b' | 'c' | 'd' (perlu perhatian) | 'netral'.
- */
-const PALET_LATAR = {
-  a: ['#4ade80', '#fde047'],
-  b: ['#67e8f9', '#5fb48e'],
-  c: ['#fbbf24', '#fb923c'],
-  d: ['#f87171', '#c084fc'],
-  netral: ['#94a3b8', '#60a5fa'],
-};
-function latarMeriah(g, W, H, suasana) {
-  const [k1, k2] = PALET_LATAR[suasana] || PALET_LATAR.b;
-  const dasar = g.createLinearGradient(0, 0, W * .4, H);
-  dasar.addColorStop(0, '#0e7c86'); dasar.addColorStop(.6, '#073b40'); dasar.addColorStop(1, '#062a2e');
-  g.fillStyle = dasar; g.fillRect(0, 0, W, H);
-  const bola = (x, y, r, warna, kuat) => {
-    const rg = g.createRadialGradient(x, y, 0, x, y, r);
-    const a8 = Math.round(kuat * 255).toString(16).padStart(2, '0');
-    rg.addColorStop(0, warna + a8); rg.addColorStop(1, warna + '00');
-    g.fillStyle = rg; g.fillRect(0, 0, W, H);
-  };
-  bola(W * .05, H * .02, W * .8, k1, .45);
-  bola(W * 1.02, H * .55, W * .65, k2, .35);
-  bola(W * .2, H * 1.02, W * .55, k1, .22);
-  // Titik kilau acak tapi tetap (sama tiap kali digambar).
-  let benih = 7;
-  const acak = () => (benih = (benih * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 36; i++) {
-    g.fillStyle = `rgba(255,255,255,${(.08 + acak() * .22).toFixed(2)})`;
-    g.beginPath(); g.arc(acak() * W, acak() * H, 2 + acak() * 5, 0, Math.PI * 2); g.fill();
-  }
-  const bawah = g.createLinearGradient(0, H * .55, 0, H);
-  bawah.addColorStop(0, 'rgba(0,0,0,0)'); bawah.addColorStop(1, 'rgba(0,0,0,.35)');
-  g.fillStyle = bawah; g.fillRect(0, 0, W, H);
-
-  // Ilustrasi tegas di pojok kanan atas (area kosong di samping judul), senada dengan dekorasi slide Rapor.
-  g.save();
-  g.strokeStyle = 'rgba(255,255,255,.14)';
-  [[150, 16], [215, 5], [280, 5]].forEach(([r, t]) => { g.lineWidth = t; g.beginPath(); g.arc(W - 30, 90, r, 0, Math.PI * 2); g.stroke(); });
-  g.fillStyle = 'rgba(255,255,255,.28)';
-  for (let b = 0; b < 5; b++) for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(W - 330 + k * 30, 40 + b * 30, 4.5, 0, Math.PI * 2); g.fill(); }
-  const uang = (x, y, rot, s) => { // = uang di logo & slide Rapor
-    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-    g.fillStyle = '#5fb48e'; g.beginPath(); g.roundRect(-92, -52, 184, 104, 16); g.fill();
-    g.strokeStyle = 'rgba(47,127,95,.6)'; g.lineWidth = 6; g.beginPath(); g.roundRect(-76, -36, 152, 72, 8); g.stroke();
-    g.fillStyle = 'rgba(47,127,95,.55)'; g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.fill();
-    g.restore();
-  };
-  const koin = (x, y, r) => {
-    g.fillStyle = k2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = r * .1; g.beginPath(); g.arc(x, y, r * .7, 0, Math.PI * 2); g.stroke();
-    g.font = `800 ${Math.round(r * .55)}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillStyle = 'rgba(0,0,0,.32)'; g.textAlign = 'center';
-    g.fillText('Rp', x, y + r * .2);
-  };
-  const kilau = (x, y, r, a) => { // bintang 4 sudut
-    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x, y - r);
-    g.quadraticCurveTo(x + r * .14, y - r * .14, x + r, y); g.quadraticCurveTo(x + r * .14, y + r * .14, x, y + r);
-    g.quadraticCurveTo(x - r * .14, y + r * .14, x - r, y); g.quadraticCurveTo(x - r * .14, y - r * .14, x, y - r); g.fill();
-  };
-  uang(W - 150, 250, -.3, 1);
-  koin(W - 300, 300, 34);
-  g.fillStyle = k1; g.beginPath(); g.arc(W - 70, 330, 16, 0, Math.PI * 2); g.fill();
-  kilau(W - 380, 210, 22, .9); kilau(W - 60, 40, 14, .7); kilau(54, H - 52, 16, .6); kilau(W - 54, H - 64, 22, .8);
   g.restore();
 }
 /** Logo + "Dompet Keluarga"; y = garis dasar teks. */
@@ -1283,8 +1229,9 @@ function gambarPetaKotak(g, peta, total, [X, Y, LB, TG], latar, aman) {
       teks(persen, bx + 22, by + bh / 2 + 19, 52, tinta, 800);
       const lp = g.measureText(persen).width + 40;
       rapat('0px');
-      teks(d.nama, bx + bw - 22, by + bh / 2 + (aman ? 10 : -7), 28, tinta, 800, 'right', bw - lp - 22);
-      if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 22, by + bh / 2 + 24, 26, tinta, 600, 'right', bw - lp - 22);
+      const kecil = bh < 68 ? 4 : 0; // kotak paling tipis: hurufnya sedikit lebih kecil
+      teks(d.nama, bx + bw - 22, by + bh / 2 + (aman ? 10 : -7 + kecil / 2), 28 - kecil, tinta, 800, 'right', bw - lp - 22);
+      if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 22, by + bh / 2 + 24 - kecil / 2, 26 - kecil, tinta, 600, 'right', bw - lp - 22);
       return;
     }
     rapat('-3px');
