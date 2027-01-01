@@ -250,12 +250,19 @@ function kipasMenu(n, lebar) {
 
 // Menunya tampil di tengah layar supaya kelihatan, tetapi jari tetap di bawah: kipas kecil tak terlihat di sekitar ＋
 // (KENDALI × kipas aslinya) memilih menu yang sama, dan tali menyala menghubungkan ＋ → jari → menu yang disorot.
+// Di antara kipas kecil dan ikonnya, geser kiri/kanan berpindah menu satu per satu: tiap menu punya lajurnya sendiri (lajurLaci).
 const KENDALI = .7;
 
 /** Tali dari ＋ (0,0) lewat titik p (jari) ke tengah ikon menu e. */
 function taliLaci(p, e) {
   const n = Math.hypot(e.x, e.y) || 1, ux = e.x / n, uy = e.y / n, a = Math.hypot(p.x, p.y) * .35, b = Math.hypot(e.x - p.x, e.y - p.y), f = v => v.toFixed(1);
   return `M0 0C${f(p.x * .3)} ${f(p.y * .3)} ${f(p.x - ux * a)} ${f(p.y - uy * a)} ${f(p.x)} ${f(p.y)}C${f(p.x + ux * b * .35)} ${f(p.y + uy * b * .35)} ${f(e.x)} ${f(e.y + b * .3)} ${f(e.x)} ${f(e.y)}`;
+}
+
+/** Lajur tegak tiap menu di ruang antara ＋ dan ikonnya: urut dari kiri ke kanan seperti ikonnya, berjarak sama. */
+function lajurLaci(titik) {
+  const urut = titik.map((t, i) => i).sort((a, b) => titik[a].x - titik[b].x), tepi = Math.max(...titik.map(t => Math.abs(t.x)));
+  return titik.map((t, i) => (titik.length > 1 ? tepi * (2 * urut.indexOf(i) / (titik.length - 1) - 1) : 0));
 }
 
 function bukaLaciMenu() {
@@ -267,12 +274,13 @@ function bukaLaciMenu() {
   // Diangkat sampai kipasnya kira-kira di tengah layar, tetapi judul di atasnya tetap muat.
   const angkat = Math.max(0, Math.min(cy - innerHeight * .5 - (tinggi + Math.min(...ys)) / 2, cy - tinggi - 100));
   const kendali = dasar.map(t => ({ x: t.x * KENDALI, y: t.y * KENDALI })), titik = dasar.map(t => ({ x: t.x, y: t.y - angkat }));
+  const lajur = lajurLaci(titik), tengah = (Math.min(...kendali.map(t => t.y)) + Math.max(...titik.map(t => t.y))) / 2;
   document.querySelectorAll('.petunjuk').forEach(x => x.remove());
   const el = document.createElement('div');
   el.id = 'laci-menu';
   el.className = 'laci-menu';
   el.innerHTML = `<div class="laci-pusat" role="menu" aria-label="${T('Menu lainnya')}" style="left:${cx}px;top:${cy}px;--atas:${Math.round(Math.max(...titik.map(t => -t.y)) + 44)}px">
-      <svg class="laci-tali" aria-hidden="true">${titik.map((t, i) => `<path d="${taliLaci(kendali[i], t)}"/>`).join('')}<g></g></svg>
+      <svg class="laci-tali" aria-hidden="true">${titik.map((t, i) => `<path d="${taliLaci(angkat > 60 ? { x: lajur[i], y: tengah } : kendali[i], t)}"/>`).join('')}<g></g></svg>
       <p class="laci-judul" aria-live="polite"></p>
       ${tombol.map((b, i) => `<button type="button" role="menuitem" class="laci-item ${b.classList.contains('aktif') ? 'kini' : ''}" data-i="${i}" style="--x:${titik[i].x.toFixed(1)}px;--y:${titik[i].y.toFixed(1)}px">
         <span>${b.querySelector('svg').outerHTML}</span><small>${esc(b.textContent.trim())}</small></button>`).join('')}
@@ -289,12 +297,12 @@ function bukaLaciMenu() {
   });
   document.body.appendChild(el);
   document.body.classList.add('laci-buka');
-  laciMenu = { el, tombol, titik, kendali, cx, cy, pilih: -1 };
+  laciMenu = { el, tombol, titik, kendali, lajur, cx, cy, pilih: -1 };
   sorotLaci(-1);
   getarHalus(18);
   return true;
 }
-/** Menu yang dituju jari: ikonnya sendiri di tengah layar, atau arah gesernya di sekitar ＋. -1 kalau masih/kembali di ＋ atau jauh. */
+/** Menu yang dituju jari: ikonnya sendiri di tengah layar, arah gesernya di sekitar ＋, atau lajurnya di antara keduanya. -1 kalau masih/kembali di ＋ atau jauh. */
 function menuDekat(x, y) {
   const l = laciMenu, px = x - l.cx, py = y - l.cy;
   const dekat = (daftar, batas) => {
@@ -302,11 +310,14 @@ function menuDekat(x, y) {
     return jarak[i] < batas ? i : -1;
   };
   if (Math.hypot(px, py) < 34) return -1;
-  const i = dekat(l.titik, 40), k = i >= 0 ? i : dekat(l.kendali, 54);
+  const ys = l.titik.map(t => t.y), tepi = Math.max(...l.titik.map(t => Math.abs(t.x))) + 40;
+  const diLajur = py < Math.min(...l.kendali.map(t => t.y)) - 16 && py >= Math.max(...ys) + 40;
+  const i = dekat(l.titik, 40), k = i >= 0 || diLajur ? i : dekat(l.kendali, 54);
   if (k >= 0) return k;
-  // Di antara keduanya (jari sedang naik ke ikonnya): sorotan terakhir dipertahankan supaya tidak berkedip.
-  const atas = Math.min(...l.titik.map(t => t.y)), tepi = Math.max(...l.titik.map(t => Math.abs(t.x))) + 40;
-  return py < -34 && py > atas && Math.abs(px) < tepi ? l.pilih : -1;
+  if (py >= -34 || py <= Math.min(...ys) || Math.abs(px) >= tepi) return -1;
+  if (!diLajur && py < Math.max(...ys) + 40) return l.pilih; // di sela-sela ikon: sorotan terakhir dipertahankan supaya tidak berkedip
+  const jarak = l.lajur.map((v, n) => Math.abs(px - v) - (n === l.pilih ? 8 : 0)); // 8: tidak bolak-balik di perbatasan
+  return jarak.indexOf(Math.min(...jarak));
 }
 function tutupLaciMenu() {
   if (!laciMenu) return false;
