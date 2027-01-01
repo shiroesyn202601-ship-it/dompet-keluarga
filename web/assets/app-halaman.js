@@ -1167,13 +1167,13 @@ function tandaiLaporan() {
   if (letakLaporan.i !== dulu) simpanPosisi();
 }
 /**
- * Layar Kategori dan Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
+ * Layar Kategori, Harian, dan Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
  * Selama layar lain yang dilihat, grafiknya siaga dalam keadaan kosong supaya tidak berkedip saat digeser masuk.
  * baru = benar-benar baru dibuka; digambar ulang karena datanya berubah tidak mengulang animasi.
  */
 function animasiLayar(kini, baru) {
   if (gerakSedikit()) return;
-  document.querySelectorAll('.cincin-kat, .kartu-rapor').forEach(x => {
+  document.querySelectorAll('.cincin-kat, .kartu-kal, .kartu-rapor').forEach(x => {
     const panel = x.closest('.lap-panel'), dilihat = kini.contains(panel);
     panel.classList.toggle('siaga', !dilihat);
     if (!dilihat) panel.classList.remove('buka');
@@ -2278,56 +2278,64 @@ function pilihKategoriLaporan(el) {
   angka.textContent = angka.dataset.teks = d.rp;
 }
 
-/** Kalender panas pengeluaran harian + pola per hari dalam seminggu (periode yang sedang dimuat). */
-function kartuPolaBelanja(pilih) {
-  const trx = trxLaporan(pilih);
-  if (!trx) return '';
-  const keluar = trx.filter(t => t.tipe === TIPE.KELUAR);
-  if (!keluar.length) return '';
-  const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1);
-  const perHari = {}, jumlahTrx = {};
-  keluar.forEach(t => { perHari[t.tanggal] = (perHari[t.tanggal] || 0) + t.jumlah; jumlahTrx[t.tanggal] = (jumlahTrx[t.tanggal] || 0) + 1; });
-  const maks = Math.max(1, ...Object.values(perHari));
-  const hari = hariIni(), batas = hariTerakhirLaporan();
-  const awal = keTanggal(rentang.awal);
-  const geser = (awal.getDay() + 6) % 7; // Senin = 0
-  const sel = Array.from({ length: geser }, () => '<span class="sel-panas kosong"></span>');
-  const perPekan = [0, 0, 0, 0, 0, 0, 0], hitungPekan = [0, 0, 0, 0, 0, 0, 0];
+/** Pengeluaran tiap hari di periode yang sedang dimuat. null = belum dimuat atau belum ada pengeluaran. */
+function dataHarian(pilih) {
+  const keluar = (trxLaporan(pilih) || []).filter(t => t.tipe === TIPE.KELUAR);
+  if (!keluar.length) return null;
+  const rentang = SERVER.rentangPeriode(pilih, S.data.mulaiPeriode || 1), batas = hariTerakhirLaporan(), per = {}, hari = [];
+  keluar.forEach(t => { (per[t.tanggal] = per[t.tanggal] || { n: 0, trx: [] }).n += t.jumlah; per[t.tanggal].trx.push(t); });
   // Sengaja tidak memakai geserHari/isoDari: keduanya const di bagian bawah file, belum ada saat render awal.
-  const besok = iso => {
-    const d = keTanggal(iso);
-    d.setDate(d.getDate() + 1);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
-  for (let iso = rentang.awal; iso <= rentang.akhir; iso = besok(iso)) {
-    const d = keTanggal(iso);
-    const n = perHari[iso] || 0;
-    const tingkat = n ? Math.min(4, Math.ceil(n / maks * 4)) : 0;
-    const nanti = iso > batas;
-    if (!nanti) { perPekan[(d.getDay() + 6) % 7] += n; hitungPekan[(d.getDay() + 6) % 7]++; }
-    sel.push(`<button type="button" class="sel-panas t${tingkat} ${iso === hari ? 'hari-ini' : ''} ${nanti ? 'nanti' : ''}" data-aksi="hari-laporan"
-      data-tgl="${iso}" data-n="${n}" data-k="${jumlahTrx[iso] || 0}" aria-label="${esc(labelHariPendek(iso))}: ${rp(n)}"><span>${d.getDate()}</span>${n ? `<small class="lap-rinci">${rpPendek(n)}</small>` : ''}</button>`);
+  for (const d = keTanggal(rentang.awal); ; d.setDate(d.getDate() + 1)) {
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (iso > rentang.akhir) break;
+    hari.push({ iso, tgl: d.getDate(), pekan: (d.getDay() + 6) % 7, n: per[iso] ? per[iso].n : 0, trx: per[iso] ? per[iso].trx.slice().sort((x, y) => y.jumlah - x.jumlah) : [], nanti: iso > batas });
   }
-  const rata = perPekan.map((v, i) => (hitungPekan[i] ? v / hitungPekan[i] : 0));
-  const maksPekan = Math.max(1, ...rata);
-  const iMaks = rata.indexOf(Math.max(...rata));
-  return `<section class="kartu">
-    <h3>${T('Pola belanja harian')}</h3>
-    <div class="tiga-angka lap-tambahan">${[
-      [T('Rata-rata per hari'), rpPendek(Math.round(perPekan.reduce((a, v) => a + v, 0) / Math.max(1, hitungPekan.reduce((a, v) => a + v, 0))))],
-      [T('Hari terbanyak'), rpPendek(maks)],
-      [T('Tanpa belanja'), T('{n} hari', { n: hitungPekan.reduce((a, v) => a + v, 0) - Object.keys(perHari).filter(t => t <= batas).length })],
-    ].map(([a, b]) => `<span><small>${a}</small><b>${b}</b></span>`).join('')}</div>
-    <div class="kal-panas">
-      <div class="kepala-panas">${NAMA_HARI_SEMINGGU.map(h => `<span>${h}</span>`).join('')}</div>
-      <div class="grid-panas" data-rinci>${sel.join('')}</div>
-      <div class="skala-panas"><small>${T('Sedikit')}</small>${[0, 1, 2, 3, 4].map(t => `<i class="t${t}"></i>`).join('')}<small>${T('Banyak')}</small></div>
-    </div>
-    <h4 class="sub-laporan">${rata[iMaks] ? T('Paling banyak di hari {hari}', { hari: [T('Senin'), T('Selasa'), T('Rabu'), T('Kamis'), T('Jumat'), T('Sabtu'), T('Minggu')][iMaks] }) : T('Rata-rata per hari dalam seminggu')}${rata[iMaks] ? ` <small>${T('rata-rata per hari')}</small>` : ''}</h4>
-    <div class="pola-pekan">${rata.map((v, i) => `
-      <div class="${i === iMaks && v ? 'puncak' : ''}"><span class="nilai-pekan">${v ? rpPendek(Math.round(v)) : '–'}</span>
-        <span class="batang-pekan"><i style="height:${Math.max(v ? 6 : 0, v / maksPekan * 100)}%"></i></span><small>${NAMA_HARI_SEMINGGU[i]}</small></div>`).join('')}</div>
-  </section>`;
+  const lewat = hari.filter(h => !h.nanti), maks = Math.max(1, ...hari.map(h => h.n));
+  return { hari, maks, rata: lewat.reduce((x, h) => x + h.n, 0) / Math.max(1, lewat.length), pilih: hari.find(h => h.iso === S.lapHari) || hari.find(h => h.n === maks) };
+}
+
+/**
+ * Kalender pengeluaran di kartu toska: makin terang tanggalnya, makin besar belanjanya. Satu hari terpilih (S.lapHari, awalnya yang terbesar):
+ * angkanya di atas kalender, transaksinya di kartu bawah. Ketuk tanggal lain untuk pindah (pilihHariLaporan).
+ */
+function kartuPolaBelanja(pilih) {
+  const d = dataHarian(pilih);
+  if (!d) return '';
+  const terang = n => { // di bawah .62 tulisannya putih, di atasnya gelap: latarnya sengaja melompat supaya dua-duanya terbaca
+    const q = Math.sqrt(n / d.maks);
+    return q > .62 ? { gelap: true, a: .5 + .5 * (q - .62) / .38 } : { gelap: false, a: .07 + .25 * q / .62 };
+  };
+  const geser = d.hari[0].pekan, baris = Math.ceil((geser + d.hari.length) / 7);
+  return `<section class="kartu kartu-kal ${baris > 5 ? 'enam' : ''}">
+    <h3 class="sr-only">${T('Pola belanja harian')}</h3>
+    <div class="angka-hari" aria-live="polite">${angkaHari(d)}</div>
+    <div class="kepala-hari" aria-hidden="true">${NAMA_HARI_SEMINGGU.map(h => `<span>${h}</span>`).join('')}</div>
+    <div class="grid-hari">${'<span></span>'.repeat(geser)}${d.hari.map((h, i) => {
+      const w = terang(h.n);
+      return `<button type="button" class="${h === d.pilih ? 'pilih' : ''} ${w.gelap ? 'gelap' : ''} ${h.iso === hariIni() ? 'hari-ini' : ''} ${h.nanti && !h.n ? 'nanti' : ''}" data-aksi="hari-laporan" data-tgl="${h.iso}"
+        aria-pressed="${h === d.pilih}" aria-label="${esc(labelHariPendek(h.iso))}: ${rp(h.n)}" style="--i:${Math.floor((i + geser) / 7) + h.pekan};--a:${w.a.toFixed(2)}">${h.tgl}</button>`;
+    }).join('')}</div>
+  </section>
+  ${kartuIsiHari(d.pilih)}`;
+}
+function angkaHari(d) {
+  const h = d.pilih, kali = d.rata ? h.n / d.rata : 0, jumlah = rpPendek(Math.round(d.rata));
+  return `<p>${esc(labelHariPendek(h.iso))}${h.n === d.maks ? ' · ' + T('hari terbanyak') : ''}</p><b class="hitung">${rp(h.n)}</b>
+      <p>${kali >= 1 ? T('{n}× rata-rata harian ({jumlah})', { n: kali.toLocaleString(LOKAL, { maximumFractionDigits: 1 }), jumlah }) : T('di bawah rata-rata harian ({jumlah})', { jumlah })}</p>`;
+}
+const kartuIsiHari = h => `<section class="kartu isi-hari"><h3>${T('Dibelanjakan untuk')}</h3>
+    ${h.trx.length ? `<div class="lap-daftar">${h.trx.map(itemTrx).join('')}</div>${TOMBOL_SEMUA()}` : kosong('🌱', T('Tidak ada belanja di hari ini.'))}</section>`;
+/** Tanggal diketuk: diubah di tempat (tanpa render) supaya animasinya tidak mengulang dan layarnya tidak bergeser. */
+function pilihHariLaporan(el) {
+  S.lapHari = el.dataset.tgl;
+  const d = dataHarian(periodeLaporan()), kartu = el.closest('.kartu-kal');
+  if (!d || !kartu) return;
+  kartu.querySelectorAll('.grid-hari button').forEach(x => { x.classList.toggle('pilih', x === el); x.setAttribute('aria-pressed', x === el); });
+  kartu.querySelector('.angka-hari').innerHTML = angkaHari(d);
+  kartu.nextElementSibling.outerHTML = kartuIsiHari(d.pilih);
+  const y = scrollY;
+  muatkanLaporan(); // jumlah transaksinya lain: daftarnya dipotong ulang
+  if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
 }
 
 function kartuTerbesar(pilih) {

@@ -540,13 +540,8 @@ toast = function (pesan, error, tombol) { // eslint-disable-line no-func-assign
   return toastAsli(pesan, error, tombol);
 };
 
-// Ketuk tanggal di kalender panas Laporan.
-Object.assign(AKSI, {
-  'hari-laporan': el => {
-    const n = Number(el.dataset.n), k = Number(el.dataset.k);
-    toast(`${labelHariPendek(el.dataset.tgl)}: ${n ? rp(n) + ' · ' + T('{n} transaksi', { n: k }) : T('tanpa pengeluaran 🌱')}`);
-  },
-});
+// Ketuk tanggal di kalender Laporan.
+Object.assign(AKSI, { 'hari-laporan': el => pilihHariLaporan(el) });
 
 // Pilihan tema (dropdown di Pengaturan).
 document.addEventListener('change', e => {
