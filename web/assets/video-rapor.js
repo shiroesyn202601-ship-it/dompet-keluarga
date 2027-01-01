@@ -242,7 +242,7 @@ const VIDEO_RAPOR = (() => {
   }
 
   // ---------- Musik ----------
-  const MUSIK = ['musik-rapor', 16 * 60 / 118], KUAT = 1.8; // satu putaran = 16 ketukan di 118 ketukan per menit (sama dengan PUTARAN di studio/periksa.js)
+  const MUSIK = ['musik-kilas', 16]; // satu putaran 16 detik, 120 ketukan per menit: slide LAMA 4 detik = tepat 2 birama (docs/promosi/studio/musik-kilas.py)
   const ambilBunyi = async nama => {
     const r = await fetch(`studio/bunyi/${nama}.webm`); if (!r.ok) throw Error('bunyi ' + r.status);
     return (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await r.arrayBuffer())).getChannelData(0);
@@ -251,10 +251,10 @@ const VIDEO_RAPOR = (() => {
   async function buatSuara(panjang, c) {
     const setelan = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
     if (!window.AudioEncoder || typeof SUARA_ALAT === 'undefined' || !(await AudioEncoder.isConfigSupported(setelan).catch(() => ({}))).supported) return null;
-    const [putaran, ganti, ting] = await Promise.all([MUSIK[0], 'efek-ganti', 'efek-ting'].map(ambilBunyi)), keras = x => x.map(v => v * 4);
+    const [putaran, ganti, ting] = await Promise.all([MUSIK[0], 'efek-ganti', 'efek-ting'].map(ambilBunyi)), keras = (x, k = 4) => x.map(v => v * k);
     const awal = []; let isi = 0; panjang.forEach(n => { awal.push(isi / FPS); isi += n; }); isi /= FPS;
-    const efek = [...awal.slice(1), ...(c ? [isi] : [])].map(t => [t, keras(ganti)]).concat([[awal[awal.length - 1] + .6, keras(ting)]], c ? c.efek.map(([t, x]) => [isi + t, keras(x)]) : []);
-    const x = SUARA_ALAT.campur({ durasi: isi + (c ? c.d : 0), vokal: c ? c.vokal.map(([t, v]) => [isi + t, v]) : [], efek, musik: putaran.slice(4800, 4800 + Math.round(MUSIK[1] * 48000)), kuat: KUAT });
+    const efek = [...awal.slice(1), ...(c ? [isi] : [])].map(t => [t, keras(ganti, 2)]).concat([[awal[awal.length - 1] + .5, keras(ting, 2)]], c ? c.efek.map(([t, x]) => [isi + t, keras(x)]) : []);
+    const x = SUARA_ALAT.campur({ durasi: isi + (c ? c.d : 0), vokal: c ? c.vokal.map(([t, v]) => [isi + t, v]) : [], efek, musik: putaran.slice(4800, 4800 + Math.round(MUSIK[1] * 48000)), kuat: c ? 1.8 : .9 }); // tanpa closing, campur() sudah menguatkan musiknya dua kali
     const jadi = []; let salah = null, usai = false;
     const ae = new AudioEncoder({ output: (p, m) => jadi.push([p, m]), error: e => { salah = e; } });
     try {

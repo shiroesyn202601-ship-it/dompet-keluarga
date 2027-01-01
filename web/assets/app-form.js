@@ -13,6 +13,8 @@ function bukaSheet(judul, html) {
 function tutupSheet() {
   simpanDrafTrx();
   $('#sheet').hidden = true;
+  // Lembar hanya disembunyikan, jadi video di dalamnya harus dihentikan. Sumbernya ikut dilepas supaya tidak bisa diputar lagi dari notifikasi media HP.
+  document.querySelectorAll('#sheet-isi video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
   if (typeof tutupRingkasanSuara === 'function') tutupRingkasanSuara();
   document.body.style.overflow = '';
   F = null;

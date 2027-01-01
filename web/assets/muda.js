@@ -168,6 +168,7 @@ tutupSheet = function (...args) { // eslint-disable-line no-func-assign
     klon.classList.add('sheet-hantu');
     klon.setAttribute('aria-hidden', 'true');
     klon.inert = true;
+    klon.querySelectorAll('video').forEach(v => { v.muted = true; v.autoplay = false; v.pause(); }); // salinannya tidak ikut bersuara
   }
   const hasil = tutupSheetAsli.apply(this, args);
   if (klon) {
