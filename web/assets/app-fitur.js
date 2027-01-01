@@ -251,7 +251,7 @@ function kipasMenu(n, lebar) {
 // Menunya tampil di tengah layar supaya kelihatan, tetapi jari tetap di bawah: kipas kecil tak terlihat di sekitar ＋
 // (KENDALI × kipas aslinya) memilih menu yang sama, dan tali menyala menghubungkan ＋ → jari → menu yang disorot.
 // Di antara kipas kecil dan ikonnya, geser kiri/kanan berpindah menu satu per satu: tiap menu punya lajurnya sendiri (lajurLaci).
-const KENDALI = .7;
+const KENDALI = .6;
 
 /** Tali dari ＋ (0,0) lewat titik p (jari) ke tengah ikon menu e. */
 function taliLaci(p, e) {
@@ -271,9 +271,9 @@ function bukaLaciMenu() {
   const f = document.querySelector('#nav .fab').getBoundingClientRect();
   const cx = f.left + f.width / 2, cy = f.top + f.height / 2;
   const dasar = kipasMenu(tombol.length, Math.min(cx, innerWidth - cx)), ys = dasar.map(t => -t.y), tinggi = Math.max(...ys);
-  // Diangkat ke 80% jarak ＋ ke tengah layar: kelihatan semua, tetapi tidak jauh dari jempol. Di HP pendek tetap disisakan
+  // Diangkat ke 64% jarak ＋ ke tengah layar: kelihatan semua, tetapi tidak jauh dari jempol. Di HP pendek tetap disisakan
   // ruang geser di bawah ikonnya (lihat diLajur di menuDekat), dan judul di atasnya harus muat.
-  const rendah = Math.min(...ys), angkat = Math.max(0, Math.min(Math.max((cy - innerHeight * .5) * .8 - (tinggi + rendah) / 2, tinggi * KENDALI + 80 - rendah), cy - tinggi - 100));
+  const rendah = Math.min(...ys), angkat = Math.max(0, Math.min(Math.max((cy - innerHeight * .5) * .64 - (tinggi + rendah) / 2, tinggi * KENDALI + 80 - rendah), cy - tinggi - 100));
   const kendali = dasar.map(t => ({ x: t.x * KENDALI, y: t.y * KENDALI })), titik = dasar.map(t => ({ x: t.x, y: t.y - angkat }));
   const lajur = lajurLaci(titik), tengah = (Math.min(...kendali.map(t => t.y)) + Math.max(...titik.map(t => t.y))) / 2;
   document.querySelectorAll('.petunjuk').forEach(x => x.remove());
