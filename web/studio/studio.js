@@ -210,7 +210,7 @@
     const h = coba(() => periksaIsi(isi)); hitungan.n = 0; if (!h || !h.rencana) return isi; h.rencana.adegan.forEach((s, i) => { const a = isi.adegan[i], q = coba(() => BANTU.tataLetak(s, ukurBenda, id => STOK.orang.includes(id), PERENDER.NAIK)); if (!a || !q || !q.some(Boolean) || s.objek.some(x => !STOK.objek[x.objek])) return; hitungan.n++; a.objek = (Array.isArray(a.objek) ? a.objek : []).map(x => (typeof x === 'string' ? { pakai: x } : x)); while (a.objek.length < s.objek.length) a.objek.push({ pakai: s.objek[a.objek.length].siapa }); q.forEach((o, k) => o && Object.assign(a.objek[k], o)); }); return isi;
   }
   /** Beberapa konten sekaligus ditampilkan di daftar dalam keadaan terpilih; satu konten langsung dibuka. */
-  async function bukaHasil(q, sebutan, ide) { tandaiTopik(bentukBaru, ide); ideBaru[bentukBaru] = ''; if (q.length > 1) { dipilih = new Set(q.map(z => z.id)); saring = 'Semua'; saringStatus = ''; gambarDaftar(); return kabar(`${q.length} ${sebutan} disusun`); } await buka(q[0]); }
+  async function bukaHasil(q, sebutan, ide) { tandaiTopik(bentukBaru, ide); ideBaru[bentukBaru] = ''; if (q.length > 1) { dipilih = new Set(q.map(z => z.id)); saring = 'Semua'; saringStatus = ''; gambarDaftar(); return kabar(`${q.length} ${sebutan} disusun`); } await buka(q[0]); suaraOtomatis(); }
   const rapikanAI = (x, pr) => { const j = rapikanLetak(BANTU.rapikanCerita(x, KATALOG, P)); return pr ? SISIPAN.video(j, KATALOG, pr.layar, true) : j; };
   /** JSON satu konten untuk Buat banyak: dirapikan kalau dari AI, lalu dipastikan bisa disusun. */
   const cekVideo = j => { const h = P.periksa(JSON.stringify(j), KATALOG, { suara: SUARA }); if (h.tolak.length) throw Error(`JSON-nya belum bisa dipakai. ${h.tolak.slice(0, 2).map(z => `${z.di}: ${z.pesan}`).join(' ')}`); return j; };
@@ -273,7 +273,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
       else if (caraBaru === 'json') { let q; try { q = await tambahCerita(teksBaru, sisip); } catch (e) { if (e.tolak) $('#b-pesan').innerHTML = pesan(e.tolak.slice(0, 8), 'tolak'); throw e; } teksBaru = ''; if (q.length > 1) { dipilih = new Set(q.map(z => z.id)); saring = 'Semua'; saringStatus = ''; gambarDaftar(); return kabar(`${q.length} video disusun`); } x = q[0]; }
       else if (caraBaru === 'ide') { if (!ideBaru.video.trim()) throw Error('Tulis idenya dulu, atau tekan Carikan ide.'); promptBaru(); return 'tetap'; }
       else { const j = caraBaru === 'contoh' ? await ambilContoh() : videoKosong(); x = await tambahKarya('video', j.judul, j, sisip); }
-      await buka(x);
+      await buka(x); if (video && caraBaru === 'json') suaraOtomatis();
     }, d => { pasangIde(d); PROMO.pasang(d.querySelector('#b-promo'), pr, () => { const s = d.querySelector('#b-saran'); if (s) { s.innerHTML = isiSaran(); pasangIde(d); } }); const rs = d.querySelector('#b-resep'); if (rs) { rs.onchange = () => { resepBaru = rs.value; }; d.querySelector('#b-buku').onclick = () => dialogPanduan(dialogBaru); } const dt = d.querySelector('#b-detik'); if (dt) dt.onchange = () => { detikBaru = +dt.value; }; const jn = d.querySelector('#b-n'); if (jn) jn.onchange = () => { nSlide = +jn.value; }; const f = d.querySelector('#b-json'); if (!f) return; d.querySelector('#b-panduan').onclick = async () => { await navigator.clipboard.writeText(video ? BANTU.panduanCerita(KATALOG, P, { promosi: PROMO.perintah('video', pr) }) : BANTU.perintahGambar(KATALOG, P, { n: nSlide, promosi: PROMO.perintah('gambar', pr) })); $('#b-status').textContent = 'Panduan disalin. Tempel ke AI, lalu isi idenya.'; }; f.oninput = () => { teksBaru = f.value; }; d.querySelector('#b-berkas').onclick = async () => { const b = await berkasTeks('.json,application/json,.txt'); if (b) f.value = teksBaru = await b.text(); }; d.querySelector('#b-contoh').onclick = async () => { f.value = teksBaru = JSON.stringify(video ? await ambilContoh() : { judul: 'Harga asli paylater', tema: 'emas', teks: 'Pernah hitung total cicilanmu?', slide: ['sampul', 'rumus', 'tabel', 'penutup'].map(SUSUN.contoh) }, null, 2); }; });
   }
   const pesan = (q, jenis) => q.map(x => `<div class="${jenis}">${aman(x.pesan)}${x.saran ? ` ${aman(x.saran)}` : ''}<small>${aman(x.di)}</small></div>`).join('');
@@ -729,6 +729,14 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
     hentikan(); kini = -1; hasilSuara = null; clearTimeout(mulaiSuara.t); tanda.clear(); daftar.map(q => kunciKlip(q.ucap, q.suara)).forEach(k => klip.has(k) && tanda.add(k)); membuat = { ...asal, jadi: 0, n: new Set(daftar.map(q => kunciKlip(q.ucap, q.suara))).size }; const segar = () => { segarkanSuara(); bilahSuara(); }; segar();
     try { const h = await buatSuara(daftar, n => { membuat.jadi = n; segar(); }); hasilSuara = { ...asal, teks: `${h.jadi} suara selesai${h.ringan ? `, ${h.ringan} memakai model cadangan` : ''}${asal.banyak ? '' : '. Klik untuk mendengarkan'}` }; } catch (e) { hasilSuara = { ...asal, galat: true, teks: e.message }; }
     await pangkasJeda(asal.id, daftar); await catatRiwayat(asal.id, daftar); membuat = null; setelahSuara(); segar(); if (!hasilSuara.galat) mulaiSuara.t = setTimeout(() => { hasilSuara = null; bilahSuara(); }, 12000);
+  }
+  /** Satu video baru yang ceritanya sudah jadi: semua suaranya langsung dibuat di belakang layar. Kalau suara video lain sedang dibuat, menunggu giliran. */
+  let giliran = Promise.resolve();
+  function suaraOtomatis() { if (!ini || ini.jenis !== 'video') return; const asal = { id: ini.id, nama: ini.nama }, q = tanpaSuara().map(x => x.q); giliran = giliran.then(() => jalankanOtomatis(asal, q)).catch(e => kabar(e.message)); }
+  async function jalankanOtomatis(asal, q) {
+    while (membuat) await new Promise(o => setTimeout(o, 500));
+    if (!karya.some(x => x.id === asal.id)) return; if (ini && ini.id === asal.id) { asal.nama = ini.nama; q = tanpaSuara().map(x => x.q); }
+    await mulaiSuara(q.filter(z => !klip.has(kunciKlip(z.ucap, z.suara))), asal);
   }
   async function bukaRincian() {
     const h = membuat || hasilSuara; if (h && h.banyak) { if (!membuat) hasilSuara = null; bilahSuara(); return layar === 'daftar' ? 0 : pindah('daftar'); } const cl = h && karya.find(z => z.id === h.id && z.jenis === 'closing');
