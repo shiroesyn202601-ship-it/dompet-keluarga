@@ -780,7 +780,6 @@ const AKSI = {
   'komp-hapus': () => hapusKolomKomp(),
   'komp-reset': () => { aturBandingkan(periodeSekarang()); render(); },
   'komp-mode': el => { KOMP.mode = el.dataset.mode; render(); },
-  'pilih-kategori': el => pilihKategoriLaporan(el),
   'tren-kategori': el => bukaTrenKategori(el.dataset.nama, el.dataset.tipe),
   // Dari lembar tren kategori: buka Riwayat dengan filter kategori + periode itu (atau setahun).
   'lap-riwayat': el => {

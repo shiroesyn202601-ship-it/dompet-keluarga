@@ -376,6 +376,7 @@ Object.assign(KAMUS, {
   'Pengeluaran terbesar': 'Biggest expenses',
   'Belum ada pengeluaran.': 'No expenses yet.',
   'hari terbanyak': 'highest day', '{n}× rata-rata harian ({jumlah})': '{n}× the daily average ({jumlah})', 'di bawah rata-rata harian ({jumlah})': 'below the daily average ({jumlah})',
+  'Total pemasukan': 'Total income', '{n} kategori lewat anggaran': ['{n} category over budget', '{n} categories over budget'], 'lewat {jumlah}': '{jumlah} over', 'tanpa anggaran': 'no budget', 'batas anggaran': 'budget limit', 'batas anggaran {n} bulan': ['{n}-month budget limit', '{n}-month budget limit'], 'kelebihannya': 'over the limit', 'wajib': 'essential',
   'Dibelanjakan untuk': 'Spent on', 'Tidak ada belanja di hari ini.': 'No spending on this day.',
   'Dicatat dengan Dompet Keluarga · coba gratis': 'Recorded with Dompet Keluarga · try it free',
   'Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.': 'Financial summary for {bulan}: income {masuk}, expense {keluar}, difference {selisih}.',
