@@ -528,6 +528,9 @@ const rentangLabel = g => {
 };
 
 /** Satu acara: judul & jumlahnya, lalu kategorinya seperti di tab Kategori. Tiap acara berbagi tinggi layar sama rata; isinya bertambah sesuai tinggi yang didapat (@container di styles.css). */
+/** Gambar untuk sebuah label, ditebak dari namanya; yang tidak dikenali memakai gambar label. */
+const gambarAcara = label => ([[/mudik|pulkam|roadtrip|touring/, '🚗'], [/libur|wisata|pantai|piknik|camping/, '🏖️'], [/trip|travel|jalan|terbang/, '✈️'], [/nikah|lamaran|wedding|kondangan/, '💍'], [/umroh|umrah|haji/, '🕋'], [/lebaran|ramadan|puasa|natal|imlek|sedekah|zakat|qurban|kurban/, '🤲'],
+  [/sekolah|kuliah|wisuda|kursus|\bles\b/, '🎓'], [/ultah|ulang ?tahun|birthday|kado/, '🎁'], [/bayi|lahir|aqiqah|akikah/, '👶'], [/renov|rumah|pindah|kontrak/, '🏠'], [/sakit|\brs\b|obat|operasi/, '💊'], [/proyek|kantor|dinas/, '💼']].find(x => x[0].test(String(label).toLowerCase())) || [0, '🏷️'])[1];
 function kartuAcara(g) {
   const perKategori = {}, keluar = g.trx.filter(t => t.tipe === TIPE.KELUAR);
   keluar.forEach(t => { perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah; });
@@ -537,7 +540,7 @@ function kartuAcara(g) {
   const besar = keluar.slice().sort((a, b) => b.jumlah - a.jumlah).slice(0, 3);
   const catatan = t => String(t.catatan || '').replace(POLA_LABEL, '').replace(/\s+/g, ' ').trim() || namaT(t.kategori);
   return `<button type="button" class="acara ${atas.length < 4 ? 'sedikit' : ''}" data-aksi="buka-satu-label" data-label="${esc(g.label)}">
-      <span class="acara-kepala"><span class="ikon-bulat">${ilus('🏷️')}</span>
+      <span class="acara-kepala"><span class="ikon-bulat g-masuk">${ilus(gambarAcara(g.label))}</span>
         <span class="isi"><b>#${esc(g.label)}</b><small><span>${esc(rentangLabel(g))}</span> · <span>${T('{n} transaksi', { n: g.n })}</span></small></span>
         <span class="nilai"><b>${rp(g.keluar)}</b>${hari > 1 && g.keluar ? `<small>${T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) })}</small>` : ''}</span></span>
       ${meterLabel(g)}
