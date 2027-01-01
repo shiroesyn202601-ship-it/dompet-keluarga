@@ -636,6 +636,16 @@ const DEMO = (() => {
           keluar(d, 1200000, 'Hiburan', 'BCA', L('Hotel #liburan', 'Hotel #holiday'), SAYA);
           keluar(geser(d, 2), 300000, 'Belanja Harian', 'Tunai', L('Oleh-oleh #liburan', 'Souvenirs #holiday'), DIA);
         }
+        // Acara lain, supaya tab Acara di Laporan memperlihatkan perbandingannya.
+        if (bulanKe === 2 && tgl === 14) {
+          keluar(d, 350000, 'Makan & Minum', 'BCA', L('Kue & makanan #ulangtahun', 'Cake & food #birthday'), DIA);
+          keluar(d, 400000, 'Anak', 'BCA', L('Kado Kakak #ulangtahun', 'Present #birthday'), SAYA);
+          keluar(d, 150000, 'Rumah Tangga', 'Tunai', L('Balon & dekorasi #ulangtahun', 'Balloons & decorations #birthday'), DIA);
+        }
+        if (bulanKe === 0 && tgl === 11) {
+          keluar(d, 375000, 'Pakaian', 'BCA', L('Seragam & sepatu #sekolah', 'Uniform & shoes #school'), DIA);
+          keluar(geser(d, 1), 225000, 'Pendidikan', 'BCA', L('Buku & alat tulis #sekolah', 'Books & stationery #school'), SAYA);
+        }
       }
 
       // Pengeluaran harian

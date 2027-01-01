@@ -918,7 +918,7 @@ function barBerperingkat(items, totalUntukPersen) {
       <span class="ikon">${ilus(x.ikon)}</span>
       <span class="nama">${esc(x.nama)}</span>
       <span class="nilai">${rp(x.nilai)}${totalUntukPersen ? ` <small>${Math.round(x.nilai / totalUntukPersen * 100)}%</small>` : ''}</span>
-      <span class="bar"><i style="width:${Math.max(2, x.nilai / maks * 100)}%"></i></span>${x.rinci ? `
+      <span class="bar"><i style="width:${Math.max(2, x.nilai / maks * 100)}%${x.warna ? ';background:' + x.warna : ''}"></i></span>${x.rinci ? `
       <span class="ket lap-rinci">${x.rinci}</span>` : ''}
     </${tag}>`;
   }).join('');

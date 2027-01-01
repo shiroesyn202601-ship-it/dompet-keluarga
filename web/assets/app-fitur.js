@@ -527,22 +527,61 @@ const rentangLabel = g => {
   return (sama(7) ? awal({ day: 'numeric' }) : sama(4) ? awal({ day: 'numeric', month: 'short' }) : tanggalPendek(g.awal)) + ' – ' + tanggalPendek(g.akhir);
 };
 
+const IKON_ACARA = [[/libur|holiday|wisata|pantai|piknik|vacation|trip/, '🏖️'], [/mudik|umrah|umroh|haji|travel|jalan/, '✈️'], [/nikah|lamar|wedding|kondangan|engage/, '💍'],
+  [/lahir|bayi|baby|a[kq]i[kq]ah/, '👶'], [/sekolah|kuliah|wisuda|school|graduat/, '🎓'], [/renov|rumah|pindah|bangun|house|home/, '🏠'], [/ultah|ulang|birthday|lebaran|natal|christmas|eid|hadiah|kado|gift|imlek/, '🎁']];
+/** Ikon acara dari namanya; yang tidak dikenali tetap memakai ikon label. */
+const ikonAcara = label => (IKON_ACARA.find(x => x[0].test(label)) || [0, '🏷️'])[1];
+/** Pengeluaran per kategori satu acara, terbesar dulu: [[nama, jumlah]]. */
+function kategoriAcara(g) {
+  const per = {};
+  g.trx.filter(t => t.tipe === TIPE.KELUAR).forEach(t => { per[t.kategori] = (per[t.kategori] || 0) + t.jumlah; });
+  return Object.entries(per).sort((a, b) => b[1] - a[1]);
+}
+const hariAcara = g => Math.round((keTanggal(g.akhir) - keTanggal(g.awal)) / 864e5) + 1;
+const catatanAcara = t => String(t.catatan || '').replace(POLA_LABEL, '').replace(/\s+/g, ' ').trim() || namaT(t.kategori);
+const kepalaAcara = g => { const hari = hariAcara(g); return `<span class="acara-kepala"><span class="ikon-bulat">${ilus(ikonAcara(g.label))}</span>
+        <span class="isi"><b>#${esc(g.label)}</b><small><span>${esc(rentangLabel(g).replace(new RegExp(' ' + hariIni().slice(0, 4) + '$'), ''))}</span> · <span>${T('{n} transaksi', { n: g.n })}</span></small></span>
+        <span class="nilai"><b>${rp(g.keluar)}</b>${hari > 1 && g.keluar ? `<small>${T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) })}</small>` : ''}</span></span>`; };
+
+/**
+ * Lebih dari satu acara: tiap acara satu baris dengan batang berskala sama, jadi panjangnya langsung bisa dibandingkan.
+ * Batangnya terbagi per kategori; warna satu kategori sama di semua acara. Lebih dari tiga acara di Laporan: barisnya
+ * dipadatkan dan keterangan warnanya cukup satu kali di atas daftar.
+ */
+function barisAcara(daftar, lengkap) {
+  const padat = lengkap && daftar.length > 3;
+  const jumlah = {};
+  daftar.forEach(g => kategoriAcara(g).forEach(([n, v]) => { jumlah[n] = (jumlah[n] || 0) + v; }));
+  const nama = Object.keys(jumlah).sort((a, b) => jumlah[b] - jumlah[a]);
+  const palet = [...WARNA_DONAT.slice(0, 5), ...(padat ? [] : ['#38B6E8', '#A16207'])], warna = n => palet[nama.indexOf(n)] || WARNA_DONAT[5];
+  const maks = Math.max(1, ...daftar.map(g => g.keluar));
+  const baris = daftar.map(g => {
+    const kat = kategoriAcara(g), lain = kat.slice(3).reduce((a, x) => a + x[1], 0);
+    const ket = (w, n, v) => `<span><i style="background:${w}"></i><em>${esc(n)}</em> ${Math.round(v / g.keluar * 100)}%</span>`;
+    const besar = lengkap && !padat ? g.trx.filter(t => t.tipe === TIPE.KELUAR).sort((a, b) => b.jumlah - a.jumlah).slice(0, 3) : [];
+    return `<button type="button" class="baris-acara" data-aksi="buka-satu-label" data-label="${esc(g.label)}">${kepalaAcara(g)}
+      ${kat.length ? `<span class="acara-pita" aria-hidden="true"><span style="width:${Math.max(4, g.keluar / maks * 100).toFixed(1)}%">${kat.map(([n, v]) => `<i style="flex:${v};background:${warna(n)}"></i>`).join('')}</span></span>
+      ${padat ? '' : `<span class="acara-legenda">${kat.slice(0, 3).map(([n, v]) => ket(warna(n), namaT(n), v)).join('')}${lain ? ket('var(--muted)', T('Lainnya||sisa'), lain) : ''}</span>`}` : ''}
+      ${meterLabel(g)}
+      ${besar.length > 1 ? `<span class="acara-trx lap-rinci">${besar.map(t => `<span><em>${esc(catatanAcara(t))}</em><b>${rp(t.jumlah)}</b></span>`).join('')}</span>` : ''}
+    </button>`;
+  }).join('');
+  if (!lengkap) return baris;
+  const legenda = padat ? `<div class="acara-legenda">${nama.slice(0, 5).map(n => `<span><i style="background:${warna(n)}"></i><em>${esc(namaT(n))}</em></span>`).join('')}${nama.length > 5 ? `<span><i style="background:${WARNA_DONAT[5]}"></i><em>${T('Lainnya||sisa')}</em></span>` : ''}</div>` : '';
+  return `${legenda}<div class="lap-daftar ${padat ? 'padat' : ''}" data-rinci>${baris}</div>`;
+}
+
 /** Satu acara: judul & jumlahnya, lalu kategorinya seperti di tab Kategori. Tiap acara berbagi tinggi layar sama rata; isinya bertambah sesuai tinggi yang didapat (@container di styles.css). */
 function kartuAcara(g) {
-  const perKategori = {}, keluar = g.trx.filter(t => t.tipe === TIPE.KELUAR);
-  keluar.forEach(t => { perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah; });
-  const urut = Object.keys(perKategori).map(n => ({ ikon: ikonKategori(n, TIPE.KELUAR), nama: namaT(n), nilai: perKategori[n] })).sort((a, b) => b.nilai - a.nilai);
+  const keluar = g.trx.filter(t => t.tipe === TIPE.KELUAR);
+  const urut = kategoriAcara(g).map(([n, v], i) => ({ ikon: ikonKategori(n, TIPE.KELUAR), nama: namaT(n), nilai: v, warna: WARNA_DONAT[Math.min(i, 5)] }));
   const atas = urut.length > 5 ? [...urut.slice(0, 4), { ikon: '📦', nama: T('Lainnya'), nilai: urut.slice(4).reduce((a, x) => a + x.nilai, 0) }] : urut;
-  const hari = Math.round((keTanggal(g.akhir) - keTanggal(g.awal)) / 864e5) + 1;
   const besar = keluar.slice().sort((a, b) => b.jumlah - a.jumlah).slice(0, 3);
-  const catatan = t => String(t.catatan || '').replace(POLA_LABEL, '').replace(/\s+/g, ' ').trim() || namaT(t.kategori);
   return `<button type="button" class="acara ${atas.length < 4 ? 'sedikit' : ''}" data-aksi="buka-satu-label" data-label="${esc(g.label)}">
-      <span class="acara-kepala"><span class="ikon-bulat">${ilus('🏷️')}</span>
-        <span class="isi"><b>#${esc(g.label)}</b><small><span>${esc(rentangLabel(g))}</span> · <span>${T('{n} transaksi', { n: g.n })}</span></small></span>
-        <span class="nilai"><b>${rp(g.keluar)}</b>${hari > 1 && g.keluar ? `<small>${T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) })}</small>` : ''}</span></span>
+      ${kepalaAcara(g)}
       ${meterLabel(g)}
       ${atas.length ? `<span class="acara-kategori">${barBerperingkat(atas, g.keluar)}</span>` : ''}
-      ${besar.length ? `<span class="acara-trx"><small>${T('Pengeluaran terbesar')}</small>${besar.map(t => `<span><em>${esc(catatan(t))}</em><b>${rp(t.jumlah)}</b></span>`).join('')}</span>` : ''}
+      ${besar.length ? `<span class="acara-trx"><small>${T('Pengeluaran terbesar')}</small>${besar.map(t => `<span><em>${esc(catatanAcara(t))}</em><b>${rp(t.jumlah)}</b></span>`).join('')}</span>` : ''}
     </button>`;
 }
 
@@ -553,8 +592,12 @@ function isiAcara() {
   const daftar = ringkasLabel(semuaTrxCari || S.data.transaksi);
   const kaki = `<p class="info-kecil">${!semuaTrxCari ? T('Offline: hanya dari periode ini.') : T('Tulis <b>#label</b> di catatan transaksi, mis. <b>#lebaran</b>, untuk menambah acara.')}</p>`;
   if (!daftar.length) return `<section class="kartu acara-isi"><h3>${T('Label & acara')}</h3>${kosong('🏷️', T('Belum ada label. Coba tulis "Tiket kereta #mudik" di catatan transaksi.'))}${kaki}</section>`;
-  return `<section class="kartu acara-isi"><h3>${T('Label & acara')}</h3><div class="lap-daftar acara-daftar">${daftar.map(kartuAcara).join('')}</div>
-      <button type="button" class="tombol-teks lap-semua" data-aksi="acara-semua" hidden>${T('Lihat semua')} (${daftar.length})</button>${kaki}</section>`;
+  if (daftar.length === 1) return `<section class="kartu acara-isi"><h3>${T('Label & acara')}</h3><div class="lap-daftar acara-daftar">${kartuAcara(daftar[0])}</div>${kaki}</section>`;
+  const mahal = daftar.reduce((a, g) => (g.keluar > a.keluar ? g : a));
+  return `<section class="kartu banyak-acara"><h3>${T('Label & acara')}</h3>
+      <div class="tiga-angka dua"><span><small>${T('Total {n} acara', { n: daftar.length })}</small><b>${rp(daftar.reduce((a, g) => a + g.keluar, 0))}</b></span><span><small>${T('Paling mahal')}</small><b>#${esc(mahal.label)}</b></span></div>
+      ${barisAcara(daftar, true)}
+      <button type="button" class="tombol-teks lap-semua" data-aksi="acara-semua" hidden>${T('Lihat semua')} (${daftar.length})</button>${semuaTrxCari && daftar.length > 3 ? '' : kaki}</section>`;
 }
 async function muatAcara() {
   const data = S.data;
@@ -567,16 +610,12 @@ async function muatAcara() {
   if (semua) semuaTrxCari = semua;
   acaraOffline = !semua;
   const wadah = document.querySelector('.acara-muat');
-  if (wadah) { wadah.outerHTML = isiAcara(); muatkanLaporan(); tandaiLaporan(); }
+  if (wadah) { const panel = wadah.closest('.lap-panel'); wadah.outerHTML = isiAcara(); if (panel) panel.classList.toggle('panel-acara', !panel.querySelector('.banyak-acara')); muatkanLaporan(); tandaiLaporan(); }
   acaraOffline = false;
 }
 /** Semua acara dalam satu daftar, kalau tidak muat di layarnya. */
 function bukaSemuaAcara() {
-  bukaSheet(T('Label & acara'), `<div class="daftar-label">${ringkasLabel(semuaTrxCari || S.data.transaksi).map(g => `
-      <button type="button" class="item-label" data-aksi="buka-satu-label" data-label="${esc(g.label)}">
-        <span class="isi"><b>#${esc(g.label)}</b><small>${T('{n} transaksi', { n: g.n })} · ${esc(rentangLabel(g))}</small>${meterLabel(g)}</span>
-        <span class="nominal keluar">${rp(g.keluar)}</span>
-      </button>`).join('')}</div>`);
+  bukaSheet(T('Label & acara'), `<div class="daftar-acara">${barisAcara(ringkasLabel(semuaTrxCari || S.data.transaksi))}</div>`);
 }
 
 function bukaSatuLabel(label) {
