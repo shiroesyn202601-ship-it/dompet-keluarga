@@ -951,16 +951,15 @@ function harianMini(pilih) {
       <p class="tgl-mini" aria-hidden="true">${hari.map((x, i) => (i % 7 ? '' : `<span style="left:${((i + .5) / hari.length * 100).toFixed(1)}%">${Number(x.slice(8))}</span>`)).join('')}</p></div>`;
 }
 
-/** Layar pertama: pengeluaran periode ini terhadap pemasukannya. */
+/** Layar pertama: angka periode ini dalam satu kartu ringkas, supaya sisa layarnya untuk daftar Sorotan. */
 function kartuRingkasLaporan(pilih) {
   const r = ringkasBulan(pilih), selisih = r.masuk - r.keluar;
   const persen = r.masuk ? Math.round(r.keluar / r.masuk * 100) : null;
-  return `<div class="kpi kpi-utama">
-      <div class="tile"><small>${T('Pengeluaran')}</small><b>${rp(r.keluar)}</b>
-        ${persen === null ? '' : `<i class="lap-meter ${persen > 100 ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, persen)}%"></i></i><span class="ket-meter"><span>${T('{persen}% dari pemasukan', { persen })}</span><span>${persen > 100 ? T('Lewat {jumlah}', { jumlah: rp(-selisih) }) : T('Sisa {persen}%', { persen: 100 - persen })}</span></span>`}
-        ${harianMini(pilih)}</div>
-      <div class="tile"><small>${T('Pemasukan')}</small><b>${rp(r.masuk)}</b></div>
-      <div class="tile"><small>${T('Selisih')}</small><b class="${selisih < 0 ? 'minus' : selisih ? 'plus' : ''}">${rp(selisih)}</b></div>
+  return `<div class="tile lap-ringkas">
+      <div class="angka-ringkas"><div><small>${T('Pengeluaran')}</small><b>${rp(r.keluar)}</b></div>
+        <div class="dua-ringkas"><p><small>${T('Pemasukan')}</small><b>${rp(r.masuk)}</b></p><p><small>${T('Selisih')}</small><b class="${selisih < 0 ? 'minus' : selisih ? 'plus' : ''}">${rp(selisih)}</b></p></div></div>
+      ${persen === null ? '' : `<i class="lap-meter ${persen > 100 ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, persen)}%"></i></i><span class="ket-meter"><span>${T('{persen}% dari pemasukan', { persen })}</span><span>${persen > 100 ? T('Lewat {jumlah}', { jumlah: rp(-selisih) }) : T('Sisa {persen}%', { persen: 100 - persen })}</span></span>`}
+      ${harianMini(pilih)}
     </div>`;
 }
 
@@ -2136,13 +2135,12 @@ function kartuSorotan(pilih) {
   const ai = (S.ringkasAi || {})[pilih];
   const bisaAi = S.data.kunciGemini && S.data.kunciGemini.length;
   return `<section class="kartu">
-    <div class="kepala-kartu"><h3>${T('✨ Sorotan')}</h3>
+    <div class="kepala-kartu"><h3>${T('✨ Sorotan')}</h3>${TOMBOL_SEMUA()}
       <button type="button" class="chip chip-kilas" data-aksi="kilas-putar" data-bulan="${esc(pilih)}">${T('▶ Rapor bulanan')}</button></div>
     <div id="ringkas-ai">${ai ? kotakRingkasAi(ai, pilih) : ''}</div>
     <div class="sorotan lap-daftar">${butir.map(b => `
       <div class="butir-sorotan ${b.kelas}"><span class="ikon-sorotan">${b.ikon}</span>
         <span class="isi"><b>${b.judul}</b><small>${esc(b.ket)}</small></span></div>`).join('')}</div>
-    ${TOMBOL_SEMUA()}
     ${bisaAi && !ai ? `<button type="button" class="tombol-tambah" style="margin-top:10px" data-aksi="ai-laporan" data-bulan="${esc(pilih)}">${T('✨ Jelaskan periode ini dengan AI')}</button>`
       : !bisaAi && !DEMO.aktif() ? `<button type="button" class="tombol-tambah" style="margin-top:10px" data-aksi="gemini">${T('✨ Aktifkan AI untuk penjelasan periode ini')}</button>` : ''}
   </section>`;
