@@ -234,6 +234,7 @@ let arsipTerakhir = ''; // untuk tombol Urungkan di toast "Diarsipkan"
 async function aturDiPapan(id, ubah, pesan) {
   const c = daftarCatatan().find(x => x.id === id);
   if (!c) return;
+  if (c.tertunda) await kirimCatatanTertunda(); // baru saja diubah: tunggu kirimannya selesai dulu
   if (c.tertunda) return toast(T('Catatan ini belum terkirim. Tunggu sampai ada sinyal.'), true);
   if (S.offline || !navigator.onLine) return toast(T('📴 Butuh sinyal untuk menyematkan atau mengarsipkan.'), true);
   const lama = { sematkan: c.sematkan, arsip: c.arsip, diubah: c.diubah };
@@ -460,6 +461,13 @@ function centangTugas(id, i) {
     tugasUntukTrx = tugas[i].teks;
     toast('✔ ' + tugas[i].teks, false, { label: T('Catat pengeluaran'), aksi: 'tugas-jadi-trx' });
   }
+  // Catatannya masih menunggu dikirim: centangnya ikut di kiriman itu, supaya tidak tertimpa isi yang lebih lama.
+  const menunggu = catatanTertunda().find(x => x.id === c.id);
+  if (menunggu) {
+    antreCatatan(Object.assign({}, menunggu, { isi: c.isi }));
+    kirimCatatanTertunda();
+    return;
+  }
   const kirimIsi = c.isi;
   antrianTugas = antrianTugas.then(() => api('simpanCatatan', {
     id: c.id, tanggal: c.tanggal, judul: c.judul, isi: kirimIsi, pengingat: c.pengingat, ulang: c.ulang, warna: c.warna,
@@ -545,8 +553,8 @@ function bukaFormCatatan(c, tanggal, jenis) {
   };
   // Form dibuka ulang dari form yang masih tampil (mis. "Buang" draf): buang tampilan lama dulu, karena render()
   // membaca isian dari layar (simpanDraftCatatan) dan isian lama akan menimpa form yang baru.
-  if (S.tab === 'catatan-edit') { clearTimeout(timerDrafCatatan); $('#view').innerHTML = ''; }
-  const draf = bacaDrafCatatan(S.formCatatan.id);
+  if (S.tab === 'catatan-edit') { clearTimeout(timerSimpanCatatan); $('#view').innerHTML = ''; }
+  const draf = bacaDrafCatatan(S.formCatatan.id); // sisa versi lama, saat catatan belum tersimpan otomatis
   S.formCatatan.awal = jejakCatatan(S.formCatatan);
   if (draf) {
     Object.assign(S.formCatatan, draf);
@@ -555,41 +563,162 @@ function bukaFormCatatan(c, tanggal, jenis) {
   bukaHalaman('catatan-edit');
 }
 
-// ---------- Catatan tanpa sinyal: disimpan di HP, dikirim otomatis saat online ----------
+// ---------- Antrean kirim catatan: setiap perubahan disimpan di HP dulu, lalu dikirim ke spreadsheet ----------
+// Tanpa sinyal / sesi habis: tetap di antrean dan dikirim otomatis nanti (lihat muat()).
 const catatanTertunda = () => bacaLokal('catatan_tertunda', []).filter(bukuIni);
-function antreCatatan(input, idLama) {
-  const x = Object.assign({}, input, { id: input.id || crypto.randomUUID(), buku: S.data.spreadsheetId });
+const buangAntreanCatatan = cocok => tulisLokal('catatan_tertunda', bacaLokal('catatan_tertunda', []).filter(x => !cocok(x)));
+let catatanTerkirim = []; // [{ x, waktu }] yang terkirim sejak aplikasi dibuka, satu per catatan (lihat tempelCatatanTertunda)
+
+/** input: isian catatan (id sudah pasti ada). Menggantikan antrean lama catatan yang sama. */
+function antreCatatan(input) {
+  const lama = catatanTertunda().find(c => c.id === input.id);
+  const x = Object.assign({}, input, {
+    buku: S.data.spreadsheetId, versi: crypto.randomUUID(), // versi: isi yang diketik selagi kiriman berjalan tidak ikut terbuang
+    baru: lama ? !!lama.baru : !daftarCatatan().some(c => c.id === input.id), // belum pernah sampai ke spreadsheet
+  });
   tulisLokal('catatan_tertunda', bacaLokal('catatan_tertunda', []).filter(c => c.id !== x.id).concat([x]));
-  // Tampil langsung di kalender (data lokal), sebelum terkirim.
-  const daftar = S.data.catatan || (S.data.catatan = []);
-  const lokal = { id: x.id, tanggal: x.tanggal, judul: x.judul, isi: x.isi, pengingat: x.pengingat, ulang: x.ulang, warna: x.warna, sematkan: !x.tanggal && !!x.sematkan, arsip: false, diubah: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19), oleh: S.data.user, tertunda: true };
-  const i = daftar.findIndex(c => c.id === x.id);
-  if (i >= 0) daftar[i] = lokal; else daftar.push(lokal);
+  tempelCatatan(x, true);
   tulisLokal('data', S.data);
-  buangDrafCatatan(idLama);
-  toast(T('📴 Catatan disimpan di HP. Dikirim otomatis begitu ada sinyal.'));
-  bukaKalender(x.tanggal);
-  return true;
 }
-let mengirimCatatan = false;
-async function kirimCatatanTertunda() {
-  if (mengirimCatatan || !GOOGLE.sudahMasuk() || !catatanTertunda().length) return;
-  mengirimCatatan = true;
-  let terkirim = 0;
-  try {
-    for (const c of catatanTertunda()) {
-      const input = Object.assign({}, c);
-      delete input.buku;
-      await api('simpanCatatan', input);
-      tulisLokal('catatan_tertunda', bacaLokal('catatan_tertunda', []).filter(x => x.id !== c.id));
-      terkirim++;
-    }
-  } catch (e) { /* sinyal putus lagi: dicoba lain kali */ }
-  mengirimCatatan = false;
-  if (terkirim) { toast(T('{n} catatan terkirim ✔', { n: terkirim })); muat(); }
+/** Isi antrean ditampilkan langsung di kalender & Papan (data lokal), tanpa menunggu terkirim. */
+function tempelCatatan(x, menunggu) {
+  const daftar = S.data.catatan || (S.data.catatan = []);
+  let c = daftar.find(d => d.id === x.id);
+  if (!c) daftar.push(c = { id: x.id, oleh: S.data.user, arsip: false });
+  Object.assign(c, {
+    tanggal: x.tanggal, judul: x.judul, isi: x.isi, pengingat: !!x.tanggal && !!x.pengingat, ulang: x.tanggal ? x.ulang : '', warna: x.warna,
+    sematkan: !x.tanggal && !!x.sematkan, arsip: !x.tanggal && !!c.arsip, tertunda: menunggu,
+    diubah: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19),
+  });
+}
+/** Data yang baru dibaca dari spreadsheet bisa lebih lama dari ketikan di HP ini: antrean & kiriman sejak `mulai` ditempel lagi. */
+function tempelCatatanTertunda(mulai) {
+  if (!S.data || S.data.perluSetup) return;
+  catatanTerkirim.filter(t => t.waktu >= mulai && bukuIni(t.x)).forEach(t => tempelCatatan(t.x, false));
+  catatanTertunda().forEach(x => tempelCatatan(x, true));
 }
 
-// ---------- Draf catatan (tersimpan di HP selama belum disimpan ke spreadsheet) ----------
+let mengirimCatatan = null; // janji pengiriman yang sedang berjalan
+/** Mengirim seluruh antrean satu per satu. Hasilnya error terakhir, atau null kalau semuanya terkirim. */
+function kirimCatatanTertunda() {
+  if (mengirimCatatan) return mengirimCatatan;
+  if (!GOOGLE.sudahMasuk() || !navigator.onLine || !catatanTertunda().length) return Promise.resolve(null);
+  return mengirimCatatan = (async () => {
+    const dilewati = new Set();
+    let galat = null, susulan = 0, x;
+    while ((x = catatanTertunda().find(c => !dilewati.has(c.versi || c.id)))) {
+      const c = x;
+      const input = Object.assign({}, c);
+      ['buku', 'versi', 'baru', 'susulan'].forEach(k => delete input[k]);
+      try {
+        // Lewat antrean yang sama dengan centang tugas, supaya tidak saling timpa.
+        const kirimIni = antrianTugas.then(() => api('simpanCatatan', input));
+        antrianTugas = kirimIni.catch(() => {});
+        await kirimIni;
+        if (c.susulan) susulan++;
+        buangAntreanCatatan(y => y.id === c.id && y.versi === c.versi);
+        const sisa = bacaLokal('catatan_tertunda', []);
+        if (sisa.some(y => y.id === c.id && y.baru)) tulisLokal('catatan_tertunda', sisa.map(y => y.id === c.id ? Object.assign(y, { baru: false }) : y));
+        catatanTerkirim = catatanTerkirim.filter(t => t.x.id !== c.id).concat([{ x: c, waktu: Date.now() }]);
+        const lokal = daftarCatatan().find(d => d.id === c.id);
+        if (lokal && !sisa.some(y => y.id === c.id)) lokal.tertunda = false;
+      } catch (e) {
+        galat = e;
+        if (e.jaringan || e instanceof GOOGLE.PerluMasuk) break; // sinyal putus lagi / sesi habis: dicoba lain kali
+        dilewati.add(c.versi || c.id);
+      }
+    }
+    mengirimCatatan = null;
+    if (S.data) tulisLokal('data', S.data);
+    segarkanStatusCatatan(galat);
+    if (susulan) toast(T('{n} catatan terkirim ✔', { n: susulan }));
+    if (S.tab === 'catatan' && !S.pilih) { if ($('#kalender')) renderKalender(); if ($('#papan-isi')) renderPapan(); }
+    return galat;
+  })();
+}
+
+// ---------- Simpan otomatis ----------
+const TUNDA_SIMPAN_MS = 1000; // jeda setelah ketikan terakhir
+const STATUS_CATATAN = {
+  simpan: T('Menyimpan…'), ok: T('Tersimpan'), hp: T('Tersimpan di HP'), kosong: T('Masih kosong'), gagal: T('Belum tersimpan'),
+};
+function aturStatusCatatan(s) {
+  if (S.formCatatan) S.formCatatan.status = s;
+  const el = $('#c-status');
+  if (!el) return;
+  el.dataset.status = s;
+  el.textContent = STATUS_CATATAN[s] || '';
+}
+/** Status form setelah antrean selesai diproses. galat: error terakhir pengiriman. */
+function segarkanStatusCatatan(galat) {
+  const f = S.formCatatan;
+  if (S.tab !== 'catatan-edit' || !f || !f.id || ['', 'kosong'].includes(f.status || '')) return;
+  const ditolak = galat && !galat.jaringan && !(galat instanceof GOOGLE.PerluMasuk);
+  if (jejakCatatan(f) !== f.awal) return; // sudah diketik lagi: statusnya menyusul
+  aturStatusCatatan(!catatanTertunda().some(x => x.id === f.id) ? 'ok' : ditolak ? 'gagal' : 'hp');
+}
+
+let galatCatatanTerakhir = '';
+/**
+ * Simpan isian form kalau ada yang berubah. Judul boleh kosong (seperti Google Keep): diambil dari baris pertama isinya.
+ * Catatan yang masih kosong tidak disimpan.
+ */
+function simpanOtomatisCatatan() {
+  clearTimeout(timerSimpanCatatan);
+  const f = S.formCatatan;
+  if (S.tab !== 'catatan-edit' && !$('#c-judul')) return;
+  if (!f || f.dihapus || !S.data) return;
+  simpanDraftCatatan();
+  const jejak = jejakCatatan(f);
+  if (jejak === f.awal) { if (f.status === 'simpan' || f.status === 'kosong') { aturStatusCatatan(f.id ? 'ok' : ''); segarkanStatusCatatan(); } return; }
+  const isi = f.jenis === 'tugas' ? tulisTugas(f.tugas) : f.isi;
+  const judul = f.judul.trim() || (f.jenis === 'tugas' ? (f.tugas.find(t => t.teks.trim()) || { teks: '' }).teks
+    : polosMd(isi).split('\n').find(b => b.trim()) || '').trim().slice(0, 60);
+  if (!judul) return aturStatusCatatan('kosong');
+  const idLama = f.id;
+  f.id = f.id || crypto.randomUUID();
+  f.awal = jejak;
+  antreCatatan({ id: f.id, judul, tanggal: f.tanggal, pengingat: f.pengingat, ulang: f.ulang, warna: f.warna, sematkan: !!f.sematkan, isi,
+    susulan: S.offline || !navigator.onLine });
+  buangDrafCatatan(idLama);
+  document.querySelectorAll('.aksi-catatan [data-setelah-simpan]').forEach(b => { b.hidden = false; }); // Hapus / Arsipkan baru berlaku setelah ada
+  if (!navigator.onLine || !GOOGLE.sudahMasuk()) return aturStatusCatatan('hp');
+  aturStatusCatatan('simpan');
+  kirimCatatanTertunda().then(e => {
+    if (!e || e.jaringan || e.perluBayar || e instanceof GOOGLE.PerluMasuk) { if (!e) galatCatatanTerakhir = ''; return; }
+    const pesan = pesanError(e);
+    if (pesan !== galatCatatanTerakhir) toast(pesan, true); // sekali saja, bukan tiap ketikan
+    galatCatatanTerakhir = pesan;
+  });
+}
+let timerSimpanCatatan = 0;
+function jadwalkanSimpanCatatan() {
+  const f = S.formCatatan;
+  if (!f || f.dihapus) return;
+  clearTimeout(timerSimpanCatatan);
+  timerSimpanCatatan = setTimeout(simpanOtomatisCatatan, TUNDA_SIMPAN_MS);
+}
+['input', 'change'].forEach(jenis => document.addEventListener(jenis, e => {
+  if (S.tab === 'catatan-edit' && e.target.closest && e.target.closest('.form-catatan')) jadwalkanSimpanCatatan();
+}));
+document.addEventListener('click', e => {
+  if (S.tab === 'catatan-edit' && e.target.closest && e.target.closest('.form-catatan [data-aksi]')) jadwalkanSimpanCatatan();
+});
+// Aplikasi ditinggal atau ditutup: jangan menunggu jeda.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.tab === 'catatan-edit') simpanOtomatisCatatan(); });
+window.addEventListener('pagehide', () => { if (S.tab === 'catatan-edit') simpanOtomatisCatatan(); });
+
+/** Keluar dari form (tombol kembali, pindah tab): perubahan terakhir disimpan saat itu juga. Dipanggil render(). */
+function tinggalkanFormCatatan() {
+  const f = S.formCatatan;
+  if (!f || f.dihapus) return;
+  simpanOtomatisCatatan();
+  if (f.status === 'kosong' && f.id) toast(T('Catatan yang dikosongkan tidak disimpan. Isi lamanya tetap ada.'));
+  else if (f.status === 'hp' && !navigator.onLine) toast(T('📴 Catatan disimpan di HP. Dikirim otomatis begitu ada sinyal.'));
+  f.dihapus = true; // form ini sudah selesai
+}
+
+// ---------- Draf catatan (peninggalan versi sebelum simpan otomatis: hanya dipulihkan, tidak ditulis lagi) ----------
 const kunciDrafCatatan = id => 'dk_draf_catatan_' + (S.data && S.data.spreadsheetId || '') + '_' + (id || 'baru');
 const jejakCatatan = f => JSON.stringify([f.judul, f.jenis === 'tugas' ? '' : f.isi, f.jenis === 'tugas' ? tulisTugas(f.tugas || []) : '',
   f.jenis, f.tanggal, f.pengingat, f.ulang, f.warna, !!f.sematkan]);
@@ -600,44 +729,15 @@ function bacaDrafCatatan(id) {
   } catch (e) { return null; }
 }
 function buangDrafCatatan(id) { tulisHp(kunciDrafCatatan(id), null); }
-/** Dipanggil saat mengetik / mengubah opsi: simpan draf kalau berbeda dari isi awal, hapus kalau sama. */
-function catatDrafCatatan() {
-  const f = S.formCatatan;
-  if (!f || !$('#c-judul')) return;
-  simpanDraftCatatan();
-  if (jejakCatatan(f) === f.awal) return buangDrafCatatan(f.id);
-  tulisHp(kunciDrafCatatan(f.id), JSON.stringify({ waktu: Date.now(), isian: {
-    judul: f.judul, isi: f.isi, tugas: f.tugas, jenis: f.jenis, tanggal: f.tanggal, pengingat: f.pengingat, ulang: f.ulang, warna: f.warna, sematkan: f.sematkan,
-  } }));
-}
-let timerDrafCatatan = 0;
-document.addEventListener('input', e => {
-  if (S.tab !== 'catatan-edit' || !e.target.closest || !e.target.closest('.form-catatan')) return;
-  clearTimeout(timerDrafCatatan);
-  timerDrafCatatan = setTimeout(catatDrafCatatan, 400);
-});
-document.addEventListener('click', e => {
-  if (S.tab === 'catatan-edit' && e.target.closest && e.target.closest('.form-catatan [data-aksi]')) setTimeout(catatDrafCatatan, 50);
-});
-document.addEventListener('change', e => {
-  if (S.tab === 'catatan-edit' && e.target.closest && e.target.closest('.form-catatan')) setTimeout(catatDrafCatatan, 50);
-});
-/** Keluar dari form catatan tanpa menyimpan: isian tetap ada sebagai draf. */
-function tinggalkanFormCatatan() {
-  if (S.tab !== 'catatan-edit' || !S.formCatatan) return;
-  catatDrafCatatan();
-  if (bacaDrafCatatan(S.formCatatan.id)) toast(T('📝 Belum disimpan · isian disimpan sebagai draf'), false, { label: T('Lanjutkan'), aksi: 'lanjut-draf-catatan' });
-  S.drafTerakhir = { id: S.formCatatan.id, tanggal: S.formCatatan.tanggal };
-}
-
-/** Ambil isian form yang sedang tampil ke S.formCatatan (dipanggil sebelum render ulang & saat ganti jenis). */
 /** Catatan di form jadi tanpa tanggal (sekaligus tanpa pengingat & pengulangan). */
 function jadikanCatatanTanpaTanggal() {
   simpanDraftCatatan();
   Object.assign(S.formCatatan, { tanggal: '', pengingat: false, ulang: '' });
   render();
+  jadwalkanSimpanCatatan();
 }
 
+/** Ambil isian form yang sedang tampil ke S.formCatatan (dipanggil sebelum render ulang, disimpan & saat ganti jenis). */
 function simpanDraftCatatan() {
   const f = S.formCatatan;
   if (!f || !$('#c-judul')) return;
@@ -658,9 +758,10 @@ function viewFormCatatan() {
     <div class="kepala kepala-kembali kepala-form-catatan">
       <button class="tombol-ikon" data-aksi="keluar-catatan" aria-label="${T('Kembali')}">${svg('kembali')}</button>
       <h1>${f.id ? T('Ubah catatan') : T('Catatan baru')}</h1>
+      <span class="status-catatan" id="c-status" role="status" data-status="${f.status || ''}">${STATUS_CATATAN[f.status] || ''}</span>
     </div>
     <div class="form-catatan" style="--w:${warnaCatatan(f.warna)}">
-      <input class="judul-catatan" id="c-judul" maxlength="80" enterkeyhint="next" placeholder="${f.tanggal ? T('Judul') : T('Judul (boleh kosong)')}" value="${esc(f.judul)}" aria-label="${T('Judul')}">
+      <input class="judul-catatan" id="c-judul" maxlength="80" enterkeyhint="next" placeholder="${T('Judul (boleh kosong)')}" value="${esc(f.judul)}" aria-label="${T('Judul')}">
 
       <div class="saklar-jenis" id="c-jenis" data-jenis="${f.jenis}" role="tablist" aria-label="${T('Jenis catatan')}">
         <button type="button" role="tab" aria-selected="${!tugas}" class="${tugas ? '' : 'aktif'}" data-aksi="c-jenis" data-v="teks">
@@ -677,7 +778,7 @@ function viewFormCatatan() {
             aria-label="${T('Isi catatan')}">${mdKeHtml(f.isi)}</div>
           <span class="petunjuk-editor" aria-hidden="true">${T('Tulis catatan… atau ketuk 🎤 untuk bicara')}</span>
         </div>
-        <!-- Sumber isi (Markdown sederhana) yang dibaca draf, dikte & simpan; selalu disamakan dengan editor di atas. -->
+        <!-- Sumber isi (Markdown sederhana) yang dibaca dikte & simpan otomatis; selalu disamakan dengan editor di atas. -->
         <textarea id="c-isi" hidden>${esc(f.isi)}</textarea>
       </div>
       <div id="c-isi-tugas" ${tugas ? '' : 'hidden'}>
@@ -687,7 +788,7 @@ function viewFormCatatan() {
 
       ${f.oleh ? `<p class="oleh-catatan">${T('Dibuat oleh {nama}', { nama: esc(namaPendek(f.oleh)) })}</p>` : ''}
 
-      <!-- Bilah bawah menempel (ikut naik di atas keyboard): opsi ringkas + Hapus/Simpan, mudah dijangkau jempol. -->
+      <!-- Bilah bawah menempel (ikut naik di atas keyboard): opsi ringkas + mic/Arsipkan/Hapus, mudah dijangkau jempol. -->
       <div class="bilah-catatan">
         <div class="pratinjau-dikte" id="pratinjau-dikte" role="status" aria-live="polite" hidden></div>
         <div class="opsi-catatan">
@@ -703,10 +804,9 @@ function viewFormCatatan() {
         <div class="aksi-catatan">
           ${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button type="button" class="tombol-dikte" id="tombol-dikte" data-aksi="suara-catatan" aria-label="${T('Tulis dengan suara')}">
             <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}
-          ${f.id && !f.tanggal ? `<button type="button" class="btn btn-kedua btn-arsip-catatan" data-aksi="c-arsip" aria-label="${f.arsip ? T('Keluarkan dari arsip') : T('Arsipkan')}"
+          ${!f.tanggal ? `<button type="button" class="btn btn-kedua btn-arsip-catatan" data-aksi="c-arsip" data-setelah-simpan ${f.id ? '' : 'hidden'} aria-label="${f.arsip ? T('Keluarkan dari arsip') : T('Arsipkan')}"
             title="${f.arsip ? T('Keluarkan dari arsip') : T('Arsipkan')}">${f.arsip ? IKON_KELUAR_ARSIP : IKON_ARSIP}<span class="label-arsip">${f.arsip ? T('Keluarkan') : T('Arsipkan')}</span></button>` : ''}
-          ${f.id ? `<button type="button" class="btn btn-hapus btn-hapus-catatan" data-aksi="hapus-catatan">${T('🗑 Hapus')}</button>` : ''}
-          <button type="button" class="btn btn-utama" data-aksi="simpan-catatan">${T('Simpan')}</button>
+          <button type="button" class="btn btn-hapus btn-hapus-catatan" data-aksi="hapus-catatan" data-setelah-simpan ${f.id ? '' : 'hidden'}>${T('🗑 Hapus')}</button>
         </div>
       </div>
     </div>`;
@@ -760,6 +860,7 @@ function tambahTeksDikte(t) {
   }
   dikte.awalSesi = false;
   simpanDraftCatatan();
+  jadwalkanSimpanCatatan();
 }
 
 function dengarLagi() {
@@ -928,8 +1029,7 @@ document.addEventListener('paste', e => {
 // Shortcut keyboard di form catatan.
 document.addEventListener('keydown', e => {
   if (S.tab !== 'catatan-edit' || !(e.ctrlKey || e.metaKey) || e.altKey) return;
-  const tombolSimpan = document.querySelector('[data-aksi="simpan-catatan"]');
-  if (e.key === 'Enter' && tombolSimpan) { e.preventDefault(); AKSI['simpan-catatan'](tombolSimpan); return; }
+  if (e.key === 'Enter') { e.preventDefault(); AKSI['keluar-catatan'](); return; } // selesai menulis
   if (!e.target.closest || !e.target.closest('#c-editor')) return;
   const k = e.key.toLowerCase();
   const peta = e.shiftKey
@@ -992,6 +1092,7 @@ function pengingatJatuhTempo() {
 }
 
 function cekPengingat() {
+  if (S.tab === 'catatan-edit') return; // sedang menulis (catatan yang baru diketik pun sudah tersimpan): muncul setelah keluar
   if (pengingatTampil || pengingatDilewatiHari === hariIni()) return;
   if (!S.data || S.data.perluSetup || !$('#kunci').hidden || !$('#sesi').hidden || !$('#tanya').hidden) return;
   const daftar = pengingatJatuhTempo();

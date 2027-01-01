@@ -39,13 +39,7 @@ const AKSI = {
     const c = S.formCatatan.id ? daftarCatatan().find(x => x.id === S.formCatatan.id) : null;
     bukaFormCatatan(c || null, S.formCatatan.tanggal);
   },
-  'keluar-catatan': () => { tinggalkanFormCatatan(); bukaKalender(S.formCatatan && S.formCatatan.tanggal); },
-  'lanjut-draf-catatan': () => {
-    $('#toast').hidden = true;
-    const d = S.drafTerakhir || {};
-    const c = d.id ? daftarCatatan().find(x => x.id === d.id) : null;
-    bukaFormCatatan(c || null, d.tanggal);
-  },
+  'keluar-catatan': () => { simpanDraftCatatan(); bukaKalender(S.formCatatan && S.formCatatan.tanggal); }, // perubahan terakhir disimpan render()
   // #1 Sekali ketuk
   'ketuk-catat': el => catatSekaliKetuk(el),
   'urungkan-ketuk': el => {

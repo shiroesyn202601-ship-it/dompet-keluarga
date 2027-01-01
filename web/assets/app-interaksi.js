@@ -290,34 +290,6 @@ document.addEventListener('change', e => {
   simpanLokasi({ nama, lat, lng });
 });
 
-/**
- * Simpan form catatan. tambahan: isian yang ikut diubah (mis. { arsip: true } dari tombol Arsipkan).
- * Catatan tanpa tanggal boleh tanpa judul (seperti Google Keep): judulnya diambil dari baris pertama isinya.
- */
-async function simpanFormCatatan(el, tambahan) {
-  hentikanDikte();
-  simpanDraftCatatan();
-  const f = S.formCatatan;
-  const isi = f.jenis === 'tugas' ? tulisTugas(f.tugas) : f.isi;
-  let judul = f.judul.trim();
-  if (!judul && !f.tanggal) {
-    const pertama = (f.jenis === 'tugas' ? (f.tugas.find(t => t.teks.trim()) || {}).teks : String(isi).split('\n').find(b => b.trim())) || '';
-    judul = pertama.trim().slice(0, 60);
-  }
-  const input = Object.assign({
-    id: f.id, judul, tanggal: f.tanggal, pengingat: f.pengingat, ulang: f.ulang, warna: f.warna, sematkan: !!f.sematkan, isi,
-  }, tambahan);
-  if (!input.judul) return toast(f.tanggal ? T('Isi judul catatannya dulu.') : T('Catatannya masih kosong.'), true);
-  if ('arsip' in input && (S.offline || !navigator.onLine)) return toast(T('📴 Butuh sinyal untuk menyematkan atau mengarsipkan.'), true);
-  if (S.offline || !navigator.onLine) return antreCatatan(input, f.id);
-  const pesan = 'arsip' in input ? (input.arsip ? T('Catatan diarsipkan') : T('Catatan dikeluarkan dari arsip'))
-    : input.pengingat ? T('Pengingat tersimpan 🔔') : T('Catatan tersimpan ✔');
-  if (await kirim(el, 'simpanCatatan', [input], pesan, e => e.jaringan && antreCatatan(input, f.id))) {
-    buangDrafCatatan(f.id);
-    bukaKalender(input.tanggal);
-  }
-}
-
 Object.assign(AKSI, {
   'kalender': () => bukaKalender(),
   'kal-tgl': el => {
@@ -355,14 +327,17 @@ Object.assign(AKSI, {
     const f = $('.form-catatan');
     if (f) f.style.setProperty('--w', warnaCatatan(S.formCatatan.warna));
   },
-  'simpan-catatan': el => simpanFormCatatan(el),
   'c-sematkan': el => {
     const on = S.formCatatan.sematkan = !S.formCatatan.sematkan;
     el.setAttribute('aria-checked', on);
     el.classList.toggle('nyala', on);
   },
-  // Arsipkan / keluarkan dari arsip dari form = simpan isian sekaligus mengubah status arsipnya.
-  'c-arsip': el => simpanFormCatatan(el, { arsip: !S.formCatatan.arsip }),
+  // Arsipkan / keluarkan dari arsip dari form: perubahan terakhir disimpan dulu, lalu status arsipnya diubah.
+  'c-arsip': () => {
+    const { id, arsip } = S.formCatatan;
+    bukaKalender('');
+    aturDiPapan(id, { arsip: !arsip }, arsip ? T('Catatan dikeluarkan dari arsip') : T('Catatan diarsipkan'));
+  },
   'mode-catatan': el => {
     aturModeCatatan(el.dataset.mode);
     S.lihatArsip = false;
@@ -382,13 +357,34 @@ Object.assign(AKSI, {
   'papan-arsip-buka': () => { S.lihatArsip = true; render(); window.scrollTo(0, 0); },
   'papan-arsip-tutup': () => { S.lihatArsip = false; render(); },
   'hapus-catatan': async el => {
-    const tgl = S.formCatatan.tanggal;
-    const idDraf = S.formCatatan.id;
-    const ok = await kirim(el, 'hapusCatatan', [S.formCatatan.id], baris => {
+    const f = S.formCatatan, { id, tanggal } = f;
+    hentikanDikte();
+    clearTimeout(timerSimpanCatatan);
+    f.dihapus = true; // ketikan terakhir tidak disimpan lagi
+    el.disabled = true;
+    if (mengirimCatatan) await mengirimCatatan; // kiriman yang sedang jalan jangan sampai memunculkan lagi catatan yang dihapus
+    el.disabled = false;
+    const antre = catatanTertunda().find(x => x.id === id);
+    const lupakan = () => {
+      buangAntreanCatatan(x => x.id === id);
+      catatanTerkirim = catatanTerkirim.filter(t => t.x.id !== id);
+      S.data.catatan = daftarCatatan().filter(c => c.id !== id);
+      tulisLokal('data', S.data);
+      buangDrafCatatan(id);
+    };
+    if (antre && antre.baru) { // belum pernah sampai ke spreadsheet: cukup dibuang dari HP
+      lupakan();
+      toast(T('Catatan dihapus'));
+      return bukaKalender(tanggal);
+    }
+    buangAntreanCatatan(x => x.id === id);
+    const ok = await kirim(el, 'hapusCatatan', [id], baris => {
       catatanTerhapus = baris;
       toast(T('Catatan dihapus'), false, { label: T('Urungkan'), aksi: 'urungkan-catatan' });
     });
-    if (ok) { buangDrafCatatan(idDraf); bukaKalender(tgl); }
+    if (ok) { lupakan(); return bukaKalender(tanggal); }
+    f.dihapus = false;
+    if (antre) antreCatatan(antre); // gagal dihapus: perubahannya tetap dikirim nanti
   },
   'urungkan-catatan': el => {
     const baris = catatanTerhapus;
@@ -474,7 +470,7 @@ window.addEventListener('popstate', e => {
   if (e.state && e.state.dkJaga) { adaPenjaga = true; return; } // maju lagi ke entri penjaga
   adaPenjaga = false;
   if (tutupLapisanAtas()) return pasangPenjaga();
-  if (S.tab === 'catatan-edit') { tinggalkanFormCatatan(); bukaKalender(S.formCatatan && S.formCatatan.tanggal); return pasangPenjaga(); }
+  if (S.tab === 'catatan-edit') { AKSI['keluar-catatan'](); return pasangPenjaga(); }
   if (S.tab === 'bandingkan' && KOMP.asal !== 'beranda' && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(KOMP.asal); return pasangPenjaga(); }
   if (bukuUsaha() && INDUK_USAHA[S.tab] && $('#kunci').hidden && $('#sesi').hidden) { bukaHalaman(S.tab === 'pesanan-rinci' && S.asalPesanan ? S.asalPesanan : INDUK_USAHA[S.tab]); return pasangPenjaga(); }
   const bisaKeBeranda = S.data && !S.data.perluSetup && $('#kunci').hidden && $('#sesi').hidden && S.tab !== 'beranda';

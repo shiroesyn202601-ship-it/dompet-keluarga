@@ -352,7 +352,9 @@ async function muat() {
       tulisHp('dk_tur_tunda', '1'); // anggota baru: tur singkat setelah data tampil
       toast(T('Berhasil bergabung ke Dompet Keluarga ✔'));
     }
+    const mulai = Date.now();
     S.data = await api('getData', S.bulan);
+    tempelCatatanTertunda(mulai);
     semuaTrxCari = null; // pencarian / label membaca ulang data terbaru
     S.menyegarkan = false;
     S.offline = false;
@@ -503,7 +505,7 @@ function barisStatus() {
     S.offline && { isi: T('📴 Offline · menampilkan data terakhir. Transaksi baru tetap bisa dicatat.') },
     !S.offline && S.sesiHabis && { isi: T('🔄 Menampilkan data terakhir · tersambung lagi begitu Anda mengetuk layar') },
     menunggu && { isi: `${T('📤 {n} transaksi menunggu dikirim', { n: menunggu })}${S.offline ? '' : ` <button type="button" data-aksi="kirim-tertunda">${T('Kirim sekarang')}</button>`}` },
-    catatanTertunda().length && { isi: T('📝 {n} catatan menunggu dikirim', { n: catatanTertunda().length }) },
+    !mengirimCatatan && catatanTertunda().length && { isi: T('📝 {n} catatan menunggu dikirim', { n: catatanTertunda().length }) },
     S.data && !S.data.perluSetup && S.bulan && ['beranda', 'riwayat'].includes(S.tab) && S.bulan !== periodeSekarang()
       && { isi: `${T('📅 Menampilkan {periode}, bukan periode sekarang.', { periode: esc(namaBulan(S.bulan)) })} <button type="button" data-aksi="bulan-ini">${T('Ke periode sekarang')}</button>` },
     DEMO.aktif() && { kelas: 'demo', isi: `${T('👀 Mode coba · data contoh, hanya di HP ini')} <button type="button" data-aksi="demo-masuk">${T('Pakai sungguhan')}</button>` },
@@ -763,6 +765,7 @@ function render() {
   const view = usaha ? VIEW_USAHA[S.tab] : { beranda: viewBeranda, riwayat: viewRiwayat, dompet: viewDompet, laporan: viewLaporan, lainnya: viewLainnya, catatan: viewCatatan, sholat: viewSholat, bandingkan: viewBandingkan, 'catatan-edit': viewFormCatatan,
     kebiasaan: typeof viewKebiasaan === 'function' ? viewKebiasaan : viewBeranda }[S.tab] || viewBeranda;
   if (S.tab === 'catatan-edit') simpanDraftCatatan();
+  else if ($('.form-catatan')) tinggalkanFormCatatan();
   $('#view').innerHTML = bannerStatus() + view();
   const baruBukaSholat = S.tab === 'sholat' && document.body.dataset.tab !== 'sholat';
   document.body.dataset.tab = S.tab; // tata letak per halaman di layar lebar (styles.css → Tampilan web)
