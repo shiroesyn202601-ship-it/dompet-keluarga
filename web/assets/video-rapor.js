@@ -24,10 +24,13 @@ const VIDEO_RAPOR = (() => {
   const urutan = (e, pilih) => [...e.parentElement.querySelectorAll(pilih)].indexOf(e);
   const naik = mulai => ({ mulai, lama: .7, e: NAIK, atur(g, p, k) { g.translate(0, k.h * .4 * (1 - p)); g.globalAlpha *= jepit(p); } });
   const tumbuh = (mulai, lama) => ({ mulai, lama, e: ISI, atur(g, p, k) { g.beginPath(); g.rect(k.x - 1, k.y + k.h * (1 - p), k.w + 2, k.h * p + 1); g.clip(); } });
-  const dariPusat = (mulai, lama, e, awal, pudar, px) => ({ mulai, lama, e, atur(g, p, k) {
-    const s = Math.max(.001, awal + (1 - awal) * p), x = k.x + k.w * px, y = k.y + k.h * px;
+  const dariPusat = (mulai, lama, e, awal, pudar, px, py = px) => ({ mulai, lama, e, atur(g, p, k) {
+    const s = Math.max(.001, awal + (1 - awal) * p), x = k.x + k.w * px, y = k.y + k.h * py;
     g.translate(x, y); g.scale(s, s); g.translate(-x, -y); if (pudar) g.globalAlpha *= jepit(p);
   } });
+  const jeda = e => parseFloat(e.style.getPropertyValue('--d')) || 0;
+  /** Terbuka dari kiri (tetap(k) = [0, tinggi]) atau dari atas ([lebar, 0]). */
+  const buka = (mulai, tetap) => ({ mulai, lama: .8, e: ISI, atur(g, p, k) { const [w, h] = tetap(k); g.beginPath(); g.rect(k.x, k.y, w || k.w * p, h || k.h * p); g.clip(); } });
   const GERAK = [
     ['.kl-raksasa span', e => naik(.15 + urutan(e, 'span') * .1)],
     ['.kl-huruf', () => naik(.2)],
@@ -37,15 +40,13 @@ const VIDEO_RAPOR = (() => {
     ['.kl-peta > div', e => dariPusat(.25 + urutan(e, ':scope > div') * .11, .45, NAIK, .6, true, 0)],
     ['.kl-kalender i', e => dariPusat(.3 + [...e.closest('.kl-kalender').querySelectorAll('i')].indexOf(e) * .022, .4, TITIK, 0, false, .5)],
     ['.kl-ilus', () => ({ mulai: .35, lama: .7, e: ILUS, tetap: true /* saat diam pun miring −8° */, atur(g, p, k) { const x = k.x + k.w / 2, y = k.y + k.h / 2; g.translate(x, y + k.h * .6 * (1 - p)); g.rotate((20 - 28 * p) * Math.PI / 180); g.translate(-x, -y); } })],
-    // Kilas balik setahun (ks-*): adegan bergambar
-    ['.ks-tahun', () => naik(.15)],
-    ['.ks-tokoh, .ks-bersama', () => ({ mulai: .35, lama: .7, e: ILUS, atur(g, p, k) { g.translate(0, k.h * .45 * (1 - p)); g.globalAlpha *= jepit(p); } })],
-    ['.ks-struk > div', e => ({ mulai: .25 + urutan(e, ':scope > div') * .07, lama: .8, e: ISI, atur(g, p, k) { g.beginPath(); g.rect(k.x - 1, k.y, k.w + 2, k.h * p); g.clip(); } })],
-    ['.ks-rak', e => naik(.15 + urutan(e, ':scope > .ks-rak') * .2)],
-    ['.ks-kalender > div', e => dariPusat(.2 + urutan(e, ':scope > div') * .08, .45, TITIK, 0, false, .5)],
-    ['.ks-adegan', e => naik(.2 + urutan(e, ':scope > .ks-adegan') * .3)],
-    ['.ks-seratus > *', e => dariPusat(.25 + urutan(e, ':scope > *') * .012, .4, TITIK, 0, false, .5)],
-    ['.ks-papan-nilai', () => dariPusat(.15, .6, ILUS, 0, false, .5)],
+    // Kilas balik setahun (kth-*): jedanya ditulis di tiap unsur (--d)
+    ['.kth-naik', e => naik(jeda(e))],
+    ['.kth-tumbuh', e => tumbuh(jeda(e), .8)],
+    ['.kth-turun', e => buka(jeda(e), k => [k.w, 0])],
+    ['.kth-lebar', e => buka(jeda(e), k => [0, k.h])],
+    ['.kth-pop', e => dariPusat(jeda(e), .45, TITIK, 0, false, .5)],
+    ['.kth-putar', e => dariPusat(jeda(e), .6, NAIK, 0, false, 1, .5)],
     ['.kl-skala i', e => { const x = e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left; return { mulai: .5, lama: .9, e: JARUM, atur(g, p) { g.translate(-x * (1 - p), 0); } }; }],
   ];
 
@@ -64,7 +65,7 @@ const VIDEO_RAPOR = (() => {
       }));
       const s = d.createElement('style');
       s.textContent = `.kilas { --u: ${LB / 100}px !important; } .kilas-slide { visibility: visible !important; } .kilas-slide, .kilas-slide * { animation: none !important; transition: none !important; } .kl-ilus { transform: none !important; }
-        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; } :is([data-suasana="th-tutup-jalan"], [data-suasana="th-tutup-kurang"]) .kl-tautan { background: var(--kuning); color: var(--hitam); }`;
+        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; } .kth-papan .kl-tautan { margin-top: 16px; background: var(--lime); color: var(--hitam); }`;
       d.head.appendChild(s);
       d.body.innerHTML = `<div class="kilas"><div class="kilas-panggung">${slide.map(x => `<section class="kilas-slide" data-suasana="${x.s}">${x.h}</section>`).join('')}</div></div>`;
       const aksi = d.querySelector('.kilas-aksi');
