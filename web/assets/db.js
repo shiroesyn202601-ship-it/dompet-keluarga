@@ -2829,6 +2829,7 @@ const SERVER = (() => {
 
   /** Dipanggil sebelum transaksi baru ditulis. ids / set opsional (kalau sudah dibaca pemanggil). */
   async function pastikanKuota_(id, ids, set) {
+    if (DEMO.aktif()) return; // data contohnya sendiri sudah melewati batas gratis
     await muatJual_();
     if (!pakaiBatas_()) return;
     const [daftar, rows] = await Promise.all([ids || daftarId_(id), set || bacaTabel_(id, ['pengaturan']).then(x => x[0])]);
