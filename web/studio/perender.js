@@ -3,7 +3,7 @@ const PERENDER = (() => {
   const TAHAN = document.createElement('canvas'); TAHAN.width = L; TAHAN.height = TG; const foto = TAHAN.getContext('2d'); let R;
   /** Area aman gabungan TikTok, Reels, dan Shorts: tulisan berakhir di y 1248. Adegan ikut dinaikkan supaya teks dialog tetap di dada, tidak menutupi wajah. */
   const DASAR = 1248, NAIK = 1490 - DASAR, SISA = document.createElement('canvas'); SISA.width = L; SISA.height = 2; const sisa = SISA.getContext('2d');
-  function latar(s, t) { const lukis = () => { g.save(); STOK.latar[s.latar.id](t + s.awal, s.latar); g.restore(); }, utama = g; g = sisa; g.setTransform(1, 0, 0, 1, 0, 2 - TG); lukis(); g = utama; g.save(); g.translate(0, -NAIK); lukis(); g.restore(); g.drawImage(SISA, 0, 1, L, 1, 0, TG - NAIK - 1, L, NAIK + 1); }
+  function latar(s, t) { const lukis = () => { g.save(); STOK.latar[s.latar.id](t + s.awal, s.latar); g.restore(); }, utama = g; if (STOK.latar[s.latar.id].penuh) { g.save(); g.translate(0, -NAIK); lukis(); g.restore(); return; } /* latar penuh sudah digambar sampai bawah, jadi tidak perlu ditarik */ g = sisa; g.setTransform(1, 0, 0, 1, 0, 2 - TG); lukis(); g = utama; g.save(); g.translate(0, -NAIK); lukis(); g.restore(); g.drawImage(SISA, 0, 1, L, 1, 0, TG - NAIK - 1, L, NAIK + 1); }
   const TITIK = new Map(); // titik nol tiap objek sebelum kamera, supaya benda yang dilepas dari tangan tetap di tempatnya
   const JEJAK = new Map(); // letak terakhir tiap objek di kanvas, untuk bingkai pilihan di editor
   /**

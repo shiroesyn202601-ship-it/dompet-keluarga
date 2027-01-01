@@ -237,8 +237,9 @@ Balas hanya dengan JSON berisi dialog yang dipertahankan: { "dialog": [{ "adegan
   const tokohTerlihat = K => bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const o = K.objek[b.split(' ')[0]], f = (o && o.jenis === 'orang' && o.profil) || {}, p = f.pakaian, r = p ? [p.kepala, p.atasan, p.bawahan, p.alas_kaki, p.aksesori].filter(Boolean).join('; ') : f.rupa; return r ? `${b} Terlihat: ${r[0].toLowerCase() + r.slice(1)}.${p ? ` Saku: ${p.saku || 'tidak ada'}.` : ''}` : b; }).join('\n');
   const daftarTokoh = (K, P) => { const terbatas = emosiTerbatas(K, P); return tokohTerlihat(K).split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n'); };
   const daftarBenda = K => bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n'), kodeLatar = K => Object.keys(K.latar).join(', ');
+  const waktuIni = (K, w) => Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === w && (w !== 'siang' || K.latar[k].grup !== 'Pola dan warna')).join(', ');
   const daftarLatar = K => `${bahan(K.latar, 'latar', () => true, '\n')}
-Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'siang').join(', ')}. Hanya ada malam: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'malam').join(', ')}. Yang lain bisa siang atau malam.`;
+Waktu: siang, sore, atau malam. Hanya siang: semua pola dan gradasi, ${waktuIni(K, 'siang')}. Hanya malam: ${waktuIni(K, 'malam')}. Hanya siang dan sore: ${waktuIni(K, 'siang,sore')}. Hanya siang dan malam: ${waktuIni(K, 'siang,malam')}.`;
   const AWAL_PISAH = `Berkas pustaka.json dilampirkan bersama pesan ini. Baca semuanya dulu: isinya tokoh, benda, dan latar yang boleh dipakai. Kalau berkasnya tidak ada, minta dulu dan jangan mengarang kodenya.
 
 `;
