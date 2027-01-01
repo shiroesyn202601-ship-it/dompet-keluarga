@@ -178,7 +178,9 @@
   const lamaCerita = j => P.periksa(JSON.stringify(j), KATALOG, { suara: SUARA }).rencana.durasi_total;
   /** Menulis cerita dengan Gemini, diulang otomatis kalau durasinya meleset dari yang dipilih. */
   const tulisCerita = (perintah, lapor) => BANTU.tulisPas({ perintah, lapor, minta: async p => (await api({ aksi: 'tulisAI', perintah: p, skema: BANTU.skemaCerita(KATALOG, P) })).hasil, ukur: j => { const hasil = cekVideo(rapikanAI(j)); return { hasil, kira: lamaCerita(hasil) }; } });
-  const kabarMeleset = (kira, detik) => { if (detik && !BANTU.panjangPas(kira, detik)) kabar(`Videonya sekitar ${Math.round(kira)} detik, ${kira < detik ? 'lebih pendek' : 'lebih panjang'} dari ${detik} detik yang diminta`); };
+  /** Mencatat panjang yang diminta di konten, supaya editor bisa menawarkan pemendekan kalau ternyata kepanjangan. */
+  const catatMinta = async (q, detik) => { for (const x of q) { x.minta = detik; await simpanan('karya', 'put', x); } return q; };
+  const kabarMeleset = (kira, detik) => { if (detik && !BANTU.panjangPas(kira, detik)) kabar(kira < detik ? `Videonya sekitar ${Math.round(kira)} detik, lebih pendek dari ${detik} detik yang diminta` : `Videonya sekitar ${Math.round(kira)} detik. Lihat dulu, lalu tekan Pendekkan kalau perlu.`); };
   const rapikanJson = (bentuk, j) => { if (bentuk === 'video') return cekVideo(rapikanAI(j)); if (JSONSLIDE.lengkap(j)) { JSONSLIDE.baca(j, KATALOG); return j; } return BANTU.rapikanGambar(j, KATALOG, SUSUN); };
   const banyak = BORONGAN({ $, $$, aman, I, opsi, kabar, dialog, yakin, unduh, slug, kapan, dialogPrompt, get JUMLAH_SLIDE() { return editor.JUMLAH; }, resep: () => PANDUAN.resep().map(x => [x[0], x[0]]), panduan: () => dialogPanduan(), kerangka: (k, isi) => admin(k, isi), layar: () => layar, rapikan: rapikanJson,
     cariIde: async (bentuk, ide, n, lama) => ((await api({ aksi: 'tulisAI', perintah: BANTU.perintahTopik(ide, bentuk, [...lama, ...karya.map(x => x.nama)].slice(0, 120), n), skema: BANTU.SKEMA_TOPIK })).hasil.topik || []).filter(x => x.judul),
@@ -187,11 +189,11 @@
     perintah: (k, ide, lama) => { const o = { ide, detik: k.detik, n: k.n, resep: k.resep, topik: k.topik === 'Ide sendiri' ? '' : k.topik, lama: [...lama, ...sudahAda(k.bentuk)].slice(0, 30) }; return k.bentuk === 'video' ? BANTU.panduanCerita(KATALOG, P, o) : BANTU.perintahGambar(KATALOG, P, o); },
     tulis: async (bentuk, perintah, lapor) => (bentuk === 'video' ? (await tulisCerita(perintah, lapor)).hasil : rapikanJson(bentuk, (await api({ aksi: 'tulisAI', perintah, skema: BANTU.skemaGambar(KATALOG, P, SUSUN) })).hasil)), lama: j => coba(() => lamaCerita(j)) || 0,
     periksa: (bentuk, teks) => { const j = JSONSLIDE.urai(teks); if (bentuk === 'video') return cekVideo(BANTU.pasangSuara(j)); bacaGambar(teks); return j; }, ada: id => karya.some(x => x.id === id), buka: id => buka(karya.find(x => x.id === id)), selesai: q => { dipilih = new Set(q.map(x => x.id)); saring = 'Semua'; saringStatus = ''; pindah('daftar'); kabar(`${q.length} konten masuk`); },
-    masukkan: async (bentuk, j) => { if (bentuk === 'video') return (await tambahCerita(JSON.stringify(j)))[0]; const [h] = bacaGambar(JSON.stringify(j)); return tambahKarya('gambar', h.judul, h.isi); } });
+    masukkan: async (bentuk, j, detik) => { if (bentuk === 'video') return (await catatMinta(await tambahCerita(JSON.stringify(j)), +detik))[0]; const [h] = bacaGambar(JSON.stringify(j)); return tambahKarya('gambar', h.judul, h.isi); } });
   function promptBaru() {
     const video = bentukBaru === 'video', o = { ide: ideBaru.trim(), detik: detikBaru, n: nSlide, resep: resepBaru, lama: sudahAda(bentukBaru) }, ceritaAI = j => tambahCerita(JSON.stringify((Array.isArray(j) ? j : [j]).map(rapikanAI)));
-    dialogPrompt(video ? { perintah: BANTU.panduanCerita(KATALOG, P, o), tombol: 'Susun video', kembali: dialogBaru, tempel: async s => { const j = JSONSLIDE.urai(s), q = await ceritaAI(j); await bukaHasil(q, 'video'); if (q.length === 1) kabarMeleset(lamaCerita(q[0].isi), o.detik); },
-      kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis ceritanya…'); const h = await tulisCerita(perintah, lapor); await bukaHasil(await tambahCerita(JSON.stringify(h.hasil)), 'video'); kabarMeleset(h.kira, h.detik); } }
+    dialogPrompt(video ? { perintah: BANTU.panduanCerita(KATALOG, P, o), tombol: 'Susun video', kembali: dialogBaru, tempel: async s => { const j = JSONSLIDE.urai(s), q = await catatMinta(await ceritaAI(j), o.detik); await bukaHasil(q, 'video'); if (q.length === 1) kabarMeleset(lamaCerita(q[0].isi), o.detik); },
+      kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis ceritanya…'); const h = await tulisCerita(perintah, lapor); await bukaHasil(await catatMinta(await tambahCerita(JSON.stringify(h.hasil)), h.detik), 'video'); kabarMeleset(h.kira, h.detik); } }
       : { perintah: BANTU.perintahGambar(KATALOG, P, o), tombol: 'Susun slide', kembali: dialogBaru, tempel: async s => { const q = []; for (const h of bacaGambar(s)) q.push(await tambahKarya('gambar', h.judul, h.isi)); await bukaHasil(q, 'konten gambar'); },
         kirim: async (perintah, lapor) => { lapor('Gemini sedang menulis isinya…'); const h = await tulisGambar(perintah); await bukaHasil([await tambahKarya('gambar', h.judul, h.isi)], ''); } });
   }
@@ -376,7 +378,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
     $('#layar').innerHTML = `<div class="studio video">${atas('')}${GW.kerangka(`<select class="isian kecil-isi" id="zona" aria-label="Pratinjau di aplikasi" title="Lihat bagian yang tertutup tombol aplikasi">${opsi([['', 'Tanpa pratinjau'], ...Object.entries(BANTU.ZONA).map(([k, z]) => [k, 'Pratinjau ' + z[0]])], zona)}</select>`)}</div>`;
     GW.awal(); gagangLebar(); aturLebar(); GW.aturTinggi(); hitung(); panelVideo(); GW.gambarPanel(); tombolMain(); tombolUrung();
   }
-  const lintasan = () => { if (layar !== 'video' || !R) return; GW.lintasan(); bilahSuara(); lukisVideo(); };
+  const lintasan = () => { if (layar !== 'video' || !R) return; GW.lintasan(); bilahSuara(); tawarPendek(); lukisVideo(); };
   const pemeranAda = () => { const s = new Set([...Object.keys(J().pemeran || {}), ...J().adegan.flatMap(a => [...a.objek.map(x => x && x.pakai), ...a.dialog.map(q => q && q.siapa)])].filter(x => typeof x === 'string' && x.trim())); s.delete('narator'); return [...s]; };
   const idObjek = nama => { const p = J().pemeran[Object.keys(J().pemeran).find(k => slug(k) === slug(nama))], s = slug((p && p.objek) || nama); return Object.keys(KATALOG.objek).find(id => id === s || slug(KATALOG.objek[id].nama) === s || (KATALOG.objek[id].alias || []).some(a => slug(a) === s)); };
   const namaPemeran = k => { const p = J().pemeran[k], id = idObjek(k); return (p && p.nama) || (id ? namaObjek(id) : huruf1(k)); };
@@ -428,7 +430,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
   // ---------- Kecepatan ----------
   const kali = v => String(+v.toFixed(2)).replace('.', ',') + '×';
   /** Mempercepat atau memperlambat satu adegan atau seluruh video. Tidak ada yang dipotong: gambar, ucapan, tulisan, dan letak efek ikut memadat. */
-  function dialogKecepatan(lingkup) {
+  function dialogKecepatan(lingkup, tuju) {
     if (!R || H.tolak.length || kurang.length) return kabar('Perbaiki dulu yang ditandai merah.'); hentikan(); const lama = waktu, [PELAN, CEPAT] = BANTU.CEPAT, i0 = ke; let baru = lama.map(w => w.k), salah = '';
     const ikut = () => lama.map((_, i) => i).filter(i => lingkup === 'semua' || i === i0), asli = i => lama[i].d * lama[i].k, jumlah = f => ikut().reduce((a, i) => a + f(i), 0), kini = () => jumlah(i => lama[i].d), jadi = () => jumlah(i => asli(i) / baru[i]), angka2 = v => +v.toFixed(2);
     dialog(`<h1 id="jb">Kecepatan</h1><div class="pilih" style="justify-self:start">${[['semua', 'Seluruh video'], ['satu', 'Adegan ini saja']].map(([k, n]) => `<button type="button" data-lingkup="${k}">${n}</button>`).join('')}</div>
@@ -448,7 +450,41 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
       const kelajuan = (x, dari) => { if (!(x > 0)) return; pasang(q => q.map(() => Math.max(PELAN, Math.min(CEPAT, x))), dari); if (x < PELAN || x > CEPAT) { salah = `Kecepatannya antara ${kali(PELAN)} dan ${kali(CEPAT)}.`; segar(dari); } };
       v.oninput = () => kelajuan(+v.value, v); d.querySelectorAll('[data-kali]').forEach(b => { b.onclick = () => kelajuan(+b.dataset.kali); });
       t.oninput = () => { const x = +t.value; if (!(x > 0)) return; pasang(q => BANTU.kecepatanUntuk(q.map(asli), q.map(i => lama[i].k), x), t); const a = jumlah(asli) / CEPAT, b = jumlah(asli) / PELAN; if (x < a - .05 || x > b + .05) { salah = `Bisa dijadikan ${detik(a)} sampai ${detik(b)} detik.`; segar(t); } };
-      d.querySelectorAll('[data-lingkup]').forEach(b => { b.onclick = () => { lingkup = b.dataset.lingkup; baru = lama.map(w => w.k); salah = ''; segar(); }; }); segar(); t.select();
+      d.querySelectorAll('[data-lingkup]').forEach(b => { b.onclick = () => { lingkup = b.dataset.lingkup; baru = lama.map(w => w.k); salah = ''; segar(); }; }); segar(); if (tuju) { t.value = tuju; t.oninput(); } t.select();
+    });
+  }
+
+  // ---------- Kepanjangan: hanya ditawarkan, tidak pernah dipendekkan sendiri ----------
+  /** Sebelum semua suara jadi, durasinya masih perkiraan yang cenderung lebih, jadi batasnya lebih longgar. */
+  const kepanjangan = () => !!(ini.minta && R && !H.tolak.length && !kurang.length && durasi > ini.minta * (tanpaSuara().length ? 1.25 : 1.1));
+  function tawarPendek() { const el = $('#g-panjang'); if (!el) return; const t = kepanjangan() ? `${Math.round(durasi)} detik, Anda minta ${ini.minta} detik` : ''; if ((el.dataset.isi || '') === t) return; el.dataset.isi = t; el.innerHTML = t && `<span>${t}</span><button class="btn kecil-btn" data-pendek="tanya">Pendekkan</button><button class="ikon" data-pendek="biarkan" title="Biarkan panjangnya" aria-label="Biarkan panjangnya">${I.tutup}</button>`; }
+  const biarkanPanjang = () => { delete ini.minta; simpan(); tawarPendek(); };
+  function dialogPendek() {
+    const mau = ini.minta, x = durasi / mau; hentikan();
+    dialog(`<h1 id="jb">Pendekkan video</h1><p class="muted">Videonya sekitar ${Math.round(durasi)} detik, Anda meminta ${mau} detik. Tidak ada yang berubah sebelum Anda menyetujuinya.</p>
+      <div class="p-pendek"><button type="button" data-cara-pendek="ringkas"><b>Ringkas ceritanya</b><small>Gemini membuang atau memendekkan dialog yang kurang penting. Anda melihat perubahannya dulu.</small></button><button type="button" data-cara-pendek="cepat"><b>Percepat ${kali(x)}</b><small>Semua dialog tetap ada, hanya lebih cepat.${x > 1.5 ? ' Di atas 1,5× ucapan mulai sulit diikuti.' : ''}</small></button><button type="button" data-cara-pendek="biarkan"><b>Biarkan ${Math.round(durasi)} detik</b><small>Tawaran ini tidak muncul lagi untuk video ini.</small></button></div>`, '', null, d => {
+      d.querySelectorAll('[data-cara-pendek]').forEach(b => { b.onclick = async () => {
+        const c = b.dataset.caraPendek; if (c === 'biarkan') { d.close(); return biarkanPanjang(); } if (c === 'cepat') return dialogKecepatan('semua', mau);
+        const s = d.querySelector('#b-status'), semua = d.querySelectorAll('[data-cara-pendek]'); semua.forEach(z => { z.disabled = true; }); s.className = ''; s.textContent = 'Gemini sedang meringkas…';
+        try { const h = await ringkas(mau); if (s.isConnected && d.open) dialogRingkas(h, mau); } catch (e) { if (s.isConnected) { s.className = 'galat'; s.textContent = e.message; semua.forEach(z => { z.disabled = false; }); } }
+      }; });
+    });
+  }
+  /** Meminta versi ringkas tanpa mengubah apa pun. Kalau masih kepanjangan, diminta sekali lagi dari hasil pertama. */
+  async function ringkas(mau) {
+    const asal = salinan(J()), lama = durasi, id = ini.id, ukur = isi => { const h = periksaIsi(isi); if (h.tolak.length) throw Error('Hasil ringkasnya belum bisa dipakai. Coba lagi.'); return susunRencana(h.rencana, rekamanUntuk(h.rencana)).durasi; };
+    const minta = async (isi, d) => BANTU.pasangRingkas(isi, (await api({ aksi: 'tulisAI', perintah: BANTU.perintahRingkas(isi, d, mau), skema: BANTU.SKEMA_RINGKAS })).hasil); let h = await minta(asal, lama), d = ukur(h.isi);
+    if (d > mau * 1.15 && d < lama) try { const z = await minta(h.isi, d), e = ukur(z.isi); if (e < d && e > mau * .8) { h = { isi: z.isi, peta: h.peta.map((q, i) => q.map(n => (n < 0 ? -1 : z.peta[i][n]))) }; d = e; } } catch { /* hasil pertama tetap dipakai */ }
+    if (!(d < lama - .5)) throw Error('Gemini belum berhasil memendekkannya. Coba lagi, atau pilih Percepat.'); return { ...h, asal, lama, id, ukur };
+  }
+  /** Semua dialog lama dan nasibnya. Pengguna bisa mencentang sendiri mana yang dipertahankan sebelum menyetujui. */
+  function dialogRingkas(h, mau) {
+    const q = h.asal.adegan.flatMap((a, i) => (a.dialog || []).map((x, k) => { const n = h.peta[i][k]; return { i, k, x, pakai: n >= 0, ucap: n < 0 ? x.ucap : h.isi.adegan[i].dialog[n].ucap }; })); let isi = h.isi;
+    dialog(`<h1 id="jb">Setuju dengan versi ringkas ini?</h1><p id="b-jadi" aria-live="polite"></p><div class="p-ringkas">${q.map((z, n) => `${z.k ? '' : `<h3>${aman(h.asal.adegan[z.i].judul || 'Adegan ' + (z.i + 1))}</h3>`}<label><input type="checkbox" data-sisa="${n}" ${z.pakai ? 'checked' : ''}><span><b>${aman(z.x.siapa === 'narator' ? 'Narator' : namaPemeran(z.x.siapa))}:</b> ${z.ucap === z.x.ucap ? `<span>${aman(z.ucap)}</span>` : `<del>${aman(z.x.ucap)}</del> <ins>${aman(z.ucap)}</ins>`}</span></label>`).join('')}</div><p class="muted">Yang tidak dicentang dihapus. Centang lagi kalau mau dipertahankan. Bisa dibatalkan dengan tombol urungkan.</p>`, 'Pakai versi ini', () => {
+      if (!ini || ini.id !== h.id || JSON.stringify(J()) !== JSON.stringify(h.asal)) throw Error('Videonya sudah berubah. Ringkas ulang.'); ubahV(() => { ini.isi = isi; }); kabar(`Video sekarang ${detik(durasi)} detik`);
+    }, d => {
+      const segar = () => { isi = BANTU.pasangRingkas(h.asal, { dialog: q.filter(z => z.pakai).map(z => ({ adegan: z.i + 1, nomor: z.k + 1, ucap: z.ucap })) }).isi; const t = h.ukur(isi); d.querySelector('#b-jadi').textContent = `${detik(h.lama)} detik menjadi sekitar ${detik(t)} detik${Math.abs(t - mau) > mau * .15 ? `, belum pas ${mau} detik` : ''}.`; };
+      d.querySelectorAll('[data-sisa]').forEach(c => { c.onchange = () => { const z = q[+c.dataset.sisa]; if (!c.checked && !q.some(y => y !== z && y.i === z.i && y.pakai)) { c.checked = true; return kabar('Sisakan minimal satu dialog di adegan ini'); } z.pakai = c.checked; segar(); }; }); segar();
     });
   }
 
@@ -744,7 +780,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     if (d.klip) { GW.lepas(); $$('#trek [data-bagian][aria-pressed=true]').forEach(z => z.setAttribute('aria-pressed', false)); return e.target.classList.contains('tarik') ? 0 : e.detail ? loncat(GW.keJam(e.clientX - $('#jalur-adegan').getBoundingClientRect().left)) : keAdegan(+d.klip); }
     if (GW.klik(d, e)) return; if ('rapikan' in d) { if (!R || H.tolak.length) return kabar('Perbaiki dulu yang ditandai merah.'); const c = {}, baru = rapikanLetak(salinan(J()), c); if (!c.n) return kabar('Letaknya sudah rapi'); ubahV(() => { ini.isi = baru; }); return kabar(`Letak di ${c.n} adegan dirapikan`); }
     if (d.naik) return ubahV(a => { const k = +d.naik; [a.dialog[k - 1], a.dialog[k]] = [a.dialog[k], a.dialog[k - 1]]; a.bunyi.forEach(z => { if (z.dialog === k) z.dialog = k - 1; else if (z.dialog === k - 1) z.dialog = k; }); });
-    if (d.kecepatan) return dialogKecepatan(d.kecepatan);
+    if (d.kecepatan) return dialogKecepatan(d.kecepatan); if (d.pendek) return d.pendek === 'biarkan' ? biarkanPanjang() : dialogPendek();
     if (d.adegan) { const q = J().adegan; if (d.adegan === 'hapus' && GW.hapus()) return; if (d.adegan === 'hapus' && q.length < 2) return kabar('Sisakan minimal satu adegan'); if (d.adegan === 'kiri' && !ke || d.adegan === 'kanan' && ke === q.length - 1) return;
       ubahV(a => { const baruId = z => { delete z.id; return z; }; if (d.adegan === 'hapus') { q.splice(ke, 1); ke = Math.min(ke, q.length - 1); } else if (d.adegan === 'salin') { q.splice(ke + 1, 0, baruId(salinan(a))); ke++; } else if (d.adegan === 'tambah') { q.splice(ke + 1, 0, { judul: 'Adegan baru', latar: salinan(a.latar), kamera: {}, transisi_keluar: {}, objek: a.objek.length ? [{ pakai: a.objek[0].pakai }] : [], dialog: [], teks_layar: a.objek.length ? [] : [{ teks: 'Tulis di sini' }], bunyi: [] }); ke++; } else { const [z] = q.splice(ke, 1); ke += d.adegan === 'kiri' ? -1 : 1; q.splice(ke, 0, z); } }, false); return keAdegan(ke); }
     if (d.isi) return ubahV(a => { if (d.isi === 'dialog') { const s = [...a.dialog].reverse().map(z => z.siapa), siapa = s[1] || s[0] || (RA() && RA().objek.find(z => z.emosi) || {}).siapa || 'narator'; a.dialog.push({ siapa, ucap: 'Kalimat baru.', emosi: 'biasa' }); } else a[d.isi].push(d.isi === 'bunyi' ? { nama: 'pop', detik: 0 } : { teks: 'Tulisan baru', letak: 'atas' }); });

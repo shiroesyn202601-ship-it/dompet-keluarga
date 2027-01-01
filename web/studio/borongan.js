@@ -199,7 +199,7 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
   }
   const lihatPrompt = (k, x) => s.dialogPrompt({ perintah: promptUntuk(k, x), tombol: 'Simpan JSON', kirim: async (p, lapor) => { lapor('Gemini sedang menulis…'); await terima(k, x, await s.tulis(k.bentuk, p, lapor)); segar(x.id); }, tempel: async t => { const j = JSONSLIDE.urai(t); await terima(k, x, s.rapikan(k.bentuk, Array.isArray(j) ? j[0] : j)); segar(x.id); } });
   /** Memasukkan JSON ke Buat konten. Hasilnya konten baru, tanpa yang gagal. */
-  async function masukkan(k, q) { const jadi = []; for (const x of q) try { const z = await s.masukkan(k.bentuk, x.json); x.karya = z.id; jadi.push(z); } catch (e) { x.galat = e.message; } await simpan(k); return jadi; }
+  async function masukkan(k, q) { const jadi = []; for (const x of q) try { const z = await s.masukkan(k.bentuk, x.json, k.detik); x.karya = z.id; jadi.push(z); } catch (e) { x.galat = e.message; } await simpan(k); return jadi; }
 
   // ---------- Klik dan ketikan ----------
   const ATURAN = {

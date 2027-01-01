@@ -83,9 +83,9 @@ Penonton yang tidak tahu apa-apa harus bisa menyebutkan lagi isinya setelah sele
   /** Perkiraan durasi masih cocok dengan yang diminta? Suara asli rata-rata sedikit lebih cepat dari perkiraan, jadi batas atasnya lebih longgar. */
   const panjangPas = (kira, detik) => kira >= detik * .95 && kira <= detik * 1.25;
   const hitungKata = a => (a.dialog || []).reduce((n, q) => n + String(q.ucap || '').split(/\s+/).filter(Boolean).length, 0);
-  /** Perintah lanjutan supaya AI menulis ulang cerita yang kependekan atau kepanjangan. j: jawaban sebelumnya, kira: perkiraan durasinya. */
+  /** Perintah lanjutan supaya AI menulis ulang cerita yang kependekan. j: jawaban sebelumnya, kira: perkiraan durasinya. */
   function perintahPanjang(perintah, j, kira, detik) {
-    const kata = (j.adegan || []).map(hitungKata), jumlah = kata.reduce((a, b) => a + b, 0), kurang = kira < detik, u = ukuranCerita(detik), n = Math.max(kata.length, kurang ? u.n : 2), mau = Math.round((u.dari + u.sampai) / 2), per = Math.round((mau - 8) / (n - 1)), dialog = Math.max(1, Math.round(per / 6.5));
+    const kata = (j.adegan || []).map(hitungKata), jumlah = kata.reduce((a, b) => a + b, 0), u = ukuranCerita(detik), n = Math.max(kata.length, u.n), mau = Math.round((u.dari + u.sampai) / 2), per = Math.round((mau - 8) / (n - 1)), dialog = Math.max(1, Math.round(per / 6.5));
     return `${perintah}
 
 Ini jawaban Anda sebelumnya:
@@ -93,21 +93,50 @@ ${JSON.stringify(j)}
 
 Panjangnya belum sesuai. Setelah diukur, videonya jadi sekitar ${Math.round(kira)} detik (${jumlah} kata), padahal yang diminta ${detik} detik (sekitar ${mau} kata). Tulis ulang cerita yang sama secara lengkap dengan ukuran ini:
 ${Array.from({ length: n }, (_, i) => `- Adegan ${i + 1}: ${i < kata.length ? `sekarang ${kata[i]} kata, jadikan` : 'tambahkan,'} ${i === n - 1 ? 'sekitar 8 kata (penutup)' : `sekitar ${per} kata dalam ${dialog} "dialog"`}`).join('\n')}
-${kurang ? 'Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang.' : 'Buang dialog yang paling tidak penting dan pendekkan sisanya.'} Balas hanya dengan JSON lengkapnya.`;
+Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang. Balas hanya dengan JSON lengkapnya.`;
   }
   /**
-   * Meminta cerita sampai panjangnya sesuai, paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
-   * Kalau tetap meleset, atau AI-nya berhenti menjawab di tengah jalan, yang dipakai jawaban yang paling mendekati.
+   * Meminta cerita, dan mengulangnya kalau kependekan, paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
+   * Cerita yang kepanjangan tidak disentuh: pengguna melihatnya dulu di editor, lalu memilih sendiri mau dipendekkan atau tidak.
+   * Kalau tetap kependekan, atau AI-nya berhenti menjawab di tengah jalan, yang dipakai jawaban yang paling panjang.
    */
   async function tulisPas({ perintah, minta, ukur, lapor = () => {} }) {
     const detik = detikDiminta(perintah); let j = await minta(perintah), baik = null;
     for (let k = 0; ; k++) {
       let u; try { u = ukur(structuredClone(j)); } catch (e) { if (!baik) throw e; break; }
-      if (!baik || panjangPas(u.kira, detik) || Math.abs(u.kira - detik) < Math.abs(baik.kira - detik)) baik = u; if (!detik || panjangPas(u.kira, detik) || k > 1) break;
+      if (!baik || u.kira > baik.kira) baik = u; if (!detik || u.kira >= detik * .95 || k > 1) break;
       const lagi = perintahPanjang(perintah, j, u.kira, detik); if (lagi.length > 60000) break;
-      lapor(`Baru sekitar ${Math.round(u.kira)} detik. Gemini sedang ${u.kira < detik ? 'memanjangkannya' : 'memendekkannya'} jadi ${detik} detik…`); try { j = await minta(lagi); } catch { break; }
+      lapor(`Baru sekitar ${Math.round(u.kira)} detik. Gemini sedang memanjangkannya jadi ${detik} detik…`); try { j = await minta(lagi); } catch { break; }
     }
     return { ...baik, detik, pas: !detik || panjangPas(baik.kira, detik) };
+  }
+  // ---------- Meringkas cerita yang kepanjangan, atas permintaan pengguna ----------
+  const SKEMA_RINGKAS = O({ dialog: daftar(O({ adegan: T('integer'), nomor: T('integer'), ucap: S })) });
+  /** isi: cerita di editor, kira: panjangnya sekarang, detik: yang dituju. Hanya ucapannya yang diringkas, jadi gambar dan letaknya tetap. */
+  function perintahRingkas(isi, kira, detik) {
+    const jumlah = isi.adegan.reduce((n, a) => n + hitungKata(a), 0), mau = Math.max(8, Math.round(jumlah * detik / kira));
+    return `Video kartun ini sekitar ${Math.round(kira)} detik (${jumlah} kata), dan harus jadi ${detik} detik. Ringkas ucapannya menjadi ${Math.round(mau * .95)} sampai ${Math.round(mau * 1.05)} kata. Jadi yang dibuang cuma sekitar ${Math.max(1, jumlah - mau)} kata; jangan lebih, nanti videonya kependekan.
+
+Judul: ${isi.judul || '-'}
+${isi.cerita ? `Cerita: ${isi.cerita}\n` : ''}
+${isi.adegan.map((a, i) => `Adegan ${i + 1}${a.judul ? ` (${a.judul})` : ''}\n${(a.dialog || []).map((q, k) => `  nomor ${k + 1}, ${q.siapa} (${hitungKata({ dialog: [q] })} kata): ${q.ucap}`).join('\n') || '  (tanpa dialog)'}`).join('\n')}
+
+Aturannya:
+- Ceritanya tetap sama dan tetap nyambung: masalah, penyebab, jalan keluar, dan kejutannya masih terdengar. Dialog yang tersisa harus masih saling menjawab: kalau sebuah ucapan dibuang, buang atau ubah juga ucapan yang menanggapinya.
+- Buang dulu dialog yang paling tidak penting, baru pendekkan yang lain. Dialog yang sudah bagus salin persis, huruf demi huruf, karena suaranya mungkin sudah direkam.
+- Jangan menambah dialog, memindahkan dialog ke adegan lain, atau mengganti siapa yang bicara. Tiap adegan yang punya dialog menyisakan minimal satu.
+- Angka dan hitungannya tetap benar.
+
+Balas hanya dengan JSON berisi dialog yang dipertahankan: { "dialog": [{ "adegan": 1, "nomor": 1, "ucap": "..." }] }. Yang tidak disebut akan dihapus.`;
+  }
+  /** Memasang jawaban ringkas ke salinan cerita. Hasil: { isi, peta }; peta[adegan][dialog lama] = nomor barunya, atau -1 kalau dihapus. */
+  function pasangRingkas(isi, jawab) {
+    const baru = structuredClone(isi), simpan = new Map(((jawab && jawab.dialog) || []).filter(q => q && String(q.ucap || '').trim()).map(q => [`${q.adegan}-${q.nomor}`, String(q.ucap).trim()]));
+    const peta = baru.adegan.map((a, i) => {
+      const lama = a.dialog || [], ada = lama.map((_, k) => simpan.has(`${i + 1}-${k + 1}`)); if (!lama.length) return []; if (!ada.includes(true)) ada[0] = true; // adegan tidak boleh kehilangan semua ucapannya
+      const ke = new Map(); a.dialog = lama.filter((q, k) => { const u = ada[k] ? simpan.get(`${i + 1}-${k + 1}`) || q.ucap : ''; if (!u) return false; ke.set(k, ke.size); q.ucap = u; return true; });
+      if (Array.isArray(a.bunyi)) a.bunyi = a.bunyi.filter(z => z.dialog === undefined || ke.has(z.dialog)).map(z => (z.dialog === undefined ? z : { ...z, dialog: ke.get(z.dialog) })); return lama.map((_, k) => (ke.has(k) ? ke.get(k) : -1));
+    }); return { isi: baru, peta };
   }
   // Daftar Pustaka di dalam perintah. Dipakai bersama oleh pisahPustaka, jadi tulisannya harus dari sini.
   const daftarTokoh = (K, P) => { const terbatas = emosiTerbatas(K, P); return bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n'); };
@@ -414,6 +443,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
