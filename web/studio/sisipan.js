@@ -22,8 +22,41 @@ const SISIPAN = (() => {
   /** Bagian yang disorot: yang diminta kalau ada di layar itu, atau yang paling pantas. */
   const pilihSorot = (K, id, mau) => { const q = bagian(K, id), m = String(mau || '').trim().toLowerCase(); return q[m] ? m : q.aman ? 'aman' : Object.keys(q)[0] || ''; };
 
+  // ---------- Angka yang diucapkan dan angka yang terlihat ----------
+  const SATUAN = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9 }, GAUL = { goceng: 5000, ceban: 10000, gocap: 50000 }, KALI = { ribu: 1e3, rb: 1e3, k: 1e3, juta: 1e6, jt: 1e6, miliar: 1e9 };
+  /** Semua nominal uang di satu kalimat: "seratus ribu", "1,2 juta", "Rp150.000", "50rb". Hitungan biasa (tanggal 25, dua boneka) tidak ikut. */
+  function nominal(teks) {
+    const h = []; let jml = 0, kini = 0, d = null, kali = 0, uang = false, setengah = false;
+    const nilai = () => kini + (d || 0) + (setengah ? .5 : 0), habis = () => { const sisa = nilai(); let n = jml + (setengah && kali ? .5 * kali : sisa >= 100 || (!jml && uang) ? sisa : 0); if ((kali || uang) && n > 0) h.push(Math.round(n)); jml = kini = kali = 0; d = null; uang = setengah = false; };
+    (String(teks || '').toLowerCase().match(/\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?|[a-z]+|[^\sa-z\d]/g) || []).forEach(t => {
+      if (t === 'rp') { habis(); uang = true; } else if (t === '.' && uang && !nilai()) { /* Rp. 50.000 */ } else if (/^\d/.test(t)) { if (/\.\d{3}/.test(t)) { if (jml || nilai()) habis(); uang = true; } else if (d !== null) habis(); d = +t.replace(/\./g, '').replace(',', '.'); }
+      else if (SATUAN[t]) d = SATUAN[t]; else if (GAUL[t]) { habis(); h.push(GAUL[t]); } else if (t === 'setengah') setengah = true; else if (t === 'sepuluh') { kini += 10; d = null; } else if (t === 'sebelas') { kini += 11; d = null; } else if (t === 'seratus') { kini += 100; d = null; } else if (t === 'seribu' || t === 'sejuta') { kali = t === 'seribu' ? 1e3 : 1e6; jml += kali; }
+      else if (t === 'belas' && d) { kini += 10 + d; d = null; } else if (t === 'puluh' && d) { kini += d * 10; d = null; } else if (t === 'ratus' && d) { kini += d * 100; d = null; } else if (KALI[t] && nilai()) { kali = KALI[t]; jml += nilai() * kali; kini = 0; d = null; setengah = false; } else habis();
+    }); habis(); return h;
+  }
+  /** Bagian yang nama dan angkanya boleh diganti → { nama, angka } aslinya, atau tidak ada. */
+  const isian = (K, id, b) => ((K.objek[id] || {}).isian || {})[b], bacaAngka = v => (typeof v === 'number' ? Math.round(v) : /^\s*(rp\.?\s*)?\d[\d.]*\s*$/i.test(v || '') ? +String(v).replace(/\D/g, '') : nominal(v)[0]) || 0, kodeBagian = d => String(d.sorot || '').trim().toLowerCase();
+  const nominalDi = a => [...dialogDari(a).map(d => d.ucap), ...(Array.isArray(a.teks_layar) ? a.teks_layar : []).map(t => (typeof t === 'string' ? t : (t && t.teks) || ''))].flatMap(nominal);
+  /** Kalimat yang nominalnya tidak sama dengan yang terlihat di layar: [{ k: nomor dialog, bagian, sebut: [angka], tampil }]. tampil kosong = bagian itu memakai angka contoh yang tidak bisa diganti. */
+  function bedaAngka(a, K) {
+    const id = layarDi(a), q = dialogDari(a), h = []; if (!id) return h; const semuanya = nominalDi(a); let b = '';
+    q.forEach((d, k) => {
+      if (bagian(K, id)[kodeBagian(d)]) b = kodeBagian(d); const sebut = nominal(d.ucap); if (!b || !sebut.length) return; const i = isian(K, id, b); if (!i) return h.push({ k, bagian: b, sebut });
+      const isi = z => kodeBagian(z) === b && bacaAngka(z.sorot_angka), dari = q.slice(0, k + 1).reverse().find(isi) || q.find(isi), tampil = dari ? bacaAngka(dari.sorot_angka) : i.angka; if (!sebut.includes(tampil) && (d.sorot || !semuanya.includes(tampil))) h.push({ k, bagian: b, sebut, tampil });
+    }); return h;
+  }
+  /** Menyamakan angka di layar dengan yang diucapkan, dan membuang isian di bagian yang tidak bisa diganti. Tanpa paksa, isian pengguna dibiarkan. */
+  function samakanAngka(a, K, paksa) {
+    const id = layarDi(a), q = dialogDari(a), semuanya = nominalDi(a);
+    q.forEach((d, k) => {
+      const i = d.sorot && isian(K, id, kodeBagian(d)), n = bacaAngka(d.sorot_angka); if (!i) { delete d.sorot_nama; delete d.sorot_angka; return; } const nama = String(d.sorot_nama || '').replace(/\s+/g, ' ').trim().slice(0, 24); if (i.nama && nama) d.sorot_nama = nama; else delete d.sorot_nama;
+      const akhir = q.findIndex((z, m) => m > k && z.sorot), ikut = q.slice(k + 1, akhir < 0 ? undefined : akhir).flatMap(z => nominal(z.ucap)), sendiri = nominal(d.ucap), calon = sendiri.length ? sendiri : ikut.length ? ikut : q.some(z => z !== d && z.sorot) ? [] : semuanya, pakai = calon.length && !calon.includes(n || i.angka) && (paksa || !n) ? calon[0] : n; if (pakai) d.sorot_angka = pakai; else delete d.sorot_angka;
+    });
+  }
+  const uang = n => 'Rp' + n.toLocaleString('id-ID');
+
   // ---------- Permintaan ke AI ----------
-  const daftarLayar = (K, pilih) => tawaran(K, pilih).map(id => `${id} = ${K.objek[id].buku === 'Usaha' ? '(usaha) ' : ''}${ket(K, id)}. Bagiannya: ${Object.entries(bagian(K, id)).map(([b, k]) => `${b} (${k})`).join('; ')}`).join('\n');
+  const daftarLayar = (K, pilih) => tawaran(K, pilih).map(id => `${id} = ${K.objek[id].buku === 'Usaha' ? '(usaha) ' : ''}${ket(K, id)}. Bagiannya: ${Object.entries(bagian(K, id)).map(([b, k]) => `${b} (${k}${isian(K, id, b) ? `, BISA DIISI${isian(K, id, b).nama ? '' : ' angkanya saja'}` : ''})`).join('; ')}`).join('\n');
   /** Tulisan closing yang dipasang di akhir, supaya isinya searah dan tidak diulang. */
   const arahClosing = kata => (kata ? `Konten ini ditutup slide promosi bertuliskan: "${kata}". Arahkan masalah ceritanya ke pesan itu, tetapi jangan mengulang kalimatnya.` : '');
   /** Cara menulis closing yang khusus untuk satu konten (pilihan "Dibuat AI"). */
@@ -58,6 +91,8 @@ ${bentuk === 'video' ? `- Tepat satu adegan memperlihatkan aplikasinya: saat tok
 - Isi slide lain tetap berguna tanpa aplikasinya. Slide "layar" menjawab langkah yang paling merepotkan dari slide-slide sebelumnya, jadi pilih layar dan bagian yang cocok dengan topiknya.
 - Slide lain tidak menyebut aplikasinya dan tidak memakai "sorot". Slide promosi penutup dipasang otomatis di paling akhir, jadi jangan menulis ajakan, slogan, atau alamat.`}
 - Hanya sebut kemampuan yang tertulis di keterangannya. Angka di tangkapan layar cuma contoh, jadi jangan dibacakan atau dianggap uang tokohnya.
+- Yang dilihat dan yang ${bentuk === 'video' ? 'diucapkan' : 'ditulis'} harus sama. Bagian bertanda BISA DIISI boleh diganti isinya supaya cocok dengan ceritanya: "sorot_nama" = nama yang tampil, paling banyak 18 huruf dan masih sejenis dengan keterangannya (misalnya "Jajan Anak" untuk batas makan dan jajan), dan "sorot_angka" = jumlah rupiahnya dengan angka saja (misalnya "100000"). Kalau ${bentuk === 'video' ? 'kalimat di adegan itu' : 'slide itu'} menyebut nominal, "sorot_angka" wajib sama persis dengan nominal itu dan dengan angka di ${bentuk === 'video' ? 'adegan' : 'slide'} lain.
+- Bagian tanpa tanda BISA DIISI tidak bisa diganti. Kalau bagian itu yang disorot, jangan menyebut nominal sama sekali di ${bentuk === 'video' ? 'adegan' : 'slide'} itu, dan jangan mengisi "sorot_nama" atau "sorot_angka".
 ${buat ? mintaClosing(bentuk) : kata ? `- ${arahClosing(kata)}\n` : ''}- Jangan menjanjikan hasil, dan jangan menulis "unduh", "gratis", atau "coba sekarang".
 - Di "teks" (caption), sebut ${MEREK} satu kali menjelang akhir, lalu bilang tautannya ada di bio.
 Kode layar yang boleh dipakai beserta kode bagiannya, tulis persis:
@@ -85,6 +120,7 @@ ${tawaran(K, pilih).map(id => `- ${id} = ${K.objek[id].buku === 'Usaha' ? '(usah
     const q = (j && j.adegan) || [], h = [], i = q.findIndex(layarDi), n = sebutan(j || {}).length, id = i < 0 ? '' : layarDi(q[i]);
     if (i < 0) h.push('Belum ada adegan yang memperlihatkan tangkapan layar aplikasinya. Taruh satu kode "layar-..." di "objek" adegan jalan keluarnya.'); else if (i === 0 && q.length > 2) h.push('Tangkapan layarnya sudah muncul di adegan pertama. Pindahkan ke adegan jalan keluarnya.'); else if (i === q.length - 1 && i > 0) h.push('Tangkapan layarnya ada di adegan terakhir. Pindahkan ke adegan sebelumnya, supaya adegan terakhir hanya berisi kejutannya.');
     if (id && !dialogDari(q[i]).some(d => bagian(K, id)[d.sorot])) h.push(`Belum ada bagian layar yang disorot. Isi "sorot" di dialog adegan ${i + 1} dengan salah satu dari: ${Object.keys(bagian(K, id)).join(', ')}.`);
+    if (id) { const a = structuredClone(q[i]); samakanAngka(a, K, true); bedaAngka(a, K).forEach(x => h.push(`Kalimat ke-${x.k + 1} di adegan ${i + 1} menyebut ${x.sebut.map(uang).join(' dan ')}, tetapi ${x.tampil ? `layarnya memperlihatkan ${uang(x.tampil)}. Samakan kalimatnya dengan "sorot_angka".` : `angka di bagian "${x.bagian}" cuma contoh dan tidak bisa diganti. Hapus nominalnya dari kalimat itu, atau sorot bagian yang BISA DIISI.`}`)); }
     if (!n) h.push(`Nama "${MEREK}" belum diucapkan. Seorang tokoh menyebutnya satu kali di adegan yang ada tangkapan layarnya.`); else if (n > 1) h.push(`Nama "${MEREK}" diucapkan ${n} kali. Cukup satu kali.`); return h;
   }
   const tebakLayar = (K, teks) => { const q = tawaran(K), mau = AWAL + (/\b(usaha|warung|dagang|jualan|toko|pelanggan|kasbon)\b/i.test(teks) ? 'usaha-beranda' : 'beranda'); return q.includes(mau) ? mau : q[0] || semua(K)[0][0]; };
@@ -101,19 +137,27 @@ ${tawaran(K, pilih).map(id => `- ${id} = ${K.objek[id].buku === 'Usaha' ? '(usah
       const id = mau || (baru ? tebakLayar(K, `${j.judul} ${j.cerita} ${ucapan(j).join(' ')}`) : layarDi(a)); a.dialog = dialogDari(a); if (!a.dialog.length) a.dialog.push({ siapa: 'narator', ucap: `Semuanya kelihatan di ${MEREK}.`, intonasi: 'santai, seperti memberi tahu teman', emosi: 'senang' });
       if (ditata || baru) tata(a, id); else { let n = 0; a.objek = objekDari(a).map(o => (layarKah(o.pakai) ? { ...o, pakai: id } : o)).filter(o => !layarKah(o.pakai) || !n++); }
       a.dialog.forEach(d => { if (d.sorot) d.sorot = pilihSorot(K, id, d.sorot); }); if (!a.dialog.some(d => d.sorot)) { const d = a.dialog.find(z => /dompet keluarga/i.test(z.ucap)) || a.dialog[a.dialog.length > 1 ? 1 : 0], b = pilihSorot(K, id); if (b) d.sorot = b; }
+      samakanAngka(a, K, ditata || baru);
     });
-    q.forEach(a => { if (!ada.includes(a)) dialogDari(a).forEach(d => { delete d.sorot; }); });
+    q.forEach(a => { if (!ada.includes(a)) dialogDari(a).forEach(d => { delete d.sorot; delete d.sorot_nama; delete d.sorot_angka; }); });
     const tulisan = a => (Array.isArray(a.teks_layar) ? a.teks_layar : []).some(t => /dompet keluarga/i.test(typeof t === 'string' ? t : (t && t.teks) || '')); if (!sebutan(j).length && !q.some(tulisan)) ada[0].teks_layar = [{ teks: MEREK, letak: 'tengah' }]; return j;
   }
 
   // ---------- Gambar ----------
+  /** Nominal di tulisan slide yang tidak sama dengan yang terlihat di layar u. Kosong kalau cocok. */
+  const nominalSlide = s => (s.unsur || []).filter(u => u.jenis === 'teks').flatMap(u => nominal(u.teks));
+  function bedaSlide(s, u, K) { const i = u.sorot && isian(K, u.objek, u.sorot), sebut = u.sorot ? nominalSlide(s) : [], tampil = i ? u.sorot_angka || i.angka : 0; return !sebut.length || sebut.includes(tampil) ? null : { sebut, tampil }; }
+  function samakanSlide(s, u, K) {
+    const i = u.sorot && isian(K, u.objek, u.sorot), n = bacaAngka(u.sorot_angka), q = nominalSlide(s), nama = String(u.sorot_nama || '').replace(/\s+/g, ' ').trim().slice(0, 24); delete u.sorot_nama; delete u.sorot_angka; if (!i) return;
+    if (i.nama && nama) u.sorot_nama = nama; const pakai = q.length && !q.includes(n || i.angka) ? q[0] : n; if (pakai) u.sorot_angka = pakai;
+  }
   /** isi: konten gambar yang sudah tertata. Slide "layar" ditambahkan sebelum penutup kalau belum ada. */
   function gambar(isi, K, pilih, U) {
     wajibAda(K); const mau = sah(K, pilih), layar = isi.slide.flatMap(s => s.unsur || []).filter(u => u.jenis === 'objek' && layarKah(u.objek));
-    if (layar.length) { layar.forEach(u => { u.objek = mau || u.objek; u.sorot = pilihSorot(K, u.objek, u.sorot); if (!u.sorot) delete u.sorot; }); isi.slide.forEach(s => { if (s.asal && layarKah(s.asal.tokoh)) { s.asal.tokoh = mau || s.asal.tokoh; s.asal.sorot = pilihSorot(K, s.asal.tokoh, s.asal.sorot); } }); return isi; }
+    if (layar.length) { layar.forEach(u => { const objek0 = u.objek; u.objek = mau || u.objek; u.sorot = pilihSorot(K, u.objek, u.sorot); if (!u.sorot) delete u.sorot; if (u.objek !== objek0) { delete u.sorot_nama; delete u.sorot_angka; } samakanSlide(isi.slide.find(s => s.unsur.includes(u)), u, K); }); isi.slide.forEach(s => { if (s.asal && layarKah(s.asal.tokoh)) { s.asal.tokoh = mau || s.asal.tokoh; s.asal.sorot = pilihSorot(K, s.asal.tokoh, s.asal.sorot); } }); return isi; }
     const id = mau || tebakLayar(K, isi.slide.flatMap(s => (s.unsur || []).map(u => u.teks || '')).join(' ')), sorot = pilihSorot(K, id), t = bagian(K, id)[sorot] || ket(K, id), s = U.susun({ jenis: 'layar', label: '', judul: 'Lihat di satu tempat', baris: [`${t[0].toUpperCase() + t.slice(1)}, ada di ${MEREK}.`], kecil: '', tokoh: id, sorot, rasa: 'biasa', latar: '' }, isi.tema);
     isi.slide.splice(Math.max(1, isi.slide.length - 1), 0, U.ubahUkuran(s, 'feed', isi.uk || 'feed')); return isi;
   }
-  return { MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahClosing, rapikanClosing, perintahIde, ideLayar, cocok, kurang, video, gambar };
+  return { nominal, isian, bedaAngka, bedaSlide, uang, MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahClosing, rapikanClosing, perintahIde, ideLayar, cocok, kurang, video, gambar };
 })();
 if (typeof module !== 'undefined') module.exports = SISIPAN;
