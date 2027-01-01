@@ -29,10 +29,18 @@ const CLOSING = (() => {
 
   // ---------- Suara tagline ----------
   const SUARA_AWAL = 'iklan-hangat', MULAI = .6;
-  /** Tagline yang diucapkan, bentuknya sama dengan satu dialog video, atau null kalau kosong. pakai: nama suara Gemini atau gaya siap pakai; gaya yang ditulis sendiri didahulukan. */
+  /** Pilihan kecepatan; 1 = kecepatan asli suaranya. Diatur setelah rekaman jadi, jadi tidak perlu membuat suara lagi. */
+  const CEPAT = [.7, .8, .9, 1, 1.1, 1.2, 1.3, 1.5], BAWAAN = 'natural and friendly';
+  /** Tagline yang diucapkan, bentuknya sama dengan satu dialog video, atau null kalau kosong. pakai: nama suara Gemini atau gaya siap pakai; gaya yang ditulis sendiri didahulukan. berkas: { id, nama } kalau suaranya diunggah sendiri; suara itu tidak bergantung pada tulisan taglinenya. */
   function ucapan(isi) {
-    const s = isi.suara || {}, ucap = String(s.ucap || '').trim(), pakai = s.pakai || SUARA_AWAL, siap = GAYA_SUARA[pakai], gaya = String(s.gaya || '').trim(); if (!ucap) return null;
-    return { siapa: 'closing', ucap, suara: { nama: siap ? siap[1] : pakai, gaya: gaya ? IKLAN + gaya : siap ? siap[2] : IKLAN + 'natural and friendly', laju: siap ? siap[3] : 1 } };
+    const s = isi.suara || {}, ucap = String(s.ucap || '').trim(), pakai = s.pakai || SUARA_AWAL, siap = GAYA_SUARA[pakai], gaya = String(s.gaya || '').trim(), cepat = Math.min(1.5, Math.max(.7, +s.cepat || 1));
+    if (s.berkas && s.berkas.id) return { siapa: 'closing', ucap: String(s.berkas.nama || 'Suara'), berkas: true, suara: { nama: 'berkas', gaya: String(s.berkas.id), laju: cepat } }; if (!ucap) return null;
+    return { siapa: 'closing', ucap, suara: { nama: siap ? siap[1] : pakai, gaya: gaya ? IKLAN + gaya : siap ? siap[2] : IKLAN + BAWAAN, laju: (siap ? siap[3] : 1) * cepat } };
+  }
+  /** Kebalikan ucapan: dari nama suara dan arahan gaya ke isian panel, atau null kalau itu bukan suara closing (suara tokoh dan narator selalu diakhiri intonasi). */
+  function dariSuara(nama, gaya) {
+    const siap = Object.entries(GAYA_SUARA).find(([, x]) => x[1] === nama && x[2] === gaya); if (siap) return { pakai: siap[0], gaya: '' };
+    if (!gaya.startsWith(IKLAN) || Object.values(SUARA).some(x => gaya.startsWith(x[1] + ', '))) return null; const g = gaya.slice(IKLAN.length); return { pakai: nama, gaya: g === BAWAAN ? '' : g };
   }
 
   // ---------- Jadi gambar ----------
@@ -66,5 +74,5 @@ const CLOSING = (() => {
       g.save(); if (c.gerak === 'naik') g.translate(0, (1 - n) * 130); else if (c.gerak === 'geser') g.translate((n - 1) * 260, 0); else if (c.gerak === 'muncul') { const k = Math.max(.02, pegas(t - b.mulai, .5)); g.translate(b.cx, b.cy); g.scale(k, k); g.translate(-b.cx, -b.cy); } tembus(0, c.gerak === 'muncul' ? Math.min(1, n * 2) : n, isi); g.restore();
     });
   }
-  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, ucapan, muat, baru, slideUntuk, terpotong, siapkan, lukis };
+  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, ucapan, dariSuara, muat, baru, slideUntuk, terpotong, siapkan, lukis };
 })();
