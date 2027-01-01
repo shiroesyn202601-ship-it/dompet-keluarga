@@ -1022,16 +1022,18 @@ function kartuAlatLaporan(pilih) {
   const alat = (ikon, judul, ket, aksi, atribut = '') => `
       <button type="button" class="kartu kartu-alat" data-aksi="${aksi}" ${atribut}>${svg(ikon)}<b>${judul}</b><small>${ket}</small></button>`;
   const sisa = nilai.rasio === null ? null : Math.max(0, Math.min(100, nilai.rasio));
+  // Ujung busur membulat menambah panjangnya 1,7% di tiap sisi, jadi garisnya dipendekkan supaya tetap sesuai persennya.
+  const busur = nilai.rasio < 0 || sisa === 100 ? 'stroke-dasharray="100 100"' : sisa ? `stroke-linecap="round" stroke-dasharray="${Math.max(.1, sisa - 3.4).toFixed(1)} 200" stroke-dashoffset="-1.7"` : 'stroke-dasharray="0 200"';
   return `<section class="kartu kartu-rapor">
       <div class="isi-rapor"><div><h3>${T('Rapor bulanan')}</h3><p class="utama-rapor">${!ada ? belum : selesai ? nilai.label : esc(namaBulan(pilih))}</p>
           <p>${nilai.rasio === null ? T('Ke mana uangnya pergi, dalam beberapa slide') : nilai.rasio >= 0 ? T('{persen}% pemasukan tersisa', { persen: nilai.rasio }) : T('Pengeluaran melebihi pemasukan')}</p></div>
-        <div class="cincin-rapor ${nilai.rasio < 0 ? 'lewat' : ''}" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/>${sisa === null ? '' : `<circle class="isi" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${nilai.rasio < 0 ? 100 : sisa} 100"/>`}</svg>
-          <b class="${selesai ? 'huruf' : ''}">${selesai ? nilai.huruf : sisa === null ? '–' : nilai.rasio + '%'}</b></div></div>
+        <div class="cincin-rapor ${nilai.rasio < 0 ? 'lewat' : ''}" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/>${sisa === null ? '' : `<circle class="isi" cx="50" cy="50" r="43" pathLength="100" ${busur}/>`}</svg>
+          <b class="${selesai ? 'huruf' : 'hitung'}">${selesai ? nilai.huruf : sisa === null ? '–' : nilai.rasio + '%'}</b></div></div>
       ${tombol(pilih, ada, T('Rapor bulanan'))}
     </section>
     <section class="kartu kartu-tahun">
-      <div class="atas-tahun"><div><h3>${T('Kilas balik setahun')}</h3><p class="utama-tahun">${isi.length ? T('{jumlah} keluar', { jumlah: `<b>${rp(keluar)}</b>` }) : belum}</p></div><span>${th}</span></div>
-      <div class="batang-tahun" aria-hidden="true">${data.map((x, i) => `<span class="${bulan[i] === pilih ? 'kini' : ''}"><i style="height:${x.keluar ? Math.max(4, x.keluar / maks * 100).toFixed(1) : 2}%"></i><small>${NAMA_BULAN_PENDEK[i][0]}</small></span>`).join('')}</div>
+      <div class="atas-tahun"><div><h3>${T('Kilas balik setahun')}</h3><p class="utama-tahun">${isi.length ? T('{jumlah} keluar', { jumlah: `<b class="hitung">${rp(keluar)}</b>` }) : belum}</p></div><span>${th}</span></div>
+      <div class="batang-tahun" aria-hidden="true">${data.map((x, i) => `<span class="${bulan[i] === pilih ? 'kini' : ''}" style="--i:${i}"><i style="height:${x.keluar ? Math.max(4, x.keluar / maks * 100).toFixed(1) : 2}%"></i><small>${NAMA_BULAN_PENDEK[i][0]}</small></span>`).join('')}</div>
       ${tombol(String(th), !!isi.length, T('Kilas balik setahun'))}
     </section>
     <div class="duo-alat">
@@ -1158,10 +1160,38 @@ function tandaiLaporan() {
     const g = kini.querySelector('#geser-grafik');
     if (g) putarGrafik(g, S.grafikLaporan || 0, gerakSedikit());
   }
+  bukaBagikan(kini, panelLaporan !== kini && (!panelLaporan || panelLaporan.isConnected));
   panelLaporan = kini;
   const dulu = letakLaporan && letakLaporan.i;
   letakLaporan = { i: halamanLaporan().indexOf(kini), geser: scrollY - awalLaporan(kini) };
   if (letakLaporan.i !== dulu) simpanPosisi();
+}
+/**
+ * Tab Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
+ * Selama tab lain yang dilihat, grafiknya siaga dalam keadaan kosong supaya tidak berkedip saat digeser masuk.
+ * baru = benar-benar baru dibuka; digambar ulang karena datanya berubah tidak mengulang animasi.
+ */
+function bukaBagikan(kini, baru) {
+  const kartu = document.querySelector('.kartu-rapor'), panel = kartu && kartu.closest('.lap-panel');
+  if (!panel || gerakSedikit()) return;
+  const dilihat = kini.contains(panel);
+  panel.classList.toggle('siaga', !dilihat);
+  if (!dilihat) panel.classList.remove('buka');
+  else if (baru) { panel.classList.add('buka'); panel.querySelectorAll('.hitung').forEach(angkaNaik); }
+}
+/** Angka di dalam teks (Rp123.000, 23%) dihitung naik dari nol, lalu kembali persis ke tulisan aslinya. */
+function angkaNaik(el) {
+  const teks = el.dataset.teks || (el.dataset.teks = el.textContent), m = teks.match(/\d[\d.,]*/);
+  if (!m) return;
+  const tujuan = Number(m[0].replace(/\D/g, '')), pisah = (m[0].match(/[.,]/) || [''])[0], mulai = performance.now();
+  const giliran = el.dataset.giliran = String(mulai); // dibuka lagi sebelum selesai: hitungan yang lama berhenti
+  const langkah = kini => {
+    if (!el.isConnected || el.dataset.giliran !== giliran) return;
+    const t = Math.min(1, Math.max(0, kini - mulai) / 900);
+    el.textContent = t === 1 ? teks : teks.replace(m[0], String(Math.round(tujuan * (1 - (1 - t) ** 3))).replace(/\B(?=(\d{3})+$)/g, pisah));
+    if (t < 1) requestAnimationFrame(langkah);
+  };
+  langkah(mulai);
 }
 /** Posisi gulir halaman saat satu layar tepat di tempatnya. */
 const awalLaporan = el => (el === halamanLaporan()[0] ? 0 : Math.max(0, scrollY + el.getBoundingClientRect().top - document.querySelector('.lap-atas').offsetHeight * skalaLaporan()));
