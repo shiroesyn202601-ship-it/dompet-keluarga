@@ -5,6 +5,7 @@
  * Desainnya disimpan seperti konten lain dengan jenis 'closing': { uk, tema, slide: [satu], gerak, durasi, bunyi, suara }.
  * bunyi: [{ nama, di }] = efek suara dari pustaka beserta detiknya. Closing lama menyimpan satu nama saja, dan detiknya di bunyiDi; dibaca lewat efek().
  * suara: { ucap, pakai, gaya } = tagline yang diucapkan Gemini di video. Rekamannya disimpan seperti suara tokoh, dengan kunci closing-nya sendiri.
+ * Tiap unsur bisa punya geraknya sendiri (unsur.anim, lihat efek.js); tanpa itu, cara masuknya ikut `gerak` closing.
  * untuk: 'rapor' = khusus ditampilkan di akhir video rapor bulanan yang dibuat pengguna di aplikasi (tayang.js); tanpa isian = untuk konten.
  * Konten hanya mencatat kuncinya (x.closing), jadi mengubah desain langsung mengubah semua konten yang memakainya.
  */
@@ -59,14 +60,14 @@ const CLOSING = (() => {
   const terpotong = isi => { const a = SUSUN.UK.feed; return slideUntuk(isi, 'feed').unsur.filter(u => u.jenis !== 'objek' && !penuh(u, a) && (u.y < 0 || u.y + u.h > a)).length; };
 
   // ---------- Jadi video ----------
-  /** Yang masuk bersamaan: satu grup, atau tulisan beserta bentuk yang membungkusnya. Urutan masuknya dari atas ke bawah, urutan lapisannya tetap. */
+  /** Yang masuk bersamaan: satu grup, atau tulisan beserta bentuk yang membungkusnya. Yang gerakannya berbeda dipisah. Urutan masuknya dari atas ke bawah, urutan lapisannya tetap. */
   function langkah(s, H) {
-    const q = []; s.unsur.forEach(u => {
-      if (penuh(u, H)) return q.push({ u: [u], tetap: true }); const dalam = b => !b.tetap && b.u.some(z => z.jenis === 'bentuk' && u.x >= z.x - 4 && u.y >= z.y - 4 && u.x + u.w <= z.x + z.w + 4 && u.y + u.h <= z.y + z.h + 4), a = q.find(b => !b.tetap && u.grup && b.u[0].grup === u.grup) || (q.length && dalam(q[q.length - 1]) ? q[q.length - 1] : null);
+    const q = [], kunci = u => JSON.stringify(EFEK.rapikan(u.anim)); s.unsur.forEach(u => {
+      if (penuh(u, H)) return q.push({ u: [u], tetap: !(u.anim && (u.anim.masuk || u.anim.mulai !== undefined)) }); const sama = b => kunci(b.u[0]) === kunci(u), dalam = b => !b.tetap && b.u.some(z => z.jenis === 'bentuk' && u.x >= z.x - 4 && u.y >= z.y - 4 && u.x + u.w <= z.x + z.w + 4 && u.y + u.h <= z.y + z.h + 4), a = q.find(b => !b.tetap && u.grup && b.u[0].grup === u.grup && sama(b)) || (q.length && sama(q[q.length - 1]) && dalam(q[q.length - 1]) ? q[q.length - 1] : null);
       if (a) a.u.push(u); else q.push({ u: [u] });
     });
-    q.forEach(b => { b.kiri = Math.min(...b.u.map(u => u.x)); b.atas = Math.min(...b.u.map(u => u.y)); b.cx = (b.kiri + Math.max(...b.u.map(u => u.x + u.w))) / 2; b.cy = (b.atas + Math.max(...b.u.map(u => u.y + u.h))) / 2; });
-    const urut = q.filter(b => !b.tetap).sort((a, b) => (Math.abs(a.atas - b.atas) < 90 ? a.kiri - b.kiri : a.atas - b.atas)), sela = Math.min(.16, .9 / Math.max(1, urut.length)); urut.forEach((b, i) => { b.mulai = .15 + i * sela; }); return q;
+    q.forEach(b => { b.anim = EFEK.rapikan(b.u[0].anim); b.kiri = Math.min(...b.u.map(u => u.x)); b.atas = Math.min(...b.u.map(u => u.y)); b.cx = (b.kiri + Math.max(...b.u.map(u => u.x + u.w))) / 2; b.cy = (b.atas + Math.max(...b.u.map(u => u.y + u.h))) / 2; b.kotak = { x: b.kiri, y: b.atas, w: (b.cx - b.kiri) * 2, h: (b.cy - b.atas) * 2, L: 1080, H }; });
+    const urut = q.filter(b => !b.tetap).sort((a, b) => (Math.abs(a.atas - b.atas) < 90 ? a.kiri - b.kiri : a.atas - b.atas)), sela = Math.min(.16, .9 / Math.max(1, urut.length)); urut.forEach((b, i) => { b.mulai = .15 + i * sela; if (b.anim && b.anim.mulai !== undefined) { b.mulai = b.anim.mulai; b.ditunda = true; } }); return q;
   }
   /** Dari isi closing ke bahan perender: { d, lama (yang dipilih; d bisa lebih panjang supaya suaranya selesai), ekor (sisa waktu setelah suara; pendek kalau lamanya ditarik sendiri di garis waktu), ucapan, mulai, gerak, bunyi: [[detik, nama]], latar, langkah }. */
   function siapkan(isi) {
@@ -80,9 +81,14 @@ const CLOSING = (() => {
   function lukis(c, t) {
     g.setTransform(1, 0, 0, 1, 0, 0); SUSUN.lukisLatar(c.latar || {}, TG);
     c.langkah.forEach(b => {
-      const n = b.tetap || c.gerak === 'diam' ? 1 : halus((t - b.mulai) / .45), isi = () => b.u.forEach(u => { const a = u.pudar ?? 1; if (a < 1 && u.jenis === 'objek') tembus(1, a, () => SUSUN.lukisUnsur({ ...u, pudar: 1 }, t)); else SUSUN.lukisUnsur(u, t); }); if (n >= 1) return isi(); if (n <= 0) return;
-      g.save(); if (c.gerak === 'naik') g.translate(0, (1 - n) * 130); else if (c.gerak === 'geser') g.translate((n - 1) * 260, 0); else if (c.gerak === 'muncul') { const k = Math.max(.02, pegas(t - b.mulai, .5)); g.translate(b.cx, b.cy); g.scale(k, k); g.translate(-b.cx, -b.cy); } tembus(0, c.gerak === 'muncul' ? Math.min(1, n * 2) : n, isi); g.restore();
+      const isi = () => b.u.forEach(u => { const a = u.pudar ?? 1; if (a < 1 && u.jenis === 'objek') tembus(1, a, () => SUSUN.lukisUnsur({ ...u, pudar: 1 }, t)); else SUSUN.lukisUnsur(u, t); });
+      if (!b.anim) return masuk(c, b, t, isi); EFEK.pakai(EFEK.hitung(b.anim, t, b.kotak, b.mulai || 0, c.d), b.kotak, b.anim.masuk ? isi : () => masuk(c, b, t, isi));
     });
+  }
+  /** Cara masuk bawaan closing, untuk yang tidak punya cara masuk sendiri. */
+  function masuk(c, b, t, isi) {
+    const n = b.tetap ? 1 : c.gerak === 'diam' ? +(!b.ditunda || t >= b.mulai) : halus((t - b.mulai) / .45); if (n >= 1) return isi(); if (n <= 0) return;
+    g.save(); if (c.gerak === 'naik') g.translate(0, (1 - n) * 130); else if (c.gerak === 'geser') g.translate((n - 1) * 260, 0); else if (c.gerak === 'muncul') { const k = Math.max(.02, pegas(t - b.mulai, .5)); g.translate(b.cx, b.cy); g.scale(k, k); g.translate(-b.cx, -b.cy); } tembus(0, c.gerak === 'muncul' ? Math.min(1, n * 2) : n, isi); g.restore();
   }
   return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, EFEK_MAKS, efek, aturEfek, ucapan, dariSuara, muat, baru, slideUntuk, terpotong, siapkan, lukis };
 })();

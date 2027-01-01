@@ -22,13 +22,22 @@ const PERENDER = (() => {
   const bicara = (s, t) => s.dialog.find(q => t >= q.t0 && t < q.t0 + q.d), mulut = (q, t) => (q ? (q.a ? Number(q.a[Math.floor((t - q.t0) * FPS)] || 0) / 9 : .25 + .55 * Math.abs(Math.sin((t - q.t0) * 11))) : 0);
   /** Bagian tangkapan layar yang sedang dibahas: ikut kalimat terakhir yang menyebutkannya. Berhenti di atas teks dialog. */
   function sorotan(s, x, t) { if (!x.objek.startsWith('layar-')) return null; const q = s.dialog.filter(z => z.sorot && z.t0 + .15 <= t).pop(); return q && { sorot: q.sorot, ts: t - q.t0 - .15, batas: (DASAR - 200 - (x.y * TG - NAIK)) / x.ukuran }; }
+  /** Cara masuk lama digambar di objekPolos; selebihnya, termasuk yang munculnya ditunda, lewat efek.js. */
+  const MASUK_LAMA = ['diam', 'muncul', 'dari-kiri', 'dari-kanan', 'dari-bawah', 'jatuh'], masukLama = x => x.efek_mulai === undefined && MASUK_LAMA.includes(x.masuk || 'diam');
+  const animasi = x => ({ masuk: masukLama(x) ? '' : x.masuk || 'diam', terus: x.efek, keluar: x.keluar, kuat: x.efek_kuat, laju: x.efek_laju }), berefek = x => !!(x.efek || x.keluar || !masukLama(x));
+  const kotakObjek = x => { const [a, b, c, d] = GERAKAN.bidangVideo(x.objek, x.gerak, x.sudut) || SUSUN.bingkai(x.objek), k = x.ukuran, kiri = x.hadap === 'kiri' && !bertulisan(x.objek); return { x: x.x * L + (kiri ? -a - c : a) * k, y: x.y * TG - NAIK + b * k, w: c * k, h: d * k, L, H: TG }; };
+  /** Benda yang dipegang ikut efek pemegangnya. */
   function objek(s, x, t, tangan) {
+    const w = (x.dipegang && s.objek.find(z => z.siapa === x.dipegang)) || x, polos = () => objekPolos(s, x, t, tangan); if (!berefek(w)) return polos();
+    const b = kotakObjek(w); EFEK.pakai(EFEK.hitung(animasi(w), t, b, w.efek_mulai || 0, s.d), b, polos);
+  }
+  function objekPolos(s, x, t, tangan) {
     const milik = s.dialog.filter(q => q.siapa === x.siapa && !q.di_luar_layar && q.t0 - .08 <= t), kini = milik[milik.length - 1], lalu = milik[milik.length - 2], q = bicara(s, t), aku = q && q.siapa === x.siapa && !q.di_luar_layar, rasa = kini ? kini.emosi : x.emosi || 'biasa', sudut = (kini && kini.sudut) || x.sudut, orangKah = STOK.orang.includes(x.objek);
     const sumber = q && !aku && s.objek.find(z => z !== x && (z.siapa === q.siapa || z.siapa === q.dari)), arah = x.hadap === 'kiri' && !bertulisan(x.objek) ? -1 : 1, lirik = sumber ? Math.sign(sumber.x - x.x) * arah * (sudut === 'depan' ? .9 : .5) : 0;
     const aksi = !x.dipegang && GERAKAN.bisa(x.objek, x.gerak) ? x.gerak : '', o = { rasa, mulut: aku ? mulut(q, t) : 0, lirik, t: t + s.awal, aksi, ta: t, ...sorotan(s, x, t) }; const pegangan = s.objek.some(z => z.dipegang === x.siapa);
     if (orangKah && (pegangan || kini)) { const A = STOK.TANGAN, ke = A[rasa] || A.biasa, dari = A[(lalu ? lalu.emosi : x.emosi) || 'biasa'] || A.biasa, n = kini ? halus((t - kini.t0 + .08) / .28) : 1; o.tangan = [0, 1].map(i => [0, 1].map(j => dari[i][j] + (ke[i][j] - dari[i][j]) * n)); if (pegangan) { o.tangan[1] = [104, 24 + Math.sin(t * 2) * 5]; o.pegang = true; } }
     let px = x.x * L, py = x.y * TG - NAIK, sk = x.ukuran, r = 0; const m = halus(t / .5);
-    if (x.masuk === 'dari-kiri') px -= (1 - m) * 1000; else if (x.masuk === 'dari-kanan') px += (1 - m) * 1000; else if (x.masuk === 'dari-bawah') py += (1 - m) * 1300; else if (x.masuk === 'jatuh') py -= (1 - pegas(t, .7)) * 1500; else if (x.masuk === 'muncul') sk *= pegas(t, .5);
+    if (!masukLama(x)) { /* digerakkan objek() */ } else if (x.masuk === 'dari-kiri') px -= (1 - m) * 1000; else if (x.masuk === 'dari-kanan') px += (1 - m) * 1000; else if (x.masuk === 'dari-bawah') py += (1 - m) * 1300; else if (x.masuk === 'jatuh') py -= (1 - pegas(t, .7)) * 1500; else if (x.masuk === 'muncul') sk *= pegas(t, .5);
     if (x.gerak === 'loncat') py -= Math.abs(Math.sin(t * 6.5)) * (aku || t < 1.2 ? 46 : 10); else if (x.gerak === 'ayun') r = Math.sin(t * 2.4) * .035; else if (aksi && GERAKAN.laju(aksi)) px += jepit((t - s.d / 2) * GERAKAN.laju(aksi), -300, 300) * (x.hadap === 'kiri' ? -1 : 1); else if (x.gerak === 'bergetar' && t % 1.3 < .4) r = Math.sin(t * 70) * .05;
     if (q && q.dari === x.siapa) { r += Math.sin(t * 46) * .012; px += Math.sin(t * 60) * 5; }
     if (x.dipegang) { const p = tangan[x.dipegang]; if (p) { px = p[0]; py = p[1] + 90 * sk; } }
@@ -68,7 +77,8 @@ const PERENDER = (() => {
     g.save(); g.translate(fx + dx, fy + dy); g.scale(z, z); g.translate(-fx, -fy); latar(s, t); const tangan = {}; urut(s).forEach(x => objek(s, x, t, tangan)); g.restore();
     const q = R.gaya.takarir && s.dialog.find(z => t >= z.t0 - .05 && t < z.t0 + z.d + .12);
     letakTeks(s).forEach(({ x, akhir, besar, px, baris, h, y }) => { const u = t - x.mulai; if (u < 0 || t > akhir) return; g.font = F(800, px); g.letterSpacing = -px * .025 + 'px';
-      const w = Math.max(...baris.map(q => g.measureText(q).width)), n = pegas(u, .45); g.save(); g.globalAlpha = jepit(u / .12); g.translate(510, y + h / 2); g.scale(n, n); g.translate(-510, -y - h / 2); if (!besar || s.latar.id !== 'polos') kotak(510 - w / 2 - 44, y - 26, w + 88, h + 52, 34, '#062a2e'); baris.forEach((q, i) => tulis(q, 510, y + px * .86 + i * px * 1.1, F(800, px), besar ? '#fff' : '#ffc65c', 'center')); g.restore(); g.letterSpacing = '0px'; });
+      const w = Math.max(...baris.map(q => g.measureText(q).width)), n = x.masuk ? 1 : pegas(u, .45), jarak = g.letterSpacing, kotaknya = { x: 510 - w / 2 - 44, y: y - 26, w: w + 88, h: h + 52, L, H: TG };
+      const isi = () => { g.save(); g.letterSpacing = jarak; if (!x.masuk) g.globalAlpha = jepit(u / .12); g.translate(510, y + h / 2); g.scale(n, n); g.translate(-510, -y - h / 2); if (!besar || s.latar.id !== 'polos') kotak(510 - w / 2 - 44, y - 26, w + 88, h + 52, 34, '#062a2e'); baris.forEach((q, i) => tulis(q, 510, y + px * .86 + i * px * 1.1, F(800, px), besar ? '#fff' : '#ffc65c', 'center')); g.restore(); }; if (x.masuk || x.efek || x.keluar) EFEK.pakai(EFEK.hitung({ masuk: x.masuk, terus: x.efek, keluar: x.keluar, kuat: x.efek_kuat, laju: x.efek_laju }, t, kotaknya, x.mulai, Math.min(akhir, s.d)), kotaknya, isi); else isi(); g.letterSpacing = '0px'; });
     if (q) takarir(q.ucap, jepit(t - q.t0, 0, q.d), q.d, { dasar: DASAR, muat: 690 });
   }
   /** Closing (closing.js) menyapu dari bawah setelah adegan terakhir. */

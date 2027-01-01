@@ -318,7 +318,7 @@ Pilihan lain:
 - Emosi: ${P.EMOSI.join(', ')}.${Object.keys(terbatas).length ? ' Tokoh yang bertanda [emosi hanya: ...] cuma punya gambar untuk emosi itu, jadi "emosi" di objek dan dialognya harus salah satunya. Perasaan lain cukup ditulis di "intonasi".' : ''}
 - Sudut: depan, serong, samping, belakang untuk orang; depan untuk benda.
 - Jarak kamera: ${P.JARAK.join(', ')}. Gerak kamera: ${P.KAMERA.join(', ')}.
-- Cara masuk: ${P.MASUK.join(', ')}. Gerak: ${P.GERAK.join(', ')}. Hewan dan benda yang bisa bicara hanya: ${P.GERAK_SEMUA.join(', ')}.
+- Cara masuk: ${P.MASUK_DASAR.join(', ')}. Gerak: ${P.GERAK.join(', ')}. Hewan dan benda yang bisa bicara hanya: ${P.GERAK_SEMUA.join(', ')}.
 - Pakai gerak yang cocok dengan kejadiannya, misalnya duduk saat menghitung, lari saat dikejar tagihan, pingsan saat melihat harga. Kursi, meja laptop, sapu, mangkuk, kasur, dan kardus sudah ikut tergambar bersama gerakannya. Jangan semua tokoh bergerak besar sekaligus, dan jangan memberi "dipegang" pada tokoh yang main-hp, makan, menyapu, atau angkat-barang.
 - Transisi: ${P.TRANSISI.join(', ')}. Letak teks: ${P.LETAK.join(', ')}.
 - Musik: ${P.MUSIK.join(', ')}.
@@ -349,7 +349,7 @@ Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sa
   function skemaCerita(K, P) {
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
     return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S, taruhan: S, penasaran: S, kalimat_akhir: S, kalimat_awal: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
-      objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
+      objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK_DASAR), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
       dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI), sorot: S }, ['siapa', 'ucap', 'intonasi', 'emosi'])), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
   /** "suara": [{ siapa, gaya }] dari AI → suara di "pemeran", bentuk yang dipakai studio. Yang tidak dikenal dilewati. */
