@@ -334,7 +334,8 @@ function sorotLaci(i, jari) {
   else {
     const e = l.titik[i], j = jari && { x: jari.x - l.cx, y: jari.y - l.cy };
     const d = taliLaci(j && j.y > e.y + 40 ? j : l.kendali[i], e);
-    if (l.pilih !== i || !tali.firstChild) tali.innerHTML = '<path class="pendar" pathLength="100"/><path class="inti" pathLength="100"/><path class="alir" pathLength="100"/>';
+    // Talinya dibuat sekali lalu hanya dibelokkan: kalau digambar ulang tiap pindah menu, geseran cepat membuatnya tampak terputus.
+    if (!tali.firstChild) tali.innerHTML = '<path class="pendar" pathLength="100"/><path class="inti" pathLength="100"/><path class="alir" pathLength="100"/>';
     tali.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
   }
   if (l.pilih !== i && i >= 0) getarHalus(8);

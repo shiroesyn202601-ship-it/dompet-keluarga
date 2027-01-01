@@ -407,11 +407,11 @@ body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::after { animat
 .laci-pusat { position: absolute; width: 0; height: 0; --tali: color-mix(in srgb, var(--primary) 70%, #fff); }
 .laci-tali { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
 .laci-tali path { stroke: rgba(255, 255, 255, .1); stroke-width: 1.5; }
-.laci-tali g path { stroke: var(--tali); stroke-dasharray: 100; animation: tali-nyala .22s ease-out; }
+.laci-tali g path { stroke: var(--tali); animation: tali-nyala .15s ease-out; }
 .laci-tali .pendar { stroke-width: 13; opacity: .22; }
 .laci-tali .inti { stroke-width: 3.5; }
 .laci-tali .alir { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 5 15; animation: tali-alir .5s linear infinite; }
-@keyframes tali-nyala { from { stroke-dashoffset: 100; } }
+@keyframes tali-nyala { from { opacity: 0; } }
 @keyframes tali-alir { to { stroke-dashoffset: -20; } }
 .laci-judul { position: absolute; left: 0; bottom: var(--atas); width: min(100vw, 360px); margin: 0; transform: translateX(-50%); text-align: center; font-size: 15px; font-weight: 600; line-height: 32px; opacity: .8; }
 .laci-judul.ada { font-size: 26px; font-weight: 800; letter-spacing: -.03em; opacity: 1; }
