@@ -320,7 +320,7 @@ function viewBerandaUsaha() {
         <small>${untung < 0 ? T('Rugi {bulan}', { bulan: esc(bulan) }) : T('Untung {bulan}', { bulan: esc(bulan) })}</small>
         <button type="button" class="chip-buku-saldo" data-aksi="buku" aria-label="${T('Ganti buku')}">${svg('buku')}<span>${T('Ganti buku')}</span></button>
       </div>
-      <div class="baris-saldo"><div class="besar" data-gulir="untung-usaha" data-nilai="${Math.abs(untung)}">${rpBesar(Math.abs(untung))}</div></div>
+      <div class="baris-saldo"><div class="besar" data-gulir="untung-usaha" data-nilai="${Math.abs(untung)}">${rpBesar(Math.abs(untung))}</div>${tombolMata()}</div>
       <button type="button" class="ringkas" data-aksi="tab" data-tab="laporan" aria-label="${T('Laporan untung rugi')}">
         <div><span class="panah-bulat masuk" aria-hidden="true">↓</span><span><small>${T('Penjualan')}</small><b>${rp(masuk)}</b></span></div>
         <div><span class="panah-bulat keluar" aria-hidden="true">↑</span><span><small>${T('Belanja & biaya')}</small><b>${rp(keluar)}</b></span></div>

@@ -37,6 +37,13 @@ function kartuMulai() {
     </section>`;
 }
 
+/** Ikon mata di kartu saldo (buku Keluarga & Usaha): satu-satunya tombol untuk menyamarkan angka. */
+function tombolMata() {
+  return `<button type="button" class="tombol-mata" data-aksi="samar" aria-label="${modeSamar() ? T('Tampilkan nominal') : T('Sembunyikan nominal')}" aria-pressed="${modeSamar()}">${modeSamar()
+    ? '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>'
+    : '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`;
+}
+
 function viewBeranda() {
   const d = S.data;
   const trx = d.transaksi;
@@ -67,9 +74,7 @@ function viewBeranda() {
       </div>
       <div class="baris-saldo">
         <div class="besar" data-gulir="saldo-beranda" data-nilai="${saldo}">${rpBesar(saldo)}</div>
-        <button type="button" class="tombol-mata" data-aksi="samar" aria-label="${modeSamar() ? T('Tampilkan nominal') : T('Sembunyikan nominal')}" aria-pressed="${modeSamar()}">${modeSamar()
-          ? '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>'
-          : '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>
+        ${tombolMata()}
       </div>
       <button type="button" class="ringkas" data-aksi="ringkas-periode" aria-label="${T('Rincian periode ini')}">
         <div><span class="panah-bulat masuk" aria-hidden="true">↓</span><span><small>${T('Pemasukan')}</small><b>${rp(masuk)}</b></span></div>
@@ -2431,11 +2436,6 @@ function viewLainnya() {
         </span>
       </label>
       ${usaha ? '' : baris('atur-pintasan', '⚡', T('Pintasan di Beranda'), pintasanDipilih().map(k => PINTASAN[k][1]).join(' · ') || T('Belum ada pintasan'))}
-      <button class="baris" data-aksi="samar" role="switch" aria-checked="${modeSamar()}">
-        <span class="ikon-bulat">👁</span>
-        <span class="isi"><b>${T('Sembunyikan nominal')}</b><small>${modeSamar() ? T('Angka disamarkan') : T('Samarkan angka saat HP dilihat orang lain')}</small></span>
-        <span class="saklar ${modeSamar() ? 'nyala' : ''}" aria-hidden="true"></span>
-      </button>
       ${baris('atur-kunci', '🔒', T('Kunci aplikasi'), kunciTersimpan() ? (kunciTersimpan().bio ? T('Aktif · PIN + sidik jari/wajah') : T('Aktif · PIN')) : T('Minta PIN saat aplikasi dibuka'))}
     </section>
 

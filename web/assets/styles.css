@@ -379,26 +379,40 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
 .bottomnav .fab svg.ik { width: 24px; height: 24px; stroke-width: 2.6; }
 .bottomnav .fab:active { transform: translate(-50%, -50%) scale(.92); }
 
-/* Belum pernah menahan ＋ di HP ini: cahaya berputar mengelilingi tombol. Hilang setelah menunya pernah dibuka dengan ditahan. */
-.bottomnav .fab.belum-tahu::before {
-  content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(transparent 0 35%, var(--primary) 92%, color-mix(in srgb, var(--primary) 45%, #fff) 97%, transparent);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  animation: putar 1.8s linear infinite;
+/* Belum pernah menahan ＋ di HP ini: tombolnya seperti dipencet, lalu riak air menyebar darinya. Hilang setelah menunya pernah dibuka dengan ditahan. */
+body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu { animation: riak-pencet 3s ease-out infinite; }
+body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::before, body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 2px var(--primary), 0 0 10px 2px color-mix(in srgb, var(--primary) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--primary) 45%, transparent);
+  animation: riak-air 3s cubic-bezier(.15, .6, .4, 1) infinite;
 }
-.laci-buka .bottomnav .fab::before, .catat-terkunci .bottomnav .fab::before { display: none; }
-@media (prefers-reduced-motion: reduce) { .bottomnav .fab.belum-tahu::before { animation: none; } }
+body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::after { animation-delay: .35s; }
+@keyframes riak-pencet { 0%, 12%, 100% { scale: 1; } 5% { scale: .9; } }
+@keyframes riak-air { 0%, 4% { opacity: 0; transform: scale(1); } 8% { opacity: .75; } 60%, 100% { opacity: 0; transform: scale(2.3); } }
+@media (prefers-reduced-motion: reduce) {
+  body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu { animation: none; }
+  body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::before { animation: none; opacity: .4; transform: scale(1.18); }
+  body:not(.laci-buka, .catat-terkunci) .bottomnav .fab.belum-tahu::after { content: none; }
+}
 
-/* ---------- Laci menu: tahan ＋ lalu seret ke menu (app-fitur.js: bukaLaciMenu) ----------
-   Menu melengkung seperti kipas di sekitar ＋ supaya semuanya terjangkau jempol satu tangan. */
+/* ---------- Laci menu: tahan ＋ lalu geser ke arah menu (app-fitur.js: bukaLaciMenu) ----------
+   Menu melengkung seperti kipas di tengah layar; jempol tetap di bawah, dihubungkan tali yang menyala. */
 .bottomnav .fab { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bottomnav .fab svg.ik { transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
 .laci-buka .bottomnav .fab svg.ik { transform: rotate(45deg); }
 .laci-buka .bottomnav { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
 .laci-buka .bottomnav .fab { pointer-events: auto; }
 .laci-buka .nav-isi { visibility: hidden; }
-.laci-menu { position: fixed; inset: 0; z-index: 9; background: linear-gradient(to top, rgba(8, 10, 18, .94) 35%, rgba(8, 10, 18, .7)); color: #fff; animation: pudar .15s; touch-action: none; user-select: none; -webkit-user-select: none; }
-.laci-pusat { position: absolute; width: 0; height: 0; }
+.laci-menu { position: fixed; inset: 0; z-index: 9; background: rgba(12, 18, 20, .9); color: #fff; animation: pudar .15s; touch-action: none; user-select: none; -webkit-user-select: none; }
+.laci-pusat { position: absolute; width: 0; height: 0; --tali: color-mix(in srgb, var(--primary) 70%, #fff); }
+.laci-tali { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
+.laci-tali path { stroke: rgba(255, 255, 255, .1); stroke-width: 1.5; }
+.laci-tali g path { stroke: var(--tali); stroke-dasharray: 100; animation: tali-nyala .22s ease-out; }
+.laci-tali .pendar { stroke-width: 13; opacity: .22; }
+.laci-tali .inti { stroke-width: 3.5; }
+.laci-tali .alir { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 5 15; animation: tali-alir .5s linear infinite; }
+@keyframes tali-nyala { from { stroke-dashoffset: 100; } }
+@keyframes tali-alir { to { stroke-dashoffset: -20; } }
 .laci-judul { position: absolute; left: 0; bottom: var(--atas); width: min(100vw, 360px); margin: 0; transform: translateX(-50%); text-align: center; font-size: 15px; font-weight: 600; line-height: 32px; opacity: .8; }
 .laci-judul.ada { font-size: 26px; font-weight: 800; letter-spacing: -.03em; opacity: 1; }
 .laci-item { position: absolute; left: var(--x); top: var(--y); width: 76px; margin: -25px 0 0 -38px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff;
@@ -409,7 +423,7 @@ svg.ik { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-wid
 .laci-item small { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.15; text-align: center; }
 .laci-item.kini span { box-shadow: 0 0 0 3px var(--primary); color: var(--primary); }
 .laci-item:is(.sorot, :active) span { background: var(--primary); color: var(--on-primary); transform: scale(1.22); }
-@media (prefers-reduced-motion: reduce) { .laci-menu, .laci-item { animation: none; } .laci-item span, .bottomnav .fab svg.ik { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .laci-menu, .laci-item, .laci-tali g path { animation: none; } .laci-item span, .bottomnav .fab svg.ik { transition: none; } }
 
 /* ---------- Pindah layar (app.js: animasiPindah) ----------
    :where() = kekhususan 0, jadi elemen yang punya animasi sendiri tetap memakai animasinya. */
@@ -2284,7 +2298,8 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
     font-size: 15px; font-weight: 800; color: var(--on-primary); gap: 8px;
     box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22);
   }
-  :root:not([data-tampilan="hp"]) .bottomnav .fab::before { display: none; }
+  :root:not([data-tampilan="hp"]) body .bottomnav .fab.belum-tahu { animation: none !important; }
+  :root:not([data-tampilan="hp"]) .bottomnav .fab.belum-tahu::before, :root:not([data-tampilan="hp"]) body:not(.catat-terkunci) .bottomnav .fab.belum-tahu::after { display: none; }
   :root:not([data-tampilan="hp"]) .bottomnav .fab svg.ik { width: 20px; height: 20px; }
   :root:not([data-tampilan="hp"]) .bottomnav .fab:active { transform: scale(.98); }
   :root:not([data-tampilan="hp"]) .bottomnav .nav-bawah { margin-top: auto; }

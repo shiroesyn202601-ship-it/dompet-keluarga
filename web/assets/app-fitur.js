@@ -222,7 +222,7 @@ const LAMA_TAHAN_TAMBAH = 300;
 let tahanTambah = null; // { id, x0, y0, timer, geser } selama jari menekan ＋
 let laciMenu = null;    // { el, tombol: [tombol menu asli], pilih: indeks yang disorot, -1 = tidak ada }
 
-/** Sudah pernah menahan ＋ di HP ini: balon petunjuk & cahaya berputar di tombolnya tidak perlu lagi. */
+/** Sudah pernah menahan ＋ di HP ini: balon petunjuk & riak air di tombolnya tidak perlu lagi. */
 const tahuTahan = () => !!bacaHp('dk_tahu_tahan');
 const menuLaci = () => [...document.querySelectorAll('#nav-isi .nav-lain > button:not(.hanya-lebar)')];
 /** Layar lebar memakai sidebar yang sudah menampilkan semua menu, jadi laci tidak diperlukan. */
@@ -248,17 +248,31 @@ function kipasMenu(n, lebar) {
   return hasil;
 }
 
+// Menunya tampil di tengah layar supaya kelihatan, tetapi jari tetap di bawah: kipas kecil tak terlihat di sekitar ＋
+// (KENDALI × kipas aslinya) memilih menu yang sama, dan tali menyala menghubungkan ＋ → jari → menu yang disorot.
+const KENDALI = .7;
+
+/** Tali dari ＋ (0,0) lewat titik p (jari) ke tengah ikon menu e. */
+function taliLaci(p, e) {
+  const n = Math.hypot(e.x, e.y) || 1, ux = e.x / n, uy = e.y / n, a = Math.hypot(p.x, p.y) * .35, b = Math.hypot(e.x - p.x, e.y - p.y), f = v => v.toFixed(1);
+  return `M0 0C${f(p.x * .3)} ${f(p.y * .3)} ${f(p.x - ux * a)} ${f(p.y - uy * a)} ${f(p.x)} ${f(p.y)}C${f(p.x + ux * b * .35)} ${f(p.y + uy * b * .35)} ${f(e.x)} ${f(e.y + b * .3)} ${f(e.x)} ${f(e.y)}`;
+}
+
 function bukaLaciMenu() {
   const tombol = menuLaci();
   if (laciMenu || !tombol.length) return false;
   const f = document.querySelector('#nav .fab').getBoundingClientRect();
   const cx = f.left + f.width / 2, cy = f.top + f.height / 2;
-  const titik = kipasMenu(tombol.length, Math.min(cx, innerWidth - cx));
+  const dasar = kipasMenu(tombol.length, Math.min(cx, innerWidth - cx)), ys = dasar.map(t => -t.y), tinggi = Math.max(...ys);
+  // Diangkat sampai kipasnya kira-kira di tengah layar, tetapi judul di atasnya tetap muat.
+  const angkat = Math.max(0, Math.min(cy - innerHeight * .5 - (tinggi + Math.min(...ys)) / 2, cy - tinggi - 100));
+  const kendali = dasar.map(t => ({ x: t.x * KENDALI, y: t.y * KENDALI })), titik = dasar.map(t => ({ x: t.x, y: t.y - angkat }));
   document.querySelectorAll('.petunjuk').forEach(x => x.remove());
   const el = document.createElement('div');
   el.id = 'laci-menu';
   el.className = 'laci-menu';
   el.innerHTML = `<div class="laci-pusat" role="menu" aria-label="${T('Menu lainnya')}" style="left:${cx}px;top:${cy}px;--atas:${Math.round(Math.max(...titik.map(t => -t.y)) + 44)}px">
+      <svg class="laci-tali" aria-hidden="true">${titik.map((t, i) => `<path d="${taliLaci(kendali[i], t)}"/>`).join('')}<g></g></svg>
       <p class="laci-judul" aria-live="polite"></p>
       ${tombol.map((b, i) => `<button type="button" role="menuitem" class="laci-item ${b.classList.contains('aktif') ? 'kini' : ''}" data-i="${i}" style="--x:${titik[i].x.toFixed(1)}px;--y:${titik[i].y.toFixed(1)}px">
         <span>${b.querySelector('svg').outerHTML}</span><small>${esc(b.textContent.trim())}</small></button>`).join('')}
@@ -268,18 +282,31 @@ function bukaLaciMenu() {
     if (x) pilihLaci(Number(x.dataset.i));
     else tutupLaciMenu();
   });
+  // Laci yang dibiarkan terbuka: menu yang ditunjuk tetikus atau disentuh ikut menyalakan talinya.
+  el.addEventListener('pointerover', e => {
+    const x = e.target.closest('.laci-item');
+    if (laciMenu && !tahanTambah) sorotLaci(x ? Number(x.dataset.i) : -1);
+  });
   document.body.appendChild(el);
   document.body.classList.add('laci-buka');
-  laciMenu = { el, tombol, titik, cx, cy, pilih: -1 };
+  laciMenu = { el, tombol, titik, kendali, cx, cy, pilih: -1 };
   sorotLaci(-1);
   getarHalus(18);
   return true;
 }
-/** Menu terdekat dari jari (tidak harus tepat di ikonnya); -1 kalau masih di ＋ atau jauh dari semua menu. */
+/** Menu yang dituju jari: ikonnya sendiri di tengah layar, atau arah gesernya di sekitar ＋. -1 kalau masih/kembali di ＋ atau jauh. */
 function menuDekat(x, y) {
-  const jarak = laciMenu.titik.map(t => Math.hypot(laciMenu.cx + t.x - x, laciMenu.cy + t.y - y));
-  const i = jarak.indexOf(Math.min(...jarak));
-  return jarak[i] < 46 ? i : -1;
+  const l = laciMenu, px = x - l.cx, py = y - l.cy;
+  const dekat = (daftar, batas) => {
+    const jarak = daftar.map(t => Math.hypot(t.x - px, t.y - py)), i = jarak.indexOf(Math.min(...jarak));
+    return jarak[i] < batas ? i : -1;
+  };
+  if (Math.hypot(px, py) < 34) return -1;
+  const i = dekat(l.titik, 40), k = i >= 0 ? i : dekat(l.kendali, 54);
+  if (k >= 0) return k;
+  // Di antara keduanya (jari sedang naik ke ikonnya): sorotan terakhir dipertahankan supaya tidak berkedip.
+  const atas = Math.min(...l.titik.map(t => t.y)), tepi = Math.max(...l.titik.map(t => Math.abs(t.x))) + 40;
+  return py < -34 && py > atas && Math.abs(px) < tepi ? l.pilih : -1;
 }
 function tutupLaciMenu() {
   if (!laciMenu) return false;
@@ -288,14 +315,21 @@ function tutupLaciMenu() {
   document.body.classList.remove('laci-buka');
   return true;
 }
-/** Menu di bawah jari disorot, dan namanya ditulis besar di atas kipas karena labelnya tertutup jari. */
-function sorotLaci(i) {
-  const l = laciMenu;
+/** Menu yang dituju disorot, namanya ditulis besar di atas kipas, dan talinya menyala. jari = { x, y } di layar kalau sedang diseret. */
+function sorotLaci(i, jari) {
+  const l = laciMenu, tali = l.el.querySelector('.laci-tali g');
+  if (i < 0) tali.innerHTML = '';
+  else {
+    const e = l.titik[i], j = jari && { x: jari.x - l.cx, y: jari.y - l.cy };
+    const d = taliLaci(j && j.y > e.y + 40 ? j : l.kendali[i], e);
+    if (l.pilih !== i || !tali.firstChild) tali.innerHTML = '<path class="pendar" pathLength="100"/><path class="inti" pathLength="100"/><path class="alir" pathLength="100"/>';
+    tali.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+  }
   if (l.pilih !== i && i >= 0) getarHalus(8);
   l.pilih = i;
   l.el.querySelectorAll('.laci-item').forEach((x, n) => x.classList.toggle('sorot', n === i));
   const judul = l.el.querySelector('.laci-judul');
-  judul.textContent = i >= 0 ? l.tombol[i].textContent.trim() : tahanTambah ? T('Seret ke menu, lalu lepas') : l.dariTombol ? T('Lebih cepat: tahan tombol ＋') : T('Pilih menu');
+  judul.textContent = i >= 0 ? l.tombol[i].textContent.trim() : tahanTambah ? T('Geser sedikit ke arah menu, lalu lepas') : l.dariTombol ? T('Lebih cepat: tahan tombol ＋') : T('Pilih menu');
   judul.classList.toggle('ada', i >= 0);
 }
 /** Tombol "Semua menu" di judul lembar catat, untuk yang belum tahu ＋ bisa ditahan. Hilang saat lembar lain dibuka (bukaSheet). */
@@ -335,7 +369,7 @@ function pilihLaci(i) {
     if (!t || e.pointerId !== t.id) return;
     if (Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 14) t.geser = true;
     if (!laciMenu) { if (t.y0 - e.clientY > 24) mulai(); return; }
-    sorotLaci(menuDekat(e.clientX, e.clientY));
+    sorotLaci(menuDekat(e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
   });
   const selesai = e => {
     const t = tahanTambah;
