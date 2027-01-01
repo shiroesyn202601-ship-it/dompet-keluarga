@@ -70,7 +70,10 @@ const VIDEO_RAPOR = (() => {
   /** Satu slide → { latar, unsur: [{ jenis, x, y, w, h, …, gerak }], diam: detik saat semuanya sudah berhenti }. */
   async function bacaSlide(slide) {
     const w = slide.ownerDocument.defaultView, unsur = [], gambar = [], gerakDari = new Map();
-    const kotak = r => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+    // Di layar berkerapatan pecahan (mis. 2,75×) slide-nya bisa bergeser sepersekian piksel, jadi semua letak dihitung dari sudut slide.
+    const asal = slide.getBoundingClientRect();
+    if (Math.abs(asal.width - LB) > 2) throw Error('ukuran slide ' + asal.width);
+    const kotak = r => ({ x: r.left - asal.left, y: r.top - asal.top, w: r.width, h: r.height });
     const gerakUntuk = e => {
       for (let x = e; x && x !== slide; x = x.parentElement) for (const [pilih, buat] of GERAK) if (x.matches(pilih)) {
         if (!gerakDari.has(x)) gerakDari.set(x, { ...buat(x), kotak: kotak(x.getBoundingClientRect()) });
@@ -109,18 +112,16 @@ const VIDEO_RAPOR = (() => {
       let i = 0;
       for (const h of huruf) {
         r.setStart(n, i); r.setEnd(n, i += h.length);
-        const k = r.getClientRects()[0];
-        if (!k || !k.width) continue;
+        const c = r.getClientRects()[0], k = c && kotak(c);
+        if (!k || !k.w) continue;
         let b = baris[baris.length - 1];
-        if (!b || Math.abs(b.y - k.top) > k.height / 2) baris.push(b = { x: k.left, y: k.top, h: k.height, isi: '', letak: [] });
-        b.isi += /\s/.test(h) ? ' ' : h; b.letak.push([h, k.left]);
+        if (!b || Math.abs(b.y - k.y) > k.h / 2) baris.push(b = { x: k.x, y: k.y, h: k.h, isi: '', letak: [] });
+        b.isi += /\s/.test(h) ? ' ' : h; b.letak.push([h, k.x]);
       }
       const tampil = baris.filter(b => b.y + b.h * .7 < batas);
       if (tampil.length < baris.length && tampil.length) { const b = tampil[tampil.length - 1]; b.isi = b.isi.trimEnd() + '…'; }
       tampil.forEach(b => unsur.push({ jenis: 'teks', x: b.x, y: b.y, h: b.h, isi: b.isi.trimEnd(), letak: b.letak, warna: g.color, font: `${g.fontWeight} ${g.fontSize} "Plus Jakarta Sans", system-ui, sans-serif`, jarak: g.letterSpacing === 'normal' ? '0px' : g.letterSpacing, gerak }));
     };
-    const asal = slide.getBoundingClientRect();
-    if (asal.width !== LB || asal.left) throw Error('ukuran slide ' + asal.width);
     jalan(slide, 1e9);
     await Promise.all(gambar);
     return { latar: w.getComputedStyle(slide).backgroundColor, unsur, diam: Math.max(0, ...[...gerakDari.values()].map(x => x.mulai + x.lama)) };
