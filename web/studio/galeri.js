@@ -97,6 +97,7 @@ const GALERI = al => {
   }
   /** Memasukkan konten ke antrean render. Suara yang belum ada dibuat dulu dengan Gemini. */
   function mintaRender(q) {
+    if (innerWidth < 1100 && q.some(x => x.jenis === 'video')) return kabar('Render videonya dari laptop atau PC. Kontennya ikut tersimpan di Drive.'); // terlalu berat untuk HP (lihat hp.css)
     const siap = q.filter(x => !antre.some(z => z.jenis === 'render' && z.karya.id === x.id && ['tunggu', 'jalan'].includes(z.st))), bisu = siap.some(x => al.belumBersuara(x)); if (!siap.length) return kabar('Sudah ada di antrean');
     tambah(siap.map(x => ({ jenis: 'render', nama: x.nama, karya: al.salinan(x) }))); kabar((siap.length > 1 ? `${siap.length} konten dirender di belakang layar` : 'Dirender di belakang layar') + (bisu ? '. Suara yang belum ada dibuat dulu.' : ''));
   }

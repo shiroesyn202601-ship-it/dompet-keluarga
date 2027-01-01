@@ -75,8 +75,7 @@ label.kolom { display: block; font-size: 13.5px; font-weight: 700; } label.kolom
 dialog { border: 0; border-radius: 16px; background: var(--card); color: var(--text); width: 640px; max-width: calc(100vw - 40px); padding: 18px; } dialog::backdrop { background: rgba(6,20,22,.55); } dialog form { display: grid; gap: 13px; } dialog .kaki { display: flex; gap: 10px; align-items: center; } dialog .kaki span { flex: 1; font-size: 13px; color: var(--muted); }
 .cara { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; } .cara button { padding: 9px 11px; border-radius: 11px; background: var(--card-2); border: 2px solid transparent; text-align: left; font-weight: 700; } .cara small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 1px; } .cara button[aria-pressed=true] { border-color: var(--primary); background: var(--soft); }
 #kabar { position: fixed; inset: auto auto 46px 50%; margin: 0; border: 0; transform: translateX(-50%); background: #062a2e; color: #fff; padding: 9px 14px; border-radius: 11px; font-weight: 600; z-index: 9; }
-#sempit { display: none; }
-@media (max-width: 1099px) { body > :not(#sempit) { display: none !important; } #sempit { display: grid; place-content: center; gap: 8px; padding: 32px; text-align: center; height: 100vh; } }
+#hp-nav, .e-ubah { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Tambahan setelah rancangan */
@@ -99,7 +98,6 @@ body { display: flex; flex-direction: column; } #layar { flex: 1; min-height: 0;
 .tab button { font-size: 14.5px; } .galat { color: var(--bad); font-weight: 600; } .status { white-space: nowrap; } .baris { grid-template-columns: 28px 1fr 92px auto auto; }
 input[type=file] { display: none; } .btn { cursor: pointer; } .btn.kecil-btn { min-height: 30px; padding: 0 11px; font-size: 13px; border-radius: 10px; }
 .saklar { margin-top: 0; }
-@media (max-width: 1099px) { #sempit a { color: var(--primary); } }
 .atas .tengah { display: flex; align-items: center; gap: 4px; }
 
 /* Penanda jenis di sampul daftar konten */

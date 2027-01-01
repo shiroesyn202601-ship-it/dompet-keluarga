@@ -1,5 +1,5 @@
 /**
- * Studio konten (web/studio.html), dibuka dari halaman admin dan khusus PC.
+ * Studio konten (web/studio.html), dibuka dari halaman admin. Tata letak dan gerakan jari untuk HP ada di hp.css dan hp.js.
  *   - Video: JSON cerita → diperiksa (periksa.js) → digambar kode (stok.js, perender.js) → MP4 dibuat di browser ini. Tanpa biaya gambar.
  *   - Gambar: slide feed/story yang disusun di editor.js dari bahan yang sama (data dan templatnya di susun.js), diunduh sebagai JPG atau ZIP.
  *   - Galeri konten dan Akun sosmed: hasil render di Drive dan postingnya, ada di galeri.js.
@@ -361,7 +361,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
 
   // ---------- Studio video: tampilan ----------
   let zona = ''; try { zona = localStorage.getItem('dk_studio_zona') || ''; } catch (e) { /* mode privat */ }
-  const ukurVideo = () => { const p = $('#pv'), sisi = document.fullscreenElement === p ? 0 : 14, h = Math.max(200, Math.min(p.clientHeight - sisi, (p.clientWidth - sisi) * 16 / 9)), b = $('#bv'); b.style.height = h + 'px'; b.style.width = h * 9 / 16 + 'px'; b.style.setProperty('--k', h / 1920); lukisZona(); };
+  const ukurVideo = () => { const p = $('#pv'), sisi = document.fullscreenElement === p ? 0 : 14, h = Math.max(innerWidth < 1100 ? 90 : 200, Math.min(p.clientHeight - sisi, (p.clientWidth - sisi) * 16 / 9)), b = $('#bv'); b.style.height = h + 'px'; b.style.width = h * 9 / 16 + 'px'; b.style.setProperty('--k', h / 1920); lukisZona(); };
   /** Bayangan bagian yang tertutup tombol dan tulisan aplikasi. Hanya pratinjau, tidak ikut ke video. */
   function lukisZona() {
     const el = $('#zona-gambar'); if (!el) return; const z = BANTU.ZONA[zona]; el.hidden = !z; if (!z) return; const [nama, a, b, l, r] = z, px = v => `calc(${v}px * var(--k))`;
@@ -828,7 +828,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   document.addEventListener('fullscreenchange', () => { if (layar === 'video') setTimeout(ukurVideo, 60); });
 
   // ---------- Geser dengan tetikus ----------
-  const geserTerus = (e, gerak, usai) => { const lepas = () => { removeEventListener('pointermove', gerak); removeEventListener('pointerup', lepas); usai(); }; addEventListener('pointermove', gerak); addEventListener('pointerup', lepas); };
+  const geserTerus = (e, gerak, usai) => { const lepas = () => { removeEventListener('pointermove', gerak); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas); usai(); }; addEventListener('pointermove', gerak); addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas); };
   /** Memindahkan objek ke-k di adegan ini dan langsung menggambarnya. Belum disimpan. */
   const letakkan = (k, x, y) => { const o = AD().objek[k], z = RA().objek[k]; z.x = o.x = +Math.max(-.2, Math.min(1.2, x)).toFixed(3); z.y = o.y = +Math.max(-.2, Math.min(1.3, y)).toFixed(3); susunWaktu(); lukisVideo(); };
   /** Benda yang digeser sendiri tidak lagi menempel di tangan. Tempat dan urutannya di gambar tidak berubah. */
@@ -854,7 +854,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
   let bawa = null; document.addEventListener('dragstart', e => { const k = e.target.closest && e.target.closest('.baris, #jalur-adegan .klip'); bawa = k ? { adegan: k.classList.contains('klip'), i: +(k.dataset.k ?? k.dataset.klip) } : null; });
   const tujuan = e => bawa && e.target.closest(bawa.adegan ? '#jalur-adegan .klip' : '.baris'); document.addEventListener('dragover', e => { const k = tujuan(e); if (k) { e.preventDefault(); $$('.tuju').forEach(x => x.classList.remove('tuju')); k.classList.add('tuju'); } });
   document.addEventListener('drop', async e => { const k = tujuan(e); if (!k) return; e.preventDefault(); const { adegan, i } = bawa; bawa = null; $$('.tuju').forEach(x => x.classList.remove('tuju')); if (adegan) { const j = +k.dataset.klip; if (j === i) return; ubahV(() => { const q = J().adegan, [z] = q.splice(i, 1); q.splice(j, 0, z); ke = j; }, false); return keAdegan(j); } if (i !== +k.dataset.k) { await aturKunci({ cara: 'pindah', i, akhir: kunci[i].akhir, ke: +k.dataset.k }); gambarKunci(); } });
-  addEventListener('resize', () => { if (innerWidth < 1100) return; if (layar === 'gambar') editor.ukur(); if (layar === 'video') { aturLebar(); GW.aturTinggi(); lintasan(); } });
+  addEventListener('resize', () => { if (layar === 'gambar') editor.ukur(); if (layar === 'video') { aturLebar(); GW.aturTinggi(); lintasan(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && jalan) hentikan(); });
 
   // ---------- Mulai ----------

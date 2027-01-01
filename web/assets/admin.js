@@ -4,7 +4,7 @@
  *     Pilihan disimpan di HP / komputer ini (localStorage 'dk_admin_tampilan'); bawaan mengikuti lebar layar.
  *   - Pengajuan: kartu hero pendapatan, ringkasan per status (sekaligus filter), pencarian, kartu pengajuan + foto bukti,
  *     tombol Aktifkan / Tolak (dengan alasan) / Nonaktifkan, dan riwayat transaksi per buku.
- *   - Buat konten dan Kunci AI (hanya tampilan Web): membuka studio.html.
+ *   - Buat konten, galeri, dan Kunci AI: membuka studio.html (di tampilan Mobile lewat "Konten" di navigasi bawah).
  *   - Pengaturan penjualan: kapan ditagih, menu Versi penuh, harga, rekening tujuan (masing-masing boleh punya satu QRIS).
  *   - Setiap permintaan ke bot menampilkan garis progres di atas layar; tombol yang sedang bekerja menampilkan putaran + teks.
  * Semua data ada di bot (bot/Kode.gs → apiLisensi_); bot hanya melayani akun Google pemilik bot (atau ADMIN_EMAIL).
@@ -33,6 +33,7 @@
   /** Ikon garis (gaya sama dengan aplikasi: svg.ik). */
   const ik = d => '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const IKON = {
+    konten: ik('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'),
     pesan: ik('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
     kotakMasuk: ik('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'),
     atur: ik('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
@@ -278,6 +279,7 @@
       <button class="${layar === 'pengajuan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengajuan">${IKON.kotakMasuk}<span>Pengajuan</span>${lencana}</button>
       <button class="${layar === 'masukan' ? 'aktif' : ''}" data-aksi="ke" data-layar="masukan">${IKON.pesan}<span>Masukan</span>${lencanaMasukan}</button>
       <button class="${layar === 'pengaturan' ? 'aktif' : ''}" data-aksi="ke" data-layar="pengaturan">${IKON.atur}<span>Pengaturan</span></button>
+      <a href="studio.html">${IKON.konten}<span>Konten</span></a>
       <button data-aksi="akun">${IKON.akun}<span>Akun</span></button>`;
   }
 

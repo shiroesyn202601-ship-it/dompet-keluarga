@@ -110,11 +110,11 @@
 
       /* Mode mobile: satu kolom seperti aplikasi, navigasi pil di bawah */
       .mode-mobile .utama { max-width: 520px; margin: 0 auto; padding-bottom: calc(var(--nav-h) + 36px + env(safe-area-inset-bottom)); }
-      .mode-mobile .navbawah { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 50%; transform: translateX(-50%); z-index: 15;
+      .mode-mobile .navbawah { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 50%; transform: translateX(-50%); z-index: 15;
         bottom: calc(12px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 496px; height: var(--nav-h);
         background: color-mix(in srgb, var(--card) 86%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
         border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-up); }
-      .navbawah button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .navbawah > * { position: relative; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
       .navbawah svg.ik { box-sizing: content-box; padding: 4px 16px; border-radius: 99px; transition: background .2s; }
       .navbawah button.aktif { color: var(--primary); font-weight: 700; }
       .navbawah button.aktif svg.ik { background: var(--primary-soft); }
