@@ -541,7 +541,7 @@ const hariAcara = g => Math.round((keTanggal(g.akhir) - keTanggal(g.awal)) / 864
 const catatanAcara = t => String(t.catatan || '').replace(POLA_LABEL, '').replace(/\s+/g, ' ').trim() || namaT(t.kategori);
 const kepalaAcara = g => { const hari = hariAcara(g); return `<span class="acara-kepala"><span class="ikon-bulat">${ilus(ikonAcara(g.label))}</span>
         <span class="isi"><b>#${esc(g.label)}</b><small><span>${esc(rentangLabel(g).replace(new RegExp(' ' + hariIni().slice(0, 4) + '$'), ''))}</span> · <span>${T('{n} transaksi', { n: g.n })}</span></small></span>
-        <span class="nilai"><b>${rp(g.keluar)}</b>${hari > 1 && g.keluar ? `<small>${T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) })}</small>` : ''}</span></span>`; };
+        <span class="nilai"><b class="hitung">${rp(g.keluar)}</b>${hari > 1 && g.keluar ? `<small>${T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) })}</small>` : ''}</span></span>`; };
 
 /**
  * Lebih dari satu acara: tiap acara satu baris dengan batang berskala sama, jadi panjangnya langsung bisa dibandingkan.
@@ -555,11 +555,11 @@ function barisAcara(daftar, lengkap) {
   const nama = Object.keys(jumlah).sort((a, b) => jumlah[b] - jumlah[a]);
   const palet = [...WARNA_DONAT.slice(0, 5), ...(padat ? [] : ['#38B6E8', '#A16207'])], warna = n => palet[nama.indexOf(n)] || WARNA_DONAT[5];
   const maks = Math.max(1, ...daftar.map(g => g.keluar));
-  const baris = daftar.map(g => {
+  const baris = daftar.map((g, i) => {
     const kat = kategoriAcara(g), lain = kat.slice(3).reduce((a, x) => a + x[1], 0);
     const ket = (w, n, v) => `<span><i style="background:${w}"></i><em>${esc(n)}</em> ${Math.round(v / g.keluar * 100)}%</span>`;
     const besar = lengkap && !padat ? g.trx.filter(t => t.tipe === TIPE.KELUAR).sort((a, b) => b.jumlah - a.jumlah).slice(0, 3) : [];
-    return `<button type="button" class="baris-acara" data-aksi="buka-satu-label" data-label="${esc(g.label)}">${kepalaAcara(g)}
+    return `<button type="button" class="baris-acara" style="--i:${Math.min(i, 9)}" data-aksi="buka-satu-label" data-label="${esc(g.label)}">${kepalaAcara(g)}
       ${kat.length ? `<span class="acara-pita" aria-hidden="true"><span style="width:${Math.max(4, g.keluar / maks * 100).toFixed(1)}%">${kat.map(([n, v]) => `<i style="flex:${v};background:${warna(n)}"></i>`).join('')}</span></span>
       ${padat ? '' : `<span class="acara-legenda">${kat.slice(0, 3).map(([n, v]) => ket(warna(n), namaT(n), v)).join('')}${lain ? ket('var(--muted)', T('Lainnya||sisa'), lain) : ''}</span>`}` : ''}
       ${meterLabel(g)}
@@ -595,7 +595,7 @@ function isiAcara() {
   if (daftar.length === 1) return `<section class="kartu acara-isi"><h3>${T('Label & acara')}</h3><div class="lap-daftar acara-daftar">${kartuAcara(daftar[0])}</div>${kaki}</section>`;
   const mahal = daftar.reduce((a, g) => (g.keluar > a.keluar ? g : a));
   return `<section class="kartu banyak-acara"><h3>${T('Label & acara')}</h3>
-      <div class="tiga-angka dua"><span><small>${T('Total {n} acara', { n: daftar.length })}</small><b>${rp(daftar.reduce((a, g) => a + g.keluar, 0))}</b></span><span><small>${T('Paling mahal')}</small><b>#${esc(mahal.label)}</b></span></div>
+      <div class="tiga-angka dua"><span><small>${T('Total {n} acara', { n: daftar.length })}</small><b class="hitung">${rp(daftar.reduce((a, g) => a + g.keluar, 0))}</b></span><span><small>${T('Paling mahal')}</small><b>#${esc(mahal.label)}</b></span></div>
       ${barisAcara(daftar, true)}
       <button type="button" class="tombol-teks lap-semua" data-aksi="acara-semua" hidden>${T('Lihat semua')} (${daftar.length})</button>${semuaTrxCari && daftar.length > 3 ? '' : kaki}</section>`;
 }
@@ -610,7 +610,7 @@ async function muatAcara() {
   if (semua) semuaTrxCari = semua;
   acaraOffline = !semua;
   const wadah = document.querySelector('.acara-muat');
-  if (wadah) { const panel = wadah.closest('.lap-panel'); wadah.outerHTML = isiAcara(); if (panel) panel.classList.toggle('panel-acara', !panel.querySelector('.banyak-acara')); muatkanLaporan(); tandaiLaporan(); }
+  if (wadah) { const panel = wadah.closest('.lap-panel'); wadah.outerHTML = isiAcara(); if (panel) panel.classList.toggle('panel-acara', !panel.querySelector('.banyak-acara')); muatkanLaporan(); tandaiLaporan(); if (panel && panel.classList.contains('buka')) panel.querySelectorAll('.hitung').forEach(angkaNaik); }
   acaraOffline = false;
 }
 /** Semua acara dalam satu daftar, kalau tidak muat di layarnya. */

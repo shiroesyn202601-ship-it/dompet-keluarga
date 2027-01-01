@@ -2013,9 +2013,19 @@ html[data-ukuran="besar"] { --layar: calc(100vh / 1.12); } html[data-ukuran="san
 .batang-tahun small { position: absolute; bottom: 0; font-size: 11px; font-weight: 600; line-height: 14px; color: var(--muted); }
 .lap-panel > .kartu > .batang-tahun { background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 33.3%) 0 0 / 100% calc(100% - 18px) no-repeat; }
 .batang-tahun .kini i { background: linear-gradient(to top, color-mix(in srgb, var(--primary) 62%, var(--card)), var(--primary)); box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 38%, transparent); } .batang-tahun .kini small { color: var(--text); font-weight: 800; }
-/* Animasi tiap kali layar Kategori, Harian, atau Bagikan dibuka (animasiLayar): .siaga = belum dilihat, .buka = sedang dilihat. */
+/* Animasi tiap kali layar Laporan dibuka (animasiLayar): .siaga = belum dilihat, .buka = sedang dilihat. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .siaga :is(.pita-kat, .rel i, .rel s, .baris-kat .ikon, .cincin-rapor .isi, .cincin-rapor b, .hitung, .grid-hari button, .isi-hari .trx-geser, .duo-alat svg.ik), .siaga :is(.cincin-rapor, .kartu-kal)::before { opacity: 0; } .siaga .batang-tahun i { transform: scaleY(0); }
+  .siaga :is(.pita-kat, .rel i, .rel s, .baris-kat .ikon, .cincin-rapor .isi, .cincin-rapor b, .hitung, .grid-hari button, .isi-hari .trx-geser, .duo-alat svg.ik), .siaga :is(.cincin-rapor, .kartu-kal)::before { opacity: 0; } .siaga :is(.batang-tahun i, .harian-mini i) { transform: scaleY(0); }
+  .siaga :is(.butir-sorotan, .baris-acara, .acara, .lap-daftar > :is(.baris-anggaran-lap, .banding, .trx-geser, .bar-item)) { opacity: 0; } .siaga :is(.lap-meter i, .acara-pita > span) { animation: none; transform: scaleX(0); }
+  .buka .lap-daftar > :is(.baris-anggaran-lap, .banding, .trx-geser, .bar-item) { --t: .45s; animation: naik-hari .45s cubic-bezier(.2, .8, .2, 1) calc(.12s + var(--t)) backwards; }
+  .buka .lap-daftar > :nth-child(1) { --t: 0s !important; } .buka .lap-daftar > :nth-child(2) { --t: .07s !important; } .buka .lap-daftar > :nth-child(3) { --t: .14s !important; } .buka .lap-daftar > :nth-child(4) { --t: .21s !important; } .buka .lap-daftar > :nth-child(5) { --t: .28s !important; } .buka .lap-daftar > :nth-child(6) { --t: .35s !important; }
+  .buka .lap-daftar > :is(.baris-anggaran-lap, .bar-item) .bar i { animation: batang-kat .7s cubic-bezier(.2, .8, .2, 1) calc(.3s + var(--t)) backwards; transform-origin: 0 50%; } .buka .lap-daftar > .banding .banding-batang i { animation: batang-kat .6s cubic-bezier(.2, .8, .2, 1) calc(.3s + var(--t)) backwards; transform-origin: 0 50%; }
+  .buka .lap-daftar > :is(.baris-anggaran-lap, .banding, .bar-item) > .ikon { animation: muncul-rapor .45s cubic-bezier(.2, 1.3, .4, 1) calc(.2s + var(--t)) backwards; } .buka .ra-batang i { animation: batang-tahun .5s calc(.35s + var(--t)) backwards; transform-origin: 50% 100%; }
+  .buka .lap-meter i { animation: batang-kat .9s cubic-bezier(.3, .7, .2, 1) .1s backwards; transform-origin: 0 50%; }
+  .buka .harian-mini i { animation: batang-tahun .5s cubic-bezier(.2, 1.15, .35, 1) calc(.2s + var(--i) * .018s) backwards; transform-origin: 50% 100%; }
+  .buka .butir-sorotan { animation: naik-hari .45s cubic-bezier(.2, .8, .2, 1) calc(.3s + var(--i) * .08s) backwards; } .buka .ikon-sorotan { animation: muncul-rapor .45s cubic-bezier(.2, 1.3, .4, 1) calc(.45s + var(--i) * .08s) backwards; }
+  .buka :is(.baris-acara, .acara) { animation: naik-hari .45s cubic-bezier(.2, .8, .2, 1) calc(.05s + var(--i, 0) * .07s) backwards; } .buka .baris-acara .ikon-bulat { animation: muncul-rapor .45s cubic-bezier(.2, 1.3, .4, 1) calc(.15s + var(--i) * .07s) backwards; }
+  .buka :is(.acara-pita > span, .acara .bar i) { animation: batang-kat .7s cubic-bezier(.2, .8, .2, 1) calc(.25s + var(--i, 0) * .07s) backwards; transform-origin: 0 50%; }
   .buka .pita-kat { animation: buka-pita .8s cubic-bezier(.3, .7, .2, 1) backwards; }
   .buka .baris-kat .ikon { animation: muncul-rapor .45s cubic-bezier(.2, 1.3, .4, 1) calc(.1s + var(--i) * .05s) backwards; }
   .buka .rel i { animation: batang-kat .6s cubic-bezier(.2, .8, .2, 1) calc(.15s + var(--i) * .05s) backwards; } .buka .rel .lebih { animation-delay: calc(.6s + var(--i) * .05s); } .buka .rel s { animation: muncul-batas .3s calc(.5s + var(--i) * .05s) backwards; }

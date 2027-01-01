@@ -947,7 +947,7 @@ function harianMini(pilih) {
   const maks = Math.max(1, ...hari.map(x => per[x] || 0)), puncak = hari.find(x => per[x] === maks);
   if (!puncak) return '';
   return `<div class="harian-mini lap-bila-muat"><p><span>${T('Per hari')}</span><span>${T('Terbanyak {hari}: {jumlah}', { hari: esc(labelHariPendek(puncak)), jumlah: rpPendek(maks) })}</span></p>
-      <div aria-hidden="true">${hari.map(x => `<i class="${x === puncak ? 'puncak' : x > kini ? 'nanti' : ''}" title="${esc(labelHariPendek(x))}: ${rp(per[x] || 0)}" style="height:${per[x] ? Math.max(6, per[x] / maks * 100).toFixed(1) : 3}%"></i>`).join('')}</div>
+      <div aria-hidden="true">${hari.map((x, i) => `<i class="${x === puncak ? 'puncak' : x > kini ? 'nanti' : ''}" title="${esc(labelHariPendek(x))}: ${rp(per[x] || 0)}" style="--i:${i};height:${per[x] ? Math.max(6, per[x] / maks * 100).toFixed(1) : 3}%"></i>`).join('')}</div>
       <p class="tgl-mini" aria-hidden="true">${hari.map((x, i) => (i % 7 ? '' : `<span style="left:${((i + .5) / hari.length * 100).toFixed(1)}%">${Number(x.slice(8))}</span>`)).join('')}</p></div>`;
 }
 
@@ -956,8 +956,8 @@ function kartuRingkasLaporan(pilih) {
   const r = ringkasBulan(pilih), selisih = r.masuk - r.keluar;
   const persen = r.masuk ? Math.round(r.keluar / r.masuk * 100) : null;
   return `<div class="tile lap-ringkas">
-      <div class="angka-ringkas"><div><small>${T('Pengeluaran')}</small><b>${rp(r.keluar)}</b></div>
-        <div class="dua-ringkas"><p><small>${T('Pemasukan')}</small><b>${rp(r.masuk)}</b></p><p><small>${T('Selisih')}</small><b class="${selisih < 0 ? 'minus' : selisih ? 'plus' : ''}">${rp(selisih)}</b></p></div></div>
+      <div class="angka-ringkas"><div><small>${T('Pengeluaran')}</small><b class="hitung">${rp(r.keluar)}</b></div>
+        <div class="dua-ringkas"><p><small>${T('Pemasukan')}</small><b class="hitung">${rp(r.masuk)}</b></p><p><small>${T('Selisih')}</small><b class="hitung ${selisih < 0 ? 'minus' : selisih ? 'plus' : ''}">${rp(selisih)}</b></p></div></div>
       ${persen === null ? '' : `<i class="lap-meter ${persen > 100 ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, persen)}%"></i></i><span class="ket-meter"><span>${T('{persen}% dari pemasukan', { persen })}</span><span>${persen > 100 ? T('Lewat {jumlah}', { jumlah: rp(-selisih) }) : T('Sisa {persen}%', { persen: 100 - persen })}</span></span>`}
       ${harianMini(pilih)}
     </div>`;
@@ -1087,7 +1087,7 @@ function muatkanLaporan() {
   let sela = 0;
   for (let e = atas.previousElementSibling; e; e = e.previousElementSibling) sela += e.offsetHeight + (parseFloat(getComputedStyle(e).marginBottom) || 0);
   lap.style.setProperty('--lap-sela', Math.round(sela) + 'px');
-  const lebar = lapLebar();
+  const lebar = lapLebar(), y = scrollY;
   const semua = [...lap.querySelectorAll('.lap-panel')].map(panel => {
     const wadah = lebar ? panel.parentElement : panel, gaya = getComputedStyle(wadah);
     return { panel, batas: parseFloat(gaya.minHeight) - (lebar ? parseFloat(gaya.paddingTop) + parseFloat(gaya.paddingBottom) : 0) };
@@ -1137,6 +1137,7 @@ function muatkanLaporan() {
     if (!panel.querySelector('.ganti-grafik[open]')) lentur.forEach(x => gambarLentur(x, lentur.length && x.dataset.g === 'k' ? Math.max(0, batas - panel.offsetHeight) : sisa));
   });
   lap.classList.remove('ukur');
+  if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' }); // selama diukur halamannya memendek, jadi posisinya bisa tertarik ke layar sebelumnya
   halamanLaporan().forEach(el => el.classList.toggle('tinggi', el.offsetHeight > parseFloat(getComputedStyle(el).minHeight) + 1));
 }
 
@@ -1167,14 +1168,14 @@ function tandaiLaporan() {
   if (letakLaporan.i !== dulu) simpanPosisi();
 }
 /**
- * Layar Kategori, Harian, dan Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, tanggal bermunculan, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
+ * Tiap layar Laporan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, tanggal bermunculan, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
  * Selama layar lain yang dilihat, grafiknya siaga dalam keadaan kosong supaya tidak berkedip saat digeser masuk.
  * baru = benar-benar baru dibuka; digambar ulang karena datanya berubah tidak mengulang animasi.
  */
 function animasiLayar(kini, baru) {
   if (gerakSedikit()) return;
-  document.querySelectorAll('.pita-kat, .kartu-kal, .kartu-rapor').forEach(x => {
-    const panel = x.closest('.lap-panel'), dilihat = kini.contains(panel);
+  document.querySelectorAll('.lap-panel').forEach(panel => {
+    const dilihat = kini.contains(panel);
     panel.classList.toggle('siaga', !dilihat);
     if (!dilihat) panel.classList.remove('buka');
     else if (baru) { panel.classList.add('buka'); panel.querySelectorAll('.hitung').forEach(angkaNaik); }
@@ -2089,7 +2090,7 @@ function kartuAnggaranLaporan(pilih) {
   };
   return `<section class="kartu">
     <h3>${T('Anggaran')}</h3>
-    <div class="total-anggaran ${pakai > batas ? 'lewat' : ''}"><small>${pakai > batas ? T('Lewat anggaran') : T('Sisa anggaran')} · ${esc(namaBulan(pilih))}</small><b>${rp(Math.abs(batas - pakai))}</b>
+    <div class="total-anggaran ${pakai > batas ? 'lewat' : ''}"><small>${pakai > batas ? T('Lewat anggaran') : T('Sisa anggaran')} · ${esc(namaBulan(pilih))}</small><b class="hitung">${rp(Math.abs(batas - pakai))}</b>
       <i class="lap-meter ${pakai > batas ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, pakai / batas * 100)}%"></i></i>
       <small class="ket-meter"><span>${T('Terpakai {jumlah}', { jumlah: rp(pakai) })}</span><span>${T('dari {jumlah}', { jumlah: rp(batas) })}</span></small></div>
     <div class="daftar-anggaran-lap lap-daftar" data-rinci>${baris.map(x => { const st = status(x.v, x.k.anggaran), sisa = x.k.anggaran - x.v; return `
@@ -2169,8 +2170,8 @@ function kartuSorotan(pilih) {
     <div class="kepala-kartu"><h3>${T('✨ Sorotan')}</h3>${TOMBOL_SEMUA()}
       <button type="button" class="chip chip-kilas" data-aksi="kilas-putar" data-bulan="${esc(pilih)}">${T('▶ Rapor bulanan')}</button></div>
     <div id="ringkas-ai">${ai ? kotakRingkasAi(ai, pilih) : ''}</div>
-    <div class="sorotan lap-daftar">${butir.map(b => `
-      <div class="butir-sorotan ${b.kelas}"><span class="ikon-sorotan">${b.ikon}</span>
+    <div class="sorotan lap-daftar">${butir.map((b, i) => `
+      <div class="butir-sorotan ${b.kelas}" style="--i:${i}"><span class="ikon-sorotan">${b.ikon}</span>
         <span class="isi"><b>${b.judul}</b><small>${esc(b.ket)}</small></span></div>`).join('')}</div>
     ${bisaAi && !ai ? `<button type="button" class="tombol-tambah" style="margin-top:10px" data-aksi="ai-laporan" data-bulan="${esc(pilih)}">${T('✨ Jelaskan periode ini dengan AI')}</button>`
       : !bisaAi && !DEMO.aktif() ? `<button type="button" class="tombol-tambah" style="margin-top:10px" data-aksi="gemini">${T('✨ Aktifkan AI untuk penjelasan periode ini')}</button>` : ''}
@@ -2318,9 +2319,7 @@ function pilihHariLaporan(el) {
   kartu.querySelectorAll('.grid-hari button').forEach(x => { x.classList.toggle('pilih', x === el); x.setAttribute('aria-pressed', x === el); });
   kartu.querySelector('.angka-hari').innerHTML = angkaHari(d);
   kartu.nextElementSibling.outerHTML = kartuIsiHari(d.pilih);
-  const y = scrollY;
   muatkanLaporan(); // jumlah transaksinya lain: daftarnya dipotong ulang
-  if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
 }
 
 function kartuTerbesar(pilih) {
