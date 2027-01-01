@@ -1995,27 +1995,30 @@ html[data-ukuran="besar"] { --layar: calc(100vh / 1.12); } html[data-ukuran="san
 .total-anggaran b span { font-size: 13px; font-weight: 600; color: var(--muted); }
 .total-anggaran .lap-meter { background: color-mix(in srgb, var(--muted) 22%, var(--card-2)); }
 .kpi-sela { margin-bottom: 12px; }
-/* Bagikan: dua cerita (sebulan & setahun) berbagi tinggi layar, lalu alat lain. */
-/* Kartu cerita: poster 9:16 yang bisa diketuk di kiri, keterangan dan tombol di kanan. */
-.lap-panel > .kartu.kartu-cerita { display: flex; flex-direction: row; align-items: stretch; gap: 16px; padding: 12px; }
-.poster-cerita { flex: none; position: relative; width: clamp(104px, 34%, 168px); min-height: 172px; overflow: hidden; container-type: size; border-radius: 16px; background: #c9f24b; color: #111412; }
-.poster-cerita:active { transform: scale(.98); } .poster-cerita:disabled { opacity: .55; }
-.poster-cerita b { position: absolute; left: 9cqw; top: 9cqw; font-size: 34cqw; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
-.poster-cerita img { position: absolute; } .poster-latar { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.poster-tokoh { left: 50%; bottom: 5cqw; height: min(62cqh, 130cqw); width: auto; max-width: none; transform: translateX(-50%); }
-.poster-tahun { background: #0f1a3c; color: #f7b23b; } .poster-tahun .poster-tokoh { height: auto; width: 92cqw; max-height: 58cqh; object-fit: contain; object-position: 50% 100%; }
+/* Bagikan: dua poster berdampingan (sebulan & setahun) mengisi sisa tinggi layar, lalu gambar ringkasan dan riwayat harga. */
+.duo-cerita { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lap-panel .kartu.kartu-cerita { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; }
+/* Tinggi kedua poster sama walau tulisan di bawahnya beda panjang. */
+@supports (grid-template-rows: subgrid) { .duo-cerita { grid-template-rows: 1fr auto; column-gap: 12px; row-gap: 0; } .lap-panel .kartu.kartu-cerita { display: grid; grid-row: span 2; grid-template-rows: subgrid; } }
+.poster-cerita { min-height: 210px; flex: 1 0 210px; position: relative; display: block; width: 100%; overflow: hidden; container-type: size; background: #c9f24b; color: #111412; }
+.poster-cerita:disabled { opacity: .55; }
+.poster-cerita b { position: absolute; left: 8cqw; top: 8cqw; font-size: 34cqw; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+.poster-cerita img { position: absolute; transition: transform .25s; } .poster-latar { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.poster-tokoh { left: 50%; bottom: 58px; height: min(100cqh - var(--judul, 48cqw) - 62px, 120cqw); width: auto; max-width: none; transform: translateX(-50%); }
+.poster-cerita:active .poster-tokoh { transform: translateX(-50%) scale(.96); }
+.poster-tahun { background: #0f1a3c; color: #f7b23b; } .poster-tahun .poster-tokoh { bottom: 54px; height: auto; width: 108cqw; max-height: calc(100cqh - var(--judul, 46cqw) - 54px); object-fit: contain; object-position: 50% 100%; }
 .poster-tahun b { font-size: 37cqw; }
-.poster-bulan em { position: absolute; right: 7cqw; bottom: 7cqw; z-index: 1; width: 30cqw; height: 30cqw; display: grid; place-items: center; border-radius: 9cqw; background: #111412; color: #c9f24b; font-size: 21cqw; font-style: normal; font-weight: 800; line-height: 1; } .poster-bulan em:is(.c, .d) { color: #f7b23b; }
-.poster-bulan em ~ .poster-tokoh { left: 42%; }
-.poster-putar { position: absolute; left: 50%; top: 70%; z-index: 2; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 12px rgba(0, 0, 0, .28); }
-.poster-putar::after { content: ''; position: absolute; left: 17px; top: 13px; border: 9px solid transparent; border-left: 14px solid #111412; border-right: 0; }
-.lap-panel > .kartu > .isi-cerita { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.isi-cerita > small { font-size: 12.5px; font-weight: 600; color: var(--muted); } .isi-cerita h3 { margin: 2px 0 8px; font-size: 18px; letter-spacing: -.02em; line-height: 1.2; }
-.isi-cerita p { margin: 0 0 14px; font-size: 13px; line-height: 1.4; color: var(--muted); } .isi-cerita p b { display: block; font-size: 15px; color: var(--text); }
-.isi-cerita .aksi-form { display: flex; flex-direction: column; gap: 8px; margin: 0; } .isi-cerita .btn { width: 100%; min-height: 44px; padding-block: 8px; }
-.kartu-cerita .btn:disabled { opacity: .45; }
-.kartu-alat .baris:last-child { border-bottom: 0; } .kartu-alat .ikon-bulat img { width: 32px; height: 32px; object-fit: contain; }
-@media (max-height: 740px) { .lap-panel > .kartu.kartu-cerita { padding: 10px; } .poster-cerita { min-height: 134px; } .poster-putar { transform: scale(.8); } .isi-cerita h3 { margin-bottom: 4px; font-size: 16px; } .isi-cerita p { margin-bottom: 8px; } .isi-cerita .aksi-form { flex-direction: row; } .isi-cerita .btn { padding-inline: 4px; font-size: 12.5px; white-space: nowrap; } .isi-cerita .btn-utama { flex: 1.45; } .kartu-alat .baris { padding: 7px 0; } .kartu-alat .baris small { display: none; } .kartu-alat .ikon-bulat { width: 36px; height: 36px; } }
+.poster-bulan em { position: absolute; right: 10px; bottom: 10px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #111412; color: #c9f24b; font-size: 26px; font-style: normal; font-weight: 800; line-height: 1; } .poster-bulan em:is(.c, .d) { color: #f7b23b; }
+.poster-putar { position: absolute; left: 10px; bottom: 10px; z-index: 2; height: 40px; padding: 0 16px 0 14px; display: flex; align-items: center; border-radius: 20px; background: #fff; color: #111412; font-size: 14px; font-weight: 800; }
+.isi-cerita { display: flex; flex-direction: column; padding: 12px; }
+.isi-cerita h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.02em; line-height: 1.2; }
+.isi-cerita p { flex: 1; margin: 0 0 12px; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .isi-cerita p b { display: block; font-size: 14px; color: var(--text); }
+.isi-cerita .btn { flex: none; width: 100%; min-height: 44px; padding: 8px 6px; font-size: 14px; } .isi-cerita .btn:disabled { opacity: .45; }
+.kartu-alat .baris { gap: 14px; padding: 12px 0; } .kartu-alat .baris:last-child { border-bottom: 0; }
+.mini-alat { flex: none; width: 112px; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: var(--card-2); }
+.mini-alat canvas { display: block; width: 100%; height: 100%; }
+.mini-alat img { height: 48px; width: auto; }
+@media (max-height: 740px) { .poster-cerita { --judul: 30cqw; min-height: 150px; flex-basis: 150px; } .poster-cerita b { top: 6cqw; font-size: 24cqw; } .isi-cerita { padding: 10px; } .isi-cerita h3 { font-size: 14.5px; } .isi-cerita p { margin-bottom: 8px; } .isi-cerita p b { font-size: 13px; } .isi-cerita p span { display: none; } .kartu-alat .baris { padding: 8px 0; } .mini-alat { width: 84px; } .mini-alat img { height: 34px; } .kartu-alat .baris small { display: none; } }
 /* Tab Acara: satu acara memenuhi kartu, dua acara masing-masing setengah, dan seterusnya. Isinya mengikuti tinggi yang didapat. */
 .acara-isi .info-kecil { margin: 8px 0 0; }
 .acara-daftar { gap: 0; }
@@ -2363,6 +2366,7 @@ button.lencana:active { transform: scale(.95); }
 .cb-alasan { list-style: none; margin: 0 0 10px; padding: 0; }
 .cb-alasan li { padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
 .cb-alasan li:last-child { border-bottom: 0; }
+body.samar #view .poster-tahun + .isi-cerita p b, body.samar #view .mini-ringkasan { filter: blur(6px); }
 body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
 
 /* ---------- Story ---------- */
@@ -2371,8 +2375,9 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
 .pratinjau-story[aria-busy="true"] { background: linear-gradient(110deg, var(--card-2) 30%, var(--line) 50%, var(--card-2) 70%) 0 0 / 300% 100%; animation: kilau-story 1.2s linear infinite; }
 @keyframes kilau-story { to { background-position: -150% 0; } }
 .pratinjau-story img { width: 100%; height: 100%; display: block; }
-/* Pratinjau gambar sebelum dibagikan (ringkasan 4:5, kilas balik 9:16): tinggi dibatasi supaya muat di layar */
+/* Pratinjau gambar sebelum dibagikan (ringkasan 16:9, kilas balik 9:16): tinggi dibatasi supaya muat di layar */
 .pratinjau-bagikan { width: fit-content; max-width: 78%; margin: 4px auto 14px; border-radius: 20px; overflow: hidden; background: var(--card-2); box-shadow: 0 12px 30px rgba(6, 42, 46, .22); }
+.pratinjau-bagikan.mendatar { max-width: 100%; border-radius: 16px; }
 .pratinjau-bagikan :is(img, video, canvas) { display: block; width: auto; max-width: 100%; height: auto; max-height: 58vh; }
 .pratinjau-bagikan.video-rapor :is(video, canvas) { height: min(54vh, 560px); aspect-ratio: 9 / 16; }
 #aksi-video-rapor { flex-wrap: wrap; } .suara-video { grid-column: 1 / -1; flex: 1 0 100%; margin: 0; text-align: center; }
@@ -2559,7 +2564,10 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
     :root:not([data-tampilan="hp"]) .lap-layar > .lap-panel { min-height: 0 !important; padding-bottom: 0; scroll-snap-align: none; }
     :root:not([data-tampilan="hp"]) .lap-layar.satu > .lap-panel { grid-column: 1 / -1; }
     :root:not([data-tampilan="hp"]) .lap-layar > .panel-acara { min-height: calc(var(--layar) - var(--lap-kepala) - 26px) !important; }
-    :root:not([data-tampilan="hp"]) .lap-layar[data-i="5"] > .lap-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-content: start; } :root:not([data-tampilan="hp"]) .kartu-cerita { min-height: clamp(220px, 40vh, 380px); } :root:not([data-tampilan="hp"]) .kartu-alat { grid-column: 1 / -1; }
+    :root:not([data-tampilan="hp"]) .lap-layar[data-i="5"] > .lap-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-content: start; align-items: start; }
+    :root:not([data-tampilan="hp"]) .poster-cerita { flex: none; min-height: 0; height: auto; aspect-ratio: 9 / 14; max-height: calc(var(--layar) - var(--lap-kepala) - 190px); }
+    /* Ringkasan: gambarnya selebar kartu, tulisannya di bawah. */
+    :root:not([data-tampilan="hp"]) .kartu-alat .baris:first-child { flex-wrap: wrap; padding: 16px 0; } :root:not([data-tampilan="hp"]) .kartu-alat .baris:first-child .mini-alat { width: 100%; }
     :root:not([data-tampilan="hp"]) .lap.ukur .lap-layar { align-items: start; }
     @media (max-height: 860px) { :root:not([data-tampilan="hp"]) .lap .sel-panas { aspect-ratio: 1.7; } }
   }

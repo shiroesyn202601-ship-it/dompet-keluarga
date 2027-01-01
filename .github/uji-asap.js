@@ -81,14 +81,14 @@ async function uji(browser, alamat, bahasa) {
   };
   if (await pindah('Usaha')) {
     const salah = await p.evaluate(() => {
-      const d = S.data, laci = laciKas(), kas = U().tutupKas[0], ket = [];
+      const d = S.data, laci = laciKas(), kas = U().tutupKas[0], ket = [];  // kas kosong pada 1 Januari: data contoh mulai awal tahun
       if (dompetBiasa().some(w => w.saldo < 0)) ket.push('saldo minus');
       if (pesananTerbuka().length !== 4) ket.push('pesanan terbuka ' + pesananTerbuka().length);
       if (U().pesananDaftar.some(x => x.tahap === TAHAP_AKHIR && sisaPesanan(x) !== 0)) ket.push('pesanan selesai belum lunas');
       const buka = pesananTerbuka().reduce((a, x) => a + x.masuk, 0), dp = -d.dompet.find(w => w.nama === DOMPET_USAHA.DP).saldo;
       if (buka !== dp) ket.push('DP ' + dp + ' ≠ ' + buka);
       const sejak = d.transaksi.filter(t => t.tanggal === hariIni()).reduce((a, t) => a + (t.dompet === laci.nama ? (t.tipe === TIPE.MASUK ? t.jumlah : -t.jumlah) : 0) + (t.dompetTujuan === laci.nama ? t.jumlah : 0), 0);
-      if (kas.hitung + sejak !== laci.saldo) ket.push('laci ' + laci.saldo + ' ≠ tutup kas ' + kas.hitung + ' + ' + sejak);
+      if (kas && kas.hitung + sejak !== laci.saldo) ket.push('laci ' + laci.saldo + ' ≠ tutup kas ' + kas.hitung + ' + ' + sejak);
       if (daftarUtang().filter(w => w.saldo && w.tenggat).length !== 3) ket.push('kasbon contoh');
       if (!Object.keys(d.bulanan).every(b => b === d.bulan || d.bulanan[b].masuk > d.bulanan[b].keluar)) ket.push('ada bulan rugi');
       return ket.join(', ');
