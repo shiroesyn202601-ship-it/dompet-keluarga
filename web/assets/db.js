@@ -133,6 +133,9 @@ const SERVER = (() => {
     sudahRapi = {};
   }
 
+  /** Mode coba dimulai lagi: emailnya sama tapi bukunya baru, jadi ID buku yang tersimpan di memori harus dilupakan. */
+  function lupakanMemori() { akun = null; }
+
   async function cariIdDb_() {
     pastikanAkun_();
     if (dbId) return dbId;
@@ -3242,6 +3245,7 @@ const SERVER = (() => {
   }
 
   return {
+    lupakanMemori,
     getData, buatDatabase, hubungkanDatabase, lupakanDatabase, bagikanKe, daftarAnggota, keluarkanAnggota, buatBuku, lupakanBuku, hapusBuku, tambahBuku,
     simpanTransaksi, hapusTransaksi, kembalikanTransaksi, ubahBanyak, hapusBanyak, kembalikanBanyak, simpanAnggaranLabel, simpanKategori, hapusKategori, simpanAnggaran, simpanDompet, hapusDompet,
     simpanRutin, hapusRutin, majukanRutin, simpanCatatan, aturCatatan, hapusCatatan, kembalikanCatatan, tanggalBerikut: tanggalBerikut_, catatUtang, catatPatungan,

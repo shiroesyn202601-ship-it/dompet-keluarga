@@ -1101,6 +1101,7 @@ const AKSI_BUTUH_AKUN = {
 
 function mulaiDemo() {
   DEMO.mulai();
+  SERVER.lupakanMemori();
   tulisHp('dk_tur_tunda', '1'); // tur singkat setelah data contoh tampil
 }
 

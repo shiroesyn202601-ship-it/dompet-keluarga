@@ -939,6 +939,7 @@ const DEMO = (() => {
 
   /** Mulai mode coba dengan data contoh yang baru. */
   function mulai() {
+    try { hapusLokal(EMAIL); } catch (e) { /* mode privat */ } // sisa mode coba sebelumnya menunjuk ke buku yang sudah tidak ada
     st = buatContoh();
     nyala = true;
     try { localStorage.setItem(KUNCI, '1'); } catch (e) { /* mode privat: hanya selama halaman terbuka */ }
