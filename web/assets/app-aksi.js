@@ -741,8 +741,10 @@ const AKSI = {
   },
 
   'tahun': async el => {
-    S.tahun += Number(el.dataset.geser);
-    S.bulan = S.tahun === new Date().getFullYear() ? periodeSekarang() : S.tahun + '-12';
+    const th = S.tahun + Number(el.dataset.geser);
+    if (th > tahunBerjalan()) return;
+    S.tahun = th;
+    S.bulan = th === tahunBerjalan() ? periodeSekarang() : S.tahun + '-12';
     render();
     muat(); // muat ulang transaksi bulan terpilih untuk tab lain, di latar belakang
   },
@@ -760,9 +762,8 @@ const AKSI = {
   'lap-banding': el => { S.lapBanding = el.dataset.mode; render(); },
   // ‹ › di atas kartu rincian: pindah periode (boleh melewati pergantian tahun), tidak melewati periode berjalan.
   'lap-geser': el => {
-    const pilih = S.bulan.slice(0, 4) === String(S.tahun) ? S.bulan : S.tahun + '-12';
-    const k = geserPeriode(pilih, Number(el.dataset.geser));
-    if (k > periodeSekarang()) return;
+    const geser = Number(el.dataset.geser), k = geserPeriode(periodeLaporan(), geser);
+    if (geser > 0 && k > periodeSekarang()) return;
     S.bulan = k;
     S.tahun = Number(k.slice(0, 4));
     render();

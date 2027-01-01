@@ -508,34 +508,72 @@ function meterLabel(g) {
     <small>${s.teks} · ${T('anggaran {jumlah}', { jumlah: rp(batas) })}</small></div>`;
 }
 
-async function bukaLabel() {
-  bukaSheet(T('Label & acara'), KERANGKA_DAFTAR);
-  if (!semuaTrxCari) {
-    try { semuaTrxCari = await api('cariTransaksi', '', ''); } catch (e) { /* offline: periode ini saja */ }
-  }
-  if ($('#sheet-judul').textContent !== T('Label & acara')) return;
+const rentangLabel = g => {
+  const sama = (n) => g.awal.slice(0, n) === g.akhir.slice(0, n), awal = opsi => keTanggal(g.awal).toLocaleDateString(LOKAL, opsi);
+  if (g.awal === g.akhir) return tanggalPendek(g.awal);
+  return (sama(7) ? awal({ day: 'numeric' }) : sama(4) ? awal({ day: 'numeric', month: 'short' }) : tanggalPendek(g.awal)) + ' – ' + tanggalPendek(g.akhir);
+};
+
+/** Satu acara sebagai kartu. Kartu berbagi tinggi layar sama rata; isinya bertambah sesuai tinggi yang didapat (@container di styles.css). */
+function kartuAcara(g) {
+  const perKategori = {}, keluar = g.trx.filter(t => t.tipe === TIPE.KELUAR);
+  keluar.forEach(t => { perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah; });
+  const urut = Object.keys(perKategori).map(n => ({ nama: namaT(n), nilai: perKategori[n] })).sort((a, b) => b.nilai - a.nilai);
+  const atas = urut.length > 5 ? [...urut.slice(0, 4), { nama: T('Lainnya'), nilai: urut.slice(4).reduce((a, x) => a + x.nilai, 0) }] : urut;
+  const hari = Math.round((keTanggal(g.akhir) - keTanggal(g.awal)) / 864e5) + 1;
+  const besar = keluar.slice().sort((a, b) => b.jumlah - a.jumlah).slice(0, 3);
+  const catatan = t => String(t.catatan || '').replace(POLA_LABEL, '').replace(/\s+/g, ' ').trim() || namaT(t.kategori);
+  return `<button type="button" class="acara" data-aksi="buka-satu-label" data-label="${esc(g.label)}">
+      <span class="acara-kepala"><b>#${esc(g.label)}</b><small>${esc(rentangLabel(g))}</small></span>
+      <span class="acara-angka"><strong>${rp(g.keluar)}</strong><small>${T('{n} transaksi', { n: g.n })}${hari > 1 && g.keluar ? ' · ' + T('{jumlah} per hari', { jumlah: rpPendek(Math.round(g.keluar / hari)) }) : ''}</small></span>
+      ${atas.length ? `<span class="acara-batang" aria-hidden="true">${atas.map(x => `<i style="flex-grow:${x.nilai}"></i>`).join('')}</span>
+      <span class="acara-kategori">${atas.map(x => `<span><i></i><em>${esc(x.nama)}</em><b>${rp(x.nilai)}</b></span>`).join('')}</span>` : ''}
+      ${meterLabel(g)}
+      ${besar.length ? `<span class="acara-trx"><small>${T('Pengeluaran terbesar')}</small>${besar.map(t => `<span><em>${esc(catatan(t))}</em><b>${rp(t.jumlah)}</b></span>`).join('')}</span>` : ''}
+    </button>`;
+}
+
+let muatAcaraKini = null, acaraOffline = false;
+/** Isi tab Acara di Laporan: semua label dari semua waktu. Transaksi lama baru diambil saat tabnya didatangi. */
+function isiAcara() {
+  if (!semuaTrxCari && !acaraOffline) return `<div class="acara-muat">${KERANGKA_DAFTAR}</div>`;
   const daftar = ringkasLabel(semuaTrxCari || S.data.transaksi);
-  const rentang = g => g.awal === g.akhir ? tanggalPendek(g.awal) : tanggalPendek(g.awal) + ' – ' + tanggalPendek(g.akhir);
-  $('#sheet-isi').innerHTML = `
-    <p class="info-kecil" style="text-align:left;margin-top:0">${T('Tulis <b>#label</b> di catatan transaksi untuk mengumpulkan pengeluaran lintas kategori, mis. <b>#lebaran</b>, <b>#liburanbali</b>, <b>#renovasi</b>.')}</p>
-    ${daftar.length ? `<div class="daftar-label">${daftar.map(g => `
+  const kaki = `<p class="info-kecil">${!semuaTrxCari ? T('Offline: hanya dari periode ini.') : T('Tulis <b>#label</b> di catatan transaksi, mis. <b>#lebaran</b>, untuk menambah acara.')}</p>`;
+  if (!daftar.length) return `<div class="acara-isi">${kosong('🏷️', T('Belum ada label. Coba tulis "Tiket kereta #mudik" di catatan transaksi.'))}${kaki}</div>`;
+  return `<div class="acara-isi"><div class="lap-daftar acara-daftar">${daftar.map(kartuAcara).join('')}</div>
+      <button type="button" class="tombol-teks lap-semua" data-aksi="acara-semua" hidden>${T('Lihat semua')} (${daftar.length})</button>${kaki}</div>`;
+}
+async function muatAcara() {
+  const data = S.data;
+  if (muatAcaraKini === data) return;
+  muatAcaraKini = data;
+  let semua = null;
+  try { semua = await api('cariTransaksi', '', ''); } catch (e) { /* offline: periode ini saja */ }
+  if (muatAcaraKini === data) muatAcaraKini = null;
+  if (S.data !== data) return; // bukunya sudah diganti atau datanya baru; tab ini meminta lagi
+  if (semua) semuaTrxCari = semua;
+  acaraOffline = !semua;
+  const wadah = document.querySelector('.acara-muat');
+  if (wadah) { wadah.outerHTML = isiAcara(); muatkanLaporan(); tandaiLaporan(); }
+  acaraOffline = false;
+}
+/** Semua acara dalam satu daftar, kalau tidak muat di layarnya. */
+function bukaSemuaAcara() {
+  bukaSheet(T('Label & acara'), `<div class="daftar-label">${ringkasLabel(semuaTrxCari || S.data.transaksi).map(g => `
       <button type="button" class="item-label" data-aksi="buka-satu-label" data-label="${esc(g.label)}">
-        <span class="isi"><b>#${esc(g.label)}</b><small>${T('{n} transaksi', { n: g.n })} · ${esc(rentang(g))}</small>${meterLabel(g)}</span>
+        <span class="isi"><b>#${esc(g.label)}</b><small>${T('{n} transaksi', { n: g.n })} · ${esc(rentangLabel(g))}</small>${meterLabel(g)}</span>
         <span class="nominal keluar">${rp(g.keluar)}</span>
-      </button>`).join('')}</div>`
-    : kosong('🏷️', T('Belum ada label. Coba tulis "Tiket kereta #mudik" di catatan transaksi.'))}
-    ${!semuaTrxCari ? `<p class="info-kecil">${T('Offline: hanya dari periode ini.')}</p>` : ''}`;
+      </button>`).join('')}</div>`);
 }
 
 function bukaSatuLabel(label) {
   const g = ringkasLabel(semuaTrxCari || S.data.transaksi).find(x => x.label === label);
-  if (!g) return bukaLabel();
+  if (!g) return;
   const perKategori = {};
   g.trx.filter(t => t.tipe === TIPE.KELUAR).forEach(t => { perKategori[t.kategori] = (perKategori[t.kategori] || 0) + t.jumlah; });
   const urut = Object.keys(perKategori).map(n => ({ ikon: ikonKategori(n, TIPE.KELUAR), nama: namaT(n), nilai: perKategori[n] })).sort((a, b) => b.nilai - a.nilai);
   const batas = (S.data.anggaranLabel || {})[label] || 0;
   bukaSheet('#' + label, `
-    <button type="button" class="tombol-teks" style="padding-left:0;margin-top:-6px" data-aksi="buka-label">${svg('kembali')} ${T('Semua label')}</button>
     <div class="kpi" style="margin:6px 0 12px">
       <div class="tile"><small>${T('Pengeluaran')}</small><b>${rp(g.keluar)}</b><span>${T('{n} transaksi', { n: g.n })}</span></div>
       ${g.masuk ? `<div class="tile"><small>${T('Pemasukan')}</small><b>${rp(g.masuk)}</b></div>` : ''}
@@ -878,7 +916,7 @@ Object.assign(AKSI, {
     if (!document.execCommand('insertText', false, teks)) input.setRangeText(teks, akhir - ketik.length - 1, akhir, 'end');
     saranTagar(input);
   },
-  'buka-label': () => bukaLabel(),
+  'acara-semua': () => bukaSemuaAcara(),
   'buka-satu-label': el => bukaSatuLabel(el.dataset.label),
   'simpan-anggaran-label': el => {
     const label = el.dataset.label;

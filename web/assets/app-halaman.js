@@ -876,16 +876,26 @@ function bandingPeriode(pilih, mode) {
   return { kini: ringkasBulan(pilih), lalu: ringkasBulan(bulanLalu), bulanLalu, sebagian: false };
 }
 
+const tahunBerjalan = () => Number(periodeSekarang().slice(0, 4));
+/**
+ * Periode yang dilihat di Laporan. Dengan tanggal gajian selain 1, awal Januari masih masuk periode Desember tahun lalu,
+ * jadi S.tahun (tahun kalender) tidak boleh melewati tahun periode berjalan: dulu Laporan melompat ke Desember tahun depan.
+ */
+function periodeLaporan() {
+  S.tahun = Math.min(S.tahun, tahunBerjalan());
+  return S.bulan.slice(0, 4) === String(S.tahun) ? S.bulan : S.tahun + '-12';
+}
+
 /**
  * Laporan dibaca per layar penuh: sekali geser = satu topik (scroll-snap, lihat .lap di styles.css).
  * Di HP tiap .lap-panel satu layar; di layar lebar satu .lap-layar berisi dua panel berdampingan.
  * Daftar panjang (.lap-daftar) dipotong pas setinggi layar oleh muatkanLaporan(), sisanya lewat "Lihat semua".
  */
 function viewLaporan() {
+  const pilih = periodeLaporan();
   const th = S.tahun;
   const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
   const data = bulan.map(ringkasBulan);
-  const pilih = S.bulan.slice(0, 4) === String(th) ? S.bulan : bulan[11];
   const rinci = trxLaporan(pilih);
   // [nama di tab, [[nama panel, isi], …]]; panel tanpa isi dilewati.
   const layar = [
@@ -894,6 +904,7 @@ function viewLaporan() {
     [T('Harian'), [[T('Pola belanja harian'), rinci ? kartuPolaBelanja(pilih) || `<section class="kartu"><h3>${T('Pola belanja harian')}</h3>${kosong('🗓️', T('Belum ada pengeluaran.'))}</section>` : kartuRincianMenunggu(pilih)],
       [T('Pengeluaran terbesar'), kartuTerbesar(pilih) + kartuAnggota(pilih)]]],
     [T('Setahun'), [[T('Setahun {tahun}', { tahun: th }), kartuSetahun(bulan, data, pilih)], [T('Kekayaan bersih'), kartuKekayaan(bulan)]]],
+    [T('Acara'), [[T('Label & acara'), isiAcara()]]],
     [T('Bagikan'), [[T('Bagikan & alat lain'), kartuAlatLaporan(pilih)]]],
   ].map(([nama, panel]) => [nama, panel.filter(p => p[1])]);
   const urut = layar.flatMap(l => l[1]);
@@ -915,7 +926,7 @@ function viewLaporan() {
     <div class="lap">${layar.map(([nama, panel], i) => `
       <div class="lap-layar ${panel.length < 2 ? 'satu' : ''}" data-i="${i}">${panel.map(p => {
         const lanjut = urut[urut.indexOf(p) + 1];
-        return `<section class="lap-panel" aria-label="${p[0]}">${p[1]}
+        return `<section class="lap-panel ${p[1].startsWith('<div class="acara-') ? 'panel-acara' : ''}" aria-label="${p[0]}">${p[1]}
           ${lanjut ? `<button type="button" class="lap-lanjut" data-aksi="lap-lanjut">${lanjut[0]}${svg('maju')}</button>` : ''}</section>`;
       }).join('')}</div>`).join('')}
     </div>`;
@@ -956,7 +967,7 @@ function kartuSetahun(bulan, data, pilih) {
         <div class="pemilih-bulan mini">
           <button type="button" data-aksi="tahun" data-geser="-1" aria-label="${T('Tahun sebelumnya')}">${svg('kembali')}</button>
           <span>${th}</span>
-          <button type="button" data-aksi="tahun" data-geser="1" aria-label="${T('Tahun berikutnya')}">${svg('maju')}</button>
+          <button type="button" data-aksi="tahun" data-geser="1" aria-label="${T('Tahun berikutnya')}" ${th < tahunBerjalan() ? '' : 'disabled'}>${svg('maju')}</button>
         </div></div>
       <div class="kpi kpi-tahun">
         ${tile(T('Pemasukan'), rp(masuk))}
@@ -983,8 +994,6 @@ function kartuAlatLaporan(pilih) {
   const baris = (ikon, judul, ket, aksi, atribut = '') => `
       <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${ikon}</span>
         <span class="isi"><b>${judul}</b><small>${ket}</small></span><span class="panah">${svg('maju')}</span></button>`;
-  const trx = trxLaporan(pilih);
-  const label = trx ? ringkasLabel(trx).sort((a, b) => b.keluar - a.keluar).slice(0, 3) : [];
   return `<section class="kartu"><h3>${T('Bagikan')}</h3>
       ${baris('▶️', T('Rapor bulanan'), T('Putar cerita uang {bulan}', { bulan: bln }), 'kilas-putar', k)}
       ${baris('🖼️', T('Ringkasan {bulan}', { bulan: bln }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', k)}
@@ -992,9 +1001,6 @@ function kartuAlatLaporan(pilih) {
       ${baris('📅', T('Kilas balik {tahun}', { tahun: S.tahun }), T('Rangkuman setahun dalam satu gambar'), 'bagikan-tahunan')}
     </section>
     <section class="kartu"><h3>${T('Alat lain')}</h3>
-      ${baris('🏷️', T('Label & acara'), label.length
-        ? esc(NAMA_BULAN_PENDEK[Number(pilih.slice(5, 7)) - 1]) + ': ' + label.map(g => '#' + esc(g.label) + ' ' + rpPendek(g.keluar)).join(' · ')
-        : T('Kumpulkan pengeluaran lintas kategori, mis. #lebaran'), 'buka-label')}
       ${baris('🧾', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
       ${baris('🖨️', T('Cetak / simpan PDF'), T('Semua bagian laporan dalam satu berkas'), 'cetak-laporan')}
     </section>`;
@@ -1043,8 +1049,10 @@ function tandaiLaporan() {
   atas.querySelectorAll('.lap-tab button').forEach(b => {
     const aktif = b.dataset.i === i;
     b.classList.toggle('aktif', aktif);
+    if (aktif && !b.hasAttribute('aria-current')) b.parentElement.scrollTo({ left: b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2 }); // HP sempit: tabnya bisa digeser
     if (aktif) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   });
+  if (kini.querySelector('.acara-muat')) muatAcara();
   if (panelLaporan && panelLaporan.isConnected && panelLaporan !== kini) {
     const g = kini.querySelector('#geser-grafik');
     if (g) putarGrafik(g, S.grafikLaporan || 0, gerakSedikit());
@@ -1735,7 +1743,7 @@ function bukaTrenKategori(nama, tipe) {
   const th = S.tahun;
   const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
   const nilai = bulan.map(k => kategoriRingkas(ringkasBulan(k), tipe)[nama] || 0);
-  const pilih = S.bulan.slice(0, 4) === String(th) ? S.bulan : bulan[11];
+  const pilih = periodeLaporan();
   const kini = periodeSekarang();
   const selesai = nilai.filter((v, i) => bulan[i] < kini && adaIsi(ringkasBulan(bulan[i])));
   const rata = selesai.length ? Math.round(selesai.reduce((a, v) => a + v, 0) / selesai.length) : 0;
@@ -2106,7 +2114,7 @@ const KOMP = { mode: 'bulan', bulan: [], tahun: [], asal: 'beranda' };
 function bukaBandingkan() {
   if (S.tab !== 'bandingkan') KOMP.asal = S.tab === 'laporan' || S.tab === 'lainnya' ? S.tab : 'beranda';
   if (S.tab === 'laporan') {
-    const pilih = S.bulan.slice(0, 4) === String(S.tahun) ? S.bulan : S.tahun + '-12', kini = periodeSekarang();
+    const pilih = periodeLaporan(), kini = periodeSekarang();
     aturBandingkan(pilih <= kini ? pilih : kini);
   }
   bukaHalaman('bandingkan');
