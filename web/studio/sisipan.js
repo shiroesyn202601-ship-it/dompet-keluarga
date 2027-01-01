@@ -26,7 +26,29 @@ const SISIPAN = (() => {
   const daftarLayar = (K, pilih) => tawaran(K, pilih).map(id => `${id} = ${K.objek[id].buku === 'Usaha' ? '(usaha) ' : ''}${ket(K, id)}. Bagiannya: ${Object.entries(bagian(K, id)).map(([b, k]) => `${b} (${k})`).join('; ')}`).join('\n');
   /** Tulisan closing yang dipasang di akhir, supaya isinya searah dan tidak diulang. */
   const arahClosing = kata => (kata ? `Konten ini ditutup slide promosi bertuliskan: "${kata}". Arahkan masalah ceritanya ke pesan itu, tetapi jangan mengulang kalimatnya.` : '');
-  const perintah = (K, bentuk, pilih, kata = '') => `SISIPAN PROMOSI, WAJIB ADA. Pengguna meminta konten ini memperkenalkan ${MEREK}. Kalau berbenturan dengan petunjuk promosi atau aturan "bukan iklan" di atas, ikuti bagian ini.
+  /** Cara menulis closing yang khusus untuk satu konten (pilihan "Dibuat AI"). */
+  const isiClosing = bentuk => `{ "kalimat": "...", "slogan": "...", "ucap": "...", "tokoh": "kode tokoh", "rasa": "senang" }. Closing tampil tepat setelah ${bentuk === 'video' ? 'adegan' : 'slide'} terakhir, jadi harus terasa sebagai sambungan isi ini, bukan iklan yang bisa ditempel di konten lain:
+  - "kalimat": ajakan besar di layar, paling banyak 7 kata. Pakai barang, kejadian, atau lelucon khas dari isi ini, lalu belokkan ke kebiasaan mencatat atau mengecek uang.
+  - "slogan": satu kalimat kecil, paling banyak 9 kata, tentang apa yang tidak perlu terulang kalau uangnya kelihatan.
+  - "ucap": yang diucapkan pembawa acara, 8 sampai 16 kata, enak didengar, menyambung "kalimat", dan menyebut ${MEREK} tepat satu kali.
+  - "tokoh": satu kode tokoh yang paling diingat dari isi ini, bukan layar dan bukan benda mati. "rasa": emosinya setelah masalahnya beres.
+  - Jangan menyalin ucapan atau tulisan dari isinya, jangan menjelaskan ulang ceritanya, jangan menjanjikan hasil, dan jangan menulis alamat, "unduh", "gratis", atau "tautan di bio".`;
+  const mintaClosing = bentuk => `- Tulis juga closing-nya di "closing", sejajar dengan "judul" di tingkat paling luar JSON. Aturan "jangan menulis ajakan dan slogan" di atas tidak berlaku untuk bagian ini. Bentuknya: ${isiClosing(bentuk)}\n`;
+  /** Meminta closing saja, untuk konten yang isinya sudah jadi. isi: ucapan atau tulisannya. */
+  const perintahClosing = (K, bentuk, { judul, isi, layar }) => `Tulis slide penutup promosi aplikasi ${MEREK} untuk satu ${bentuk === 'video' ? 'video cerita pendek' : 'postingan gambar geser'} ini.
+
+Judul: ${judul}
+Isinya:
+${isi}
+${sah(K, layar) ? `\nAplikasinya diperlihatkan lewat layar: ${ket(K, layar)}.\n` : ''}
+Bahasa Indonesia sehari-hari, seperti mengobrol dengan teman. Balas hanya dengan JSON ${isiClosing(bentuk)}`;
+  /** Closing dari AI → isi yang aman dipasang, atau null kalau tidak ada kalimatnya. pemain: tokoh di kontennya, dipakai kalau pilihan AI tidak dikenal. */
+  function rapikanClosing(j, K, hidup, pemain = []) {
+    if (!j || typeof j !== 'object') return null; const bersih = (v, n) => { let s = (typeof v === 'string' ? v : '').replace(/(https?:\/\/|www\.)\S+|\b\S+\.\S+\/\S*/gi, '').replace(/\s+/g, ' ').trim(); if (s.length > n) s = s.slice(0, n + 1).replace(/\s+\S*$/, '').slice(0, n); return s; };
+    const kalimat = bersih(j.kalimat, 70), bisa = id => K.objek[id] && hidup.includes(K.objek[id].jenis); if (!kalimat) return null; const tokoh = [String(j.tokoh || '').trim().toLowerCase(), ...pemain, 'dinda'].find(bisa) || '', ada = ((K.objek[tokoh] || {}).sudut || {}).depan || [];
+    return { kalimat, slogan: bersih(j.slogan, 90), ucap: bersih(j.ucap, 200) || `${MEREK}. ${kalimat}`, tokoh, rasa: [String(j.rasa || '').trim().toLowerCase(), 'senang'].find(r => ada.includes(r)) || 'biasa' };
+  }
+  const perintah = (K, bentuk, pilih, kata = '', buat = false) => `SISIPAN PROMOSI, WAJIB ADA. Pengguna meminta konten ini memperkenalkan ${MEREK}. Kalau berbenturan dengan petunjuk promosi atau aturan "bukan iklan" di atas, ikuti bagian ini.
 ${bentuk === 'video' ? `- Tepat satu adegan memperlihatkan aplikasinya: saat tokoh menemukan jalan keluar, setelah masalahnya jelas dan sebelum adegan terakhir. HP-nya tampil besar memenuhi layar, jadi "objek" adegan itu hanya berisi satu kode layar dari daftar di bawah, tanpa tokoh dan benda lain. Tokohnya tetap berbicara di "dialog", suaranya terdengar sambil penonton melihat HP.
 - "teks_layar" adegan itu satu judul paling banyak 5 kata, letak "tengah", misalnya "Cek dulu, baru jajan".
 - Selagi dibicarakan, bagian layarnya membesar di depan HP. Isi "sorot" di dialognya dengan kode bagian yang sedang dibahas kalimat itu. Pakai satu atau dua bagian berbeda. Dialog di adegan lain tidak memakai "sorot".
@@ -36,7 +58,7 @@ ${bentuk === 'video' ? `- Tepat satu adegan memperlihatkan aplikasinya: saat tok
 - Isi slide lain tetap berguna tanpa aplikasinya. Slide "layar" menjawab langkah yang paling merepotkan dari slide-slide sebelumnya, jadi pilih layar dan bagian yang cocok dengan topiknya.
 - Slide lain tidak menyebut aplikasinya dan tidak memakai "sorot". Slide promosi penutup dipasang otomatis di paling akhir, jadi jangan menulis ajakan, slogan, atau alamat.`}
 - Hanya sebut kemampuan yang tertulis di keterangannya. Angka di tangkapan layar cuma contoh, jadi jangan dibacakan atau dianggap uang tokohnya.
-${kata ? `- ${arahClosing(kata)}\n` : ''}- Jangan menjanjikan hasil, dan jangan menulis "unduh", "gratis", atau "coba sekarang".
+${buat ? mintaClosing(bentuk) : kata ? `- ${arahClosing(kata)}\n` : ''}- Jangan menjanjikan hasil, dan jangan menulis "unduh", "gratis", atau "coba sekarang".
 - Di "teks" (caption), sebut ${MEREK} satu kali menjelang akhir, lalu bilang tautannya ada di bio.
 Kode layar yang boleh dipakai beserta kode bagiannya, tulis persis:
 ${daftarLayar(K, pilih)}`;
@@ -45,7 +67,7 @@ ${daftarLayar(K, pilih)}`;
 - ${sah(K, pilih) ? 'Layarnya sudah dipilih pengguna, yaitu satu layar di bawah. Semua ide berangkat dari masalah yang dibereskan layar itu, dengan kejadian dan orang yang berbeda-beda.' : 'Untuk tiap ide, pilih satu layar dari daftar di bawah yang langsung membereskan masalahnya. Pakai layar yang beragam, asal tetap cocok.'}
 - Masalah utamanya terjadi karena tokohnya belum melihat atau belum mencatat apa yang ada di layar itu. Kalau layar itu dibuang dan ceritanya tetap selesai, ganti idenya.
 - Kalau ada topik dari pengguna, ambil sisi topik itu yang bertemu dengan layarnya.
-- Ceritanya tetap menarik sebagai cerita. Jangan menyebut nama aplikasinya di "judul", dan sebutkan di "isi" apa yang dilihat tokohnya di layar itu sehingga masalahnya beres.
+- Ceritanya tetap menarik sebagai cerita. Jangan menyebut nama aplikasinya di "judul", dan sebutkan di "isi" apa yang dilihat tokohnya di layar itu sehingga masalahnya beres. "isi" hanya berisi kejadian: tanpa slogan, ajakan, atau "tautan di bio".
 - Hanya pakai kemampuan yang tertulis di keterangannya.
 - "layar" berisi kode layarnya, tulis persis.
 ${kata ? `- ${arahClosing(kata)}\n` : ''}Yang bisa diperlihatkan aplikasinya:
@@ -92,6 +114,6 @@ ${tawaran(K, pilih).map(id => `- ${id} = ${K.objek[id].buku === 'Usaha' ? '(usah
     const id = mau || tebakLayar(K, isi.slide.flatMap(s => (s.unsur || []).map(u => u.teks || '')).join(' ')), sorot = pilihSorot(K, id), t = bagian(K, id)[sorot] || ket(K, id), s = U.susun({ jenis: 'layar', label: '', judul: 'Lihat di satu tempat', baris: [`${t[0].toUpperCase() + t.slice(1)}, ada di ${MEREK}.`], kecil: '', tokoh: id, sorot, rasa: 'biasa', latar: '' }, isi.tema);
     isi.slide.splice(Math.max(1, isi.slide.length - 1), 0, U.ubahUkuran(s, 'feed', isi.uk || 'feed')); return isi;
   }
-  return { MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahIde, ideLayar, cocok, kurang, video, gambar };
+  return { MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahClosing, rapikanClosing, perintahIde, ideLayar, cocok, kurang, video, gambar };
 })();
 if (typeof module !== 'undefined') module.exports = SISIPAN;

@@ -52,7 +52,9 @@ Memakai data dan hubungan itu:
   // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
-  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_TOPIK_LAYAR = O({ topik: daftar(O({ judul: S, isi: S, layar: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) });
+  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_TOPIK_LAYAR = O({ topik: daftar(O({ judul: S, isi: S, layar: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) }), SKEMA_CLOSING = O({ kalimat: S, slogan: S, ucap: S, tokoh: S, rasa: S });
+  /** Skema cerita atau gambar yang sekalian meminta closing-nya. */
+  const skemaBerclosing = s => ({ ...s, properties: { ...s.properties, closing: SKEMA_CLOSING }, required: [...s.required, 'closing'] });
   /** Ide yang tidak punya taruhan tidak bisa diselamatkan naskah sebagus apa pun. */
   const ideKuat = ({ detik = 0, resep = '' } = {}) => { const q = PD.resep(), x = q.find(z => z[0] === resep), orang = Object.entries(PD.urai('data')).map(([k, v]) => [k, v.split('|').map(z => z.trim())]).filter(([, v]) => v.length > 2); return `
 Ide videonya harus membuat orang menonton sampai habis:
@@ -504,7 +506,7 @@ ${aturan()}`;
   function rapikanGambar(j, K, U) {
     if (!j || !Array.isArray(j.slide) || !j.slide.length) throw Error('JSON ini tidak punya "slide". Bentuknya: { "judul": "…", "slide": [ { "jenis": "sampul", "judul": "…" } ] }'); const s = v => (v === undefined || v === null ? '' : String(v).trim());
     const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), ...(o && o.sorot && o.sorot[s(x.sorot)] && { sorot: s(x.sorot) }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
-    if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), tagar: tagar(j.tagar), slide };
+    if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), tagar: tagar(j.tagar), ...(j.closing && typeof j.closing === 'object' && { closing: j.closing }), slide };
   }
 
   // ---------- Kecepatan ----------
@@ -539,6 +541,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, SKEMA_CLOSING, skemaBerclosing, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

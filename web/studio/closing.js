@@ -7,6 +7,7 @@
  * suara: { ucap, pakai, gaya } = tagline yang diucapkan Gemini di video. Rekamannya disimpan seperti suara tokoh, dengan kunci closing-nya sendiri.
  * Tiap unsur bisa punya geraknya sendiri (unsur.anim, lihat efek.js); tanpa itu, cara masuknya ikut `gerak` closing.
  * untuk: 'rapor' = khusus ditampilkan di akhir video rapor bulanan yang dibuat pengguna di aplikasi (tayang.js); tanpa isian = untuk konten.
+ * khusus: kunci konten yang closing-nya ditulis AI dari ceritanya; tanpa isian = closing umum.
  * Konten hanya mencatat kuncinya (x.closing), jadi mengubah desain langsung mengubah semua konten yang memakainya.
  */
 const CLOSING = (() => {
@@ -30,6 +31,17 @@ const CLOSING = (() => {
     kosong: ['Kosong', () => SUSUN.kosong('toska')],
   };
   const baru = k => ({ uk: 'story', tema: 'toska', teks: '', slide: [TEMPLAT[k][1]()], gerak: 'naik', durasi: 3.5, bunyi: [{ nama: 'ting', di: .5 }], suara: { ucap: '', pakai: SUARA_AWAL, gaya: '' } });
+
+  // ---------- Closing dari cerita ----------
+  const RONA = [['#0b4f55', '#ffffff', '#ffe0a0', '#ffc65c', '#062a2e'], ['#1a1040', '#c9f24b', '#ffffff', '#c9f24b', '#1a1040'], ['#fff3dc', '#062a2e', '#0e7c86', '#0e7c86', '#ffffff'], ['#062a2e', '#ffc65c', '#ffffff', '#ffc65c', '#062a2e']];
+  /** b: { kalimat, slogan, ucap, tokoh, rasa } dari SISIPAN.rapikanClosing. suara: suara tagline yang biasa dipakai. Warnanya mengikuti kalimatnya, jadi tidak selalu sama. */
+  function dariCerita(b, suara = {}) {
+    const [latar, warna, merek, pilih, tinta] = RONA[[...b.kalimat].reduce((n, c) => n + c.charCodeAt(0), 0) % RONA.length], o = { ...B, rata: 'center', warna };
+    const pas = (isi, y, px, min, baris) => { for (;; px -= 4) { const u = T(isi, 80, y, 920, px, { ...o, jarak: 1.1 }); if (px <= min || (SUSUN.barisTeks(u).length <= baris && isi.split(' ').every(k => SUSUN.lebarTeks({ ...u, teks: k }) <= 920))) return u; } };
+    const a = pas(b.kalimat, 460, 120, 64, 3), s = b.slogan ? pas(b.slogan, bawah(a) + 24, 54, 38, 2) : null, p = pil(155, bawah(s || a) + 40, 770, pilih, tinta), y0 = p[0].y + p[0].h + 44, unsur = [logo(190, 318, 110), T(MEREK, 320, 340, 620, 58, { ...B, warna: merek }), a, ...(s ? [s] : []), ...p];
+    if (b.tokoh) { const lain = { rasa: b.rasa }; if (STOK.orang.includes(b.tokoh)) { const k = Math.max(.85, Math.min(1.15, (1920 - y0) / 850)); unsur.unshift(SUSUN.objek(b.tokoh, { ...lain, tangan: 'lambai', x: 540 - 260 * k, y: y0, w: 520 * k, h: 1050 * k })); } else { const z = SUSUN.bingkai(b.tokoh), k = Math.min((1620 - y0) / z[3], 640 / z[2]); unsur.unshift(SUSUN.objek(b.tokoh, { ...lain, x: 540 - z[2] * k / 2, y: y0, w: z[2] * k, h: z[3] * k })); } }
+    return { uk: 'story', tema: 'toska', teks: '', slide: [{ latar: { warna: latar }, unsur }], gerak: 'naik', durasi: 3.5, bunyi: [{ nama: 'ting', di: .5 }], suara: { pakai: SUARA_AWAL, gaya: '', ...suara, ucap: b.ucap } };
+  }
 
   // ---------- Suara tagline ----------
   const SUARA_AWAL = 'iklan-hangat', MULAI = .6;
@@ -90,5 +102,5 @@ const CLOSING = (() => {
     const n = b.tetap ? 1 : c.gerak === 'diam' ? +(!b.ditunda || t >= b.mulai) : halus((t - b.mulai) / .45); if (n >= 1) return isi(); if (n <= 0) return;
     g.save(); if (c.gerak === 'naik') g.translate(0, (1 - n) * 130); else if (c.gerak === 'geser') g.translate((n - 1) * 260, 0); else if (c.gerak === 'muncul') { const k = Math.max(.02, pegas(t - b.mulai, .5)); g.translate(b.cx, b.cy); g.scale(k, k); g.translate(-b.cx, -b.cy); } tembus(0, c.gerak === 'muncul' ? Math.min(1, n * 2) : n, isi); g.restore();
   }
-  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, EFEK_MAKS, efek, aturEfek, ucapan, dariSuara, muat, baru, slideUntuk, terpotong, siapkan, lukis };
+  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, EFEK_MAKS, efek, aturEfek, ucapan, dariSuara, muat, baru, dariCerita, slideUntuk, terpotong, siapkan, lukis };
 })();
