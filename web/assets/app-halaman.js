@@ -902,7 +902,7 @@ function viewLaporan() {
     [T('Ringkasan'), [[T('Ringkasan'), kartuRingkasLaporan(pilih) + kartuSorotan(pilih)], [T('Perbandingan'), kartuBanding(pilih) + kartuPintuBanding()]]],
     [T('Kategori'), [[T('Kategori'), kartuKategoriLaporan(pilih, data)], [T('Anggaran'), kartuAnggaranLaporan(bulan, data, pilih)]]],
     [T('Harian'), [[T('Pola belanja harian'), rinci ? kartuPolaBelanja(pilih) || `<section class="kartu"><h3>${T('Pola belanja harian')}</h3>${kosong('🗓️', T('Belum ada pengeluaran.'))}</section>` : kartuRincianMenunggu(pilih)],
-      [T('Pengeluaran terbesar'), kartuTerbesar(pilih) + kartuAnggota(pilih)]]],
+      [T('Pengeluaran terbesar'), kartuTerbesar(pilih) + kartuAnggota(pilih) + kartuSelaTerbesar(pilih)]]],
     [T('Setahun'), [[T('Setahun {tahun}', { tahun: th }), kartuSetahun(bulan, data, pilih)], [T('Kekayaan bersih'), kartuKekayaan(bulan)]]],
     [T('Acara'), [[T('Label & acara'), isiAcara()]]],
     [T('Bagikan'), [[T('Bagikan & alat lain'), kartuAlatLaporan(pilih)]]],
@@ -994,16 +994,16 @@ function kartuAlatLaporan(pilih) {
   const baris = (ikon, judul, ket, aksi, atribut = '') => `
       <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${ikon}</span>
         <span class="isi"><b>${judul}</b><small>${ket}</small></span><span class="panah">${svg('maju')}</span></button>`;
-  return `<section class="kartu"><h3>${T('Bagikan')}</h3>
+  return `<section class="kartu"><h3>${T('Bagikan')}</h3><div class="kisi-alat">
       ${baris('▶️', T('Rapor bulanan'), T('Putar cerita uang {bulan}', { bulan: bln }), 'kilas-putar', k)}
       ${baris('🖼️', T('Ringkasan {bulan}', { bulan: bln }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', k)}
       ${baris('📱', T('Story'), T('Bisa tanpa nominal'), 'bagikan-story', k)}
       ${baris('📅', T('Kilas balik {tahun}', { tahun: S.tahun }), T('Rangkuman setahun dalam satu gambar'), 'bagikan-tahunan')}
-    </section>
-    <section class="kartu"><h3>${T('Alat lain')}</h3>
+    </div></section>
+    <section class="kartu"><h3>${T('Alat lain')}</h3><div class="kisi-alat">
       ${baris('🧾', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
       ${baris('🖨️', T('Cetak / simpan PDF'), T('Semua bagian laporan dalam satu berkas'), 'cetak-laporan')}
-    </section>`;
+    </div></section>`;
 }
 
 // ---------- Laporan: layar penuh ----------
@@ -1012,7 +1012,23 @@ const lapLebar = () => { const l = document.querySelector('.lap-layar'); return 
 /** Satuan geser: panel di HP, sepasang panel di layar lebar. */
 const halamanLaporan = () => [...document.querySelectorAll(lapLebar() ? '.lap-layar' : '.lap-panel')];
 
-/** Sembunyikan butir terakhir daftar sampai panelnya pas satu layar; "Lihat semua" muncul hanya kalau ada yang disembunyikan. */
+/** Grafik .lentur digambar ulang seukuran tempatnya (1 satuan = 1 px), jadi hurufnya tetap wajar di layar mana pun. */
+const tinggiLentur = g => (innerHeight <= 740 ? 140 : g === 'k' ? 170 : 180);
+function gambarLentur(el, tambah) {
+  const w = Math.round(el.clientWidth);
+  if (!w) return;
+  const g = el.dataset.g, h = tinggiLentur(g) + Math.round(tambah), ukuran = w + 'x' + h;
+  if (el.dataset.ukuran === ukuran) return;
+  el.dataset.ukuran = ukuran;
+  const bulan = Array.from({ length: 12 }, (_, i) => S.tahun + '-' + String(i + 1).padStart(2, '0'));
+  el.innerHTML = g === 'k' ? grafikKekayaan(bulan, w, h) : JENIS_GRAFIK[g].gambar(bulan, bulan.map(ringkasBulan), periodeLaporan(), w, h);
+}
+
+/**
+ * Tiap panel dibuat pas satu layar. Kepanjangan: butir terakhir daftar disembunyikan dan "Lihat semua" muncul.
+ * Masih lega: rincian tambahan (.lap-rinci di daftar, lalu .lap-tambahan) ditampilkan selama muat, dan sisa tingginya
+ * dibagi ke grafik dan baris lewat --sisa (px satu panel) dan --lega (px per baris), lihat styles.css.
+ */
 function muatkanLaporan() {
   const lap = document.querySelector('.lap');
   if (!lap) return;
@@ -1022,18 +1038,44 @@ function muatkanLaporan() {
   for (let e = atas.previousElementSibling; e; e = e.previousElementSibling) sela += e.offsetHeight + (parseFloat(getComputedStyle(e).marginBottom) || 0);
   lap.style.setProperty('--lap-sela', Math.round(sela) + 'px');
   const lebar = lapLebar();
-  lap.querySelectorAll('.lap-panel').forEach(panel => {
+  const semua = [...lap.querySelectorAll('.lap-panel')].map(panel => {
+    const wadah = lebar ? panel.parentElement : panel, gaya = getComputedStyle(wadah);
+    return { panel, batas: parseFloat(gaya.minHeight) - (lebar ? parseFloat(gaya.paddingTop) + parseFloat(gaya.paddingBottom) : 0) };
+  });
+  lap.classList.add('ukur'); // tinggi asli tiap panel, belum ditarik setinggi layar
+  semua.forEach(({ panel, batas }) => {
+    const lentur = [...panel.querySelectorAll('.lentur')], tambahan = [...panel.querySelectorAll('.lap-tambahan')], rinci = [...panel.querySelectorAll('[data-rinci]')];
+    panel.style.removeProperty('--sisa');
+    panel.style.removeProperty('--lega');
+    tambahan.forEach(x => x.classList.add('tutup'));
+    rinci.forEach(x => x.classList.remove('rinci'));
+    lentur.forEach(x => gambarLentur(x, 0));
     const daftar = [...panel.querySelectorAll('.lap-daftar')].map(el => ({ isi: [...el.children], tampil: el.children.length, tombol: el.parentElement.querySelector('.lap-semua') }));
     daftar.forEach(d => { d.isi.forEach(x => x.classList.remove('tutup')); if (d.tombol) d.tombol.hidden = true; });
-    const wadah = lebar ? panel.parentElement : panel, gaya = getComputedStyle(wadah);
-    const batas = parseFloat(gaya.minHeight) - (lebar ? parseFloat(gaya.paddingTop) + parseFloat(gaya.paddingBottom) : 0);
     while (panel.offsetHeight > batas + 1) {
       const d = daftar.filter(x => x.tombol && x.tampil > 2).sort((a, b) => b.tampil - a.tampil)[0];
       if (!d) break;
       d.tombol.hidden = false;
       d.isi[--d.tampil].classList.add('tutup');
     }
+    if (panel.classList.contains('panel-acara')) return; // kartu acara sudah berbagi tinggi layar sendiri
+    if (daftar.every(d => d.tampil === d.isi.length)) {
+      const coba = (x, buka, tutup) => { buka(x); if (panel.offsetHeight > batas) tutup(x); };
+      rinci.forEach(x => coba(x, e => e.classList.add('rinci'), e => e.classList.remove('rinci')));
+      tambahan.forEach(x => coba(x, e => e.classList.remove('tutup'), e => e.classList.add('tutup')));
+    }
+    const sisa = Math.max(0, batas - panel.offsetHeight);
+    let baris = 0;
+    panel.querySelectorAll('.kartu:not(.tutup, .kartu-baris)').forEach(k => {
+      const n = k.querySelectorAll('.lap-daftar > :not(.tutup)').length;
+      baris += n;
+      k.style.flexGrow = n || 1;
+    });
+    panel.style.setProperty('--sisa', Math.round(sisa) + 'px');
+    panel.style.setProperty('--lega', Math.round(Math.min(44, sisa / Math.max(1, baris))) + 'px');
+    if (!panel.querySelector('.ganti-grafik[open]')) lentur.forEach(x => gambarLentur(x, lentur.length && x.dataset.g === 'k' ? Math.max(0, batas - panel.offsetHeight) : sisa));
   });
+  lap.classList.remove('ukur');
   halamanLaporan().forEach(el => el.classList.toggle('tinggi', el.offsetHeight > parseFloat(getComputedStyle(el).minHeight) + 1));
 }
 
@@ -1173,11 +1215,10 @@ function deretKekayaan(bulan) {
   });
 }
 
-function kartuKekayaan(bulan) {
-  const deret = deretKekayaan(bulan);
-  const ada = deret.map((v, i) => ({ v, i })).filter(x => x.v !== null);
-  if (ada.length < 2) return '';
-  const W = 340, H = 150, kiri = 40, bawah = 22, atas = 10;
+/** Garis kekayaan bersih akhir tiap periode; ukurannya ditentukan gambarLentur(). */
+function grafikKekayaan(bulan, W = 340, H = 170) {
+  const ada = deretKekayaan(bulan).map((v, i) => ({ v, i })).filter(x => x.v !== null);
+  const kiri = 40, bawah = 22, atas = 10;
   const tinggi = H - bawah - atas;
   const nilai = ada.map(x => x.v);
   let lo = Math.min(0, ...nilai), hi = Math.max(...nilai);
@@ -1189,28 +1230,38 @@ function kartuKekayaan(bulan) {
   const cx = i => kiri + i * lebarGrup + lebarGrup / 2;
   const titik = ada.map(x => [cx(x.i), y(x.v)]);
   const jalur = jalurHalus(titik);
-  const awal = ada[0], akhir = ada[ada.length - 1];
-  const naik = akhir.v - awal.v;
   const grid = [atasSkala, bawahSkala].filter(v => v).map(v => `
     <line class="grid" x1="${kiri}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>
     <text class="sumbu" x="${kiri - 6}" y="${y(v) + 3}" text-anchor="end">${v < 0 ? '−' : ''}${rpPendek(Math.abs(v))}</text>`).join('');
   const label = bulan.map((k, i) => `<text class="sumbu" x="${cx(i)}" y="${H - 6}" text-anchor="middle">${NAMA_BULAN_PENDEK[i]}</text>`).join('');
   const ketuk = ada.map(x => `<rect class="hit" x="${kiri + x.i * lebarGrup}" y="0" width="${lebarGrup}" height="${H}">
     <title>${T('Akhir {bulan}: {jumlah}', { bulan: namaBulan(bulan[x.i]), jumlah: rp(x.v) })}</title></rect>`).join('');
+  return `<svg class="grafik" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Tren kekayaan bersih per bulan')}">
+        ${grid}${label}<line class="dasar" x1="${kiri}" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>
+        <path class="area seri-1" d="${jalur} L${titik[titik.length - 1][0]},${y(0)} L${titik[0][0]},${y(0)} Z"/>
+        <path class="garis seri-1" d="${jalur}" pathLength="1"/>
+        ${titik.map(([x, yy]) => `<circle class="titik seri-1" cx="${x}" cy="${yy}" r="2.8"/>`).join('')}${ketuk}
+      </svg>`;
+}
+
+function kartuKekayaan(bulan) {
+  const ada = deretKekayaan(bulan).map((v, i) => ({ v, i })).filter(x => x.v !== null);
+  if (ada.length < 2) return '';
+  const awal = ada[0], akhir = ada[ada.length - 1];
+  const naik = akhir.v - awal.v;
+  const ubah = ada.map((x, n) => ({ i: x.i, v: x.v, d: n ? x.v - ada[n - 1].v : null })).filter(x => x.d !== null).reverse();
   return `<section class="kartu">
     <h3>${T('Kekayaan bersih')}</h3>
     <div class="banding" style="border:0;padding-top:0">
       <span class="isi"><b>${rp(akhir.v)}</b><small>${T('akhir {bulan}', { bulan: esc(namaBulan(bulan[akhir.i])) })}</small></span>
       ${naik ? `<span class="${naik > 0 ? 'turun' : 'naik'}">${naik > 0 ? '▲' : '▼'} ${rp(Math.abs(naik))}<small>${T('sejak {bulan}', { bulan: esc(NAMA_BULAN_PENDEK[awal.i]) })}</small></span>` : ''}
     </div>
-    <div class="slide-grafik diam" style="padding:0">
-      <svg class="grafik" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Tren kekayaan bersih per bulan')}">
-        ${grid}${label}<line class="dasar" x1="${kiri}" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>
-        <path class="area seri-1" d="${jalur} L${titik[titik.length - 1][0]},${y(0)} L${titik[0][0]},${y(0)} Z"/>
-        <path class="garis seri-1" d="${jalur}" pathLength="1"/>
-        ${titik.map(([x, yy]) => `<circle class="titik seri-1" cx="${x}" cy="${yy}" r="2.8"/>`).join('')}${ketuk}
-      </svg>
-    </div>
+    <div class="slide-grafik diam" style="padding:0"><div class="lentur" data-g="k">${grafikKekayaan(bulan)}</div></div>
+    <h4 class="sub-laporan">${T('Perubahan per bulan')}</h4>
+    <div class="lap-daftar">${ubah.map(x => `
+      <div class="banding"><span class="isi"><b>${esc(namaBulan(bulan[x.i]))}</b><small>${rp(x.v)}</small></span>
+        ${x.d ? `<span class="${x.d > 0 ? 'turun' : 'naik'}">${x.d > 0 ? '▲' : '▼'} ${rp(Math.abs(x.d))}</span>` : `<span>${T('sama')}</span>`}</div>`).join('')}</div>
+    ${TOMBOL_SEMUA()}
     <p class="info-kecil" style="text-align:left;margin-top:6px">${T('Dompet + tabungan + aset + piutang − utang. Dihitung mundur dari saldo sekarang, jadi perubahan nilai aset atau saldo yang disesuaikan tidak tercatat per bulan.')}</p>
   </section>`;
 }
@@ -1519,13 +1570,13 @@ async function bagikanTahunan(th) {
 }
 
 /** Grafik batang berkelompok: 2 seri, satu sumbu, ujung atas membulat 4px, celah 2px antar batang. */
-function grafikBulanan(bulan, data, pilih) {
-  const W = 340, H = 190, kiri = 36, bawah = 22, atas = 8;
+function grafikBulanan(bulan, data, pilih, W = 340, H = 190) {
+  const kiri = 36, bawah = 22, atas = 8;
   const tinggi = H - bawah - atas;
   const skala = angkaBulat(Math.max(1, ...data.map(x => Math.max(x.masuk, x.keluar))));
   const y = v => atas + tinggi - v / skala * tinggi;
   const lebarGrup = (W - kiri) / 12;
-  const bw = Math.min(10, (lebarGrup - 8) / 2);
+  const bw = Math.min(22, (lebarGrup - 8) / 2);
   const dasar = y(0);
 
   const grid = [skala / 2, skala].map(v => `
@@ -1551,8 +1602,8 @@ function grafikBulanan(bulan, data, pilih) {
 }
 
 /** Tren pemasukan & pengeluaran sebagai garis, titik tiap bulan. */
-function grafikGaris(bulan, data, pilih) {
-  const W = 340, H = 190, kiri = 36, bawah = 22, atas = 10;
+function grafikGaris(bulan, data, pilih, W = 340, H = 190) {
+  const kiri = 36, bawah = 22, atas = 10;
   const tinggi = H - bawah - atas;
   const skala = angkaBulat(Math.max(1, ...data.map(x => Math.max(x.masuk, x.keluar))));
   const y = v => atas + tinggi - v / skala * tinggi;
@@ -1609,8 +1660,8 @@ function jalurHalus(t) {
 }
 
 /** Selisih (pemasukan − pengeluaran) per bulan: batang ke atas = surplus, ke bawah = defisit. */
-function grafikSelisih(bulan, data, pilih) {
-  const W = 340, H = 190, kiri = 36, bawah = 22, atas = 8;
+function grafikSelisih(bulan, data, pilih, W = 340, H = 190) {
+  const kiri = 36, bawah = 22, atas = 8;
   const tinggi = H - bawah - atas;
   const nilai = data.map(d => d.masuk - d.keluar);
   const skala = angkaBulat(Math.max(1, ...nilai.map(Math.abs)));
@@ -1618,7 +1669,7 @@ function grafikSelisih(bulan, data, pilih) {
   const bawahSkala = adaMinus ? -skala : 0;
   const y = v => atas + (skala - v) / (skala - bawahSkala) * tinggi;
   const lebarGrup = (W - kiri) / 12;
-  const bw = Math.min(16, lebarGrup - 8);
+  const bw = Math.min(36, lebarGrup - 8);
   const nol = y(0);
 
   const grid = (adaMinus ? [skala, -skala] : [skala / 2, skala]).map(v => `
@@ -1667,7 +1718,7 @@ function geserGrafik(bulan, data, pilih) {
       ${JENIS_GRAFIK.map((j, i) => `
         <div class="slide-grafik" role="group" aria-label="${T('{judul} ({i} dari {n})', { judul: j.judul, i: i + 1, n: JENIS_GRAFIK.length })}">
           <div class="legenda">${j.legenda}</div>
-          ${j.gambar(bulan, data, pilih)}
+          <div class="lentur" data-g="${i}">${j.gambar(bulan, data, pilih)}</div>
         </div>`).join('')}
     </div>
     <div class="titik-grafik" role="tablist" aria-label="${T('Jenis grafik')}">
@@ -1737,9 +1788,17 @@ function kartuKategoriLaporan(pilih, data) {
     const k = kategoriRingkas(x, tipe);
     Object.keys(k).forEach(n => { per[n] = (per[n] || 0) + k[n]; });
   });
+  // Baris kedua tiap kategori, tampil kalau layarnya lega.
+  const trx = setahun ? null : trxLaporan(pilih), isiBulan = setahun ? data.filter(x => kategoriRingkas(x, tipe) && adaIsi(x)).length : 0;
+  const rinciBaris = n => {
+    if (setahun) return isiBulan > 1 ? T('{jumlah} per bulan', { jumlah: rp(Math.round(per[n] / isiBulan)) }) : '';
+    const k = trx ? trx.filter(t => t.tipe === tipe && t.kategori === n) : [];
+    if (!k.length) return '';
+    return T('{n} transaksi', { n: k.length }) + (k.length > 1 ? ' · ' + T('rata-rata {jumlah}', { jumlah: rp(Math.round(per[n] / k.length)) }) : '');
+  };
   const urut = Object.keys(per).map(n => ({
     ikon: ikonKategori(n, tipe), nama: namaT(n), nilai: per[n],
-    atribut: `data-aksi="tren-kategori" data-nama="${esc(n)}" data-tipe="${esc(tipe)}"`,
+    atribut: `data-aksi="tren-kategori" data-nama="${esc(n)}" data-tipe="${esc(tipe)}"`, rinci: rinciBaris(n),
   })).sort((a, b) => b.nilai - a.nilai);
   const total = urut.reduce((a, x) => a + x.nilai, 0);
   const pil = (aksi, nilai, aktif, label) => `<button type="button" class="${aktif ? 'aktif' : ''}" aria-pressed="${aktif}" data-aksi="${aksi}" data-mode="${esc(nilai)}">${label}</button>`;
@@ -1750,7 +1809,7 @@ function kartuKategoriLaporan(pilih, data) {
       <div class="segmen segmen-kecil" role="group">${pil('lap-kategori', 'bulan', !setahun, T('Bulan'))}${pil('lap-kategori', 'tahun', setahun, T('Tahun'))}</div>
     </div>
     ${urut.length
-      ? donatKategori(urut, total) + `<div class="lap-daftar">${barBerperingkat(urut, total)}</div>${TOMBOL_SEMUA()}`
+      ? donatKategori(urut, total) + `<div class="lap-daftar" data-rinci>${barBerperingkat(urut, total)}</div>${TOMBOL_SEMUA()}`
       : kosong('🧾', tipe === TIPE.MASUK ? T('Belum ada pemasukan.') : T('Belum ada pengeluaran.'))}
   </section>`;
 }
@@ -1830,9 +1889,13 @@ function kartuAnggaranLaporan(bulan, data, pilih) {
     const kiniV = ringkasBulan(pilih).kategori[k.nama] || 0;
     return { k, sel, lewat, n: dihitung.length, kiniV };
   }).sort((a, b) => b.lewat - a.lewat || b.kiniV / b.k.anggaran - a.kiniV / a.k.anggaran);
+  const pakai = baris.reduce((a, x) => a + x.kiniV, 0), batas = kat.reduce((a, k) => a + k.anggaran, 0);
   const namaSt = { aman: T('aman'), hampir: T('hampir habis'), lewat: T('lewat anggaran'), kosong: T('belum ada data'), nanti: T('belum terjadi') };
   return `<section class="kartu">
     <h3>${T('Anggaran vs realisasi · {tahun}', { tahun: S.tahun })}</h3>
+    <div class="total-anggaran lap-tambahan"><small>${esc(namaBulan(pilih))}</small><b>${rp(pakai)} <span>/ ${rp(batas)}</span></b>
+      <i class="lap-meter ${pakai > batas ? 'lewat' : ''}" aria-hidden="true"><i style="width:${Math.min(100, pakai / batas * 100)}%"></i></i>
+      <small>${pakai > batas ? T('Lewat {jumlah} dari total anggaran', { jumlah: rp(pakai - batas) }) : T('Sisa {jumlah} dari total anggaran', { jumlah: rp(batas - pakai) })}</small></div>
     <div class="daftar-anggaran-lap lap-daftar">${baris.map(x => `
       <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="${esc(x.k.nama)}" data-tipe="${esc(TIPE.KELUAR)}">
         <span class="ikon">${ilus(ikonKategori(x.k.nama, TIPE.KELUAR))}</span>
@@ -2042,7 +2105,7 @@ function kartuPolaBelanja(pilih) {
     const nanti = iso > hari;
     if (!nanti) { perPekan[(d.getDay() + 6) % 7] += n; hitungPekan[(d.getDay() + 6) % 7]++; }
     sel.push(`<button type="button" class="sel-panas t${tingkat} ${iso === hari ? 'hari-ini' : ''} ${nanti ? 'nanti' : ''}" data-aksi="hari-laporan"
-      data-tgl="${iso}" data-n="${n}" data-k="${jumlahTrx[iso] || 0}" aria-label="${esc(labelHariPendek(iso))}: ${rp(n)}">${d.getDate()}</button>`);
+      data-tgl="${iso}" data-n="${n}" data-k="${jumlahTrx[iso] || 0}" aria-label="${esc(labelHariPendek(iso))}: ${rp(n)}"><span>${d.getDate()}</span>${n ? `<small class="lap-rinci">${rpPendek(n)}</small>` : ''}</button>`);
   }
   const rata = perPekan.map((v, i) => (hitungPekan[i] ? v / hitungPekan[i] : 0));
   const maksPekan = Math.max(1, ...rata);
@@ -2051,7 +2114,7 @@ function kartuPolaBelanja(pilih) {
     <h3>${T('Pola belanja harian')}</h3>
     <div class="kal-panas">
       <div class="kepala-panas">${NAMA_HARI_SEMINGGU.map(h => `<span>${h}</span>`).join('')}</div>
-      <div class="grid-panas">${sel.join('')}</div>
+      <div class="grid-panas" data-rinci>${sel.join('')}</div>
       <div class="skala-panas"><small>${T('Sedikit')}</small>${[0, 1, 2, 3, 4].map(t => `<i class="t${t}"></i>`).join('')}<small>${T('Banyak')}</small></div>
     </div>
     <h4 class="sub-laporan">${T('Rata-rata per hari dalam seminggu')}</h4>
@@ -2072,6 +2135,21 @@ function kartuTerbesar(pilih) {
     <div class="lap-daftar">${atas.map(itemTrx).join('')}</div>
     ${TOMBOL_SEMUA()}
   </section>`;
+}
+
+/** Pelengkap layar Pengeluaran terbesar kalau masih lega: jumlah & rata-rata transaksi, lalu pengeluaran per dompet. */
+function kartuSelaTerbesar(pilih) {
+  const keluar = (trxLaporan(pilih) || []).filter(t => t.tipe === TIPE.KELUAR);
+  if (!keluar.length) return '';
+  const total = keluar.reduce((a, t) => a + t.jumlah, 0), per = {};
+  keluar.forEach(t => { per[t.dompet] = (per[t.dompet] || 0) + t.jumlah; });
+  const urut = Object.keys(per).map(n => ({ ikon: ikonDompet(n), nama: namaT(n), nilai: per[n] })).sort((a, b) => b.nilai - a.nilai).slice(0, 5);
+  return `<div class="kpi kpi-sela lap-tambahan">
+      <div class="tile"><small>${T('Jumlah transaksi')}</small><b>${keluar.length}</b></div>
+      <div class="tile"><small>${T('Rata-rata per transaksi')}</small><b>${rp(Math.round(total / keluar.length))}</b></div>
+    </div>
+    <section class="kartu lap-tambahan"><h3>${T('Pengeluaran per dompet')}</h3>
+      <div class="lap-daftar">${barBerperingkat(urut, total)}</div></section>`;
 }
 
 
@@ -2097,9 +2175,10 @@ function kartuBanding(pilih) {
     .filter(x => x.selisih)
     .sort((p, q) => Math.abs(q.selisih) - Math.abs(p.selisih))
     .slice(0, 12);
+  const maksBaris = Math.max(1, ...baris.map(x => Math.max(x.kini, x.lalu)));
   const delta = (s, dasar) => {
     if (!s) return T('sama');
-    const persen = dasar ? ` (${s > 0 ? '+' : '−'}${Math.abs(Math.round(s / dasar * 100))}%)` : ' ' + T('(baru)');
+    const persen = `<small>${dasar ? (s > 0 ? '+' : '−') + Math.abs(Math.round(s / dasar * 100)) + '%' : T('(baru)')}</small>`; // baris kedua: di HP sempit nominalnya tidak melipat
     return `<span class="${s > 0 ? 'naik' : 'turun'}">${s > 0 ? '▲' : '▼'} ${rp(Math.abs(s))}${persen}</span>`;
   };
   const totKini = pb.kini.keluar - jumlahWajib(pb.kini, wajib);
@@ -2110,15 +2189,30 @@ function kartuBanding(pilih) {
     ${pilihan}
     ${pb.sebagian ? `<p class="info-kecil" style="text-align:left;margin:-6px 0 4px">${T('Periode ini baru berjalan {n} hari, jadi keduanya dihitung sampai hari ke-{n} saja.', { n: pb.hariKe })}</p>` : ''}
     <div class="banding"><span class="isi"><b>${adaWajib ? T('Total di luar pengeluaran wajib') : T('Total pengeluaran')}</b><small>${rp(totLalu)} → ${rp(totKini)}</small></span>${delta(totKini - totLalu, totLalu)}</div>
-    <div class="lap-daftar">${baris.map(x => `
+    <div class="lap-daftar" data-rinci>${baris.map(x => `
       <div class="banding">
         <span class="ikon">${ilus(ikonKategori(x.nama, TIPE.KELUAR))}</span>
-        <span class="isi"><b>${esc(namaT(x.nama))}</b><small>${rp(x.lalu)} → ${rp(x.kini)}</small></span>
+        <span class="isi"><b>${esc(namaT(x.nama))}</b><small>${rp(x.lalu)} → ${rp(x.kini)}</small>
+          <i class="lap-rinci banding-batang" aria-hidden="true"><i style="width:${x.lalu / maksBaris * 100}%"></i><i class="${x.selisih > 0 ? 'naik' : 'turun'}" style="width:${x.kini / maksBaris * 100}%"></i></i></span>
         ${delta(x.selisih, x.lalu)}
       </div>`).join('') || `<p class="info-kecil">${T('Tidak ada perubahan per kategori.')}</p>`}</div>
     ${TOMBOL_SEMUA()}
     <p class="info-kecil" style="text-align:left">${T('▲ pengeluaran naik · ▼ pengeluaran turun')}</p>
+    ${grafikEnamPeriode(pilih)}
   </section>`;
+}
+
+/** Pelengkap Perbandingan kalau layarnya lega: pengeluaran 6 periode terakhir, tanpa pengeluaran wajib seperti angka di atasnya. */
+function grafikEnamPeriode(pilih) {
+  const wajib = namaKategoriWajib();
+  const deret = [-5, -4, -3, -2, -1, 0].map(n => geserPeriode(pilih, n)).map(k => ({ k, x: ringkasBulan(k) })).map(o => ({ k: o.k, v: o.x.keluar - jumlahWajib(o.x, wajib), ada: adaIsi(o.x), w: jumlahWajib(o.x, wajib) }));
+  while (deret.length && !deret[0].ada) deret.shift();
+  if (deret.length < 2) return '';
+  const maks = Math.max(1, ...deret.map(o => o.v));
+  return `<div class="enam-periode lap-tambahan"><h4 class="sub-laporan">${T('{n} periode terakhir', { n: deret.length })}${deret.some(o => o.w) ? ` <small>${T('tanpa pengeluaran wajib')}</small>` : ''}</h4>
+      <div class="pola-pekan" style="grid-template-columns:repeat(${deret.length},minmax(0,1fr))">${deret.map(o => `
+        <button type="button" class="${o.k === pilih ? 'puncak' : ''}" data-aksi="lap-bulan" data-bulan="${o.k}" aria-label="${esc(namaBulan(o.k))}: ${rp(o.v)}"><span class="nilai-pekan">${o.v ? rpPendek(o.v) : '–'}</span>
+          <span class="batang-pekan"><i style="height:${Math.max(o.v ? 4 : 0, o.v / maks * 100)}%"></i></span><small>${NAMA_BULAN_PENDEK[Number(o.k.slice(5)) - 1]}</small></button>`).join('')}</div></div>`;
 }
 
 // ---------- Halaman: Bandingkan (tabel 2–6 bulan / tahun berdampingan) ----------
@@ -2299,7 +2393,7 @@ function kartuAnggota(pilih) {
   if (urut.length < 2) return '';
   return `<section class="kartu">
     <h3>${T('Pengeluaran per anggota · {bulan}', { bulan: esc(namaBulan(pilih)) })}</h3>
-    ${barBerperingkat(urut, urut.reduce((a, x) => a + x.nilai, 0))}
+    <div class="lap-daftar">${barBerperingkat(urut, urut.reduce((a, x) => a + x.nilai, 0))}</div>
   </section>`;
 }
 

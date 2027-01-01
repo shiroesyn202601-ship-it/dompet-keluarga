@@ -896,6 +896,7 @@ function kosong(ikon, teks) {
 
 /**
  * Bar horizontal berperingkat, satu warna. items: [{ ikon, nama, nilai, atribut? }] sudah terurut besar → kecil.
+ * rinci (opsional): keterangan kecil di bawah batang, di Laporan hanya tampil kalau layarnya lega.
  * atribut (opsional, sudah di-escape): mis. 'data-aksi="..." data-nama="..."' → barisnya jadi tombol yang bisa diketuk.
  */
 function barBerperingkat(items, totalUntukPersen) {
@@ -907,7 +908,8 @@ function barBerperingkat(items, totalUntukPersen) {
       <span class="ikon">${ilus(x.ikon)}</span>
       <span class="nama">${esc(x.nama)}</span>
       <span class="nilai">${rp(x.nilai)}${totalUntukPersen ? ` <small>${Math.round(x.nilai / totalUntukPersen * 100)}%</small>` : ''}</span>
-      <span class="bar"><i style="width:${Math.max(2, x.nilai / maks * 100)}%"></i></span>
+      <span class="bar"><i style="width:${Math.max(2, x.nilai / maks * 100)}%"></i></span>${x.rinci ? `
+      <span class="ket lap-rinci">${x.rinci}</span>` : ''}
     </${tag}>`;
   }).join('');
 }
