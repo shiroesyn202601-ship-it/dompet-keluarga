@@ -1,6 +1,6 @@
 /* Studio di HP: layar di bawah 1100 piksel, atau tampilan Mobile yang dipilih di PC (media-nya diatur hp.js). Selain itu tidak berlaku, jadi tampilan desktop di studio.css tidak ikut berubah.
    Mesinnya sama dengan desktop; yang berbeda hanya tata letak di sini dan navigasi bawah serta gerakan jari di hp.js. */
-html, body { overscroll-behavior: none; } body { height: 100dvh; -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; } body { position: fixed; inset: 0; height: auto; /* bukan 100dvh: di aplikasi terpasang Android nilainya bisa lebih tinggi dari layar, dan navigasi bawah terdorong keluar */ -webkit-tap-highlight-color: transparent; }
 /* Tampilan Mobile di layar lebar: satu kolom di tengah */
 .hp-di-pc { background: var(--meja); } .hp-di-pc body { max-width: 520px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line); } .hp-di-pc :is(#kotak, #rinci) { max-width: 520px !important; margin: auto auto 0 !important; }
 button, a, select, label { touch-action: manipulation; }
@@ -35,12 +35,12 @@ body:has(.kerja) #kabar { top: 104px; bottom: auto; }
 .studio.video #menu::before, .galeri:has(.dipilih .sampul.video) ~ .bar-pilih::after { content: "Render videonya dari laptop atau PC. Kontennya ikut tersimpan di Google Drive."; display: block; padding: 8px 10px; font-size: 13px; line-height: 1.4; color: var(--muted); } .bar-pilih::after { text-align: center; }
 
 /* Dialog: lembar dari bawah */
-#kotak, #rinci { width: 100% !important; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+#kotak, #rinci { width: 100% !important; max-width: none; max-height: 92%; margin: auto 0 0; border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 #kotak form { grid-template-columns: minmax(0, 1fr); } #kotak .kaki { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); margin: 0 -16px calc(-16px - env(safe-area-inset-bottom)); padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); flex-wrap: wrap; background: var(--card); border-top: 1px solid var(--line); z-index: 2; } #kotak .kaki > span:empty { display: none; } #kotak .kaki > span { flex: 1 1 100%; } #kotak .kaki .btn { flex: 1; }
 .cara, .cara:has(:nth-child(4)), .topik { grid-template-columns: minmax(0, 1fr) !important; } .kisi.besar { grid-template-columns: repeat(3, 1fr); } .profil { grid-template-columns: 92px minmax(0, 1fr); } .p-media { grid-template-columns: minmax(0, 1fr); } .barisan { flex-wrap: wrap; } .barisan > .isian { flex: 1 1 110px; }
 .baris-suara { grid-template-columns: 40px minmax(0, 1fr) auto; }
-#rinci { height: 94dvh; padding: 0; } #rinci[open] { grid-template: 42% minmax(0, 1fr) / minmax(0, 1fr); } .r-rinci footer { flex-wrap: wrap; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-#lihat { height: 100dvh; padding: 12px 10px; } #lihat[open] { grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; gap: 10px; } .l-atas { flex-wrap: wrap; } .l-gambar { grid-column: 1 / -1; grid-row: 2; } #lihat > .ikon { grid-row: 3; justify-self: center; }
+#rinci { height: 94%; padding: 0; } #rinci[open] { grid-template: 42% minmax(0, 1fr) / minmax(0, 1fr); } .r-rinci footer { flex-wrap: wrap; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+#lihat { height: 100%; max-height: 100%; padding: 12px 10px; } #lihat[open] { grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; gap: 10px; } .l-atas { flex-wrap: wrap; } .l-gambar { grid-column: 1 / -1; grid-row: 2; } #lihat > .ikon { grid-row: 3; justify-self: center; }
 
 /* Kepala editor */
 .atas { padding: 0 6px; gap: 2px; z-index: 9; } .atas .nama { flex: 1; width: 0; padding: 5px 4px; text-overflow: ellipsis; } .atas #tersimpan { display: none; } .atas .tengah { margin: 0; gap: 0; } .atas .btn.utama { width: 42px; padding: 0; font-size: 0; gap: 0; margin-left: 4px; }
