@@ -24,7 +24,7 @@ const DEMO = (() => {
   const EMAIL_PASANGAN = 'andi@coba.invalid';
 
   let nyala = false;
-  const VERSI_CONTOH = 7; // naikkan kalau data contoh ditambah fitur baru
+  const VERSI_CONTOH = 8; // naikkan kalau data contoh ditambah fitur baru
   let st = null;          // { email, n, ss: { id: { sheets: [{ sheetId, title, rows, lindung }] } }, files: { id: {...} }, izin: { id: [...] } }
   const isiFoto = new Map(); // foto lampiran (Blob) hanya di memori; tidak muat di localStorage
   let asli = null;        // fungsi GOOGLE yang asli, dipasang lagi saat mode coba berakhir
@@ -500,21 +500,22 @@ const DEMO = (() => {
     const BEDA = { 8: [-5000, 'Salah kembalian'], 19: [10000, 'Tidak tahu'], 31: [-12000, 'Lupa dicatat'] }; // hari ke belakang → selisih kas
 
     for (let d = new Date(awal), sisaHari = Math.round((hariIni - awal) / 864e5); d <= akhir; d = geser(d, 1), sisaHari--) {
+      // Hari yang belum tiba tidak menyentuh laci, supaya isi laci = uang hari ini dan cocok saat tutup kas.
       const hari = d.getDay(), akhirPekan = hari === 0 || hari === 6;
       const banyak = (akhirPekan ? 4 : 2) + Math.floor(acak() * 3);
       for (let i = 0; i < banyak; i++) {
         const [kue, harga] = pilih(KUE), n = acak() < 0.3 ? 2 : 1, r = acak();
-        catat('', d, MASUK, harga * n, JUAL, r < 0.45 ? LACI : r < 0.85 ? QRIS : BANK, '', kue + (n > 1 ? ' x' + n : ''), 8 + acak() * 10, acak() < 0.8 ? EMAIL : EMAIL_PASANGAN);
+        catat('', d, MASUK, harga * n, JUAL, r < 0.45 && sisaHari >= 0 ? LACI : r < 0.85 ? QRIS : BANK, '', kue + (n > 1 ? ' x' + n : ''), 8 + acak() * 10, acak() < 0.8 ? EMAIL : EMAIL_PASANGAN);
       }
       (acara[+d] || []).forEach(f => f());
       if (!sisaHari) continue; // hari ini belum selesai
       if (hari === 2 || hari === 5) catat('', d, KELUAR, antara(280000, 420000), BAHAN, BANK, '', pilih([L('Telur, tepung & gula', 'Eggs, flour & sugar'), L('Mentega & cokelat', 'Butter & chocolate'), L('Keju & susu', 'Cheese & milk')]), 7);
       if (d.getDate() === 10) catat('', d, KELUAR, antara(150000, 250000), 'Kemasan', BANK, '', L('Dus & plastik kue', 'Cake boxes & bags'), 9);
-      if (acak() < 0.25) catat('', d, KELUAR, antara(15000, 25000), 'Ongkir & bensin', LACI, '', L('Antar pesanan', 'Order delivery'), 17, EMAIL_PASANGAN);
+      if (acak() < 0.25) catat('', d, KELUAR, antara(15000, 25000), 'Ongkir & bensin', sisaHari > 0 ? LACI : BANK, '', L('Antar pesanan', 'Order delivery'), 17, EMAIL_PASANGAN);
       RUTIN.forEach(r => { if (r.hari === d.getDate() && !belumDibayar(d, hariIni)) catat('', d, KELUAR, r.jumlah, r.kategori, BANK, '', r.nama, 9); });
       if (hari === 0 || hari === 3) { // setor uang laci & cairkan QRIS ke rekening
         const setor = Math.floor((saldo[LACI] - 300000) / 50000) * 50000;
-        if (setor > 0) catat('', d, TRANSFER, setor, '', LACI, BANK, L('Setor uang laci', 'Cash deposit'), 19);
+        if (setor > 0 && sisaHari > 0) catat('', d, TRANSFER, setor, '', LACI, BANK, L('Setor uang laci', 'Cash deposit'), 19);
         if (saldo[QRIS] > 0) catat('', d, TRANSFER, saldo[QRIS], '', QRIS, BANK, L('Pencairan QRIS', 'QRIS payout'), 19.2);
       }
       if (sisaHari > 0 && sisaHari <= 45) {
