@@ -417,7 +417,7 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
 
   // ---------- Studio video: tampilan ----------
   let zona = ''; try { zona = localStorage.getItem('dk_studio_zona') || ''; } catch (e) { /* mode privat */ }
-  const ukurVideo = () => { const p = $('#pv'), sisi = document.fullscreenElement === p ? 0 : 14, h = Math.max(innerWidth < 1100 ? 90 : 200, Math.min(p.clientHeight - sisi, (p.clientWidth - sisi) * 16 / 9)), b = $('#bv'); b.style.height = h + 'px'; b.style.width = h * 9 / 16 + 'px'; b.style.setProperty('--k', h / 1920); lukisZona(); };
+  const ukurVideo = () => { const p = $('#pv'), sisi = document.fullscreenElement === p ? 0 : 14, h = Math.max(HP.aktif() ? 90 : 200, Math.min(p.clientHeight - sisi, (p.clientWidth - sisi) * 16 / 9)), b = $('#bv'); b.style.height = h + 'px'; b.style.width = h * 9 / 16 + 'px'; b.style.setProperty('--k', h / 1920); lukisZona(); };
   /** Bayangan bagian yang tertutup tombol dan tulisan aplikasi. Hanya pratinjau, tidak ikut ke video. */
   function lukisZona() {
     const el = $('#zona-gambar'); if (!el) return; const z = BANTU.ZONA[zona]; el.hidden = !z; if (!z) return; const [nama, a, b, l, r] = z, px = v => `calc(${v}px * var(--k))`;
@@ -818,7 +818,7 @@ await tukarKlip(semua[+d.sTukar].k); putarSuara(+d.sTukar, false);
     const b = e.target.closest('button'), m = $('#menu'); if (m && !m.hidden && !e.target.closest('[data-unduh]')) m.hidden = true; if (!b) return; const d = b.dataset;
     if ('tutup' in d) return $('#kotak').close(); if (d.masuk !== undefined) { b.disabled = true; try { await GOOGLE.masuk(true); mulai(); } catch (x) { layarMasuk(x.message); } return; }
     if (d.aksi === 'tema') { const baru = b.title.includes('gelap') ? 'dark' : 'light'; document.documentElement.dataset.theme = baru; try { localStorage.setItem('dk_admin_tema', baru); } catch (x) { /* mode privat */ } if (layar === 'pustaka') hentikan(); return LAYAR[layar](); }
-    if (d.aksi === 'mode') { if (d.mode === 'mobile') { try { localStorage.setItem('dk_admin_tampilan', 'mobile'); } catch (x) { /* mode privat */ } location.href = 'admin.html'; } return; } if (d.aksi === 'akun') { location.href = 'admin.html#akun'; return; }
+    if (d.aksi === 'mode') { return HP.atur(d.mode); } if (d.aksi === 'akun') { location.href = 'admin.html#akun'; return; }
     if (d.ke) return pindah(d.ke); if ('baru' in d) return dialogBaru(); if (d.bentuk) { bentukBaru = d.bentuk; caraBaru = CARA[bentukBaru][0][0]; return dialogBaru(); } if (d.cara) { caraBaru = d.cara; return dialogBaru(); } if (d.saring) { saring = d.saring; return gambarDaftar(); }
     if ('contoh' in d) { const j = await ambilContoh(); return buka(await tambahKarya('video', j.judul, j)); } if (d.karya) return buka(karya.find(x => x.id === d.karya));
     if ('menuDaftar' in d) { let w = 0; try { w = +localStorage.getItem('dk_studio_cadangan'); } catch (x) { /* mode privat */ } m.hidden = !m.hidden; m.innerHTML = `<button data-cadangkan>Cadangkan semua<small>${w ? 'Terakhir ' + kapan(w) : 'Konten dan suara, dalam satu berkas'}</small></button><button data-panduan>Panduan AI<small>Sifat tokoh, resep cerita, dan aturan untuk AI</small></button><button data-pulihkan>Pulihkan cadangan<small>Yang sudah ada di sini tidak ditimpa versi lama</small></button>`; return; }

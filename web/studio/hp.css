@@ -1,6 +1,8 @@
-/* Studio di HP (layar di bawah 1100 piksel). Hanya dimuat selebar itu (lihat studio.html), jadi tampilan desktop di studio.css tidak ikut berubah.
+/* Studio di HP: layar di bawah 1100 piksel, atau tampilan Mobile yang dipilih di PC (media-nya diatur hp.js). Selain itu tidak berlaku, jadi tampilan desktop di studio.css tidak ikut berubah.
    Mesinnya sama dengan desktop; yang berbeda hanya tata letak di sini dan navigasi bawah serta gerakan jari di hp.js. */
 html, body { overscroll-behavior: none; } body { height: 100dvh; -webkit-tap-highlight-color: transparent; }
+/* Tampilan Mobile di layar lebar: satu kolom di tengah */
+.hp-di-pc { background: var(--meja); } .hp-di-pc body { max-width: 520px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line); } .hp-di-pc :is(#kotak, #rinci) { max-width: 520px !important; margin: auto auto 0 !important; }
 button, a, select, label { touch-action: manipulation; }
 .isian, .atas .nama, .e-angka input, .ph-ketik.isian, #f-json, #b-json, #e-json, #b-pandu, #b-prompt, #b-jawab { font-size: 16px !important; } /* di bawah 16px iPhone memperbesar layar saat mengetik */
 .btn { min-height: 42px; } .btn.kecil-btn { min-height: 38px; } .ikon { width: 40px; height: 40px; flex: none; } .pilih button { min-height: 36px; }
