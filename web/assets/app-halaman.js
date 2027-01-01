@@ -1118,7 +1118,7 @@ function gambarLogo(g, x, y, s) {
 }
 /**
  * Latar gambar yang dibagikan, senada dengan slide Rapor Keuangan: dasar selalu teal tema aplikasi; yang berganti per suasana
- * hanya dekorasinya (dua bola cahaya). Suasana: 'a' (sangat sehat) | 'b' | 'c' | 'd' (perlu perhatian) | 'netral' | 'tahun'.
+ * hanya dekorasinya (dua bola cahaya). Suasana: 'a' (sangat sehat) | 'b' | 'c' | 'd' (perlu perhatian) | 'netral'.
  */
 const PALET_LATAR = {
   a: ['#4ade80', '#fde047'],
@@ -1126,7 +1126,6 @@ const PALET_LATAR = {
   c: ['#fbbf24', '#fb923c'],
   d: ['#f87171', '#c084fc'],
   netral: ['#94a3b8', '#60a5fa'],
-  tahun: ['#f5a524', '#f472b6'],
 };
 function latarMeriah(g, W, H, suasana) {
   const [k1, k2] = PALET_LATAR[suasana] || PALET_LATAR.b;
@@ -1236,14 +1235,73 @@ async function kirimGambar(blob, nama, judul, keterangan, simpan) {
   toast(T('Gambar disimpan ke folder unduhan ✔'));
 }
 
-/** Kilas balik satu tahun sebagai gambar 1080×1920 (9:16): angka utama, grafik 12 bulan, bulan terhemat/terboros, kategori terbesar. */
+/** Warna poster rata gambar bagikan, sama dengan slide Rapor (.kilas di styles.css). Latar mengikuti nilai rapor; tanpa nilai = lime. */
+const POSTER = { HITAM: '#111412', BIRU: '#9fd8ff', PINK: '#ffb1d8', ORANYE: '#ff6a3d', LIME: '#c9f24b', KUNING: '#f7b23b' };
+const latarPoster = nilai => (nilai ? { a: POSTER.LIME, b: POSTER.BIRU, c: POSTER.KUNING, d: POSTER.ORANYE, netral: '#e8eaef' }[nilai.kelas] : POSTER.LIME);
+
+/** Alat gambar poster: teks (dipotong "…" kalau melebihi lebarMaks), kotak bersudut bulat, ukuran huruf yang muat, dan jarak huruf. */
+function alatPoster(g) {
+  const huruf = (ukuran, tebal) => { g.font = `${tebal || 700} ${ukuran}px "Plus Jakarta Sans", system-ui, sans-serif`; };
+  return {
+    teks(s, x, y, ukuran, warna, tebal, rata, lebarMaks) {
+      huruf(ukuran, tebal);
+      g.fillStyle = warna; g.textAlign = rata || 'left';
+      let t = String(s);
+      if (lebarMaks && g.measureText(t).width > lebarMaks) {
+        while (t.length > 1 && g.measureText(t + '…').width > lebarMaks) t = t.slice(0, -1);
+        t = t.trimEnd() + '…';
+      }
+      g.fillText(t, x, y);
+    },
+    kotak(x, y, w, h, isi, rad) { g.fillStyle = isi; g.beginPath(); g.roundRect(x, y, w, h, rad || 36); g.fill(); },
+    /** Ukuran huruf terbesar (≤ maks) supaya teks muat selebar w. */
+    muat(s, maks, w) { huruf(maks, 800); return Math.floor(Math.min(maks, maks * w / g.measureText(s).width)); },
+    rapat(v) { if ('letterSpacing' in g) g.letterSpacing = v; },
+  };
+}
+
+/** Peta kotak kategori di gambar poster: makin besar kotaknya, makin banyak uangnya. aman: tanpa nominal. */
+function gambarPetaKotak(g, peta, total, [X, Y, LB, TG], latar, aman) {
+  const { teks, kotak, rapat } = alatPoster(g);
+  const { HITAM, BIRU, PINK, ORANYE, LIME, KUNING } = POSTER;
+  const warna = [HITAM, latar === ORANYE ? KUNING : ORANYE, latar === PINK ? LIME : PINK, latar === BIRU ? LIME : BIRU, '#ffffff'];
+  petaKotak(peta).forEach(({ x, y, w, h, d, i }) => {
+    const bx = X + x * LB + 4, by = Y + y * TG + 4, bw = w * LB - 8, bh = h * TG - 8, tinta = i ? HITAM : '#ffffff';
+    const persen = persenKilas(d.v, total) + '%';
+    kotak(bx, by, bw, bh, warna[i], 12);
+    if (!i) { // kotak terbesar memanjang: persen di kiri, nama di kanan
+      const besar = Math.min(170, bh * .8);
+      rapat('-7px');
+      teks(persen, bx + 28, by + bh / 2 + besar * .36, besar, latar, 800);
+      rapat('0px');
+      teks(d.nama, bx + bw - 32, by + bh / 2 + (aman ? 16 : -6), 46, tinta, 800, 'right', bw * .52);
+      if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 32, by + bh / 2 + 46, 36, tinta, 600, 'right');
+      return;
+    }
+    if (bh < (aman ? 150 : 184)) { // kotak pendek: persen di kiri, nama & jumlah di kanannya, supaya tidak bertumpuk
+      rapat('-2px');
+      teks(persen, bx + 22, by + bh / 2 + 19, 52, tinta, 800);
+      const lp = g.measureText(persen).width + 40;
+      rapat('0px');
+      teks(d.nama, bx + bw - 22, by + bh / 2 + (aman ? 10 : -7), 28, tinta, 800, 'right', bw - lp - 22);
+      if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 22, by + bh / 2 + 24, 26, tinta, 600, 'right', bw - lp - 22);
+      return;
+    }
+    rapat('-3px');
+    teks(persen, bx + 28, by + 84, 72, tinta, 800, 'left', bw - 50);
+    rapat('0px');
+    teks(d.nama, bx + 28, by + bh - (aman ? 28 : 66), 32, tinta, 800, 'left', bw - 50);
+    if (!aman) teks('Rp' + rpPendek(d.v), bx + 28, by + bh - 26, 30, tinta, 600, 'left', bw - 50);
+  });
+}
+
+/** Kilas balik satu tahun sebagai poster 1080×1920 (9:16), segaya Rapor bulanan: peta kategori, grafik 12 bulan, bulan terhemat/terboros, tiga angka. */
 async function bagikanTahunan(th) {
   const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0'));
   const data = bulan.map(ringkasBulan);
   const masuk = data.reduce((a, x) => a + x.masuk, 0), keluar = data.reduce((a, x) => a + x.keluar, 0);
   const per = {};
   data.forEach(x => Object.keys(x.kategori).forEach(n => { per[n] = (per[n] || 0) + x.kategori[n]; }));
-  const top = Object.keys(per).map(n => ({ n, v: per[n] })).sort((a, b) => b.v - a.v).slice(0, 4);
   const kini = periodeSekarang();
   const selesai = bulan.map((k, i) => ({ k, x: data[i] })).filter(o => o.k < kini && o.x.keluar);
   // Terhemat/terboros dibandingkan tanpa pengeluaran wajib; angka yang ditulis tetap total pengeluaran bulan itu.
@@ -1253,65 +1311,73 @@ async function bagikanTahunan(th) {
   const boros = selesai.slice().sort((a, b) => bebas(b) - bebas(a))[0];
   const rata = rataPengeluaran(bulan, data);
 
-  // 1080×1920 (9:16, pas untuk Status WhatsApp & Story Instagram), tata letak sejalan dengan gambar Story bulanan.
-  const W = 1080, H = 1920, P = 84;
+  // 1080×1920 (9:16, pas untuk Status WhatsApp & Story Instagram): satu warna rata, datanya yang jadi gambar (lihat gambarStory di muda.js).
+  const W = 1080, H = 1920, P = 84, LB = W - P * 2;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
   if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   try { await document.fonts.ready; } catch (e) { /* font cadangan */ }
-  const teks = (s, x, y, ukuran, warna, tebal, rata2) => {
-    g.font = `${tebal || 700} ${ukuran}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillStyle = warna; g.textAlign = rata2 || 'left'; g.fillText(s, x, y);
-  };
-  latarMeriah(g, W, H, 'tahun');
+  const { teks, kotak, muat, rapat } = alatPoster(g);
+  const { HITAM } = POSTER;
+  const latar = latarPoster(bulan[11] < kini ? nilaiRapor({ masuk, keluar }) : null); // tahun berjalan belum dinilai
+  g.fillStyle = latar; g.fillRect(0, 0, W, H);
 
-  kopMerek(g, P, 150, 36, 'rgba(255,255,255,.95)');
-  teks(T('Kilas balik').toUpperCase(), P, 260, 34, 'rgba(255,255,255,.7)', 800);
-  teks(String(th), P, 380, 128, '#ffffff', 800);
+  kopMerek(g, P, 150, 36, HITAM);
+  teks(T('Kilas balik'), P, 246, 40, HITAM, 700);
+  rapat('-12px');
+  teks(String(th), P - 8, 454, 226, HITAM, 800);
+  rapat('0px');
 
-  const kotak = (x, y, w, label, nilai, warna) => {
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.roundRect(x, y, w, 190, 32); g.fill();
-    teks(label, x + 34, y + 66, 30, 'rgba(255,255,255,.72)', 600);
-    teks(nilai, x + 34, y + 142, 48, warna, 800);
-  };
-  const lebar = (W - P * 2 - 24) / 2;
-  kotak(P, 450, lebar, T('Pemasukan'), rp(masuk), '#3ccb8b');
-  kotak(P + lebar + 24, 450, lebar, T('Pengeluaran'), rp(keluar), '#ff8a7a');
-  kotak(P, 664, lebar, T('Selisih') + (masuk ? ` · ${Math.round((masuk - keluar) / masuk * 100)}%` : ''), rp(masuk - keluar), '#ffffff');
-  kotak(P + lebar + 24, 664, lebar, T('Rata-rata / bulan'), rp(rata.nilai), '#ffffff');
+  const peta = bagianKategori({ kategori: per });
+  if (peta.length) gambarPetaKotak(g, peta, keluar, [P, 500, LB, 520], latar);
+  else teks(T('Belum ada pengeluaran.'), P, 620, 44, HITAM, 700);
 
-  // Grafik batang 12 bulan: pemasukan (hijau) & pengeluaran (koral).
-  const gx = P, gy = 930, gw = W - P * 2, gh = 260;
-  const maks = Math.max(1, ...data.map(x => Math.max(x.masuk, x.keluar)));
-  const kolom = gw / 12, bw = Math.min(26, (kolom - 14) / 2);
-  data.forEach((x, i) => {
-    const cx = gx + i * kolom + kolom / 2;
-    [[x.masuk, '#3ccb8b', cx - bw - 2], [x.keluar, '#ff8a7a', cx + 2]].forEach(([v, warna, bx]) => {
-      const h = v / maks * gh;
-      if (h < 1) return;
-      g.fillStyle = warna; g.beginPath(); g.roundRect(bx, gy + gh - h, bw, h, 7); g.fill();
-    });
-    teks(NAMA_BULAN_PENDEK[i], cx, gy + gh + 46, 26, 'rgba(255,255,255,.6)', 600, 'center');
+  // Jumlah setahun, sekaligus keterangan warna grafik: pemasukan putih, pengeluaran hitam.
+  [[T('Pemasukan'), masuk, '#ffffff'], [T('Pengeluaran'), keluar, HITAM]].forEach(([label, v, warna], i) => {
+    const x = P + i * LB / 2;
+    kotak(x, 1066, 28, 28, warna, 6);
+    teks(label, x + 42, 1092, 32, HITAM, 600, 'left', LB / 2 - 62);
+    rapat('-2px');
+    teks(rp(v), x, 1158, muat(rp(v), 58, LB / 2 - 30), HITAM, 800);
+    rapat('0px');
   });
 
-  let y = 1300;
-  if (hemat && boros && hemat.k !== boros.k) {
-    teks(T('🌱 Paling hemat: {bulan} ({jumlah})', { bulan: NAMA_BULAN_PENDEK[bulan.indexOf(hemat.k)], jumlah: rpPendek(hemat.x.keluar) }), P, y, 34, '#ffffff', 700);
-    teks(T('🔥 Paling boros: {bulan} ({jumlah})', { bulan: NAMA_BULAN_PENDEK[bulan.indexOf(boros.k)], jumlah: rpPendek(boros.x.keluar) }), P, y + 58, 34, '#ffffff', 700);
-    y += 140;
-  }
-  if (top.length) {
-    teks(T('Pengeluaran terbesar'), P, y, 38, '#ffffff', 800);
-    const maksKat = Math.max(1, ...top.map(x => x.v));
-    top.forEach((x, i) => {
-      const yy = y + 66 + i * 80;
-      teks(ikonKategori(x.n, TIPE.KELUAR) + '  ' + namaT(x.n), P, yy, 31, 'rgba(255,255,255,.95)', 700);
-      teks(rp(x.v) + (keluar ? `  ${Math.round(x.v / keluar * 100)}%` : ''), W - P, yy, 30, 'rgba(255,255,255,.88)', 700, 'right');
-      g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(P, yy + 18, W - P * 2, 10, 5); g.fill();
-      g.fillStyle = '#5fd0c8'; g.beginPath(); g.roundRect(P, yy + 18, Math.max(10, (W - P * 2) * x.v / maksKat), 10, 5); g.fill();
+  // Grafik 12 bulan, rata di garis dasar. Bulan tanpa catatan: titik kecil.
+  const sorot = hemat && boros && hemat.k !== boros.k;
+  const dasar = sorot ? 1382 : 1426, tinggi = dasar - 1196, kolom = LB / 12, bw = (kolom - 14) / 2;
+  const maks = Math.max(1, ...data.map(x => Math.max(x.masuk, x.keluar)));
+  data.forEach((x, i) => {
+    const kx = P + i * kolom + 7;
+    if (!x.masuk && !x.keluar) { g.fillStyle = 'rgba(17,20,18,.35)'; g.beginPath(); g.arc(kx + bw, dasar - 7, 7, 0, Math.PI * 2); g.fill(); }
+    [[x.masuk, '#ffffff'], [x.keluar, HITAM]].forEach(([v, warna], n) => {
+      if (v > 0) { const t = Math.max(6, v / maks * tinggi); g.fillStyle = warna; g.fillRect(kx + n * bw, dasar - t, bw, t); }
     });
+    teks(NAMA_BULAN_PENDEK[i], kx + bw, dasar + 40, 26, HITAM, 700, 'center');
+  });
+  if (sorot) {
+    const isi = o => ({ bulan: NAMA_BULAN_PENDEK[bulan.indexOf(o.k)], jumlah: 'Rp' + rpPendek(o.x.keluar) });
+    const polos = t => t.replace(/^\S+\s/, ''); // tanpa emoji di depan
+    teks(polos(T('🌱 Paling hemat: {bulan} ({jumlah})', isi(hemat))), P, 1482, 30, HITAM, 700, 'left', LB / 2 - 16);
+    teks(polos(T('🔥 Paling boros: {bulan} ({jumlah})', isi(boros))), W - P, 1482, 30, HITAM, 700, 'right', LB / 2 - 16);
   }
-  kakiMerek(g, W, H - 50, 30, 'rgba(255,255,255,.8)');
+
+  // Tiga angka, dipisah garis
+  const selisih = masuk - keluar;
+  g.fillStyle = HITAM; g.fillRect(P, 1512, LB, 5);
+  const angka = [[T('Selisih'), (selisih < 0 ? '−' : '') + 'Rp' + rpPendek(Math.abs(selisih))], [T('Rata-rata / bulan'), 'Rp' + rpPendek(rata.nilai)],
+    [T('Disisihkan'), masuk ? Math.round(selisih / masuk * 100) + '%' : '–']];
+  const besar = Math.min(...angka.map(([, isi]) => muat(isi, 84, LB / 3 - 40)));
+  angka.forEach(([label, isi], i) => {
+    const x = P + i * LB / 3;
+    teks(label, x, 1572, 32, HITAM, 600, 'left', LB / 3 - 20);
+    rapat('-3px');
+    teks(isi, x, 1664, besar, HITAM, 800);
+    rapat('0px');
+  });
+
+  kotak(P, 1734, LB, 116, HITAM, 58);
+  teks(TAUTAN_PROMO, W / 2, 1806, 42, '#ffffff', 800, 'center');
 
   const keterangan = T('Kilas balik keuangan {tahun}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { tahun: th, masuk: rp(masuk), keluar: rp(keluar), selisih: rp(masuk - keluar) });
   await bagikanKanvas(c, 'kilas-balik-' + th + '.png', T('Kilas balik {tahun}', { tahun: th }), keterangan);

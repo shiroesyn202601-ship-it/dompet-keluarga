@@ -1267,26 +1267,12 @@ async function gambarStory(k, aman) {
   const g = c.getContext('2d');
   if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   try { await document.fonts.ready; } catch (e) { /* font cadangan */ }
-  const teks = (s, x, y, ukuran, warna, tebal, rata, lebarMaks) => {
-    g.font = `${tebal || 700} ${ukuran}px "Plus Jakarta Sans", system-ui, sans-serif`;
-    g.fillStyle = warna; g.textAlign = rata || 'left';
-    let t = String(s);
-    if (lebarMaks && g.measureText(t).width > lebarMaks) {
-      while (t.length > 1 && g.measureText(t + '…').width > lebarMaks) t = t.slice(0, -1);
-      t = t.trimEnd() + '…';
-    }
-    g.fillText(t, x, y);
-  };
-  const kotak = (x, y, w, h, isi, rad) => { g.fillStyle = isi; g.beginPath(); g.roundRect(x, y, w, h, rad || 36); g.fill(); };
+  const { teks, kotak, muat, rapat } = alatPoster(g);
 
   // Poster warna rata senada dengan slide Rapor (lihat slideKilas): warna latar mengikuti nilai, gambarnya peta kotak kategori.
   const nilai = !berjalan && typeof nilaiRapor === 'function' ? nilaiRapor(r) : null;
-  const HITAM = '#111412', BIRU = '#9fd8ff', PINK = '#ffb1d8', ORANYE = '#ff6a3d', LIME = '#c9f24b', KUNING = '#f7b23b';
-  const latar = nilai ? { a: LIME, b: BIRU, c: KUNING, d: ORANYE, netral: '#e8eaef' }[nilai.kelas] : LIME;
+  const { HITAM } = POSTER, latar = latarPoster(nilai);
   g.fillStyle = latar; g.fillRect(0, 0, W, H);
-  /** Ukuran huruf terbesar (≤ maks) supaya teks muat selebar w. */
-  const muat = (s, maks, w) => { g.font = `800 ${maks}px "Plus Jakarta Sans", system-ui, sans-serif`; return Math.floor(Math.min(maks, maks * w / g.measureText(s).width)); };
-  const rapat = v => { if ('letterSpacing' in g) g.letterSpacing = v; };
 
   kopMerek(g, P, 150, 36, HITAM);
   teks(nilai ? T('Rapor Keuangan Keluarga') : T('Rangkuman bulan ini'), P, 262, 36, HITAM, 700);
@@ -1296,26 +1282,8 @@ async function gambarStory(k, aman) {
 
   // Peta kotak kategori
   const peta = bagianKategori(r);
-  const X = P, Y = 440, LB = W - P * 2, TG = 680;
-  const warna = [HITAM, latar === ORANYE ? KUNING : ORANYE, latar === PINK ? LIME : PINK, latar === BIRU ? LIME : BIRU, '#ffffff'];
-  petaKotak(peta).forEach(({ x, y, w, h, d, i }) => {
-    const bx = X + x * LB + 4, by = Y + y * TG + 4, bw = w * LB - 8, bh = h * TG - 8, tinta = i ? HITAM : '#ffffff';
-    kotak(bx, by, bw, bh, warna[i], 12);
-    if (!i) { // kotak terbesar memanjang: persen di kiri, nama di kanan
-      const besar = Math.min(170, bh * .8);
-      rapat('-7px');
-      teks(persenKilas(d.v, r.keluar) + '%', bx + 28, by + bh / 2 + besar * .36, besar, latar, 800);
-      rapat('0px');
-      teks(d.nama, bx + bw - 32, by + bh / 2 + (aman ? 16 : -6), 46, tinta, 800, 'right', bw * .52);
-      if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 32, by + bh / 2 + 46, 36, tinta, 600, 'right');
-      return;
-    }
-    rapat('-3px');
-    teks(persenKilas(d.v, r.keluar) + '%', bx + 28, by + 84, 72, tinta, 800, 'left', bw - 50);
-    rapat('0px');
-    teks(d.nama, bx + 28, by + bh - (aman ? 28 : 66), 32, tinta, 800, 'left', bw - 50);
-    if (!aman) teks('Rp' + rpPendek(d.v), bx + 28, by + bh - 26, 30, tinta, 600, 'left', bw - 50);
-  });
+  const LB = W - P * 2;
+  gambarPetaKotak(g, peta, r.keluar, [P, 440, LB, 680], latar, aman);
   if (!peta.length) teks(T('Belum ada pengeluaran.'), P, 560, 44, HITAM, 700);
 
   // Julukan
