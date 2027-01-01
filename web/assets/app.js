@@ -743,6 +743,7 @@ function render() {
   setTimeout(() => { if (typeof cekPetunjuk === 'function' && !kilas) cekPetunjuk(); }, 1400);
   if (S.tab !== 'laporan') kunciAnimasiGrafik = ''; // kembali ke Laporan nanti: animasi diputar lagi
   pasangGeserGrafik();
+  pasangLaporan();
   if (S.tab === 'catatan') pasangGeserKalender();
   if (S.tab === 'riwayat' && !usaha) setTimeout(() => petunjukSekali('seret-kal', document.querySelector('.daftar-hari-kal .trx-geser'),
     T('✋ Tekan lama transaksi lalu seret ke tanggal lain di kalender untuk memindahkan tanggalnya.')), 1500);
@@ -761,7 +762,7 @@ function render() {
  * Judul bagian + kartu-kartu sesudahnya dibungkus satu .grup-bagian, supaya di layar lebar (dua kolom)
  * satu bagian tidak terbelah ke kolom lain. Di HP pembungkusnya `display: contents` (tidak berpengaruh).
  */
-const AKHIR_GRUP = '.judul-bagian, .pemilih-periode-lap, .aksi-laporan, .catatan-versi';
+const AKHIR_GRUP = '.judul-bagian, .aksi-laporan, .catatan-versi';
 function kelompokkanBagian() {
   let grup = null;
   [...$('#view').children].forEach(el => {

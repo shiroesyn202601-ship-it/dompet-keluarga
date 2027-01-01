@@ -768,6 +768,13 @@ const AKSI = {
     render();
     muat();
   },
+  'lap-ke': el => keLayarLaporan(document.querySelector(lapLebar() ? `.lap-layar[data-i="${el.dataset.i}"]` : `.lap-layar[data-i="${el.dataset.i}"] .lap-panel`)),
+  'lap-lanjut': el => { const p = halamanLaporan(); keLayarLaporan(p[p.indexOf(el.closest('.lap-panel')) + 1]); },
+  'lap-semua': el => { // daftar lengkap yang di layarnya dipotong
+    const kartu = el.closest('.kartu'), daftar = kartu.querySelector('.lap-daftar').cloneNode(true);
+    daftar.querySelectorAll('.tutup').forEach(x => x.classList.remove('tutup'));
+    bukaSheet(kartu.querySelector('h3').textContent.trim(), daftar.outerHTML);
+  },
   'bandingkan': () => bukaBandingkan(),
   'komp-angka': el => { tulisHp('dk_komp_angka', el.dataset.v || null); gambarBandingkan(); },
   'komp-tambah': () => bukaPilihKomp(-1),

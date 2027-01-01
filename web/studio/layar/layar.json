@@ -1,5 +1,5 @@
 {
- "dibuat": "2027-01-01T06:38:09.564Z",
+ "dibuat": "2027-01-01T07:01:55.008Z",
  "layar": {
   "beranda": {
    "nama": "Beranda",
@@ -123,35 +123,42 @@
   "laporan": {
    "nama": "Laporan",
    "grup": "Keluarga",
-   "v": "586caec5",
+   "v": "c3aa076c",
    "sorot": {
     "masuk": [
      "jumlah pemasukan",
      16,
-     74,
-     173,
-     76
+     118,
+     358,
+     134
     ],
     "keluar": [
      "jumlah pengeluaran",
-     201,
-     74,
-     173,
-     76
+     16,
+     118,
+     358,
+     134
     ],
     "selisih": [
      "selisih pemasukan dan pengeluaran",
-     16,
-     162,
-     173,
-     110
-    ],
+     200,
+     262,
+     174,
+     76
+    ]
+   }
+  },
+  "laporan-tahun": {
+   "nama": "Laporan setahun",
+   "grup": "Keluarga",
+   "v": "21b8b178",
+   "sorot": {
     "grafik": [
      "grafik pemasukan dan pengeluaran per bulan",
-     24,
-     549,
-     342,
-     202
+     22,
+     351,
+     346,
+     204
     ]
    }
   },
