@@ -13,6 +13,7 @@ const SAMPING = (() => {
     galeri: ik('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="m15 14 6 3.6-6 3.6z"/>'),
     sosmed: ik('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
     pustaka: ik('<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><circle cx="17.25" cy="6.75" r="3.75"/><path d="M6.75 13.5 10.5 21H3z"/><path d="M14 14v7M17.25 16v3M20.5 13.5V21"/>'),
+    closing: ik('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 12.500h4"/><rect x="13" y="14" width="5" height="3" rx="1.500"/>'),
     folder: ik('<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>'),
     panah: '<svg class="ik panah" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
     kunci: ik('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>'),
@@ -45,7 +46,7 @@ const SAMPING = (() => {
     const studio = (k, nama) => (diAdmin ? `<a class="nav-item" href="studio.html${k === 'konten' ? '' : '#' + k}">${isi(k, nama)}</a>` : `<button ${kelas(k)} data-ke="${k === 'konten' ? 'daftar' : k}">${isi(k, nama)}</button>`);
     return `<div class="merek"><img src="ikon/logo.svg" alt=""><div><b>Admin Lisensi</b><small>Dompet Keluarga</small></div></div>
       ${admin('pengajuan', 'Pengajuan', menunggu)}${admin('masukan', 'Masukan', masukan)}${admin('pengaturan', 'Pengaturan penjualan')}
-      <details class="pohon-menu" ${tutup() ? '' : 'open'}><summary class="nav-item" title="Konten">${IKON.folder}<span class="teks">Konten</span>${IKON.panah}</summary><div class="cabang">${studio('konten', 'Buat konten')}${studio('galeri', 'Galeri konten')}${studio('pustaka', 'Pustaka')}${studio('sosmed', 'Akun sosmed')}${studio('kunci', 'Kunci AI')}</div></details>
+      <details class="pohon-menu" ${tutup() ? '' : 'open'}><summary class="nav-item" title="Konten">${IKON.folder}<span class="teks">Konten</span>${IKON.panah}</summary><div class="cabang">${studio('konten', 'Buat konten')}${studio('closing', 'Closing')}${studio('galeri', 'Galeri konten')}${studio('pustaka', 'Pustaka')}${studio('sosmed', 'Akun sosmed')}${studio('kunci', 'Kunci AI')}</div></details>
       ${sheet ? `<a class="nav-item" href="${esc(sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Spreadsheet</span></a>` : ''}
       <div class="bawah">${pilihTampilan(true)}
         <div class="kartu-akun"><span class="avatar">${esc((email[0] || '?').toUpperCase())}</span><span class="isi"><b title="${esc(email)}">${esc(email)}</b><small>Admin</small></span>

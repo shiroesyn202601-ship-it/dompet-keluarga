@@ -55,9 +55,10 @@ const SUSUN = (() => {
     denganPena(c, n, n, () => { g.translate(100, 150); g.scale(.12, .12); STOK.objek[id]('depan', { rasa: 'biasa', mulut: 0, t: 1 }); }); const d = c.getContext('2d').getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0; for (let i = 3, k = 0; i < d.length; i += 4, k++) if (d[i] > 60) { const x = k % n, y = (k / n) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     if (x1 >= x0) u = [(x0 - 100) / .12, (y0 - 150) / .12, (x1 - x0 + 1) / .12, (y1 - y0 + 1) / .12]; ukuran.set(id, u); return u;
   }
-  const lukisObjek = u => { const b = bingkai(u.objek), k = u.w / b[2], tg = (TANGAN[u.tangan] || [])[1], aksi = u.gerak && GERAKAN.bisa(u.objek, u.gerak) ? u.gerak : '', B = aksi && STOK.orang.includes(u.objek) && GERAKAN.khusus(aksi), z = B ? Math.min(u.w / B[2], u.w * b[3] / b[2] / B[3]) : k;
+  /** w: detik di video; tanpa w, gambarnya diam. */
+  const lukisObjek = (u, w) => { const b = bingkai(u.objek), k = u.w / b[2], tg = (TANGAN[u.tangan] || [])[1], aksi = u.gerak && GERAKAN.bisa(u.objek, u.gerak) ? u.gerak : '', B = aksi && STOK.orang.includes(u.objek) && GERAKAN.khusus(aksi), z = B ? Math.min(u.w / B[2], u.w * b[3] / b[2] / B[3]) : k;
     if (B) { g.translate(u.w / 2 - (B[0] + B[2] / 2) * z, u.w * b[3] / b[2] - (B[1] + B[3]) * z); g.scale(z, z); } else { g.scale(k, k); g.translate(-b[0], -b[1]); }
-     STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1, lantai: 1, lirik: u.lirik || 0, ...(aksi && { aksi, ta: GERAKAN.saat(aksi) }), ...(tg && { tangan: tg, pilihTangan: tg }) }); };
+     STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1 + (w || 0), lantai: 1, lirik: u.lirik || 0, ...(aksi && { aksi, ta: w ?? GERAKAN.saat(aksi) }), ...(tg && { tangan: tg, pilihTangan: tg }) }); };
 
   // ---------- Gambar unggahan ----------
   const foto = new Map(), muatFoto = x => new Promise(ok => { const i = new Image(); i.onload = () => { foto.set(x.id, i); ok(); }; i.onerror = () => ok(); i.src = x.data; });
@@ -71,7 +72,7 @@ const SUSUN = (() => {
     if (l.id && STOK.latar[l.id]) { g.save(); g.translate(0, (H - 1920) * y); STOK.latar[l.id](1, l); g.restore(); } else if (l.gambar && foto.get(l.gambar)) penuhi(foto.get(l.gambar), 1080, H, l.geser);
     if (l.redup) { g.fillStyle = `rgba(4,26,29,${l.redup})`; g.fillRect(0, 0, 1080, H); }
   }
-  const lukisUnsur = u => { g.save(); g.translate(u.x + u.w / 2, u.y + u.h / 2); g.rotate((u.putar || 0) * Math.PI / 180); if (u.balik) g.scale(-1, 1); g.translate(-u.w / 2, -u.h / 2); g.globalAlpha = u.pudar ?? 1; ({ teks: lukisTeks, bentuk: lukisBentuk, objek: lukisObjek, gambar: lukisFoto }[u.jenis] || (() => {}))(u); g.restore(); };
+  const lukisUnsur = (u, w) => { g.save(); g.translate(u.x + u.w / 2, u.y + u.h / 2); g.rotate((u.putar || 0) * Math.PI / 180); if (u.balik) g.scale(-1, 1); g.translate(-u.w / 2, -u.h / 2); g.globalAlpha = u.pudar ?? 1; ({ teks: lukisTeks, bentuk: lukisBentuk, objek: lukisObjek, gambar: lukisFoto }[u.jenis] || (() => {}))(u, w); g.restore(); };
   /** Menggambar slide ke kanvas c selebar `lebar` piksel. `kecuali`: id unsur yang dilewati (teks yang sedang diketik). Yang tembus pandang digambar dulu di kanvas sendiri supaya bagian yang bertumpuk tidak kelihatan. */
   function lukis(c, s, uk = 'feed', lebar = 1080, kecuali) {
     const H = UK[uk], k = lebar / 1080; denganPena(c, lebar, Math.round(H * k), () => { g.scale(k, k); lukisLatar(s.latar || {}, H);
@@ -192,5 +193,5 @@ const SUSUN = (() => {
   /** Id gambar unggahan yang dipakai sebuah konten. */
   const gambarDipakai = isi => [...new Set(isi.slide.flatMap(s => [(s.latar || {}).gambar, ...(s.unsur || []).map(u => u.gambar)]).filter(Boolean))];
   const ALAT = { TATA, PENUH, CONTOH, GRUP, kartu, gambarBentuk, belah, nilai, tinggi, imbang, dudukkan, TEBAL, WARNA, TUNTAS, LARANG, MUDA };
-  return { ALAT, GRUP, UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, lupaUkuran: id => ukuran.delete(id), foto, muatFoto, lukis, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
+  return { ALAT, GRUP, UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, lupaUkuran: id => ukuran.delete(id), foto, muatFoto, lukis, lukisLatar, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
 })();
