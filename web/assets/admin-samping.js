@@ -47,6 +47,7 @@ const SAMPING = (() => {
     return `<div class="merek"><img src="ikon/logo.svg" alt=""><div><b>Admin Lisensi</b><small>Dompet Keluarga</small></div></div>
       ${admin('pengajuan', 'Pengajuan', menunggu)}${admin('masukan', 'Masukan', masukan)}${admin('pengaturan', 'Pengaturan penjualan')}
       <details class="pohon-menu" ${tutup() ? '' : 'open'}><summary class="nav-item" title="Konten">${IKON.folder}<span class="teks">Konten</span>${IKON.panah}</summary><div class="cabang">${studio('konten', 'Buat konten')}${studio('closing', 'Closing')}${studio('galeri', 'Galeri konten')}${studio('pustaka', 'Pustaka')}${studio('sosmed', 'Akun sosmed')}${studio('kunci', 'Kunci AI')}</div></details>
+      ${window.SITUS_ADMIN ? `<a class="nav-item" href="index.html">${IKON.hp}<span class="teks">Aplikasi keuangan</span></a>` : ''}
       ${sheet ? `<a class="nav-item" href="${esc(sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Spreadsheet</span></a>` : ''}
       <div class="bawah">${pilihTampilan(true)}
         <div class="kartu-akun"><span class="avatar">${esc((email[0] || '?').toUpperCase())}</span><span class="isi"><b title="${esc(email)}">${esc(email)}</b><small>Admin</small></span>

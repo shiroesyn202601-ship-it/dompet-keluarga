@@ -6,7 +6,10 @@
 // baru sekaligus lalu menggantinya di cache, baru kemudian halaman dimuat ulang. Dengan begitu isi cache
 // selalu satu versi utuh (tidak campur file lama & baru) dan tidak ada muat ulang berulang.
 // File lain (changelog.json, privasi.html, ikon besar, dll.) tetap "jaringan dulu".
-const CACHE = 'dompet-keluarga-v5';
+// Aplikasi kedua (Dompet Admin) ada di domain yang sama, jadi Cache Storage-nya bercampur: nama cache-nya diberi awalan
+// (diisi .github/situs-kedua.js) dan tiap situs hanya boleh menghapus cache miliknya sendiri.
+const SITUS = '';
+const CACHE = SITUS + 'dompet-keluarga-v5';
 const INTI = [
   'index.html', 'manifest.webmanifest',
   'assets/styles.css', 'assets/bahasa.js', 'assets/bahasa-en.js', 'assets/config.js', 'assets/google.js', 'assets/demo.js', 'assets/struk.js', 'assets/sholat.js', 'assets/ilustrasi.js', 'assets/db.js',
@@ -21,11 +24,11 @@ self.addEventListener('install', e => {
   e.waitUntil(isiCache(true).catch(() => {}).then(() => self.skipWaiting()));
 });
 
-const CACHE_BAGIKAN = 'dk-bagikan'; // gambar/teks dari "Bagikan → Dompet", dibaca app.js (terimaBagikan)
+const CACHE_BAGIKAN = SITUS + 'dk-bagikan'; // gambar/teks dari "Bagikan → Dompet", dibaca app.js (terimaBagikan)
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(k => Promise.all(k.filter(n => n !== CACHE && n !== CACHE_BAGIKAN).map(n => caches.delete(n))))
+    .then(k => Promise.all(k.filter(n => n !== CACHE && n !== CACHE_BAGIKAN && n.startsWith('dk2-') === (SITUS !== '')).map(n => caches.delete(n))))
     .then(() => self.clients.claim()));
 });
 

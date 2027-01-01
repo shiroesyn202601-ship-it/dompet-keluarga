@@ -118,6 +118,8 @@ Object.assign(KAMUS, {
   'Catat ulang': 'Add again',
   'Lanjutkan sebagai {email}': 'Continue as {email}',
   'Pakai akun Google lain': 'Use another Google account',
+  'Halaman admin': 'Admin page',
+  'Pengajuan, masukan, dan studio konten': 'Requests, feedback, and content studio',
   'Buka sebagai siapa?': 'Open as who?',
   'Kalau aplikasi ini ada dua di HP Anda, pilih akun yang berbeda di masing-masing aplikasi.': 'If you have two copies of this app on your phone, choose a different account in each one.',
   'Hapus {email} dari HP ini': 'Remove {email} from this phone',

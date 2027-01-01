@@ -39,6 +39,8 @@ jobs:
         run: npm i --no-save --no-package-lock playwright@1.47.2 && npx playwright install --with-deps chromium
       - name: Uji asap (mode coba, semua tab & dialog utama)
         run: node .github/uji-asap.js
+      - name: Uji aplikasi kedua (Dompet Admin)
+        run: node .github/uji-situs-kedua.js
       # Layar aplikasi difoto ulang untuk Pustaka studio. Kalau gagal, foto terakhir di repo yang dipakai dan deploy tetap jalan.
       - name: Tangkapan layar aplikasi
         continue-on-error: true
@@ -70,6 +72,21 @@ jobs:
       - run: sed -i -E "s#(src|href)=\"((assets|studio/|promosi-)[^\"?]*\.(js|css))\"#\1=\"\2?v=$(cat web/versi.txt)\"#" web/studio.html web/admin.html web/promosi-3.html
       # Log update "Apa yang baru" di aplikasi (Lainnya), diambil dari judul pesan commit.
       - run: node .github/changelog.js
+      # Aplikasi kedua (Dompet Admin): dibuat dari folder web/ yang sama, dikirim ke repo dompet-keluarga-2 yang situsnya
+      # diambil dari branch main. Secret KUNCI_SITUS_KEDUA = deploy key yang hanya bisa menulis ke repo itu.
+      # Gagal di sini tidak menggagalkan aplikasi utama.
+      - name: Kirim aplikasi kedua
+        continue-on-error: true
+        env:
+          KUNCI: ${{ secrets.KUNCI_SITUS_KEDUA }}
+        run: |
+          node .github/situs-kedua.js "$RUNNER_TEMP/situs-kedua"
+          install -m 600 /dev/null "$RUNNER_TEMP/kunci" && printf '%s\n' "$KUNCI" > "$RUNNER_TEMP/kunci"
+          cd "$RUNNER_TEMP/situs-kedua"
+          git init -q -b main && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Versi $(cat versi.txt)"
+          GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/kunci -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push -q --force git@github.com:shiroesyn202601-ship-it/dompet-keluarga-2.git main
+          rm -f "$RUNNER_TEMP/kunci"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

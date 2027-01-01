@@ -2558,6 +2558,7 @@ function viewLainnya() {
       ${baris('atur-kunci', '🔒', T('Kunci aplikasi'), kunciTersimpan() ? (kunciTersimpan().bio ? T('Aktif · PIN + sidik jari/wajah') : T('Aktif · PIN')) : T('Minta PIN saat aplikasi dibuka'))}
     </section>
 
+    ${window.SITUS_ADMIN ? `<section class="kartu" style="padding:4px 16px">${tautan('admin.html', '🛠️', T('Halaman admin'), T('Pengajuan, masukan, dan studio konten'))}</section>` : ''}
     <h2 class="judul-bagian">${T('Bantuan')}</h2>
     <section class="kartu" style="padding:4px 16px">
       ${usaha ? '' : baris('tips', '💡', T('Tips & trik'), T('Fitur tersembunyi: ketik cepat, geser, tekan lama, label, bot'))}

@@ -231,6 +231,7 @@
           ${pesan ? `<div class="galat" style="margin:0">${esc(pesan)}</div>` : ''}
           <button class="btn btn-utama" data-aksi="masuk">Masuk dengan Google</button>
           <small style="color:var(--muted);text-align:center">Gunakan <b>akun Google pemilik bot</b> (atau email di ADMIN_EMAIL).</small>
+          ${window.SITUS_ADMIN ? '<a href="index.html" style="text-align:center;padding:10px;font-weight:700;color:var(--primary)">Buka aplikasi keuangan</a>' : ''}
         </div>
       </div>`;
   }
@@ -838,6 +839,7 @@
           <h3>Tampilan</h3>
           ${pilihMode()}
           <h3>Lainnya</h3>
+          ${window.SITUS_ADMIN ? `<a class="nav-item" href="index.html">${IKON.hp}<span class="teks">Aplikasi keuangan</span></a>` : ''}
           ${info.sheet ? `<a class="nav-item" href="${esc(info.sheet)}" target="_blank" rel="noopener">${IKON.tabel}<span class="teks">Buka spreadsheet pengajuan</span></a>` : ''}
           <button class="nav-item" data-aksi="ganti">${IKON.ganti}<span class="teks">Ganti akun Google</span></button>
           <button class="nav-item bahaya" data-aksi="keluar">${IKON.keluar}<span class="teks">Keluar</span></button>

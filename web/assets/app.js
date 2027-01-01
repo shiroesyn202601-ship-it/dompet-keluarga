@@ -555,6 +555,9 @@ function pilihBahasa() {
     `<option value="${b}" ${BAHASA === b ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 }
 
+/** Aplikasi kedua (Dompet Admin, lihat .github/situs-kedua.js): jalan kembali ke halaman admin dari layar masuk. */
+const tautanAdmin = () => (window.SITUS_ADMIN ? `<a class="tombol-teks" href="admin.html">${T('Halaman admin')}</a>` : '');
+
 const kartuUndangan = () => (S.gabung ? `<div class="kartu-undangan">
         <span class="avatar-undangan" aria-hidden="true">${esc((S.pengundang || '👋').charAt(0).toUpperCase())}</span>
         <div><b>${S.pengundang ? T('{nama} mengajak Anda mencatat keuangan keluarga bersama', { nama: esc(S.pengundang) }) : T('Anda diajak mencatat keuangan keluarga bersama')}</b>
@@ -578,6 +581,7 @@ function viewPilihAkun(daftar) {
         </div>`).join('')}
       </section>
       <button type="button" class="tombol-teks" data-aksi="masuk" data-akun-lain="1">${T('Pakai akun Google lain')}</button>
+      ${tautanAdmin()}
     </div>`;
 }
 
@@ -605,6 +609,7 @@ function tampilMasuk() {
       : `<button type="button" class="btn btn-utama" data-aksi="masuk">${T('Masuk dengan Google')}</button>`}
       ${S.gabung ? '' : `<button type="button" class="btn btn-coba" data-aksi="demo-mulai">${T('Coba dulu tanpa akun')}</button>
       <p class="info-kecil" style="margin-top:4px">${T('Berisi data contoh keuangan keluarga dan catatan usaha. Tidak perlu login, dan tidak ada yang tersimpan ke Google.')}</p>`}
+      ${tautanAdmin()}
       <a class="tombol-teks" href="tentang.html">${T('Kenalan dengan fitur-fiturnya')}</a>
       <a class="tombol-teks" href="privasi.html">${T('Kebijakan privasi')}</a>
       <span class="pilih-kecil pilih-bahasa-masuk">${pilihBahasa()}</span>

@@ -160,6 +160,8 @@ async function ujiDuaAkun(browser, alamat) {
   const A = 'ani@uji.com', B = 'budi@uji.com';
   await ctx.route(u => !u.href.startsWith(alamat), r => r.abort());
   const cek = (ya, ket) => { if (!ya) gagal.push('dua akun: ' + ket); };
+  // Menunggu sampai isinya sesuai (maks 10 detik), bukan jeda tetap, supaya tidak gagal hanya karena komputer sedang sibuk.
+  const sampai = async (fn, p, harap) => { let v; for (let i = 0; i < 66; i++) { v = await fn(p).catch(() => null); if (v === harap) return true; await p.waitForTimeout(150); } return false; };
   const buka = async () => {
     const p = await ctx.newPage();
     p.on('pageerror', e => gagal.push('dua akun, error JS: ' + e.message.split('\n')[0]));
@@ -169,7 +171,7 @@ async function ujiDuaAkun(browser, alamat) {
   };
   const pilihan = p => p.evaluate(() => [...document.querySelectorAll('[data-aksi="pilih-akun"]')].map(b => b.dataset.email).join());
   const akun = p => p.evaluate(() => [GOOGLE.email(), S.data && S.data.user].join());
-  const pilih = async (p, email) => { await p.evaluate(e => document.querySelector('[data-aksi="pilih-akun"][data-email="' + e + '"]').click(), email); await p.waitForTimeout(400); };
+  const pilih = async (p, email) => { await sampai(() => p.evaluate(e => !!document.querySelector('[data-aksi="pilih-akun"][data-email="' + e + '"]'), email), p, true); await p.evaluate(e => document.querySelector('[data-aksi="pilih-akun"][data-email="' + e + '"]').click(), email); await p.waitForTimeout(400); };
 
   let p = await ctx.newPage();
   await p.goto(alamat + '?coba', { waitUntil: 'load' });
@@ -186,7 +188,7 @@ async function ujiDuaAkun(browser, alamat) {
   await p.close();
 
   const p1 = await buka();
-  cek(await akun(p1) === A + ',' + A, 'sesi versi lama tidak terbuka langsung');
+  cek(await sampai(akun, p1, A + ',' + A), 'sesi versi lama tidak terbuka langsung');
   const p2 = await buka();
   // Login akun kedua di jendela kedua, lewat login Google tiruan.
   await p2.evaluate(async b => {
@@ -197,27 +199,27 @@ async function ujiDuaAkun(browser, alamat) {
     await GOOGLE.masuk(true);
     await muatDariAwal();
   }, B);
-  cek(await akun(p2) === B + ',' + B, 'login akun kedua gagal');
+  cek(await sampai(akun, p2, B + ',' + B), 'login akun kedua gagal');
   await p1.reload(); await p1.waitForTimeout(400);
-  cek(await akun(p1) === A + ',' + A, 'jendela pertama ikut berpindah akun saat dimuat ulang');
+  cek(await sampai(akun, p1, A + ',' + A), 'jendela pertama ikut berpindah akun saat dimuat ulang');
   await p1.close(); await p2.close();
 
   // Semua ditutup, lalu dibuka lagi.
   const q1 = await buka(), q2 = await buka();
-  cek(await pilihan(q1) === A + ',' + B, 'pilihan akun tidak muncul');
+  cek(await sampai(pilihan, q1, A + ',' + B), 'pilihan akun tidak muncul');
   if (process.env.UJI_FOTO) await q1.screenshot({ path: process.env.UJI_FOTO });
   await pilih(q1, A); await pilih(q2, B);
-  cek(await akun(q1) === A + ',' + A && await akun(q2) === B + ',' + B, 'akun yang dipilih tidak terbuka');
+  cek(await sampai(akun, q1, A + ',' + A) && await sampai(akun, q2, B + ',' + B), 'akun yang dipilih tidak terbuka');
 
   // Ganti akun tidak mengeluarkan siapa pun; keluar hanya mengeluarkan akun jendela itu.
   await q1.evaluate(() => AKSI['ganti-akun']()); await q1.waitForTimeout(1000);
-  cek(await pilihan(q1) === A + ',' + B, 'ganti akun tidak menampilkan pilihan');
+  cek(await sampai(pilihan, q1, A + ',' + B), 'ganti akun tidak menampilkan pilihan');
   await pilih(q1, A);
   await q1.evaluate(() => { AKSI.keluar(); document.querySelector('#tanya [data-jawab="1"]').click(); }); await q1.waitForTimeout(400);
-  cek(await pilihan(q1) === B, 'keluar tidak menyisakan akun lain');
+  cek(await sampai(pilihan, q1, B), 'keluar tidak menyisakan akun lain');
   cek(await q1.evaluate(([a, b]) => !localStorage.getItem('dk_data_' + a) && !!localStorage.getItem('dk_data_' + b), [A, B]), 'keluar menghapus data yang salah');
   await q2.reload(); await q2.waitForTimeout(400);
-  cek(await akun(q2) === B + ',' + B, 'akun lain ikut keluar');
+  cek(await sampai(akun, q2, B + ',' + B), 'akun lain ikut keluar');
   // Lupa PIN: semua akun harus masuk ulang.
   await q2.evaluate(() => resetKunci());
   cek(await q2.evaluate(() => !GOOGLE.daftarAkun().length && !localStorage.getItem('dk_sesi') && !Object.keys(localStorage).some(k => /^dk_data_/.test(k))), 'lupa PIN menyisakan akun');
