@@ -89,17 +89,4 @@
   function rumahLuarJauh(x, y) { blok(x, y - 620, 460, 700, tegak(y - 620, 620, '#f2c9a0', '#d9a878')); genteng(x - 40, y - 610, 540, 120, '#b4553c'); jendelaLuar(x + 60, y - 500, 130, 190, '#8c5a30'); jendelaLuar(x + 270, y - 500, 130, 190, '#8c5a30', 0); papan('KOS BU SRI', x + 230, y - 250, 320, '#16565c', '#ffe2a0', { px: 40 }); }
   function rumahLuarPapan(x, y, w) { blok(x, y - 560, w, 560, tegak(y - 560, 560, '#d9e6d4', '#b3c7b0')); blok(x, y - 80, w, 80, '#8aa38a'); genteng(x - 50, y - 550, w + 100, 130, '#8c5a4a'); jendelaLuar(x + w / 2 - 70, y - 420, 140, 200, '#8c5a30'); }
   daftar(SEMUA);
-
-  /**
-   * Latar lama yang belum punya versi sendiri. Sore: langitnya jadi senja lalu semuanya dihangatkan. Malam: langit dan jendelanya gelap,
-   * ruangannya diterangi lampu dari atas. Langit dan jendela membaca STOK.sore dan STOK.gelap, lihat stok2.js.
-   */
-  const SIANG_SAJA = new Set('museum bank rumah-sakit perpustakaan mal gym bengkel ruang-cuci meja-rias gudang-rumah kamar-gamer toko-kue toko-bunga toko-sepatu toko-mainan toko-buku toko-emas toko-bangunan konter-pulsa salon pangkas-rambut laundry fotokopi grosir warteg gerobak-es kedai-jus food-court kasir gudang-paket studio-foto penjahit toko-buah toko-ikan toko-hewan optik pegadaian cuci-motor oleh-oleh ekspedisi kebun-kopi parkiran ruang-server ruang-wawancara laboratorium aula taman-kanak kantor-pos puskesmas dokter-gigi kebun-teh kebun-sayur kebun-binatang gor-bulutangkis pernikahan pesta-ulang-tahun lomba-kemerdekaan wisuda arisan'.split(' '));
-  const lapisi = (...w) => { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tegak(0, TG, ...w); g.fillRect(0, 0, L, TG); g.restore(); };
-  Object.entries(STOK.latar).forEach(([id, asli]) => { if (asli.penuh) return; STOK.latar[id] = (t, l = {}) => {
-    const s = l.waktu === 'sore', m = l.waktu === 'malam' && SIANG_SAJA.has(id); if (!s && !m) return asli(t, l);
-    STOK.berlangit = false; STOK[s ? 'sore' : 'gelap'] = true; try { asli(t, { ...l, waktu: 'siang' }); } finally { STOK.sore = STOK.gelap = false; }
-    if (s) return lapisi('#f6c9b4', '#ffdcae', '#e0a78e');
-    if (STOK.berlangit) return lapisi('#8f93c4', '#7a80b4', '#565c92'); lapisi('#7d7894', '#a59bab', '#6f6b88'); g.save(); g.globalCompositeOperation = 'screen'; const c = g.createRadialGradient(540, 320, 40, 540, 320, 1100); c.addColorStop(0, 'rgba(255,214,140,.34)'); c.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = c; g.fillRect(0, 0, L, TG); g.restore();
-  }; });
 })();
