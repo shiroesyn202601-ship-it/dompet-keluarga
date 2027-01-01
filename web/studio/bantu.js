@@ -51,6 +51,8 @@ Memakai data dan hubungan itu:
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
   const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) });
+  /** Ide yang tidak punya taruhan tidak bisa diselamatkan naskah sebagus apa pun. */
+  const IDE_KUAT = '- "isi" untuk video juga menyebut siapa yang sedang terjepit, apa taruhannya, dan apa yang membalik keadaan di akhir. Ide yang akhirnya sudah tertebak dari judulnya jangan dipakai.';
   /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
   const perintahIde = (topik, bentuk, lama, n) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
 
@@ -62,7 +64,7 @@ Topik itu yang paling penting. Kalau ada petunjuk lain di bawah yang berbenturan
 - "judul" paling banyak 9 kata. Pokoknya langsung terbaca, sehingga orang yang hanya melihat judulnya tahu isinya dan tahu itu bagian dari topik. Untuk topik rumus, "Rumus Dana Darurat: Pengeluaran Dikali Enam" benar, sedangkan "Dompetku Menangis Tiap Malam" salah karena rumusnya tidak terlihat.
 - "isi" satu atau dua kalimat yang langsung menyebut pokoknya secara lengkap: rumusnya beserta contoh angka yang hitungannya benar, langkahnya, faktanya, atau kejadiannya. Jangan menulis "kamu akan tahu cara..." tanpa menyebut caranya.
 - Tokoh, drama, dan lelucon hanya cara menyampaikan. Jangan jadikan pokok idenya, kecuali topiknya memang meminta cerita.
-- Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
+${bentuk === 'video' ? IDE_KUAT + '\n' : ''}- Pakai rumus, istilah, dan cara yang benar-benar dikenal atau bisa dibuktikan dengan hitungan. Jangan mengarang nama rumus.
 ${sudahAda(lama)}
 ${akun(topik)}
 
@@ -71,7 +73,7 @@ ${aturan()}
 Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
   const perintahTopik = (bidang, bentuk, lama = [], n = 8) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" satu kalimat tentang apa yang didapat pembaca.
-Judulnya memakai kejadian yang khusus, bukan topik umum. Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
+Judulnya memakai kejadian yang khusus, bukan topik umum.${bentuk === 'video' ? '\n' + IDE_KUAT + '\n' : ' '}Buat beragam${bentuk === 'video' ? `, dengan alur yang berbeda-beda: ${PD.resep().map(x => x[0]).join(', ')}` : ': tebak-tebakan, hitungan, cerita, daftar cek, perbandingan, kebiasaan lucu'}.
 ${sudahAda(lama)}
 ${akun(bidang)}
 
@@ -98,7 +100,7 @@ Penonton yang tidak tahu apa-apa harus bisa menyebutkan lagi isinya setelah sele
   /** Tokoh yang gambarnya tidak punya semua emosi → { kode: [emosi yang ada] }, supaya AI tidak memilih yang belum digambar. */
   const emosiTerbatas = (K, P) => Object.fromEntries(Object.entries(K.objek).filter(([, o]) => HIDUP.includes(o.jenis)).map(([k, o]) => [k, P.EMOSI.filter(e => ((o.sudut || {}).depan || []).includes(e))]).filter(([, q]) => q.length && q.length < P.EMOSI.length));
   /** Ukuran naskah untuk panjang video tertentu: jumlah adegan, kata seluruhnya, lalu dialog dan kata tiap adegan selain penutup. */
-  const ukuranCerita = detik => { const n = detik <= 20 ? 3 : detik <= 35 ? 5 : 6, dari = Math.round(detik * 2), sampai = Math.round(detik * 2.4), per = Math.round(((dari + sampai) / 2 - 8) / (n - 1)), dialog = Math.max(2, Math.round(per / 6.5)); return { n, dari, sampai, per, dialog, ucap: Math.round(per / dialog) }; };
+  const ukuranCerita = detik => { const n = detik <= 20 ? 4 : detik <= 35 ? 6 : detik <= 50 ? 8 : 10 /* gambar berganti tiap 4 sampai 6 detik */, dari = Math.round(detik * 2), sampai = Math.round(detik * 2.4), per = Math.round(((dari + sampai) / 2 - 8) / (n - 1)), dialog = Math.max(2, Math.round(per / 6.5)); return { n, dari, sampai, per, dialog, ucap: Math.round(per / dialog) }; };
   /** Panjang video yang diminta sebuah perintah cerita (juga kalau angkanya diubah pengguna), atau 0. */
   const detikDiminta = perintah => +(/cerita video vertikal sekitar (\d+) detik/.exec(perintah) || [])[1] || 0;
   /** Perkiraan durasi masih cocok dengan yang diminta? Suara asli rata-rata sedikit lebih cepat dari perkiraan, jadi batas atasnya lebih longgar. */
@@ -116,18 +118,41 @@ Panjangnya belum sesuai. Setelah diukur, videonya jadi sekitar ${Math.round(kira
 ${Array.from({ length: n }, (_, i) => `- Adegan ${i + 1}: ${i < kata.length ? `sekarang ${kata[i]} kata, jadikan` : 'tambahkan,'} ${i === n - 1 ? 'sekitar 8 kata (penutup)' : `sekitar ${per} kata dalam ${dialog} "dialog"`}`).join('\n')}
 Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang. Balas hanya dengan JSON lengkapnya.`;
   }
+  /** Kelemahan yang bikin penonton pergi dan bisa diperiksa tanpa AI. Hasilnya kalimat perbaikan untuk AI, kosong kalau ceritanya sudah baik. */
+  function lemah(j) {
+    const q = (j && j.adegan) || [], dialog = q.flatMap(a => a.dialog || []), kata = s => String(s || '').split(/\s+/).filter(Boolean).length, h = []; if (!dialog.length) return h;
+    const awal = String(dialog[0].ucap || ''), penutup = (q[q.length - 1].dialog || []).map(x => x.ucap).join(' ');
+    if (kata(awal) > 12) h.push(`Kalimat pertama ${kata(awal)} kata, terlalu panjang. Jadikan paling banyak 10 kata yang langsung menyebut masalahnya.`);
+    if (/^\W*((halo|hai|hei) (semua|teman|guys|kak)|perkenalkan|pada suatu|suatu hari|tahukah)/i.test(awal)) h.push('Kalimat pertama masih berupa sapaan atau pengantar. Mulai langsung dari kejadiannya.');
+    if (kata(penutup) > 14) h.push(`Adegan terakhir ${kata(penutup)} kata, jadi kejutannya tenggelam. Sisakan satu kalimat pemukul, sekitar 8 kata.`);
+    if (/\b(yuk|jangan lupa|makanya|mulai sekarang|intinya|pelajarannya|kesimpulannya)\b/i.test(penutup)) h.push('Adegan terakhir menasihati penonton. Ganti dengan ucapan tokoh yang membalik keadaan.');
+    if (new Set(dialog.map(x => x.siapa).filter(x => x !== 'narator')).size < 2) h.push('Yang bicara cuma satu tokoh. Harus ada lawan bicara yang keinginannya bertentangan.');
+    const rupa = a => JSON.stringify([(a.latar || {}).id, (a.latar || {}).waktu, (a.kamera || {}).jarak, (a.objek || []).map(o => o.pakai).sort()]);
+    q.forEach((a, i) => { if (i && rupa(a) === rupa(q[i - 1])) h.push(`Gambar adegan ${i} dan ${i + 1} sama persis. Ganti jarak kamera, tempat, atau siapa yang tampil.`); }); return h;
+  }
+  const perintahPerbaiki = (perintah, j, salah) => `${perintah}
+
+Ini jawaban Anda sebelumnya:
+${JSON.stringify(j)}
+
+Panjangnya sudah pas, tapi bagian ini akan membuat penonton berhenti menonton:
+${salah.map(x => '- ' + x).join('\n')}
+Perbaiki bagian itu saja. Cerita, jumlah adegan, dan jumlah katanya tetap. Balas hanya dengan JSON lengkapnya.`;
   /**
-   * Meminta cerita, dan mengulangnya kalau kependekan, paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
+   * Meminta cerita, dan mengulangnya kalau kependekan atau masih lemah (lemah), paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
+   * Cerita yang panjangnya sudah cukup diperbaiki sekali saja, dan hasilnya hanya dipakai kalau memang lebih baik.
    * Cerita yang kepanjangan tidak disentuh: pengguna melihatnya dulu di editor, lalu memilih sendiri mau dipendekkan atau tidak.
    * Kalau tetap kependekan, atau AI-nya berhenti menjawab di tengah jalan, yang dipakai jawaban yang paling panjang.
    */
   async function tulisPas({ perintah, minta, ukur, lapor = () => {} }) {
-    const detik = detikDiminta(perintah); let j = await minta(perintah), baik = null;
+    const detik = detikDiminta(perintah); let j = await minta(perintah), baik = null, kurang = [], diperbaiki = false;
     for (let k = 0; ; k++) {
       let u; try { u = ukur(structuredClone(j)); } catch (e) { if (!baik) throw e; break; }
-      if (!baik || u.kira > baik.kira) baik = u; if (!detik || u.kira >= detik * .95 || k > 1) break;
-      const lagi = perintahPanjang(perintah, j, u.kira, detik); if (lagi.length > 60000) break;
-      lapor(`Baru sekitar ${Math.round(u.kira)} detik. Gemini sedang memanjangkannya jadi ${detik} detik…`); try { j = await minta(lagi); } catch { break; }
+      const cukup = x => !detik || x.kira >= detik * .95, salah = lemah(j);
+      if (!baik || (cukup(u) && cukup(baik) ? salah.length < kurang.length : u.kira > baik.kira)) { baik = u; kurang = salah; }
+      if (k > 1 || diperbaiki || (cukup(u) && !salah.length)) break; diperbaiki = cukup(u);
+      const lagi = diperbaiki ? perintahPerbaiki(perintah, j, salah) : perintahPanjang(perintah, j, u.kira, detik) + (salah.length ? `\n\nSekalian perbaiki:\n${salah.map(x => '- ' + x).join('\n')}` : ''); if (lagi.length > 90000) break;
+      lapor(diperbaiki ? 'Gemini sedang memperkuat bagian yang bikin penonton berhenti…' : `Baru sekitar ${Math.round(u.kira)} detik. Gemini sedang memanjangkannya jadi ${detik} detik…`); try { j = await minta(lagi); } catch { break; }
     }
     return { ...baik, detik, pas: !detik || panjangPas(baik.kira, detik) };
   }
@@ -145,6 +170,7 @@ ${isi.adegan.map((a, i) => `Adegan ${i + 1}${a.judul ? ` (${a.judul})` : ''}\n${
 Aturannya:
 - Ceritanya tetap sama dan tetap nyambung: masalah, penyebab, jalan keluar, dan kejutannya masih terdengar. Dialog yang tersisa harus masih saling menjawab: kalau sebuah ucapan dibuang, buang atau ubah juga ucapan yang menanggapinya.
 - Buang dulu dialog yang paling tidak penting, baru pendekkan yang lain. Dialog yang sudah bagus salin persis, huruf demi huruf, karena suaranya mungkin sudah direkam.
+- Kalimat pertama dan kalimat terakhir video tidak boleh dibuang: yang pertama menghentikan jempol, yang terakhir membayar rasa penasarannya.
 - Jangan menambah dialog, memindahkan dialog ke adegan lain, atau mengganti siapa yang bicara. Tiap adegan yang punya dialog menyisakan minimal satu.
 - Angka dan hitungannya tetap benar.
 
@@ -192,7 +218,7 @@ Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 
 Balas hanya dengan JSON, tanpa penjelasan.
 
 {
-  "benang": { "masalah": "siapa mau apa dan apa persisnya yang salah, dengan barang dan angkanya", "penyebab": "satu penyebab masalah itu", "jalan_keluar": "yang mencegah penyebab itu terulang, atau akibat lucunya kalau tidak beres", "kejutan": "akhir yang tidak terduga tapi petunjuknya sudah ada" },
+  "benang": { "masalah": "siapa mau apa dan apa persisnya yang salah, dengan barang dan angkanya", "penyebab": "satu penyebab masalah itu", "jalan_keluar": "yang mencegah penyebab itu terulang, atau akibat lucunya kalau tidak beres", "kejutan": "akhir yang tidak terduga tapi petunjuknya sudah ada", "taruhan": "apa yang hilang atau terbongkar kalau gagal, dan batas waktunya", "penasaran": "satu pertanyaan di kepala penonton yang baru terjawab di dua adegan terakhir", "kalimat_akhir": "ucapan pemukul di adegan terakhir, tulis ini sebelum yang lain", "kalimat_awal": "ucapan pertama, paling banyak 10 kata" },
   "judul": "...",
   "cerita": "ringkasan satu atau dua kalimat",
   "musik": { "tema": "pasangan" },
@@ -220,9 +246,22 @@ ${akun(ide)}
 Cara bercerita:
 ${PD.isi('cerita')}
 
+Supaya ditonton sampai habis. Ini sama pentingnya dengan ceritanya sendiri:
+- Tulis dari belakang. Tentukan "kalimat_akhir" dulu, lalu susun semua adegan supaya kalimat itu mengena.
+- Kalimat pertama paling banyak 10 kata, diucapkan tokoh yang sedang dalam masalah. Masalahnya sudah terjadi, bukan akan terjadi. Benda yang jadi masalah sudah terlihat di gambar pertama, jadi orang yang menonton tanpa suara pun paham ada yang tidak beres.
+- Kalimat kedua menaikkan taruhannya: apa yang hilang, siapa yang akan tahu, atau berapa lama lagi. Setelah dua kalimat ini penonton sudah punya satu pertanyaan, dan pertanyaan itu jangan dijawab sebelum dua adegan terakhir.
+- Di antara dua adegan harus bisa disisipkan "tapi" atau "gara-gara itu". Kalau yang cocok cuma "lalu" atau "terus", adegannya tidak mengubah apa-apa; buang atau ganti.
+- Tiap usaha tokoh membuat keadaannya lebih sulit daripada sebelumnya. Tiap adegan sebelum penutup berhenti saat ada yang belum beres: ada yang datang, ketahuan, menolak, atau menawar. Jangan berhenti saat semuanya sudah tenang.
+- Di tengah cerita ada satu belokan: rahasia bocor, orang yang tidak diharapkan muncul, atau yang dikira jawaban ternyata salah.
+- Biarkan penonton tahu sesuatu yang belum diketahui salah satu tokoh. Mereka bertahan untuk melihat wajahnya saat tahu.
+- Selipkan petunjuk kejutannya di awal sebagai ucapan yang terdengar biasa. Jangan membocorkan kejutannya lewat judul, teks_layar, atau narator.
+- Begitu kejutannya terucap, videonya selesai. Tidak ada penjelasan, rangkuman, atau nasihat sesudahnya. Paling bagus kalau kalimat terakhir membuat kalimat pertama terdengar beda saat videonya berputar lagi.
+- Satu ucapan satu maksud, dengan kata yang dimengerti anak kelas lima SD. Istilah keuangan diganti kata sehari-hari.
+- Gambar berganti tiap adegan: jarak kamera, tempat, atau siapa yang tampil tidak sama dengan adegan sebelumnya. Pakai kamera dekat saat rahasianya terbongkar.
+
 Ceritanya wajib nyambung:
 - Isi "benang" dulu sebelum menulis adegan, lalu semua adegan mengikuti benang itu. Penonton tidak melihat "benang", jadi masalah, penyebab, dan jalan keluarnya harus terdengar jelas di dialog.
-- Adegan pertama sudah memperjelas masalahnya dengan hal nyata: siapa mau apa, dan apa persisnya yang salah. Harga atau selisih disebut lengkap: barang apa, seharusnya berapa, jadinya berapa.
+- Dua adegan pertama sudah memperjelas masalahnya dengan hal nyata: siapa mau apa, dan apa persisnya yang salah. Harga atau selisih disebut lengkap: barang apa, seharusnya berapa, jadinya berapa.
 - Satu penyebab dari awal sampai akhir. Penyebab yang diucapkan tokoh adalah penyebab yang dibahas sampai selesai, jangan berganti di tengah.
 - Kalau ada jalan keluar, ia harus mencegah penyebab itu, bukan masalah lain. Salah ambil barang: bawa catatan atau foto barangnya. Belanja kebanyakan karena bawa uang lebih: bawa uang pas di amplop. Jangan menempelkan tips keuangan umum yang tidak ada hubungannya dengan kejadiannya.
 - Tokoh yang marah atau menolak baru berubah setelah ada ucapan atau kejadian yang membuatnya berubah, dan itu terlihat di cerita.
@@ -264,24 +303,24 @@ Susunan:
 - Ceritanya percakapan: minimal dua tokoh yang saling menjawab, dengan keinginan yang bertentangan. Narator paling banyak dua kalimat di seluruh cerita, kecuali alurnya parodi dokumenter.
 - Kalau idenya berupa daftar atau tips, ubah jadi kejadian. Jangan membacakan "pertama, kedua, ketiga".
 - Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan di luar daftar gerak, seperti memeluk atau membuka sesuatu.
-- Kalimat pertama terdengar sebelum detik pertama dan langsung bikin penasaran.
+- Kalimat pertama terdengar sebelum detik pertama.
 - x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
 - intonasi menjelaskan cara mengucapkannya dengan jelas, misalnya "berbisik, merasa bersalah". Emosi tokoh tidak sama terus.
 - teks_layar paling banyak satu per adegan, paling banyak 5 kata, dan tidak mengulang ucapan. Pakai letak "atas"; ruang di bawah kepala dipakai teks dialog.
 - Letak tokoh: dua tokoh x .28 dan .74, tiga tokoh x .2, .5, .8, sendirian .5 (atau .34 kalau ada benda di sebelahnya). Paling banyak tiga tokoh per adegan.
-- Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton.
+- Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton. Yang diucapkan tokohnya adalah "kalimat_akhir", bukan pertanyaan itu.
 
 ${aturanCaption(true)}
 
 ${aturan()}${pokok(topik, true)}
 
-Sebelum menjawab, periksa ceritanya: kalau jalan keluarnya sudah dipakai sejak awal, apakah masalahnya tetap terjadi? Kalau ya, jalan keluarnya salah; ganti jalan keluarnya atau masalahnya. Periksa juga apakah tiap dialog menjawab dialog sebelumnya.${ide ? `
+Sebelum menjawab, periksa ceritanya: kalau jalan keluarnya sudah dipakai sejak awal, apakah masalahnya tetap terjadi? Kalau ya, jalan keluarnya salah; ganti jalan keluarnya atau masalahnya. Periksa juga apakah tiap dialog menjawab dialog sebelumnya. Terakhir, baca sebagai orang yang jempolnya siap menggeser: di adegan mana ia sudah bisa menebak akhirnya atau tidak punya alasan menunggu? Tulis ulang adegan itu.${ide ? `
 
 Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sampai} kata yang diucapkan. Idenya: ${ide}` : ''}`;
   }
   function skemaCerita(K, P) {
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
-    return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
+    return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S, taruhan: S, penasaran: S, kalimat_akhir: S, kalimat_awal: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
       objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
       dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI) })), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
@@ -471,6 +510,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

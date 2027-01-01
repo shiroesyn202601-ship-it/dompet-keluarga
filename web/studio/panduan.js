@@ -612,7 +612,21 @@ komik: kejutan, seruan`,
 - Manfaatkan gambar: benda yang dipegang, tempat yang tidak biasa, dan tulisan layar menambah lelucon, bukan mengulang ucapan.
 - Kejutan terbaik masuk akal kalau diingat dari awal: petunjuknya sudah muncul di adegan sebelumnya.
 - Hindari kalimat tempelan: "ternyata oh ternyata", "tahukah kamu", "di era sekarang", "jangan lupa".`,
-    resep: `## Komedi kejutan
+    resep: `## Rahasia hampir ketahuan
+1. Tokoh sedang menutupi sesuatu soal uang, dan waktunya tinggal sebentar.
+2. Ada yang masuk dan curiga. Tokoh berbohong kecil.
+3. Kebohongan itu butuh kebohongan kedua yang lebih repot.
+4. Orang yang paling dihindari datang dan bertanya langsung.
+5. Rahasianya terbuka, tapi ternyata yang bertanya juga menyimpan rahasia yang sama.
+
+## Kejar waktu
+1. Tokoh harus mendapatkan atau menyelamatkan sesuatu sebelum waktu yang jelas: toko tutup, tagihan jatuh, atau orangnya pulang.
+2. Cara pertama gagal karena kebiasaannya sendiri.
+3. Cara kedua berhasil setengah, dan menimbulkan masalah baru.
+4. Di detik terakhir ada pilihan yang dua-duanya tidak enak.
+5. Hasilnya terlihat, dan berbeda dari yang ia kejar di awal.
+
+## Komedi kejutan
 1. Tokoh melakukan kebiasaan yang memalukan dengan sangat serius.
 2. Ada yang memergoki atau membela kebiasaan itu.
 3. Alasannya makin tidak masuk akal.
@@ -660,21 +674,25 @@ komik: kejutan, seruan`,
 3. Seseorang membantah dengan keberatan yang wajar.
 4. Jawab keberatannya dengan versi yang lebih mudah.
 5. Ajak penonton mencoba hari ini dan menceritakan hasilnya.`,
-    contoh: `Cerita "Tunggu tiga hari" (Komedi kejutan)
-Adegan 1, kasur, malam, kamera dekat. Dinda memegang HP. Tulisan layar: 23.47.
-Dinda (berbisik, bersalah): Jangan bilang siapa-siapa. Isi keranjangku dua belas.
-Adegan 2, kamar kos. Hoodie jatuh dari atas.
-Hoodie (merayu): Yang biru masih sendirian, Kak.
-Dinda (curiga): Kamu udah punya tiga saudara di lemari.
-Adegan 3, dalam lemari, gelap. Sweater sendirian.
-Sweater (pasrah): Tiga? Aku dari Lebaran belum pernah diajak keluar.
-Adegan 4, kamar kos. Dinda dan Hoodie berhadapan.
-Dinda (tegas): Oke. Tunggu tiga hari. Kalau masih kepikiran, baru beli.
-Hoodie (panik): Tiga hari? Diskonku habis nanti malam!
-Adegan 5, polos. Dinda sendirian, bingung.
-Dinda: Tiga hari kemudian, aku lupa warnanya apa.
-Tulisan layar: Barang apa di keranjangmu yang udah lupa kenapa disimpan?
-Kenapa berhasil: angkanya khusus, tiap adegan menambah kejutan, caranya (tunggu tiga hari) terlihat dari kejadian, dan tidak ada yang menasihati.`,
+    contoh: `Cerita "Kaleng biskuit" (Rahasia hampir ketahuan)
+Adegan 1, dapur, malam, kamera dekat. Bapak memegang kaleng biskuit. Tulisan layar: Kurang 200 ribu.
+Bapak (berbisik, panik): Sepuluh menit lagi Ibu menghitung isi kaleng ini.
+Adegan 2, dapur, kamera sedang. Bimo masuk, Bapak menoleh kaget.
+Bimo (curiga): Lho, Bapak juga nyari kaleng itu?
+Bapak (kaku): Bapak cuma pinjam dua ratus. Buat beli pancing.
+Adegan 3, kamar anak. Bimo dan Bapak berhadapan.
+Bimo (tenang, menawar): Aku punya dua ratus. Baliknya dua ratus lima puluh.
+Bapak (tersinggung): Kamu belajar begitu dari siapa?
+Adegan 4, dapur, kamera dekat. Ibu sudah berdiri di sana.
+Ibu (pelan, tegang): Pak, kok kaleng Ibu ada di tangan Bapak?
+Bapak (gugup): Mau cari biskuit, Bu.
+Adegan 5, dapur, kamera sedang. Ibu memegang uang.
+Ibu (lega, bersalah): Syukurlah belum dihitung. Ini dua ratus, baru mau Ibu balikin.
+Bapak (bingung): Jadi kurangnya empat ratus?
+Adegan 6, polos. Bimo sendirian, heran.
+Bimo: Jadi yang nabung di situ siapa?
+Tulisan layar: Siapa yang suka pinjam tabunganmu diam-diam?
+Kenapa berhasil: kalimat pertama langsung masalah dan batas waktunya. Tiap adegan menambah kesulitan. Kata "juga" dari Bimo adalah petunjuk yang baru terasa di adegan 5. Kejutannya dihitung dengan angka yang benar, lalu videonya langsung selesai tanpa nasihat.`,
     aturan: `- Bahasa Indonesia sehari-hari yang hangat, untuk anak muda. Kalimat pendek. Tanpa emoji.
 - Isinya benar-benar berguna atau lucu, bukan iklan. Jangan menyebut aplikasi, unduh, atau promosi, kecuali diminta.
 - Jangan menghakimi atau menakut-nakuti. Pengeluaran wajib seperti kos, listrik, cicilan, sekolah, dan obat tidak pernah disebut boros.
