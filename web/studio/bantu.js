@@ -66,6 +66,7 @@ Ide videonya harus membuat orang menonton sampai habis:
 - Harus muat dalam ${detik || '20 sampai 45'} detik: satu kejadian, dua atau tiga tokoh, satu atau dua tempat. Bisa diceritakan hanya lewat percakapan.
 - Contoh ide lemah: "Bapak suka boros, lalu Ibu menasihatinya." Contoh ide kuat: "Sepuluh menit lagi Ibu menghitung uang di kaleng biskuit, padahal Bapak sudah memakai 200 ribu. Ia meminjam ke Bimo yang minta bunga. Ternyata Ibu pulang juga untuk diam-diam mengembalikan 200 ribu." Tiru kekuatannya, jangan ceritanya.
 ${x ? `- Semua ide memakai alur "${x[0]}":\n${x[1]}` : `- Bagi rata ke alur yang berbeda: ${q.map(z => z[0]).join(', ')}.`}
+- Jangan mengarang pakaian tokohnya. Kalau kejutannya butuh tempat menyimpan, sebut "saku" atau "tas" saja.
 - Pilih tokoh yang cocok dan jangan itu-itu saja. Hewan dan benda juga boleh bicara. Orang yang tersedia: ${orang.map(([k, v]) => `${k} (${v[0]}, ${v[1]})`).join('; ')}.`; };
   /** Topik dari pengguna: isinya yang utama, gaya bercerita hanya cara menyampaikannya. */
   const perintahIde = (topik, bentuk, lama, n, atur = {}) => `Buat ${n} ide ${bentuk === 'video' ? 'video kartun pendek (20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} untuk topik dari pengguna ini:
@@ -159,6 +160,22 @@ Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, b
     const rupa = a => JSON.stringify([(a.latar || {}).id, (a.latar || {}).waktu, (a.kamera || {}).jarak, (a.objek || []).map(o => o.pakai).sort()]);
     q.forEach((a, i) => { if (i && rupa(a) === rupa(q[i - 1])) h.push(`Gambar adegan ${i} dan ${i + 1} sama persis. Ganti jarak kamera, tempat, atau siapa yang tampil.`); }); return h;
   }
+  // ---------- Pakaian yang disebut harus sama dengan gambarnya ----------
+  const KEMBAR = { jaket: 'hoodie|jaket|sweater|sweter', jas: 'jas|blazer', kaus: 'kaus|kaos', rompi: 'rompi', kemeja: 'kemeja', blus: 'blus', kebaya: 'kebaya', koko: 'baju koko', celemek: 'celemek', gamis: 'gamis|daster', seragam: 'seragam' }, PAKAIAN = Object.values(KEMBAR).join('|');
+  /** Yang dipakai satu tokoh di gambarnya: "hoodie" untuk Raka. Kosong kalau tidak diketahui. */
+  const pakaianDi = (K, id) => { const o = K.objek[id], f = o && o.jenis === 'orang' && o.profil, r = f && ((f.pakaian && f.pakaian.atasan) || f.rupa); return r ? (new RegExp(`\\b(?:${PAKAIAN})\\b`, 'i').exec(r) || ['baju'])[0].toLowerCase() : ''; };
+  /** "nyelip di saku rompi sendiri" diucapkan Raka yang memakai hoodie → "saku hoodie". Hanya pakaian yang sedang dipakai; "mau beli jaket" tidak disentuh. */
+  function benahiPakaian(j, K) {
+    const q = j.adegan || [], ganti = {}, orang = Object.entries(K.objek).filter(([, o]) => o.jenis === 'orang'), sama = (a, b) => a === b || Object.values(KEMBAR).some(x => x.split('|').includes(a) && x.split('|').includes(b));
+    const pola = new RegExp(`\\b((?:saku|kantong|kantung|kerah|lengan|lipatan|selipan|balik)\\s+|(?:di|dalam)\\s+(?=(?:${PAKAIAN})(?:ku|mu|nya|\\s+sendiri)\\b))(${PAKAIAN})(ku|mu|nya)?\\b(?=(?:\\s+(\\p{L}+))?)`, 'giu');
+    const benar = (teks, siapa, lain) => teks.replace(pola, (utuh, awal, kata, akhiran = '', sesudah = '') => {
+      const nama = orang.find(([id, o]) => [id, o.nama.toLowerCase()].includes(sesudah.toLowerCase())), lawan = /^(mu|nya)$/i.test(akhiran) || /^(kamu|lo|lu|dia)$/i.test(sesudah), id = nama ? nama[0] : lawan ? (lain.length === 1 ? lain[0] : '') : siapa, pakai = id ? pakaianDi(K, id) : ''; if (!pakai || sama(pakai, kata.toLowerCase())) return utuh; ganti[kata.toLowerCase()] = pakai; return awal + pakai + akhiran; });
+    q.forEach(a => { const ada = [...new Set([...(a.objek || []).map(o => (o && o.pakai) || o), ...(a.dialog || []).map(d => d.siapa)])].filter(id => pakaianDi(K, id)); (a.dialog || []).forEach(d => { if (d.ucap) d.ucap = benar(d.ucap, d.siapa, ada.filter(id => id !== d.siapa)); }); });
+    Object.entries(ganti).forEach(([dari, ke]) => { // judul dan caption ikut, kecuali pakaian itu memang dibahas sebagai barang lain
+      const kata = new RegExp(`\\b${dari}\\b`, 'giu'); if (q.some(a => (a.dialog || []).some(d => kata.test(d.ucap || '')))) return; const tulis = s => (typeof s === 'string' ? s.replace(kata, m => (m[0] === m[0].toUpperCase() ? ke[0].toUpperCase() + ke.slice(1) : ke)) : s);
+      ['judul', 'cerita'].forEach(k => { if (j[k]) j[k] = tulis(j[k]); }); if (j.unggahan && j.unggahan.teks) j.unggahan.teks = tulis(j.unggahan.teks); q.forEach(a => { if (a.judul) a.judul = tulis(a.judul); (Array.isArray(a.teks_layar) ? a.teks_layar : []).forEach(t => { if (t && t.teks) t.teks = tulis(t.teks); }); });
+    }); return j;
+  }
   const perintahPerbaiki = (perintah, j, salah) => `${perintah}
 
 Ini jawaban Anda sebelumnya:
@@ -216,7 +233,9 @@ Balas hanya dengan JSON berisi dialog yang dipertahankan: { "dialog": [{ "adegan
     }); return { isi: baru, peta };
   }
   // Daftar Pustaka di dalam perintah. Dipakai bersama oleh pisahPustaka, jadi tulisannya harus dari sini.
-  const daftarTokoh = (K, P) => { const terbatas = emosiTerbatas(K, P); return bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n'); };
+  /** Daftar tokoh beserta yang benar-benar tergambar (katalog.json, profil.pakaian), supaya ucapannya tidak mengarang pakaian. */
+  const tokohTerlihat = K => bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n').split('\n').map(b => { const o = K.objek[b.split(' ')[0]], f = (o && o.jenis === 'orang' && o.profil) || {}, p = f.pakaian, r = p ? [p.kepala, p.atasan, p.bawahan, p.alas_kaki, p.aksesori].filter(Boolean).join('; ') : f.rupa; return r ? `${b} Terlihat: ${r[0].toLowerCase() + r.slice(1)}.${p ? ` Saku: ${p.saku || 'tidak ada'}.` : ''}` : b; }).join('\n');
+  const daftarTokoh = (K, P) => { const terbatas = emosiTerbatas(K, P); return tokohTerlihat(K).split('\n').map(b => { const q = terbatas[b.split(' ')[0]]; return q ? `${b} [emosi hanya: ${q.join(', ')}]` : b; }).join('\n'); };
   const daftarBenda = K => bahan(K.objek, 'benda', o => !HIDUP.includes(o.jenis), '\n'), kodeLatar = K => Object.keys(K.latar).join(', ');
   const daftarLatar = K => `${bahan(K.latar, 'latar', () => true, '\n')}
 Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'siang').join(', ')}. Hanya ada malam: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 'malam').join(', ')}. Yang lain bisa siang atau malam.`;
@@ -225,7 +244,7 @@ Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 
 `;
   /** Mengeluarkan daftar Pustaka dari perintah supaya jadi pendek. Daftar yang sudah diubah pengguna dibiarkan. Hasil: { teks, isi: [[penunjuk, daftar asli]] } */
   function pisahPustaka(teks, K, P) {
-    const isi = []; [['tokoh', daftarTokoh(K, P)], ['tokoh', bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')], ['data" tiap "tokoh', PD.isi('data')], ['hubungan" tiap "tokoh', PD.isi('hubungan')], ['benda', daftarBenda(K)], ['latar', daftarLatar(K)], ['latar', kodeLatar(K)]].forEach(([n, q]) => {
+    const isi = []; [['tokoh', daftarTokoh(K, P)], ['tokoh', tokohTerlihat(K)], ['data" tiap "tokoh', PD.isi('data')], ['hubungan" tiap "tokoh', PD.isi('hubungan')], ['benda', daftarBenda(K)], ['latar', daftarLatar(K)], ['latar', kodeLatar(K)]].forEach(([n, q]) => {
       if (q.length < 40 || !teks.includes(q)) return; const tunjuk = `[lihat "${n}" di pustaka.json, tulis "kode"-nya persis]`; teks = teks.replace(q, () => tunjuk); isi.push([tunjuk, q]); });
     return { teks: isi.length ? AWAL_PISAH + teks : teks, isi };
   }
@@ -236,7 +255,7 @@ Hanya ada siang: ${Object.keys(K.latar).filter(k => K.latar[k].waktu.join() === 
     const ada = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length))), sifat = PD.urai('tokoh'), guna = PD.urai('benda'), tempat = PD.urai('latar'), terbatas = emosiTerbatas(K, P), q = Object.entries(K.objek), kunci = n => n.toLowerCase().replace(/ /g, '_');
     return {
       cara_pakai: 'Pakai "kode" persis seperti tertulis dan jangan membuat kode baru. "emosi" hanya ditulis untuk tokoh yang pilihannya terbatas. "hubungan" menyebut siapa orang itu bagi tokoh ini. "waktu" adalah pilihan waktu untuk latar itu.',
-      tokoh: [...q.filter(([, o]) => HIDUP.includes(o.jenis)).map(([kode, o]) => ada({ kode, nama: o.nama, jenis: o.jenis, sifat: sifat[kode], ...(o.profil ? { umur: o.profil.umur, rupa: o.profil.rupa, bicara: o.profil.bicara } : {}), data: Object.fromEntries(PD.data(kode, o.jenis === 'orang').filter(x => x[1]).map(([n, v]) => [kunci(n), v])), hubungan: PD.hubungan(kode).map(([k, peran]) => ({ kode: k, peran })), emosi: terbatas[kode] })), { kode: 'narator', nama: 'Narator', sifat: sifat.narator || 'tidak terlihat, hanya suaranya' }],
+      tokoh: [...q.filter(([, o]) => HIDUP.includes(o.jenis)).map(([kode, o]) => ada({ kode, nama: o.nama, jenis: o.jenis, sifat: sifat[kode], ...(o.profil ? { umur: o.profil.umur, rupa: o.profil.rupa, pakaian: o.profil.pakaian, bicara: o.profil.bicara } : {}), data: Object.fromEntries(PD.data(kode, o.jenis === 'orang').filter(x => x[1]).map(([n, v]) => [kunci(n), v])), hubungan: PD.hubungan(kode).map(([k, peran]) => ({ kode: k, peran })), emosi: terbatas[kode] })), { kode: 'narator', nama: 'Narator', sifat: sifat.narator || 'tidak terlihat, hanya suaranya' }],
       benda: q.filter(([, o]) => !HIDUP.includes(o.jenis)).map(([kode, o]) => ada({ kode, nama: o.nama, kelompok: o.grup, guna: guna[kode] })),
       latar: Object.entries(K.latar).map(([kode, o]) => ada({ kode, nama: o.nama, kelompok: o.grup, guna: tempat[kode], waktu: o.waktu })),
     };
@@ -333,12 +352,14 @@ Susunan:
 - Ceritanya percakapan: minimal dua tokoh yang saling menjawab, dengan keinginan yang bertentangan. Narator paling banyak dua kalimat di seluruh cerita, kecuali alurnya parodi dokumenter.
 - Kalau idenya berupa daftar atau tips, ubah jadi kejadian. Jangan membacakan "pertama, kedua, ketiga".
 - Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan di luar daftar gerak, seperti memeluk atau membuka sesuatu.
+- Pakaian tokoh selalu sama dan tidak bisa berganti. Yang disebut harus persis seperti keterangan "Terlihat", dan uang atau barang hanya bisa terselip di tempat yang tertulis di "Saku". Yang "Saku: tidak ada" menyimpannya di tas atau dompet. Benda yang dipegang, ditunjuk, atau ditemukan tokohnya juga harus ada di "objek" adegan itu, dan tempat yang disebut sama dengan "latar"-nya.
 - Kalimat pertama terdengar sebelum detik pertama.
 - x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
 - intonasi menjelaskan cara mengucapkannya dengan jelas, misalnya "berbisik, merasa bersalah". Emosi tokoh tidak sama terus.
 - teks_layar paling banyak satu per adegan, paling banyak 5 kata, dan tidak mengulang ucapan. Pakai letak "atas"; ruang di bawah kepala dipakai teks dialog.
 - Letak tokoh: dua tokoh x .28 dan .74, tiga tokoh x .2, .5, .8, sendirian .5 (atau .34 kalau ada benda di sebelahnya). Paling banyak tiga tokoh per adegan.
 - Adegan terakhir: latar polos, satu tokoh, satu teks_layar "tengah" berisi pertanyaan paling banyak 7 kata untuk penonton. Yang diucapkan tokohnya adalah "kalimat_akhir", bukan pertanyaan itu.
+- Sebelum menjawab, baca lagi tiap "ucap" sambil membayangkan gambarnya. Semua yang disebut (pakaian, barang, tempat, orang, angka) harus sama dengan yang terlihat di adegan itu. Yang berbeda diganti ucapannya.
 
 ${aturanCaption(true)}
 
@@ -352,7 +373,7 @@ Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sa
     const id = Object.keys(K.objek), bicara = [...id.filter(k => HIDUP.includes(K.objek[k].jenis)), 'narator'];
     return O({ benang: O({ masalah: S, penyebab: S, jalan_keluar: S, kejutan: S, taruhan: S, penasaran: S, kalimat_akhir: S, kalimat_awal: S }), judul: S, cerita: S, musik: O({ tema: pilihan(P.MUSIK) }), suara: daftar(O({ siapa: S, gaya: S })), adegan: daftar(O({ judul: S, latar: O({ id: pilihan(Object.keys(K.latar)), waktu: pilihan(['siang', 'malam']) }), kamera: O({ jarak: pilihan(P.JARAK), gerak: pilihan(P.KAMERA) }),
       objek: daftar(O({ pakai: pilihan(id), x: T('number'), sudut: pilihan(['depan', 'serong', 'samping', 'belakang']), hadap: pilihan(['kiri', 'kanan']), emosi: pilihan(P.EMOSI), masuk: pilihan(P.MASUK_DASAR), gerak: pilihan(P.GERAK), dipegang: S }, ['pakai', 'x'])),
-      dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI), sorot: S, sorot_nama: S, sorot_ket: S, sorot_angka: S, sorot_ikon: S }, ['siapa', 'ucap', 'intonasi', 'emosi'])), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
+      dialog: daftar(O({ siapa: pilihan(bicara), ucap: S, intonasi: S, emosi: pilihan(P.EMOSI), sorot: S, sorot_nama: S, sorot_ket: S, sorot_angka: S, sorot_ikon: S, sorot_daftar: S }, ['siapa', 'ucap', 'intonasi', 'emosi'])), teks_layar: daftar(O({ teks: S, letak: pilihan(P.LETAK) })), bunyi: daftar(O({ nama: pilihan(P.BUNYI), detik: T('number') })), transisi_keluar: O({ jenis: pilihan(P.TRANSISI) }) })), unggahan: O({ teks: S, tagar: daftar(S) }) });
   }
   /** "suara": [{ siapa, gaya }] dari AI → suara di "pemeran", bentuk yang dipakai studio. Yang tidak dikenal dilewati. */
   function pasangSuara(j) {
@@ -469,7 +490,7 @@ Angka hasil survei, polling, atau contoh yang Anda karang wajib diberi "kecil": 
 Isian lain: "label" = tulisan kecil di atas judul (paling banyak 6 kata), "kecil" = keterangan satu kalimat; kosongkan kalau tidak perlu.
 Yang boleh dipakai (tulis persis):
 - tokoh, atau benda sebagai pengganti tokoh; kosongkan kalau tidak perlu. Keterangan setelah "=" menjelaskan sifat atau kegunaannya:
-${bahan(K.objek, 'tokoh', o => HIDUP.includes(o.jenis), '\n')}
+${tokohTerlihat(K)}
 ${daftarBenda(K)}
 - rasa: ${P.EMOSI.join(', ')}.
 - latar: ${kodeLatar(K)}. "polos" berarti warna tema; pakai tempat lain hanya kalau ceritanya butuh.`; };
@@ -501,11 +522,11 @@ Balas hanya dengan JSON satu slide: { "jenis", "label", "judul", "baris", "kecil
 
 ${bahanSlide(K, P)}
 ${aturan()}`;
-  const skemaSlide = (K, P, U) => O({ jenis: pilihan(Object.keys(U.TEMPLAT)), label: S, judul: S, baris: daftar(S), kecil: S, tokoh: S, rasa: pilihan(P.EMOSI), latar: pilihan(Object.keys(K.latar)), sorot: S, sorot_nama: S, sorot_ket: S, sorot_angka: S, sorot_ikon: S }, ['jenis', 'label', 'judul', 'baris', 'kecil', 'tokoh', 'rasa', 'latar']), skemaGambar = (K, P, U) => O({ judul: S, tema: pilihan(Object.keys(U.TEMA)), teks: S, tagar: daftar(S), slide: daftar(skemaSlide(K, P, U)) });
+  const skemaSlide = (K, P, U) => O({ jenis: pilihan(Object.keys(U.TEMPLAT)), label: S, judul: S, baris: daftar(S), kecil: S, tokoh: S, rasa: pilihan(P.EMOSI), latar: pilihan(Object.keys(K.latar)), sorot: S, sorot_nama: S, sorot_ket: S, sorot_angka: S, sorot_ikon: S, sorot_daftar: S }, ['jenis', 'label', 'judul', 'baris', 'kecil', 'tokoh', 'rasa', 'latar']), skemaGambar = (K, P, U) => O({ judul: S, tema: pilihan(Object.keys(U.TEMA)), teks: S, tagar: daftar(S), slide: daftar(skemaSlide(K, P, U)) });
   /** Isi gambar dari AI atau tempelan: yang tidak dikenal diganti yang aman, bentuk yang salah dijelaskan. */
   function rapikanGambar(j, K, U) {
     if (!j || !Array.isArray(j.slide) || !j.slide.length) throw Error('JSON ini tidak punya "slide". Bentuknya: { "judul": "…", "slide": [ { "jenis": "sampul", "judul": "…" } ] }'); const s = v => (v === undefined || v === null ? '' : String(v).trim());
-    const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), ...(o && o.sorot && o.sorot[s(x.sorot)] && { sorot: s(x.sorot), ...Object.fromEntries(['sorot_nama', 'sorot_ket', 'sorot_ikon'].filter(k => s(x[k])).map(k => [k, s(x[k])])), ...(x.sorot_angka && { sorot_angka: x.sorot_angka }) }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
+    const slide = j.slide.slice(0, 20).filter(x => x && typeof x === 'object').map(x => { const id = s(x.tokoh).toLowerCase(), o = K.objek[id], rasa = s(x.rasa), sd = o && (o.sudut.depan || []); return { jenis: U.TEMPLAT[x.jenis] ? x.jenis : 'sampul', label: s(x.label), judul: s(x.judul), baris: (Array.isArray(x.baris) ? x.baris : s(x.baris).split('\n')).map(s).filter(Boolean), kecil: s(x.kecil), tokoh: o ? id : '', rasa: o && sd.includes(rasa) ? rasa : 'biasa', ...(U.TANGAN[x.tangan] && { tangan: x.tangan }), ...(o && o.sorot && o.sorot[s(x.sorot)] && { sorot: s(x.sorot), ...Object.fromEntries(['sorot_nama', 'sorot_ket', 'sorot_ikon', 'sorot_daftar'].filter(k => s(x[k])).map(k => [k, s(x[k])])), ...(x.sorot_angka && { sorot_angka: x.sorot_angka }) }), latar: K.latar[x.latar] ? x.latar : '' }; }).filter(x => x.judul || x.baris.length);
     if (!slide.length) throw Error('Semua slide di JSON ini masih kosong.'); return { judul: s(j.judul).slice(0, 80) || slide[0].judul.slice(0, 80) || 'Gambar baru', tema: U.TEMA[j.tema] ? j.tema : 'toska', teks: s(j.teks), tagar: tagar(j.tagar), ...(j.closing && typeof j.closing === 'object' && { closing: j.closing }), slide };
   }
 
@@ -541,6 +562,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, SKEMA_CLOSING, skemaBerclosing, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, SKEMA_CLOSING, skemaBerclosing, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, benahiPakaian, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

@@ -18,18 +18,28 @@ const TANGKAPAN = (() => {
       if (k && v.ket) { tutup(k); tulisan(k, v.ket, false, kiri - k.x - 8); }
       const i2 = IKON[/-gelap$/.test(kode) ? 'ikon-gelap' : 'ikon'], no = i2 && v.ikon ? i2.daftar.indexOf(v.ikon) : -1; if (r.ikon && no >= 0) p.drawImage(i2.gambar, no % 8 * 88, Math.floor(no / 8) * 88, 88, 88, r.ikon.x, r.ikon.y, r.ikon.w, r.ikon.h);
       if (n && v.nama) { tutup(n); tulisan(n, v.nama, false, kiri - n.x - 10); }
+      if (r.daftar && v.daftar) daftar(p, i, r.daftar, SISIPAN.bacaDaftar(v.daftar), { tutup, tulisan });
       if (r.huruf && v.nama) { const o = r.huruf, s = (v.nama.replace(/^((warung|toko|bu|ibu|pak|bapak|mbak|mas|kak)\s+)+/i, '') || v.nama)[0].toUpperCase(); tutup(o); huruf(o); tulisan({ ...o, x: o.x + (o.w - p.measureText(s).width) / 2 }, s, false, 40); }
       if (r.pil && v.angka) { const l = r.pil, s = l.teks.replace(/[\d.,]+\s*\p{L}*$/u, singkat(v.angka)); huruf(l); const ujung = l.x + p.measureText(s).width + 10; p.fillStyle = l.belakang; p.fillRect(l.x - 1, l.atas - 1, l.ujung - l.x + 2, l.tinggi + 2); p.fillStyle = l.latar; p.beginPath(); p.roundRect(l.x - 1.5, l.atas, ujung - l.x + 1.5, l.tinggi, [0, l.tinggi / 2, l.tinggi / 2, 0]); p.fill(); tulisan(l, s, false, 200); }
     });
     if (versi.size > 7) versi.delete(versi.keys().next().value); versi.set(kunci, c); return c;
   }
+  /** Daftar yang dicentang: kotaknya disalin dari baris asli yang keadaannya sama, jumlah selesai dan garis kemajuannya ikut. */
+  function daftar(p, i, r, isi, { tutup, tulisan }) {
+    const q = i.width / W, selesai = isi.filter(x => x.selesai).length;
+    r.baris.forEach((o, n) => { const x = isi[n], k = o.kotak; p.fillStyle = o.latar; p.fillRect(k.x - 2, k.y - 3, r.kanan - k.x + 2, k.h + 6); if (!x) return; const c = r.baris.find(z => z.selesai === x.selesai) || o, s = c.kotak; p.drawImage(i, s.x * q, s.y * q, s.w * q, s.h * q, k.x, k.y, k.w, k.h); const w = tulisan({ ...c, x: o.x, y: o.y, h: o.h }, x.teks, false, r.kanan - o.x - 6); if (x.selesai) { p.fillStyle = c.warna; p.fillRect(o.x, o.y + o.h * .56, w, 1); } });
+    if (r.hitung) { tutup(r.hitung); tulisan(r.hitung, `${selesai}/${isi.length} selesai`, false, r.hitung.w + 6); }
+    if (r.maju) { const m = r.maju, pil = (w, c) => { p.fillStyle = c; p.beginPath(); p.roundRect(m.x, m.y, w, m.h, m.h / 2); p.fill(); }; p.fillStyle = r.baris[0].latar; p.fillRect(m.x - 1, m.y - 1, m.w + 2, m.h + 2); pil(m.w, m.latar); if (selesai) pil(m.w * selesai / isi.length, m.warna); }
+  }
+  /** Tinggi bagian yang membesar. Daftar yang lebih pendek dari aslinya dipotong sesudah baris terakhirnya. */
+  const tinggi = (r, v) => { const q = r[5] && r[5].daftar && v && v.daftar ? r[5].daftar.baris : [], n = q.length && SISIPAN.bacaDaftar(v.daftar).length; return n && n < q.length ? Math.round(q[n - 1].kotak.y + q[n - 1].kotak.h + 14 - r[2]) : r[4]; };
   const lukis = (kode, ganti) => { const i = gambar(kode, ganti); kotak(-w / 2 - TEPI, -T, w + TEPI * 2, T, 54, '#10191c'); g.save(); g.beginPath(); g.roundRect(-w / 2, -T + TEPI, w, T - TEPI * 2, 40); g.clip(); if (i) g.drawImage(i, -w / 2, -T + TEPI, w, T - TEPI * 2); else blok(-w / 2, -T, w, T, '#e8eef0'); g.restore(); };
   /**
    * Bagian layar yang sedang dibahas keluar dari HP, membesar, dan berbingkai putih. o: { sorot: kode bagian, ts: detik sejak disorot (kosong = gambar diam), batas: y terbawah yang boleh dipakai, ganti: isi yang mengikuti cerita }.
    * Letaknya dari layar.json, diukur saat difoto.
    */
   function sorot(kode, { sorot: b, ts = 9, batas = -40, ganti }) {
-    const r = (sorotan.get(kode) || {})[b], i = gambar(kode, ganti); if (!r || !i || ts <= 0) return; const [, x, y, rw, rh] = r, a = rw * k, t = rh * k, z = Math.max(1.05, Math.min(w * 1.42 / a, Math.min(300, batas + T - 60) / t, 2.3)), p = pegas(ts, .5), h = halus(ts / .35), s = 1 + (z - 1) * p, px = -w / 2 + (x + rw / 2) * k, py = -T + TEPI + (y + rh / 2) * k, lega = Math.max(0, w * .72 - a * z / 2);
+    const r = (sorotan.get(kode) || {})[b], i = gambar(kode, ganti); if (!r || !i || ts <= 0) return; const [, x, y, rw] = r, rh = tinggi(r, ganti && ganti[b]), a = rw * k, t = rh * k, z = Math.max(1.05, Math.min(w * 1.42 / a, Math.min(300, batas + T - 60) / t, 2.3)), p = pegas(ts, .5), h = halus(ts / .35), s = 1 + (z - 1) * p, px = -w / 2 + (x + rw / 2) * k, py = -T + TEPI + (y + rh / 2) * k, lega = Math.max(0, w * .72 - a * z / 2);
     const ke = [Math.max(-lega, Math.min(lega, px)), Math.max(-T + t * z / 2 + 30, Math.min(batas - t * z / 2 - 14, py))]; g.save(); g.translate(px + (ke[0] - px) * h, py + (ke[1] - py) * h); g.rotate(-.022 * h); g.scale(s, s); const tepi = 9 / z * h, sudut = Math.min(16, t / 2.4);
     bayang(() => kotak(-a / 2 - tepi, -t / 2 - tepi, a + tepi * 2, t + tepi * 2, sudut + tepi * .8, '#ffffff')); g.beginPath(); g.roundRect(-a / 2, -t / 2, a, t, sudut); g.clip(); const q = i.width / W; g.drawImage(i, x * q, y * q, rw * q, rh * q, -a / 2, -t / 2, a, t); g.restore();
   }

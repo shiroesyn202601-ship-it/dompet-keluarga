@@ -58,7 +58,7 @@ const SUSUN = (() => {
   /** w: detik di video; tanpa w, gambarnya diam. */
   const lukisObjek = (u, w) => { const b = bingkai(u.objek), k = u.w / b[2], tg = (TANGAN[u.tangan] || [])[1], aksi = u.gerak && GERAKAN.bisa(u.objek, u.gerak) ? u.gerak : '', B = aksi && STOK.orang.includes(u.objek) && GERAKAN.khusus(aksi), z = B ? Math.min(u.w / B[2], u.w * b[3] / b[2] / B[3]) : k;
     if (B) { g.translate(u.w / 2 - (B[0] + B[2] / 2) * z, u.w * b[3] / b[2] - (B[1] + B[3]) * z); g.scale(z, z); } else { g.scale(k, k); g.translate(-b[0], -b[1]); }
-     STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1 + (w || 0), lantai: 1, lirik: u.lirik || 0, ...(u.sorot && { sorot: u.sorot, ganti: { [u.sorot]: { nama: u.sorot_nama, ket: u.sorot_ket, angka: u.sorot_angka, ikon: u.sorot_ikon } }, ...(w !== undefined && { ts: w - .4 }), batas: b[1] + (1100 - u.y) / k }), ...(aksi && { aksi, ta: w ?? GERAKAN.saat(aksi) }), ...(tg && { tangan: tg, pilihTangan: tg }) }); };
+     STOK.objek[u.objek](u.sudut || 'depan', { rasa: u.rasa || 'biasa', mulut: 0, t: 1 + (w || 0), lantai: 1, lirik: u.lirik || 0, ...(u.sorot && { sorot: u.sorot, ganti: { [u.sorot]: { nama: u.sorot_nama, ket: u.sorot_ket, angka: u.sorot_angka, ikon: u.sorot_ikon, daftar: u.sorot_daftar } }, ...(w !== undefined && { ts: w - .4 }), batas: b[1] + (1100 - u.y) / k }), ...(aksi && { aksi, ta: w ?? GERAKAN.saat(aksi) }), ...(tg && { tangan: tg, pilihTangan: tg }) }); };
 
   // ---------- Gambar unggahan ----------
   const foto = new Map(), muatFoto = x => new Promise(ok => { const i = new Image(); i.onload = () => { foto.set(x.id, i); ok(); }; i.onerror = () => ok(); i.src = x.data; });
