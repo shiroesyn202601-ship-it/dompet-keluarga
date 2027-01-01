@@ -152,13 +152,15 @@ const VIDEO_RAPOR = (() => {
   }
 
   const didukung = () => !!(window.VideoEncoder && window.VideoFrame);
+  /** Semua setelan yang diakui HP ini, dari yang terbaik. Diakui belum tentu jalan, jadi `buat` mencoba berurutan. */
   async function cariSetelan() {
+    const hasil = [];
     for (const [width, height, bitrate] of [[1080, 1920, 5e6], [720, 1280, 3e6]]) for (const codec of height > 1280 ? ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'] : ['avc1.64001f', 'avc1.42e01f'])
       for (const hardwareAcceleration of ['no-preference', 'prefer-software']) {
         const s = { codec, width, height, bitrate, framerate: FPS, hardwareAcceleration };
-        if ((await VideoEncoder.isConfigSupported(s).catch(() => ({}))).supported) return s;
+        if ((await VideoEncoder.isConfigSupported(s).catch(() => ({}))).supported) hasil.push(s);
       }
-    return null;
+    return hasil;
   }
 
   /**
@@ -166,17 +168,29 @@ const VIDEO_RAPOR = (() => {
    * → Blob MP4
    */
   async function buat(slide, kanvas, lapor, batal) {
-    const setelan = didukung() && await cariSetelan();
-    if (!setelan) throw Error(T('Browser ini belum bisa membuat video'));
+    const daftar = didukung() ? await cariSetelan() : [];
+    if (!daftar.length) throw Error(T('Browser ini belum bisa membuat video'));
     const isi = await tataSlide(slide);
-    if (batal()) return null;
+    // Pembuat video bawaan sebagian HP macet atau menolak ukuran besar: lanjut ke setelan berikutnya, sampai 720×1280.
+    const kecil = daftar.find(s => s.height < 1920), coba = [...new Set([daftar[0], daftar.find(s => s.hardwareAcceleration === 'prefer-software'), kecil, daftar[daftar.length - 1]])].filter(Boolean);
+    let sebab;
+    for (const setelan of coba) {
+      if (batal()) return null;
+      try { return await rekam(isi, setelan, kanvas, lapor, batal); } catch (e) { sebab = e; console.warn('Video rapor', setelan.codec, setelan.width, e); }
+    }
+    throw sebab;
+  }
+
+  const BATAS_MACET = 8000; // ms tanpa kemajuan sama sekali
+  async function rekam(isi, setelan, kanvas, lapor, batal) {
     kanvas.width = setelan.width; kanvas.height = setelan.height;
     const g = kanvas.getContext('2d', { alpha: false }), besar = setelan.width / LB;
     const jadi = document.createElement('canvas'); jadi.width = setelan.width; jadi.height = setelan.height; // slide sebelumnya dalam keadaan diam
     const gj = jadi.getContext('2d', { alpha: false });
     const tujuan = new Mp4Muxer.ArrayBufferTarget(), m = new Mp4Muxer.Muxer({ target: tujuan, fastStart: 'in-memory', firstTimestampBehavior: 'offset', video: { codec: 'avc', width: setelan.width, height: setelan.height, frameRate: FPS } });
-    let galat = null;
-    const ve = new VideoEncoder({ output: (c, i) => m.addVideoChunk(c, i), error: e => { galat = e; } });
+    let tahan = null, galat = null, keluar = performance.now();
+    const macet = () => { if (!galat && performance.now() - keluar > BATAS_MACET) galat = Error('pembuat video macet'); };
+    const ve = new VideoEncoder({ output: (c, i) => { keluar = performance.now(); try { m.addVideoChunk(c, i); } catch (e) { galat = galat || e; } }, error: e => { galat = e; } });
     ve.configure(setelan);
     const panjang = isi.map((s, i) => Math.round((i === isi.length - 1 ? LAMA_AKHIR : LAMA) * FPS)), semua = panjang.reduce((a, x) => a + x, 0);
     let n = 0, napas = performance.now();
@@ -193,20 +207,24 @@ const VIDEO_RAPOR = (() => {
             if (sapu < 1) { g.beginPath(); g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
             lukisSlide(g, isi[i], f === diam ? 1e3 : t, !i); g.restore();
           }
-          const bingkai = new VideoFrame(kanvas, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+          const bingkai = new VideoFrame(f > diam ? tahan : kanvas, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+          if (f === diam) { if (tahan) tahan.close(); tahan = bingkai.clone(); } // gambar yang diam dipakai ulang, jauh lebih ringan di HP
           ve.encode(bingkai, { keyFrame: n % (FPS * 2) === 0 }); bingkai.close();
-          while (ve.encodeQueueSize > 6 && !galat) await new Promise(ok => setTimeout(ok, 4));
+          while (ve.encodeQueueSize > 6 && !galat) { await new Promise(ok => setTimeout(ok, 4)); macet(); }
           if (performance.now() - napas > 60) { lapor(n / semua); await new Promise(ok => setTimeout(ok)); napas = performance.now(); }
           if (galat) throw galat;
           if (batal()) return null;
         }
         gj.drawImage(kanvas, 0, 0);
       }
-      await ve.flush();
+      let usai = false;
+      keluar = performance.now();
+      ve.flush().then(() => { usai = true; }, e => { galat = galat || e; });
+      while (!usai && !galat) { await new Promise(ok => setTimeout(ok, 20)); macet(); }
       if (galat) throw galat;
       m.finalize(); lapor(1);
       return new Blob([tujuan.buffer], { type: 'video/mp4' });
-    } finally { if (ve.state !== 'closed') ve.close(); }
+    } finally { if (tahan) tahan.close(); if (ve.state !== 'closed') ve.close(); }
   }
   return { didukung, buat };
 })();

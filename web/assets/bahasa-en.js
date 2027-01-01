@@ -1756,7 +1756,7 @@ Object.assign(KAMUS, {
   'Coba dulu tanpa akun': 'Try it without an account',
   "Pratinjau gambar {judul}": "Image preview: {judul}",
   "⬇️ Simpan gambar": "⬇️ Save image",
-  "Video disimpan ke folder unduhan ✔": "Video saved to your downloads ✔",
+  "Video sedang diunduh. Cek notifikasi atau folder Unduhan.": "Downloading the video. Check your notifications or Downloads folder.",
   "⬇️ Unduh video": "⬇️ Download video",
   "Rapor {bulan}": "{bulan} report",
   "Membuat video…": "Creating video…",

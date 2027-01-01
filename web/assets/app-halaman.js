@@ -1344,21 +1344,29 @@ async function bagikanKanvas(c, nama, judul, keterangan, tambahan) {
     </div>${tambahan || ''}`);
 }
 
-/** Bagikan gambar atau video lewat menu berbagi HP; kalau browser tidak mendukung berbagi file (atau simpan = true), gambarnya diunduh. */
+/**
+ * Bagikan gambar atau video lewat menu berbagi HP; kalau browser tidak mendukung berbagi file (atau simpan = true), berkasnya diunduh.
+ * iPhone/iPad: berkas buatan halaman sering tidak bisa diunduh, jadi menyimpan pun lewat menu berbagi ("Simpan Video" / "Simpan Gambar").
+ */
+const APPLE_MOBILE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function kirimGambar(blob, nama, judul, keterangan, simpan) {
   const file = new File([blob], nama, { type: blob.type });
-  if (!simpan && navigator.canShare && navigator.canShare({ files: [file] })) {
+  if ((!simpan || APPLE_MOBILE) && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: judul, text: keterangan });
-    } catch (e) { /* dibatalkan pengguna */ }
-    return;
+      await navigator.share(simpan ? { files: [file] } : { files: [file], title: judul, text: keterangan });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // dibatalkan pengguna; selain itu (ditolak HP) berkasnya diunduh saja
+    }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = nama;
+  a.hidden = true;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast(blob.type.startsWith('video') ? T('Video disimpan ke folder unduhan ✔') : T('Gambar disimpan ke folder unduhan ✔'));
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 10 * 60000); // lama: HP bisa bertanya dulu mau disimpan di mana
+  toast(blob.type.startsWith('video') ? T('Video sedang diunduh. Cek notifikasi atau folder Unduhan.') : T('Gambar disimpan ke folder unduhan ✔'));
 }
 
 /** Warna poster rata gambar bagikan, sama dengan slide Rapor (.kilas di styles.css). Latar mengikuti nilai rapor; tanpa nilai = lime. */
