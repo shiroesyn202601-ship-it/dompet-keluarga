@@ -515,10 +515,12 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
     const b = document.createElement('div'); b.id = 's-bagi'; b.tabIndex = 0; b.title = 'Tarik untuk mengubah lebar'; b.setAttribute('role', 'separator'); b.setAttribute('aria-orientation', 'vertical'); b.setAttribute('aria-label', 'Lebar panel'); $('.cc').append(b);
     b.onpointerdown = e => { e.preventDefault(); const x = e.clientX, w = $('#sifat').offsetWidth; geserTerus(e, z => aturLebar(w + x - z.clientX), () => {}); }; b.onkeydown = e => { const n = { ArrowLeft: 20, ArrowRight: -20 }[e.key]; if (n) { e.preventDefault(); aturLebar($('#sifat').offsetWidth + n); } };
   }
+  // Bilah dan navigasi bawah muncul setelah editor digambar, jadi pratinjaunya diukur lagi setiap tempatnya berubah
+  const amatiPv = new ResizeObserver(() => { if (layar === 'video' && $('#pv')) ukurVideo(); });
   function video() {
     R = null; H = null; campuran = null; jam = 0;
-    $('#layar').innerHTML = `<div class="studio video">${atas('')}${GW.kerangka(`<select class="isian kecil-isi" id="zona" aria-label="Pratinjau di aplikasi" title="Lihat bagian yang tertutup tombol aplikasi">${opsi([['', 'Tanpa pratinjau'], ...Object.entries(BANTU.ZONA).map(([k, z]) => [k, 'Pratinjau ' + z[0]])], zona)}</select>`)}</div>`;
-    GW.awal(); gagangLebar(); aturLebar(); GW.aturTinggi(); hitung(); panelVideo(); GW.gambarPanel(); tombolMain(); tombolUrung();
+    $('#layar').innerHTML = `<div class="studio video">${atas('')}${GW.kerangka(`<select class="isian kecil-isi" id="zona" aria-label="Pratinjau di aplikasi" title="Lihat bagian yang tertutup tombol aplikasi">${opsi([['', HP.aktif() ? 'Panduan' : 'Tanpa pratinjau'], ...Object.entries(BANTU.ZONA).map(([k, z]) => [k, (HP.aktif() ? '' : 'Pratinjau ') + z[0]])], zona)}</select>`)}</div>`;
+    GW.awal(); gagangLebar(); aturLebar(); GW.aturTinggi(); hitung(); panelVideo(); GW.gambarPanel(); tombolMain(); tombolUrung(); amatiPv.disconnect(); amatiPv.observe($('#pv'));
   }
   const lintasan = () => { if (layar !== 'video' || !R) return; GW.lintasan(); const tc = $('.g-alat [data-pilih-closing]'); tc.innerHTML = I.konten + (R.closing ? 'Closing terpasang' : ini.closing ? 'Closing belum terambil' : 'Closing'); tc.setAttribute('aria-pressed', !!R.closing); bilahSuara(); tawarPendek(); lukisVideo(); };
   const pemeranAda = () => { const s = new Set([...Object.keys(J().pemeran || {}), ...J().adegan.flatMap(a => [...a.objek.map(x => x && x.pakai), ...a.dialog.map(q => q && q.siapa)])].filter(x => typeof x === 'string' && x.trim())); s.delete('narator'); return [...s]; };

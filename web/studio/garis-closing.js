@@ -10,7 +10,7 @@ const GARIS_CLOSING = al => {
   const ada = () => !!$('.gc'), lebar = () => Math.max(120, $('.gc-lajur').clientWidth - KIRI - 14);
   const skala = d => tahan || lebar() / Math.max(3, d * 1.1);
   function gambar(el = $('#e-strip')) {
-    if (!el) return; if (!el.querySelector('.gc')) el.innerHTML = `<div class="gc"><div class="gc-alat"><button class="btn utama kecil-btn" data-cl-putar></button><span class="gc-jam"></span><span class="gc-sela"></span><button class="btn kecil-btn" data-gc="jeda" hidden></button><button class="btn kecil-btn" data-gc="utuh" hidden>${I.urung}Kembalikan potongan</button></div><div class="gc-lajur"></div></div>`;
+    if (!el) return; if (!el.querySelector('.gc')) { el.innerHTML = `<div class="gc"><div class="gc-alat"><button class="btn utama kecil-btn" data-cl-putar></button><span class="gc-jam"></span><span class="gc-sela"></span><button class="btn kecil-btn" data-gc="jeda" hidden></button><button class="btn kecil-btn" data-gc="utuh" hidden>${I.urung}Kembalikan potongan</button></div><div class="gc-lajur"></div></div>`; lebarLalu = lebar(); amati.disconnect(); amati.observe(el.querySelector('.gc-lajur')); }
     sr = al.susun(); campur = null; const c = sr.r.closing, s = al.suara(), k = skala(c.d), x = t => KIRI + t * k, jeda = s ? al.jeda(s) : 0, tb = el.querySelector('[data-gc=jeda]');
     tb.hidden = jeda < .15; tb.textContent = `Buang jeda awal ${detik(jeda)} detik`; el.querySelector('[data-gc=utuh]').hidden = !s || (s.a < .01 && s.b > s.utuh.d - .01);
     const klip = (j, a, d, isi, nama, tepi = '') => `<div class="gc-klip ${j}" data-gc-klip="${j}" tabindex="0" role="group" aria-label="${nama}" style="left:${x(a)}px;width:${Math.max(10, d * k)}px">${isi}${tepi}</div>`, pegang = (s, n) => `<b data-gc-tepi="${s}" title="${n}"></b>`, langkah = k > 46 ? 1 : 2;
@@ -20,6 +20,8 @@ const GARIS_CLOSING = al => {
       ${c.bunyi.length ? `<div class="gc-baris"><i>${IKON.efek}</i>${klip('efek', c.bunyi[0][0], Math.max(.5, 62 / k), `<span>${al.namaEfek(c.bunyi[0][1])}</span>`, 'Efek suara')}</div>` : ''}<div class="gc-jarum"></div>`;
     if (s) gelombang(el.querySelector('.gc-hantu'), s); jarum();
   }
+  // Di HP jalurnya disembunyikan selama panel terbuka, jadi digambar ulang begitu lebarnya berubah
+  let lebarLalu = 0; const amati = new ResizeObserver(() => { if (ada() && !tahan && lebar() !== lebarLalu) { lebarLalu = lebar(); gambar(); } });
   function gelombang(c, { utuh, a, b }) {
     const w = Math.round(c.clientWidth), h = c.clientHeight || 30, r = Math.min(2, devicePixelRatio || 1); if (!w) return; c.width = w * r; c.height = h * r; const p = c.getContext('2d'), n = Math.floor(w / 3), m = Math.max(1, Math.floor(utuh.x.length / n)); p.scale(r, r); p.fillStyle = '#fff';
     let puncak = .01; const q = Array.from({ length: n }, (_, i) => { let v = 0; for (let j = i * m; j < (i + 1) * m; j += 8) v = Math.max(v, Math.abs(utuh.x[j] || 0)); puncak = Math.max(puncak, v); return v; });
@@ -29,7 +31,7 @@ const GARIS_CLOSING = al => {
 
   // ---------- Pratinjau di atas lembar ----------
   function lihat() {
-    let l = $('.gc-layar'); if (!l) { l = document.createElement('div'); l.className = 'gc-layar'; l.title = 'Ketuk untuk kembali menyunting'; l.innerHTML = '<canvas class="cl-video" width="1080" height="1920"></canvas>'; $('.e-meja').append(l); } const g = $('#e-gulung'); l.style.top = $('#e-bar').offsetTop + 'px'; l.style.height = g.offsetTop + g.offsetHeight - $('#e-bar').offsetTop + 'px'; al.lukis(l.firstChild, sr.r.closing, Math.min(jam, sr.r.closing.d - .001));
+    let l = $('.gc-layar'); if (!l) { l = document.createElement('div'); l.className = 'gc-layar'; l.title = 'Ketuk untuk kembali menyunting'; l.innerHTML = '<canvas class="cl-video" width="1080" height="1920"></canvas>'; $('.e-meja').append(l); } const g = $('#e-gulung'); l.style.top = '0px'; l.style.height = g.offsetTop + g.offsetHeight + 'px'; al.lukis(l.firstChild, sr.r.closing, Math.min(jam, sr.r.closing.d - .001));
   }
   function berhenti() { if (!jalan) return; jalan = 0; al.hentikan(); if (ada()) jarum(); }
   function tutup() { berhenti(); const l = $('.gc-layar'); if (l) l.remove(); }
@@ -57,7 +59,7 @@ const GARIS_CLOSING = al => {
   const pilih = j => { const z = $(`[data-gc-klip=${j}]`); if (z) z.focus({ preventScroll: true }); };
   /** Papan ketik: panah menggeser klip, Alt + panah memotong ujung kanannya, Shift + panah ujung kirinya. */
   function tombol(e) { const z = e.target.closest && e.target.closest('[data-gc-klip]'), n = { ArrowLeft: -.05, ArrowRight: .05 }[e.key]; if (!z || !n) return; e.preventDefault(); e.stopPropagation(); const j = z.dataset.gcKlip; al.catat(); ubahKlip(al.isi(), j, j === 'video' || e.altKey ? 'kanan' : e.shiftKey && j === 'suara' ? 'kiri' : '', n, saat()); al.simpan(); al.segar(); pilih(j); }
-  function klik(e) { const b = e.target.closest('[data-gc]'); if (!b) return; const s = al.suara(); if (!s) return; tutup(); al.catat(); al.aturSuara(al.isi(), b.dataset.gc === 'jeda' ? { a: s.a + al.jeda(s), b: s.b } : { a: 0, b: s.utuh.d }); al.simpan(); al.segar(); }
+  function klik(e) { const b = e.target.closest('[data-gc]'); if (!b) return; const s = al.suara(); if (!s) return; tutup(); al.catat(); al.aturSuara(al.isi(), b.dataset.gc === 'jeda' ? { a: s.a + al.jeda(s), b: s.b, mulai: Math.max(0, s.mulai - s.a) } : { a: 0, b: s.utuh.d }); al.simpan(); al.segar(); }
   document.addEventListener('pointerdown', tekan); document.addEventListener('keydown', tombol, true); document.addEventListener('click', klik);
   return { gambar, putar, tutup, mulai: () => { jam = 0; }, ada };
 };
