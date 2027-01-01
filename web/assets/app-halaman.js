@@ -1008,37 +1008,37 @@ function kartuSetahun(bulan, data, pilih) {
     </section>`;
 }
 
-/** Layar terakhir: dua poster berdampingan (sebulan & setahun; diketuk = diputar, tombolnya membuat video), lalu gambar ringkasan dan riwayat harga. */
+/**
+ * Layar terakhir: Rapor bulanan (cincin sisa pemasukan + huruf nilai) dan Kilas balik setahun (batang pengeluaran tiap bulan),
+ * masing-masing bisa diputar atau dijadikan video, lalu gambar ringkasan dan riwayat harga. Tanpa ilustrasi: hanya angka, grafik, dan ikon garis.
+ */
 function kartuAlatLaporan(pilih) {
   const r = ringkasBulan(pilih), nilai = nilaiRapor(r), th = S.tahun;
-  const data = Array.from({ length: 12 }, (_, i) => ringkasBulan(th + '-' + String(i + 1).padStart(2, '0'))).filter(adaIsi);
-  const keluar = data.reduce((a, x) => a + x.keluar, 0);
-  const cerita = (judul, kelas, poster, utama, ket, k, ada) => `<section class="kartu kartu-cerita">
-      <button type="button" class="poster-cerita ${kelas}" data-aksi="kilas-putar" data-bulan="${esc(k)}" aria-label="${T('▶ Putar')}: ${judul}" ${ada ? '' : 'disabled'}>${poster}<span class="poster-putar" aria-hidden="true">${T('▶ Putar')}</span></button>
-      <div class="isi-cerita"><h3>${judul}</h3><p><b>${utama}</b><span>${ket}</span></p>
-        <button type="button" class="btn btn-utama" data-aksi="kilas-bagikan" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('⬇️ Buat video')}</button></div></section>`;
-  const baris = (gambar, judul, ket, aksi, atribut = '') => `
-      <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="mini-alat">${gambar}</span>
-        <span class="isi"><b>${judul}</b><small>${ket}</small></span><span class="panah">${svg('maju')}</span></button>`;
-  const selesai = pilih < periodeSekarang() && nilai.rasio !== null, belum = T('Belum ada transaksi.');
-  const bulan = NAMA_BULAN_PENDEK[+pilih.slice(5) - 1];
-  return `<div class="duo-cerita">${cerita(T('Rapor bulanan'), 'poster-bulan', `<b>${esc(bulan)}</b>${selesai ? `<em class="${nilai.kelas}">${nilai.huruf}</em>` : ''}${gambarKilas(selesai && nilai.rasio < 0 ? 'rapor-sedih' : 'rapor', 'poster-tokoh')}`,
-    !adaIsi(r) ? belum : selesai ? nilai.label : T('Cerita uang sebulan'),
-    nilai.rasio === null ? T('Ke mana uangnya pergi, dalam beberapa slide') : nilai.rasio >= 0 ? T('{persen}% pemasukan tersisa', { persen: nilai.rasio }) : T('Pengeluaran melebihi pemasukan'), pilih, adaIsi(r))}${
-    cerita(T('Kilas balik setahun'), 'poster-tahun', `${gambarKilas('malam', 'poster-latar')}<b>${th}</b>${gambarKilas('keluarga-sorak', 'poster-tokoh')}`, data.length ? T('{jumlah} keluar', { jumlah: rp(keluar) }) : belum,
-      data.length ? T('Dari {n} bulan yang tercatat', { n: data.length }) : T('Cerita uang setahun penuh dalam beberapa slide'), String(th), !!data.length)}</div>
-    <section class="kartu kartu-baris kartu-alat">
-      ${baris(`<canvas class="mini-ringkasan" width="640" height="360" data-bulan="${esc(pilih)}" aria-hidden="true"></canvas>`, T('Ringkasan {bulan}', { bulan: esc(namaBulan(pilih)) }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', `data-bulan="${esc(pilih)}"`)}
-      ${baris(gambarKilas('b-struk'), T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
-    </section>`;
-}
-
-/** Gambar kecil di baris "Ringkasan": gambar yang sama dengan yang dibagikan, diperkecil. */
-function gambarMiniRingkasan() {
-  const c = document.querySelector('.mini-ringkasan:not([data-jadi])');
-  if (!c) return;
-  c.dataset.jadi = '1';
-  gambarRingkasan(c, c.dataset.bulan).catch(() => { /* hanya hiasan; gambar aslinya dibuat saat diketuk */ });
+  const bulan = Array.from({ length: 12 }, (_, i) => th + '-' + String(i + 1).padStart(2, '0')), data = bulan.map(ringkasBulan);
+  const isi = data.filter(adaIsi), keluar = data.reduce((a, x) => a + x.keluar, 0), maks = Math.max(1, ...data.map(x => x.keluar));
+  const ada = adaIsi(r), selesai = pilih < periodeSekarang() && nilai.rasio !== null, belum = T('Belum ada transaksi.');
+  const tombol = (k, aktif, judul) => `<div class="aksi-cerita">
+        <button type="button" class="btn putar-cerita" data-aksi="kilas-putar" data-bulan="${esc(k)}" aria-label="${T('Putar')}: ${judul}" ${aktif ? '' : 'disabled'}>${svg('putar')}${T('Putar')}</button>
+        <button type="button" class="btn video-cerita" data-aksi="kilas-bagikan" data-bulan="${esc(k)}" aria-label="${T('Buat video')}: ${judul}" ${aktif ? '' : 'disabled'}>${svg('video')}${T('Buat video')}</button></div>`;
+  const alat = (ikon, judul, ket, aksi, atribut = '') => `
+      <button type="button" class="kartu kartu-alat" data-aksi="${aksi}" ${atribut}>${svg(ikon)}<b>${judul}</b><small>${ket}</small></button>`;
+  const sisa = nilai.rasio === null ? null : Math.max(0, Math.min(100, nilai.rasio));
+  return `<section class="kartu kartu-rapor">
+      <div class="isi-rapor"><div><h3>${T('Rapor bulanan')}</h3><p class="utama-rapor">${!ada ? belum : selesai ? nilai.label : esc(namaBulan(pilih))}</p>
+          <p>${nilai.rasio === null ? T('Ke mana uangnya pergi, dalam beberapa slide') : nilai.rasio >= 0 ? T('{persen}% pemasukan tersisa', { persen: nilai.rasio }) : T('Pengeluaran melebihi pemasukan')}</p></div>
+        <div class="cincin-rapor ${nilai.rasio < 0 ? 'lewat' : ''}" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/>${sisa === null ? '' : `<circle class="isi" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${nilai.rasio < 0 ? 100 : sisa} 100"/>`}</svg>
+          <b class="${selesai ? 'huruf' : ''}">${selesai ? nilai.huruf : sisa === null ? '–' : nilai.rasio + '%'}</b></div></div>
+      ${tombol(pilih, ada, T('Rapor bulanan'))}
+    </section>
+    <section class="kartu kartu-tahun">
+      <div class="atas-tahun"><div><h3>${T('Kilas balik setahun')}</h3><p class="utama-tahun">${isi.length ? T('{jumlah} keluar', { jumlah: `<b>${rp(keluar)}</b>` }) : belum}</p></div><span>${th}</span></div>
+      <div class="batang-tahun" aria-hidden="true">${data.map((x, i) => `<span class="${bulan[i] === pilih ? 'kini' : ''}"><i style="height:${x.keluar ? Math.max(4, x.keluar / maks * 100).toFixed(1) : 2}%"></i><small>${NAMA_BULAN_PENDEK[i][0]}</small></span>`).join('')}</div>
+      ${tombol(String(th), !!isi.length, T('Kilas balik setahun'))}
+    </section>
+    <div class="duo-alat">
+      ${alat('gambar', T('Ringkasan {bulan}', { bulan: esc(namaBulan(pilih)) }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', `data-bulan="${esc(pilih)}"`)}
+      ${alat('label', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
+    </div>`;
 }
 
 // ---------- Laporan: layar penuh ----------
@@ -1264,7 +1264,6 @@ function pasangLaporan() {
   const ada = !!document.querySelector('.lap'), dulu = ada ? letakLaporan : null;
   document.documentElement.classList.toggle('lap-halaman', ada);
   muatkanLaporan();
-  gambarMiniRingkasan();
   const el = dulu && dulu.i > 0 && halamanLaporan()[dulu.i];
   if (el) scrollTo({ top: awalLaporan(el) + dulu.geser, behavior: 'instant' });
   tandaiLaporan();
@@ -1416,75 +1415,66 @@ function kartuKekayaan(bulan) {
   </section>`;
 }
 
-/**
- * Poster ringkasan satu periode, mendatar 16:9 (1920×1080), segaya Rapor & kilas balik: angka di kiri, peta kategori di kanan.
- * Digambar ke kanvas c berukuran berapa pun (juga gambar kecil di tab Bagikan).
- */
+/** Poster ringkasan satu periode, tegak 9:16 (1080×1920, pas untuk Status WhatsApp & Story), segaya Rapor & kilas balik. */
 async function gambarRingkasan(c, k) {
   const r = ringkasBulan(k);
-  const W = 1920, H = 1080, P = 84, LB = 800; // LB = lebar kolom kiri
+  const W = 1080, H = 1920, P = 84, LB = W - P * 2;
+  c.width = W; c.height = H;
   const g = c.getContext('2d');
   if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); }; // browser lama: sudut kotak biasa
   try { await document.fonts.ready; } catch (e) { /* font cadangan */ }
-  g.scale(c.width / W, c.height / H);
   const { teks, kotak, muat, rapat } = alatPoster(g);
   const { HITAM } = POSTER;
   const nilai = k < periodeSekarang() ? nilaiRapor(r) : null; // periode berjalan belum dinilai
   const latar = latarPoster(nilai);
   g.fillStyle = latar; g.fillRect(0, 0, W, H);
 
-  kopMerek(g, P, 136, 42, HITAM);
-  teks(T('Ringkasan keuangan'), P, 268, 44, HITAM, 700);
-  rapat('-4px');
-  teks(namaBulan(k), P, 384, muat(namaBulan(k), 124, LB), HITAM, 800);
+  kopMerek(g, P, 150, 36, HITAM);
+  teks(T('Ringkasan keuangan'), P, 262, 42, HITAM, 700);
+  rapat('-5px');
+  teks(namaBulan(k), P - 4, 388, muat(namaBulan(k), 140, LB), HITAM, 800);
   rapat('0px');
+
+  const peta = bagianKategori(r);
+  if (peta.length) gambarPetaKotak(g, peta, r.keluar, [P - 4, 446, LB + 8, 700], latar);
+  else teks(T('Belum ada pengeluaran.'), P, 560, 44, HITAM, 700);
 
   // Pemasukan (putih) dan pengeluaran (hitam): angkanya, lalu dua batang dengan skala yang sama.
   const maks = Math.max(1, r.masuk, r.keluar);
   const uang = [[T('Pemasukan'), r.masuk, '#ffffff'], [T('Pengeluaran'), r.keluar, HITAM]];
-  const besarUang = Math.min(...uang.map(([, v]) => muat(rp(v), 68, LB / 2 - 30)));
+  const besarUang = Math.min(...uang.map(([, v]) => muat(rp(v), 66, LB / 2 - 30)));
   uang.forEach(([label, v, warna], i) => {
     const x = P + i * LB / 2;
-    kotak(x, 480, 34, 34, warna, 7);
-    teks(label, x + 50, 511, 38, HITAM, 600, 'left', LB / 2 - 70);
+    kotak(x, 1206, 32, 32, warna, 7);
+    teks(label, x + 48, 1235, 36, HITAM, 600, 'left', LB / 2 - 68);
     rapat('-2px');
-    teks(rp(v), x, 588, besarUang, HITAM, 800);
+    teks(rp(v), x, 1312, besarUang, HITAM, 800);
     rapat('0px');
-    if (v > 0) { g.fillStyle = warna; g.fillRect(P, 622 + i * 30, Math.max(6, LB * v / maks), 30); }
+    if (v > 0) { g.fillStyle = warna; g.fillRect(P, 1350 + i * 34, Math.max(6, LB * v / maks), 34); }
   });
 
   // Tiga angka, dipisah garis
   const selisih = r.masuk - r.keluar;
-  g.fillStyle = HITAM; g.fillRect(P, 722, LB, 5);
+  g.fillStyle = HITAM; g.fillRect(P, 1470, LB, 5);
   const angka = [[T('Selisih'), (selisih < 0 ? '−' : '') + 'Rp' + rpPendek(Math.abs(selisih))],
     [T('Disisihkan'), r.masuk ? Math.round(selisih / r.masuk * 100) + '%' : '–'],
     nilai ? [T('Nilai'), nilai.huruf] : [T('Tanpa belanja'), T('{n} hari', { n: hariTanpaBelanja(k) })]];
-  const besar = Math.min(...angka.map(([, isi]) => muat(isi, 84, LB / 3 - 30)));
+  const besar = Math.min(...angka.map(([, isi]) => muat(isi, 90, LB / 3 - 36)));
   angka.forEach(([label, isi], i) => {
     const x = P + i * LB / 3;
-    teks(label, x, 784, 36, HITAM, 600, 'left', LB / 3 - 16);
+    teks(label, x, 1542, 36, HITAM, 600, 'left', LB / 3 - 18);
     rapat('-3px');
-    teks(isi, x, 868, besar, HITAM, 800);
+    teks(isi, x, 1642, besar, HITAM, 800);
     rapat('0px');
   });
 
-  kotak(P, 908, LB, 88, HITAM, 44);
-  teks(TAUTAN_PROMO, P + LB / 2, 966, 40, '#ffffff', 800, 'center');
-
-  // Peta kategori setinggi gambar di kanan, diperbesar supaya tetap terbaca saat gambarnya tampil selebar HP.
-  const X = P + LB + 60, skala = 1.2, peta = bagianKategori(r);
-  if (peta.length) {
-    g.save();
-    g.scale(skala, skala);
-    gambarPetaKotak(g, peta, r.keluar, [X / skala, (P - 4) / skala, (W - P - X) / skala, (H - P * 2 + 8) / skala], latar);
-    g.restore();
-  } else teks(T('Belum ada pengeluaran.'), X + (W - P - X) / 2, H / 2, 48, HITAM, 700, 'center', W - P - X);
+  kotak(P, 1734, LB, 116, HITAM, 58);
+  teks(TAUTAN_PROMO, W / 2, 1806, 42, '#ffffff', 800, 'center');
 }
 
 /** Gambar ringkasan satu periode → lembar pratinjau. Dibagikan lewat menu berbagi HP; kalau tidak didukung, gambarnya diunduh. */
 async function bagikanLaporan(k) {
   const r = ringkasBulan(k), c = document.createElement('canvas');
-  c.width = 1920; c.height = 1080;
   await gambarRingkasan(c, k);
   const keterangan = T('Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { bulan: namaBulan(k), masuk: rp(r.masuk), keluar: rp(r.keluar), selisih: rp(r.masuk - r.keluar) });
   await bagikanKanvas(c, 'ringkasan-' + k + '.png', T('Ringkasan {bulan}', { bulan: namaBulan(k) }), keterangan);
@@ -1550,7 +1540,7 @@ function siapkanBagikan(blob, nama, judul, keterangan) {
 async function bagikanKanvas(c, nama, judul, keterangan, tambahan) {
   const bisaBagi = siapkanBagikan(await new Promise(ok => c.toBlob(ok, 'image/png')), nama, judul, keterangan);
   bukaSheet(judul, `
-    <div class="pratinjau-bagikan ${c.width > c.height ? 'mendatar' : ''}"><img src="${GAMBAR_BAGIKAN.url}" alt="${esc(T('Pratinjau gambar {judul}', { judul }))}"></div>
+    <div class="pratinjau-bagikan"><img src="${GAMBAR_BAGIKAN.url}" alt="${esc(T('Pratinjau gambar {judul}', { judul }))}"></div>
     <div class="aksi-form">
       <button type="button" class="btn ${bisaBagi ? 'btn-kedua' : 'btn-utama'}" data-aksi="pratinjau-simpan">${T('⬇️ Simpan gambar')}</button>
       ${bisaBagi ? `<button type="button" class="btn btn-utama" data-aksi="pratinjau-bagikan">${T('📤 Bagikan')}</button>` : ''}
@@ -1626,7 +1616,7 @@ function gambarPetaKotak(g, peta, total, [X, Y, LB, TG], latar, aman) {
       if (!aman) teks('Rp' + rpPendek(d.v), bx + bw - 32, by + bh / 2 + 46, 36, tinta, 600, 'right');
       return;
     }
-    if (bh < (aman ? 150 : 184)) { // kotak pendek: persen di kiri, nama & jumlah di kanannya, supaya tidak bertumpuk
+    if (bh < (aman ? 150 : 204)) { // kotak pendek: persen di kiri, nama & jumlah di kanannya, supaya tidak bertumpuk
       rapat('-2px');
       teks(persen, bx + 22, by + bh / 2 + 19, 52, tinta, 800);
       const lp = g.measureText(persen).width + 40;
