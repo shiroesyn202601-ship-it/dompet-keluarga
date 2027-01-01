@@ -1835,6 +1835,11 @@ html[data-ukuran="besar"] { --layar: calc(100vh / 1.12); } html[data-ukuran="san
   /* Layar pertama dimulai dari paling atas, jadi tingginya dikurangi baris di atas kepala. */
   .lap-layar:first-child > .lap-panel:first-child { min-height: calc(var(--layar) - var(--lap-kepala) - 14px - var(--lap-sela, 0px)); scroll-margin-top: calc(var(--lap-kepala) + 14px + var(--lap-sela, 0px)); }
   .tutup { display: none !important; }
+  /* Tabel setahun menggantikan grafiknya supaya Januari–Desember muat satu layar. Tinggi 0, bukan display: none: posisi geser grafiknya tetap. */
+  .kartu:has(> .ganti-grafik[open]) > :is(.geser-grafik, .titik-grafik, .detail-bulan) { visibility: hidden; height: 0; min-height: 0; margin-block: 0; overflow-y: hidden; }
+  .ganti-grafik[open] > summary { margin-top: 0; }
+  .ganti-grafik:not([open]) > summary > :last-child, .ganti-grafik[open] > summary > :first-child { display: none; }
+  @media (max-height: 740px) { .kartu:has(> .ganti-grafik[open]) > .kpi-tahun { display: none; } .ganti-grafik :is(th, td) { padding-block: 4px; } }
   /* Isinya lebih tinggi dari layar (HP pendek, huruf besar): ujung bawahnya juga jadi titik henti. */
   .tinggi { position: relative; }
   .tinggi::after { content: ''; position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; scroll-snap-align: end; scroll-snap-stop: always; }
@@ -1966,7 +1971,7 @@ body.samar #view .ringkas-ai p, body.samar #view .baris-anggaran-lap .nilai, bod
   html, body { background: #fff !important; color: #000; }
   body * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #nav, .fab, #sheet, #toast, .loading, .aksi-laporan, .pemilih-bulan button, .lap-tab, .lap-lanjut, .lap-semua, .lap-saring, .lap-layar[data-i="5"], .titik-grafik, .chip-kilas,
-  #view .tombol-tambah, .sheet-hantu, .lap .kartu-baris, #view [data-aksi="atur-anggaran"], .ringkas-ai .tombol-teks, .kerangka { display: none !important; }
+  #view .tombol-tambah, .sheet-hantu, .lap .kartu-baris, #view [data-aksi="atur-anggaran"], .ganti-grafik > summary > :last-child, .ringkas-ai .tombol-teks, .kerangka { display: none !important; }
   #view { padding: 0 !important; max-width: none !important; }
   .judul-cetak { display: block; margin: 0 0 10px; font-size: 12px; color: #555; }
   .lap-atas { position: static; height: auto; }

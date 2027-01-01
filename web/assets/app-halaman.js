@@ -978,8 +978,8 @@ function kartuSetahun(bulan, data, pilih) {
       </div>
       ${geserGrafik(bulan, data, pilih)}
       <p class="detail-bulan"><b>${esc(namaBulan(pilih))}</b> · ${T('Pemasukan {jumlah}', { jumlah: rp(r.masuk) })} · ${T('Pengeluaran {jumlah}', { jumlah: rp(r.keluar) })}</p>
-      <details class="tabel-data">
-        <summary>${T('Lihat sebagai tabel')}</summary>
+      <details class="tabel-data ganti-grafik">
+        <summary><span>${T('Lihat sebagai tabel')}</span><span>${T('Kembali ke grafik')}</span></summary>
         <table>
           <thead><tr><th>${T('Bulan')}</th><th>${T('Pemasukan')}</th><th>${T('Pengeluaran')}</th><th>${T('Selisih')}</th></tr></thead>
           <tbody>${data.map((x, i) => `<tr><td>${NAMA_BULAN_PENDEK[i]}</td><td>${rp(x.masuk)}</td><td>${rp(x.keluar)}</td><td>${rp(x.masuk - x.keluar)}</td></tr>`).join('')}</tbody>
@@ -1105,6 +1105,12 @@ function pasangLaporan() {
     if (tujuan != null && Math.abs(dy) > 45 && Math.abs(dy) > 1.5 * Math.abs(j.x - t.clientX)) requestAnimationFrame(() => geserKe(tujuan));
   }, { passive: true });
   addEventListener('touchcancel', () => { jari = null; }, { passive: true });
+  // Tabel setahun dibuka/ditutup: tinggi layarnya berubah, jadi titik hentinya dihitung ulang dan layarnya diluruskan.
+  document.addEventListener('toggle', e => {
+    if (!e.target.matches('.lap .ganti-grafik')) return;
+    muatkanLaporan();
+    keLayarLaporan(e.target.closest(lapLebar() ? '.lap-layar' : '.lap-panel'));
+  }, true);
   // Roda mouse / touchpad: satu gerakan = satu layar (snap bawaan browser kembali ke tempat semula kalau gerakannya kecil).
   let terkunci = 0, terakhir = 0;
   addEventListener('wheel', e => {

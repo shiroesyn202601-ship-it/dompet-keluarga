@@ -363,6 +363,7 @@ Object.assign(KAMUS, {
   'Ketuk bulan di grafik untuk melihat rinciannya.': 'Tap a month on the chart to see its details.',
   '📤 Bagikan ringkasan {bulan}': '📤 Share {bulan} summary',
   'Lihat sebagai tabel': 'View as table',
+  'Kembali ke grafik': 'Back to chart',
   'Bulan': 'Month',
   'Ringkasan keuangan': 'Financial summary',
   'Pengeluaran terbesar': 'Biggest expenses',
