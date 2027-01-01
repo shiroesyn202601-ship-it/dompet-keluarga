@@ -37,12 +37,15 @@ const VIDEO_RAPOR = (() => {
     ['.kl-peta > div', e => dariPusat(.25 + urutan(e, ':scope > div') * .11, .45, NAIK, .6, true, 0)],
     ['.kl-kalender i', e => dariPusat(.3 + [...e.closest('.kl-kalender').querySelectorAll('i')].indexOf(e) * .022, .4, TITIK, 0, false, .5)],
     ['.kl-ilus', () => ({ mulai: .35, lama: .7, e: ILUS, tetap: true /* saat diam pun miring −8° */, atur(g, p, k) { const x = k.x + k.w / 2, y = k.y + k.h / 2; g.translate(x, y + k.h * .6 * (1 - p)); g.rotate((20 - 28 * p) * Math.PI / 180); g.translate(-x, -y); } })],
-    // Kilas balik setahun: koin-koin yang jatuh ke tempatnya
-    ['.kt-tumpuk i', e => { const n = urutan(e.parentElement, ':scope > span') + urutan(e, 'i'); return { mulai: .3 + n * .05, lama: .35, e: NAIK, atur(g, p) { g.translate(0, -60 * (1 - p)); g.globalAlpha *= jepit(p * 2); } }; }],
-    ['.kt-seratus i', e => dariPusat(.25 + urutan(e, 'i') * .012, .4, TITIK, 0, false, .5)],
-    ['.kt-juara em', e => dariPusat(.25 + [...e.closest('.kt-juara').querySelectorAll('em')].indexOf(e) * .08, .45, TITIK, 0, false, .5)],
-    ['.kt-angka b, .kt-koin', e => dariPusat(.2 + urutan(e, ':scope > *') * .14, .55, TITIK, 0, false, .5)],
-    ['.kt-raksasa', () => dariPusat(.15, .7, ILUS, .2, false, .5)],
+    // Kilas balik setahun (ks-*): adegan bergambar
+    ['.ks-tahun', () => naik(.15)],
+    ['.ks-tokoh, .ks-bersama', () => ({ mulai: .35, lama: .7, e: ILUS, atur(g, p, k) { g.translate(0, k.h * .45 * (1 - p)); g.globalAlpha *= jepit(p); } })],
+    ['.ks-struk > div', e => ({ mulai: .25 + urutan(e, ':scope > div') * .07, lama: .8, e: ISI, atur(g, p, k) { g.beginPath(); g.rect(k.x - 1, k.y, k.w + 2, k.h * p); g.clip(); } })],
+    ['.ks-rak', e => naik(.15 + urutan(e, ':scope > .ks-rak') * .2)],
+    ['.ks-kalender > div', e => dariPusat(.2 + urutan(e, ':scope > div') * .08, .45, TITIK, 0, false, .5)],
+    ['.ks-adegan', e => naik(.2 + urutan(e, ':scope > .ks-adegan') * .3)],
+    ['.ks-seratus > *', e => dariPusat(.25 + urutan(e, ':scope > *') * .012, .4, TITIK, 0, false, .5)],
+    ['.ks-papan-nilai', () => dariPusat(.15, .6, ILUS, 0, false, .5)],
     ['.kl-skala i', e => { const x = e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left; return { mulai: .5, lama: .9, e: JARUM, atur(g, p) { g.translate(-x * (1 - p), 0); } }; }],
   ];
 
@@ -61,7 +64,7 @@ const VIDEO_RAPOR = (() => {
       }));
       const s = d.createElement('style');
       s.textContent = `.kilas { --u: ${LB / 100}px !important; } .kilas-slide { visibility: visible !important; } .kilas-slide, .kilas-slide * { animation: none !important; transition: none !important; } .kl-ilus { transform: none !important; }
-        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; } [data-suasana^="th-"] .kl-tautan { background: var(--kuning); color: var(--hitam); }`;
+        .kl-tautan { display: grid; place-items: center; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--hitam); color: #fff; font-size: 17px; font-weight: 800; } :is([data-suasana="th-tutup-jalan"], [data-suasana="th-tutup-kurang"]) .kl-tautan { background: var(--kuning); color: var(--hitam); }`;
       d.head.appendChild(s);
       d.body.innerHTML = `<div class="kilas"><div class="kilas-panggung">${slide.map(x => `<section class="kilas-slide" data-suasana="${x.s}">${x.h}</section>`).join('')}</div></div>`;
       const aksi = d.querySelector('.kilas-aksi');
@@ -69,6 +72,7 @@ const VIDEO_RAPOR = (() => {
       await Promise.all(gaya);
       await Promise.all([500, 600, 700, 800].flatMap(t => [d, document].map(x => x.fonts.load(`${t} 20px "Plus Jakarta Sans"`).catch(() => {}))));
       await d.fonts.ready;
+      await Promise.all([...d.images].map(i => i.decode().catch(() => {}))); // ukurannya ikut menentukan letak unsur lain
       const hasil = [];
       for (const e of d.querySelectorAll('.kilas-slide')) hasil.push(await bacaSlide(e));
       return hasil;
@@ -77,7 +81,7 @@ const VIDEO_RAPOR = (() => {
 
   /** Satu slide → { latar, unsur: [{ jenis, x, y, w, h, …, gerak }], diam: detik saat semuanya sudah berhenti }. */
   async function bacaSlide(slide) {
-    const w = slide.ownerDocument.defaultView, unsur = [], gambar = [], gerakDari = new Map();
+    const w = slide.ownerDocument.defaultView, unsur = [], gambar = [], fotoDari = new Map(), gerakDari = new Map();
     // Di layar berkerapatan pecahan (mis. 2,75×) slide-nya bisa bergeser sepersekian piksel, jadi semua letak dihitung dari sudut slide.
     const asal = slide.getBoundingClientRect();
     if (Math.abs(asal.width - LB) > 2) throw Error('ukuran slide ' + asal.width);
@@ -93,6 +97,13 @@ const VIDEO_RAPOR = (() => {
       const g = w.getComputedStyle(e);
       if (g.display === 'none') return;
       const k = kotak(e.getBoundingClientRect()), gerak = gerakUntuk(e);
+      if (e.matches('img')) {
+        if (!e.naturalWidth) return; // tidak termuat (offline): slidenya tetap jadi tanpa gambar itu
+        if (!fotoDari.has(e.src)) { const i = new Image(); i.src = e.src; fotoDari.set(e.src, i); gambar.push(i.decode().catch(() => fotoDari.set(e.src, null))); }
+        const u = { jenis: 'gambar', ...k, img: fotoDari.get(e.src), gerak };
+        if (g.objectFit === 'contain') { const s = Math.min(k.w / e.naturalWidth, k.h / e.naturalHeight); u.w = e.naturalWidth * s; u.h = e.naturalHeight * s; u.x += (k.w - u.w) / 2; u.y += k.h - u.h; } // menapak di dasar kotaknya
+        unsur.push(u); return;
+      }
       if (e.matches('svg')) {
         const salin = e.cloneNode(true); salin.querySelectorAll('.ilus-ubin').forEach(x => x.remove());
         salin.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); salin.setAttribute('width', Math.ceil(k.w * 3)); salin.setAttribute('height', Math.ceil(k.h * 3));
@@ -132,7 +143,7 @@ const VIDEO_RAPOR = (() => {
     };
     jalan(slide, 1e9);
     await Promise.all(gambar);
-    return { latar: w.getComputedStyle(slide).backgroundColor, tinta: w.getComputedStyle(slide).color, bulat: slide.dataset.suasana.startsWith('th-'), unsur, diam: Math.max(0, ...[...gerakDari.values()].map(x => x.mulai + x.lama)) };
+    return { latar: w.getComputedStyle(slide).backgroundColor, tinta: w.getComputedStyle(slide).color, unsur, diam: Math.max(0, ...[...gerakDari.values()].map(x => x.mulai + x.lama)) };
   }
 
   function lukisUnsur(g, u) {
@@ -318,7 +329,7 @@ const VIDEO_RAPOR = (() => {
             const sapu = i && t < SAPU ? SAPUAN(t / SAPU) : 1;
             if (sapu < 1) g.drawImage(jadi, 0, 0);
             g.save(); g.scale(besar, besar);
-            if (sapu < 1) { g.beginPath(); if (isi[i].bulat) g.arc(LB / 2, TG / 2, Math.hypot(LB, TG) / 2 * sapu, 0, 7); else g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
+            if (sapu < 1) { g.beginPath(); g.rect(LB * (1 - sapu), 0, LB, TG); g.clip(); }
             lukisSlide(g, isi[i], f === diam ? 1e3 : t, !i); g.restore();
           }
           const bingkai = new VideoFrame(f > diam ? tahan : kanvas, waktu());

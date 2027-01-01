@@ -1012,30 +1012,31 @@ function kartuSetahun(bulan, data, pilih) {
     </section>`;
 }
 
-/** Layar terakhir: dua cerita (sebulan & setahun) yang bisa diputar atau dijadikan video, lalu gambar ringkasan dan alat lain. */
+/** Layar terakhir: dua cerita (sebulan & setahun) dengan poster yang bisa diputar atau dijadikan video, lalu gambar ringkasan dan alat lain. */
 function kartuAlatLaporan(pilih) {
   const r = ringkasBulan(pilih), nilai = nilaiRapor(r), th = S.tahun;
   const data = Array.from({ length: 12 }, (_, i) => ringkasBulan(th + '-' + String(i + 1).padStart(2, '0'))).filter(adaIsi);
   const keluar = data.reduce((a, x) => a + x.keluar, 0);
-  const cerita = (judul, waktu, kiri, utama, ket, k, ada) => `<section class="kartu kartu-cerita">
-      <div class="kepala-kartu"><h3>${judul}</h3><small>${waktu}</small></div>
-      <div class="baris">${kiri}<span class="isi"><b>${utama}</b><small>${ket}</small></span></div>
-      <div class="aksi-form">
-        <button type="button" class="btn btn-kedua" data-aksi="kilas-putar" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('▶ Putar')}</button>
-        <button type="button" class="btn btn-utama" data-aksi="kilas-bagikan" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('⬇️ Buat video')}</button>
-      </div></section>`;
-  const baris = (ikon, judul, ket, aksi, atribut = '') => `
-      <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${ilus(ikon)}</span>
+  const cerita = (judul, waktu, kelas, poster, utama, ket, k, ada) => `<section class="kartu kartu-cerita">
+      <button type="button" class="poster-cerita ${kelas}" data-aksi="kilas-putar" data-bulan="${esc(k)}" aria-label="${T('▶ Putar')}: ${judul}" ${ada ? '' : 'disabled'}>${poster}<i class="poster-putar" aria-hidden="true"></i></button>
+      <div class="isi-cerita"><small>${waktu}</small><h3>${judul}</h3><p><b>${utama}</b>${ket}</p>
+        <div class="aksi-form">
+          <button type="button" class="btn btn-utama" data-aksi="kilas-bagikan" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('⬇️ Buat video')}</button>
+          <button type="button" class="btn btn-kedua" data-aksi="kilas-putar" data-bulan="${esc(k)}" ${ada ? '' : 'disabled'}>${T('▶ Putar')}</button>
+        </div></div></section>`;
+  const baris = (gambar, judul, ket, aksi, atribut = '') => `
+      <button type="button" class="baris" data-aksi="${aksi}" ${atribut}><span class="ikon-bulat">${gambarKilas(gambar)}</span>
         <span class="isi"><b>${judul}</b><small>${ket}</small></span><span class="panah">${svg('maju')}</span></button>`;
-  const selesai = pilih < periodeSekarang(), belum = T('Belum ada transaksi.');
-  return cerita(T('Rapor bulanan'), esc(namaBulan(pilih)), selesai && nilai.rasio !== null ? `<span class="ikon-bulat huruf">${nilai.huruf}</span>` : `<span class="ikon-bulat">${ilus('📈')}</span>`,
-    !adaIsi(r) ? belum : selesai && nilai.rasio !== null ? nilai.label : T('Cerita uang sebulan'),
+  const selesai = pilih < periodeSekarang() && nilai.rasio !== null, belum = T('Belum ada transaksi.');
+  const bulan = NAMA_BULAN_PENDEK[+pilih.slice(5) - 1];
+  return cerita(T('Rapor bulanan'), esc(namaBulan(pilih)), 'poster-bulan', `<b>${esc(bulan)}</b>${selesai ? `<em class="${nilai.kelas}">${nilai.huruf}</em>` : ''}${gambarKilas(selesai && nilai.rasio < 0 ? 'rapor-sedih' : 'rapor', 'poster-tokoh')}`,
+    !adaIsi(r) ? belum : selesai ? nilai.label : T('Cerita uang sebulan'),
     nilai.rasio === null ? T('Ke mana uangnya pergi, dalam beberapa slide') : nilai.rasio >= 0 ? T('{persen}% pemasukan tersisa', { persen: nilai.rasio }) : T('Pengeluaran melebihi pemasukan'), pilih, adaIsi(r))
-    + cerita(T('Kilas balik setahun'), th, `<span class="ikon-bulat">${ilus('💰')}</span>`, data.length ? T('{jumlah} keluar', { jumlah: rp(keluar) }) : belum,
+    + cerita(T('Kilas balik setahun'), th, 'poster-tahun', `${gambarKilas('malam', 'poster-latar')}<b>${th}</b>${gambarKilas('keluarga-sorak', 'poster-tokoh')}`, data.length ? T('{jumlah} keluar', { jumlah: rp(keluar) }) : belum,
       data.length ? T('Dari {n} bulan yang tercatat', { n: data.length }) : T('Cerita uang setahun penuh dalam beberapa slide'), String(th), !!data.length)
     + `<section class="kartu kartu-baris kartu-alat">
-      ${baris('🖼️', T('Ringkasan {bulan}', { bulan: esc(namaBulan(pilih)) }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', `data-bulan="${esc(pilih)}"`)}
-      ${baris('🧾', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
+      ${baris('b-bingkai-foto', T('Ringkasan {bulan}', { bulan: esc(namaBulan(pilih)) }), T('Satu gambar berisi angka dan kategori'), 'bagikan-laporan', `data-bulan="${esc(pilih)}"`)}
+      ${baris('b-struk', T('Riwayat harga barang'), T('Dari struk yang pernah difoto'), 'riwayat-harga')}
     </section>`;
 }
 
