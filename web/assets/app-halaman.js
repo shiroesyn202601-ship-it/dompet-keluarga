@@ -115,11 +115,11 @@ function lencanaBanding() {
 function bukaRingkasPeriode() {
   const trx = S.data.transaksi;
   const masuk = total(trx, TIPE.MASUK), keluar = total(trx, TIPE.KELUAR);
-  const baris = (label, nilai, tebal) => `<div class="baris-rincian"><span>${label}</span>${tebal ? `<b>${nilai}</b>` : `<span>${nilai}</span>`}</div>`;
+  const baris = (label, nilai, kelas = '') => `<div class="baris-rincian ${kelas}"><span>${label}</span><span>${nilai}</span></div>`;
   bukaSheet(namaBulan(S.bulan), `
     ${baris(T('Pemasukan'), rp(masuk))}
-    ${baris(T('− Pengeluaran'), rp(keluar))}
-    ${baris(T('= Selisih'), rp(masuk - keluar), true)}
+    ${baris(T('Pengeluaran'), (keluar ? '−' : '') + rp(keluar))}
+    ${baris(T('Selisih'), rp(masuk - keluar), 'jumlah')}
     ${barisPembanding()}
     <div class="aksi-form">
       <button type="button" class="btn btn-hapus" data-aksi="tab" data-tab="riwayat">${T('Riwayat')}</button>

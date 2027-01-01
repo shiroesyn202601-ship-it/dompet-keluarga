@@ -1114,13 +1114,15 @@ function barisSisaAman() {
 function bukaRincianAman() {
   const a = hitungSisaAman();
   if (!a) return;
-  const baris = (label, nilai, tebal) => `<div class="baris-rincian"><span>${label}</span>${tebal ? `<b>${nilai}</b>` : `<span>${nilai}</span>`}</div>`;
+  const baris = (label, nilai, kelas = '') => `<div class="baris-rincian ${kelas}"><span>${label}</span><span>${nilai}</span></div>`;
+  const kurang = n => (n ? '−' : '') + rp(n);
   bukaSheet(T('Aman Dibelanjakan'), `
     ${baris(a.pakaiAnggaran ? T('Total anggaran periode ini') : T('Pemasukan periode ini'), rp(a.dasar))}
-    ${baris(a.pakaiAnggaran ? T('− Terpakai (kategori beranggaran)') : T('− Pengeluaran sejauh ini'), rp(a.terpakai))}
-    ${a.tagihan ? baris(T('− Tagihan rutin sampai {tanggal}', { tanggal: tanggalPendek(a.akhir) }), rp(a.tagihan)) : ''}
-    ${baris(T('= Sisa'), rp(a.sisa), true)}
-    ${baris(T('÷ {n} hari (s.d. {tanggal})', { n: a.hari, tanggal: tanggalPendek(a.akhir) }), a.sisa > 0 ? T('{jumlah}/hari', { jumlah: rp(a.perHari) }) : '—', true)}
+    ${baris(a.pakaiAnggaran ? T('Terpakai (kategori beranggaran)') : T('Pengeluaran sejauh ini'), kurang(a.terpakai))}
+    ${a.tagihan ? baris(T('Tagihan rutin sampai {tanggal}', { tanggal: tanggalPendek(a.akhir) }), kurang(a.tagihan)) : ''}
+    ${baris(T('Sisa'), rp(a.sisa), 'jumlah')}
+    <div class="baris-rincian hasil-aman ${a.sisa > 0 ? '' : 'habis'}"><span>${a.sisa > 0 ? T('Boleh dipakai') : T('Batas periode ini sudah terlewati')}<small>${a.sisa > 0 ? T('untuk {n} hari, sampai {tanggal}', { n: a.hari, tanggal: tanggalPendek(a.akhir) }) : T('masih {n} hari lagi, sampai {tanggal}', { n: a.hari, tanggal: tanggalPendek(a.akhir) })}</small></span>
+      ${a.sisa > 0 ? `<b>${T('{jumlah}/hari', { jumlah: rp(a.perHari) })}</b>` : ''}</div>
     <p class="info-kecil" style="text-align:left">${a.pakaiAnggaran
       ? T('Dihitung dari anggaran per kategori. Pengeluaran di kategori tanpa anggaran tidak ikut dihitung.')
       : T('Belum ada anggaran, jadi dihitung dari pemasukan yang dicatat di periode ini. Atur anggaran supaya lebih tepat.')}</p>
