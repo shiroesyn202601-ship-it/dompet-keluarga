@@ -52,7 +52,7 @@ Memakai data dan hubungan itu:
   // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
-  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) });
+  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_TOPIK_LAYAR = O({ topik: daftar(O({ judul: S, isi: S, layar: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) });
   /** Ide yang tidak punya taruhan tidak bisa diselamatkan naskah sebagus apa pun. */
   const ideKuat = ({ detik = 0, resep = '' } = {}) => { const q = PD.resep(), x = q.find(z => z[0] === resep), orang = Object.entries(PD.urai('data')).map(([k, v]) => [k, v.split('|').map(z => z.trim())]).filter(([, v]) => v.length > 2); return `
 Ide videonya harus membuat orang menonton sampai habis:
@@ -82,7 +82,7 @@ ${akun(topik, atur.promosi)}${atur.promosi ? '\n\n' + atur.promosi : ''}
 
 ${aturan()}
 
-Ingat, semua ide harus jelas-jelas tentang: ${topik}`;
+Ingat, semua ide harus jelas-jelas tentang: ${topik}${atur.promosi ? '\nMasalah di tiap ide juga harus dibereskan oleh layar aplikasi yang ditulis di "layar".' : ''}`;
   /** atur: { detik, resep } yang sudah dipilih pengguna, hanya untuk video. */
   const perintahTopik = (bidang, bentuk, lama = [], n = 8, atur = {}) => (bidang || '').trim() ? perintahIde(bidang.trim(), bentuk, lama, n, atur) : `Cari ${n} topik ${bentuk === 'video' ? 'video cerita pendek (kartun, 20 sampai 45 detik)' : 'postingan gambar geser (carousel)'} tentang uang sehari-hari: gaji, belanja, nabung, utang, usaha kecil.
 Tiap topik: "judul" maksimal 9 kata yang bikin penasaran, dan "isi" ${bentuk === 'video' ? 'ringkasan ceritanya' : 'satu kalimat tentang apa yang didapat pembaca'}.
@@ -92,11 +92,11 @@ ${akun(bidang, atur.promosi)}${atur.promosi ? '\n\n' + atur.promosi : ''}
 
 ${aturan()}`;
 
-  // ---------- Saran topik yang disimpan: [{ judul, isi, waktu, dibuat }], yang terbaru di depan. dibuat: kapan dijadikan konten, atau tidak ada. ----------
+  // ---------- Saran topik yang disimpan: [{ judul, isi, layar, waktu, dibuat }], yang terbaru di depan. layar: tangkapan layar yang dipromosikan, atau tidak ada. dibuat: kapan dijadikan konten, atau tidak ada. ----------
   const MAKS_SARAN = 80, samaTopik = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   /** Menambah saran baru tanpa yang kembar. Kalau penuh, yang dibuang dulu adalah yang sudah dibuat, lalu yang paling lama. */
   function tambahSaran(lama, baru, waktu = Date.now()) {
-    const q = baru.map(x => ({ judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), waktu })).filter((x, i, s) => x.judul && s.findIndex(z => samaTopik(z.judul, x.judul)) === i && !lama.some(z => samaTopik(z.judul, x.judul))), semua = [...q, ...lama];
+    const q = baru.map(x => ({ judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), ...(x.layar && { layar: x.layar }), waktu })).filter((x, i, s) => x.judul && s.findIndex(z => samaTopik(z.judul, x.judul)) === i && !lama.some(z => samaTopik(z.judul, x.judul))), semua = [...q, ...lama];
     while (semua.length > MAKS_SARAN) { const i = semua.findLastIndex(x => x.dibuat); semua.splice(i < 0 ? semua.length - 1 : i, 1); } return semua;
   }
   /** Saran yang dipakai sebuah teks ide. Teksnya boleh sudah disunting, asal judul atau isinya masih utuh. */
@@ -539,6 +539,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

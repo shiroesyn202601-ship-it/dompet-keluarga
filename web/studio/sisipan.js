@@ -24,7 +24,9 @@ const SISIPAN = (() => {
 
   // ---------- Permintaan ke AI ----------
   const daftarLayar = (K, pilih) => tawaran(K, pilih).map(id => `${id} = ${K.objek[id].buku === 'Usaha' ? '(usaha) ' : ''}${ket(K, id)}. Bagiannya: ${Object.entries(bagian(K, id)).map(([b, k]) => `${b} (${k})`).join('; ')}`).join('\n');
-  const perintah = (K, bentuk, pilih) => `SISIPAN PROMOSI, WAJIB ADA. Pengguna meminta konten ini memperkenalkan ${MEREK}. Kalau berbenturan dengan petunjuk promosi atau aturan "bukan iklan" di atas, ikuti bagian ini.
+  /** Tulisan closing yang dipasang di akhir, supaya isinya searah dan tidak diulang. */
+  const arahClosing = kata => (kata ? `Konten ini ditutup slide promosi bertuliskan: "${kata}". Arahkan masalah ceritanya ke pesan itu, tetapi jangan mengulang kalimatnya.` : '');
+  const perintah = (K, bentuk, pilih, kata = '') => `SISIPAN PROMOSI, WAJIB ADA. Pengguna meminta konten ini memperkenalkan ${MEREK}. Kalau berbenturan dengan petunjuk promosi atau aturan "bukan iklan" di atas, ikuti bagian ini.
 ${bentuk === 'video' ? `- Tepat satu adegan memperlihatkan aplikasinya: saat tokoh menemukan jalan keluar, setelah masalahnya jelas dan sebelum adegan terakhir. HP-nya tampil besar memenuhi layar, jadi "objek" adegan itu hanya berisi satu kode layar dari daftar di bawah, tanpa tokoh dan benda lain. Tokohnya tetap berbicara di "dialog", suaranya terdengar sambil penonton melihat HP.
 - "teks_layar" adegan itu satu judul paling banyak 5 kata, letak "tengah", misalnya "Cek dulu, baru jajan".
 - Selagi dibicarakan, bagian layarnya membesar di depan HP. Isi "sorot" di dialognya dengan kode bagian yang sedang dibahas kalimat itu. Pakai satu atau dua bagian berbeda. Dialog di adegan lain tidak memakai "sorot".
@@ -34,14 +36,24 @@ ${bentuk === 'video' ? `- Tepat satu adegan memperlihatkan aplikasinya: saat tok
 - Isi slide lain tetap berguna tanpa aplikasinya. Slide "layar" menjawab langkah yang paling merepotkan dari slide-slide sebelumnya, jadi pilih layar dan bagian yang cocok dengan topiknya.
 - Slide lain tidak menyebut aplikasinya dan tidak memakai "sorot". Slide promosi penutup dipasang otomatis di paling akhir, jadi jangan menulis ajakan, slogan, atau alamat.`}
 - Hanya sebut kemampuan yang tertulis di keterangannya. Angka di tangkapan layar cuma contoh, jadi jangan dibacakan atau dianggap uang tokohnya.
-- Jangan menjanjikan hasil, dan jangan menulis "unduh", "gratis", atau "coba sekarang".
+${kata ? `- ${arahClosing(kata)}\n` : ''}- Jangan menjanjikan hasil, dan jangan menulis "unduh", "gratis", atau "coba sekarang".
 - Di "teks" (caption), sebut ${MEREK} satu kali menjelang akhir, lalu bilang tautannya ada di bio.
 Kode layar yang boleh dipakai beserta kode bagiannya, tulis persis:
 ${daftarLayar(K, pilih)}`;
   /** Tambahan saat mencari ide, supaya idenya memang bisa dijawab aplikasinya. */
-  const perintahIde = (K, pilih) => `Konten ini nanti menyisipkan promosi ${MEREK}. Pilih ide yang masalahnya wajar dibereskan oleh salah satu layar aplikasinya, tetapi tetap menarik tanpa aplikasinya. Jangan menyebut nama aplikasinya di "judul", dan sebutkan di "isi" bagaimana layar itu membantu.
-Yang bisa diperlihatkan aplikasinya:
-${tawaran(K, pilih).map(id => `- ${ket(K, id)}`).join('\n')}`;
+  const perintahIde = (K, pilih, kata = '') => `Konten ini nanti menyisipkan promosi ${MEREK}, jadi tiap ide WAJIB cocok dengan layar aplikasi yang diperlihatkan.
+- ${sah(K, pilih) ? 'Layarnya sudah dipilih pengguna, yaitu satu layar di bawah. Semua ide berangkat dari masalah yang dibereskan layar itu, dengan kejadian dan orang yang berbeda-beda.' : 'Untuk tiap ide, pilih satu layar dari daftar di bawah yang langsung membereskan masalahnya. Pakai layar yang beragam, asal tetap cocok.'}
+- Masalah utamanya terjadi karena tokohnya belum melihat atau belum mencatat apa yang ada di layar itu. Kalau layar itu dibuang dan ceritanya tetap selesai, ganti idenya.
+- Kalau ada topik dari pengguna, ambil sisi topik itu yang bertemu dengan layarnya.
+- Ceritanya tetap menarik sebagai cerita. Jangan menyebut nama aplikasinya di "judul", dan sebutkan di "isi" apa yang dilihat tokohnya di layar itu sehingga masalahnya beres.
+- Hanya pakai kemampuan yang tertulis di keterangannya.
+- "layar" berisi kode layarnya, tulis persis.
+${kata ? `- ${arahClosing(kata)}\n` : ''}Yang bisa diperlihatkan aplikasinya:
+${tawaran(K, pilih).map(id => `- ${id} = ${K.objek[id].buku === 'Usaha' ? '(usaha) ' : ''}${ket(K, id)}`).join('\n')}`;
+  /** Ide dari AI → ide yang tercatat untuk layar mana. Pilihan pengguna selalu menang; kode yang ngawur ditebak dari tulisannya. */
+  const ideLayar = (K, x, pilih) => { const mau = String(x.layar || '').trim().toLowerCase(); return { ...x, layar: sah(K, pilih) || (tawaran(K).includes(mau) ? mau : tebakLayar(K, `${x.judul} ${x.isi}`)) }; };
+  /** Apakah saran ini dicari untuk pilihan promosi yang sekarang. pr: null kalau promosinya mati. */
+  const cocok = (K, x, pr) => (!pr ? !x.layar : sah(K, pr.layar) ? x.layar === pr.layar : !!x.layar);
 
   // ---------- Video ----------
   const objekDari = a => (Array.isArray(a.objek) ? a.objek : a.objek ? [a.objek] : []).map(o => (typeof o === 'string' ? { pakai: o } : o)).filter(Boolean), dialogDari = a => (Array.isArray(a.dialog) ? a.dialog : []).filter(Boolean), layarDi = a => (objekDari(a).find(o => layarKah(o.pakai)) || {}).pakai || '';
@@ -80,6 +92,6 @@ ${tawaran(K, pilih).map(id => `- ${ket(K, id)}`).join('\n')}`;
     const id = mau || tebakLayar(K, isi.slide.flatMap(s => (s.unsur || []).map(u => u.teks || '')).join(' ')), sorot = pilihSorot(K, id), t = bagian(K, id)[sorot] || ket(K, id), s = U.susun({ jenis: 'layar', label: '', judul: 'Lihat di satu tempat', baris: [`${t[0].toUpperCase() + t.slice(1)}, ada di ${MEREK}.`], kecil: '', tokoh: id, sorot, rasa: 'biasa', latar: '' }, isi.tema);
     isi.slide.splice(Math.max(1, isi.slide.length - 1), 0, U.ubahUkuran(s, 'feed', isi.uk || 'feed')); return isi;
   }
-  return { MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahIde, kurang, video, gambar };
+  return { MEREK, KET, layarKah, bagian, semua, tawaran, pilihSorot, perintah, perintahIde, ideLayar, cocok, kurang, video, gambar };
 })();
 if (typeof module !== 'undefined') module.exports = SISIPAN;
