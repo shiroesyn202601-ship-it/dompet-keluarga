@@ -1756,6 +1756,13 @@ Object.assign(KAMUS, {
   'Coba dulu tanpa akun': 'Try it without an account',
   "Pratinjau gambar {judul}": "Image preview: {judul}",
   "⬇️ Simpan gambar": "⬇️ Save image",
+  "Video disimpan ke folder unduhan ✔": "Video saved to your downloads ✔",
+  "⬇️ Unduh video": "⬇️ Download video",
+  "Rapor {bulan}": "{bulan} report",
+  "Membuat video…": "Creating video…",
+  "Video tidak bisa dibuat: {pesan}": "Couldn’t create the video: {pesan}",
+  "Browser ini belum bisa membuat video": "This browser can’t create videos yet",
+  "Tidak bisa memuat pembuat video. Periksa koneksi internet.": "Couldn’t load the video maker. Check your internet connection.",
   "Gambar disimpan ke folder unduhan ✔": "Image saved to your downloads ✔",
   // Fitur AI (Gemini): ⚙️ → Fitur AI & ajakan setelah masuk
   "Catat dengan suara lebih tepat": "More accurate voice input",

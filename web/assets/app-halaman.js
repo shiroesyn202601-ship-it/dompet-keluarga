@@ -1327,12 +1327,15 @@ function kakiMerek(g, W, y, ukuran, warna) {
  * kirimGambar dipanggil dari tombol di lembar ini (AKSI 'pratinjau-bagikan' / 'pratinjau-simpan').
  */
 let GAMBAR_BAGIKAN = null; // { blob, file, nama, judul, keterangan, url }
-async function bagikanKanvas(c, nama, judul, keterangan, tambahan) {
-  const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
+/** Menyiapkan gambar/video untuk tombol Bagikan & Simpan → true kalau HP ini bisa membagikan berkasnya. */
+function siapkanBagikan(blob, nama, judul, keterangan) {
   if (GAMBAR_BAGIKAN) URL.revokeObjectURL(GAMBAR_BAGIKAN.url);
-  const file = new File([blob], nama, { type: 'image/png' });
+  const file = new File([blob], nama, { type: blob.type });
   GAMBAR_BAGIKAN = { blob, file, nama, judul, keterangan, url: URL.createObjectURL(blob) };
-  const bisaBagi = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  return !!(navigator.canShare && navigator.canShare({ files: [file] }));
+}
+async function bagikanKanvas(c, nama, judul, keterangan, tambahan) {
+  const bisaBagi = siapkanBagikan(await new Promise(ok => c.toBlob(ok, 'image/png')), nama, judul, keterangan);
   bukaSheet(judul, `
     <div class="pratinjau-bagikan"><img src="${GAMBAR_BAGIKAN.url}" alt="${esc(T('Pratinjau gambar {judul}', { judul }))}"></div>
     <div class="aksi-form">
@@ -1341,9 +1344,9 @@ async function bagikanKanvas(c, nama, judul, keterangan, tambahan) {
     </div>${tambahan || ''}`);
 }
 
-/** Bagikan gambar lewat menu berbagi HP; kalau browser tidak mendukung berbagi file (atau simpan = true), gambarnya diunduh. */
+/** Bagikan gambar atau video lewat menu berbagi HP; kalau browser tidak mendukung berbagi file (atau simpan = true), gambarnya diunduh. */
 async function kirimGambar(blob, nama, judul, keterangan, simpan) {
-  const file = new File([blob], nama, { type: 'image/png' });
+  const file = new File([blob], nama, { type: blob.type });
   if (!simpan && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: judul, text: keterangan });
@@ -1355,7 +1358,7 @@ async function kirimGambar(blob, nama, judul, keterangan, simpan) {
   a.download = nama;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast(T('Gambar disimpan ke folder unduhan ✔'));
+  toast(blob.type.startsWith('video') ? T('Video disimpan ke folder unduhan ✔') : T('Gambar disimpan ke folder unduhan ✔'));
 }
 
 /** Warna poster rata gambar bagikan, sama dengan slide Rapor (.kilas di styles.css). Latar mengikuti nilai rapor; tanpa nilai = lime. */

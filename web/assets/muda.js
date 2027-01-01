@@ -1638,11 +1638,4 @@ Object.assign(AKSI, {
     } catch (e) { toast(pesanError(e), true); }
     el.disabled = false;
   },
-  // Dari kilas balik: tutup story lalu buka pilihan bagikan (story tanpa nominal / dengan nominal).
-  'kilas-bagikan': () => {
-    const k = kilas && kilas.k;
-    if (!k) return;
-    tutupKilasBalik();
-    bukaBagikanStory(k);
-  },
 });

@@ -928,7 +928,9 @@ function petaKotak(daftar) {
   return hasil;
 }
 
-function slideKilas(k) {
+/** aman = true: tanpa angka rupiah (untuk dibagikan), hanya persen. */
+function slideKilas(k, aman) {
+  const uang = v => (aman ? 'Rp•••' : rp(v)), uangPendek = v => (aman ? 'Rp•••' : rpPendek(v));
   const r = ringkasBulan(k);
   const lalu = bulanSebelum(k), sebelum = ringkasBulan(lalu);
   const rentang = SERVER.rentangPeriode(k, S.data.mulaiPeriode || 1);
@@ -948,10 +950,10 @@ function slideKilas(k) {
   // 2. Seluruh layar = pemasukan; yang terisi = pengeluaran.
   const sisa = r.masuk - r.keluar;
   const isi = r.masuk ? Math.min(1, r.keluar / r.masuk) : 1;
-  const angkaKeluar = formatAngka(r.keluar) || '0';
-  const ketSisa = !r.masuk ? '' : `<span>${sisa >= 0 ? T('Sisa') : T('Minus')}</span><b>${rp(Math.abs(sisa))}</b>`;
+  const angkaKeluar = aman ? '•••' : formatAngka(r.keluar) || '0';
+  const ketSisa = !r.masuk ? '' : `<span>${sisa >= 0 ? T('Sisa') : T('Minus')}</span><b>${uang(Math.abs(sisa))}</b>`;
   const longgar = r.masuk && 1 - isi >= .1;
-  slide.push({ s: 'total', h: `<div class="kl-atas"><div class="kl-dua"><span>${T('Pemasukan')}</span><b>${r.masuk ? rp(r.masuk) : T('Belum dicatat')}</b></div></div>
+  slide.push({ s: 'total', h: `<div class="kl-atas"><div class="kl-dua"><span>${T('Pemasukan')}</span><b>${r.masuk ? uang(r.masuk) : T('Belum dicatat')}</b></div></div>
     <div class="kl-tangki"><div class="kl-isi" style="--t:${(isi * 100).toFixed(1)}%">
       ${longgar ? `<div class="kl-dua sisa">${ketSisa}</div>` : ''}
       <div class="kl-bawah"><small>${T('Total pengeluaran')}</small><b class="kl-angka" style="--f:${muatKilas([angkaKeluar], 24)}"><i>Rp</i>${angkaKeluar}</b>
@@ -963,7 +965,7 @@ function slideKilas(k) {
   if (peta.length) {
     slide.push({ s: 'peta', h: `<div class="kl-atas"><h2>${T('Uangnya ke mana?')}</h2></div>
       <div class="kl-peta">${petaKotak(peta).map(({ x, y, w, h, d, i }) => `<div class="w${i} ${h < .24 ? 'pendek' : ''}" style="left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%;width:${(w * 100).toFixed(2)}%;height:${(h * 100).toFixed(2)}%;--i:${i}">
-        <div><strong>${persenKilas(d.v, r.keluar)}%</strong><span>${esc(d.nama)}</span><small>${rp(d.v)}</small></div>${i === 0 ? `<em aria-hidden="true">${ilus(d.ikon)}</em>` : ''}</div>`).join('')}</div>` });
+        <div><strong>${persenKilas(d.v, r.keluar)}%</strong><span>${esc(d.nama)}</span><small>${uang(d.v)}</small></div>${i === 0 ? `<em aria-hidden="true">${ilus(d.ikon)}</em>` : ''}</div>`).join('')}</div>` });
   }
 
   // 4. Kalender: bulatan sebesar pengeluaran hari itu (di luar pengeluaran wajib, sama dengan "hari tanpa belanja").
@@ -974,7 +976,7 @@ function slideKilas(k) {
   if (puncak && puncak.v > 0 && hari.filter(h => h.v > 0).length >= 4) {
     const geser = (keTanggal(rentang.awal).getDay() + 6) % 7; // Senin lebih dulu
     const tanpa = hariTanpaBelanja(k);
-    slide.push({ s: 'hari', h: `<div class="kl-atas"><small>${T('Belanja paling besar')}</small><h2>${esc(tgl(puncak.x, { weekday: 'long', day: 'numeric', month: 'short' }))}</h2><b class="kl-sedang">${rp(puncak.v)}</b></div>
+    slide.push({ s: 'hari', h: `<div class="kl-atas"><small>${T('Belanja paling besar')}</small><h2>${esc(tgl(puncak.x, { weekday: 'long', day: 'numeric', month: 'short' }))}</h2><b class="kl-sedang">${uang(puncak.v)}</b></div>
       <div class="kl-kalender" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map(i => `<small>${esc(new Date(2024, 0, 1 + i).toLocaleDateString(LOKAL, { weekday: 'short' }))}</small>`).join('')}
         ${hari.map((h, i) => `<span ${i ? '' : `style="grid-column:${geser + 1}"`}><i class="${h === puncak ? 'puncak' : h.v ? '' : 'nol'}" style="--d:${h.v ? Math.max(18, Math.sqrt(h.v / puncak.v) * 100).toFixed(0) : 10}%;--i:${i}"></i></span>`).join('')}</div>
       <div class="kl-bawah">${tanpa ? `<b class="kl-sedang">${T('{n} hari tanpa belanja', { n: tanpa })}</b>` : ''}<p class="kl-teks">${wajibDipakai(r) ? T('Makin besar bulatannya, makin banyak belanjanya. Pengeluaran wajib tidak dihitung.') : T('Makin besar bulatannya, makin banyak belanjanya.')}</p></div>` });
@@ -986,11 +988,11 @@ function slideKilas(k) {
   if (laluB > 0 && kiniB > 0) {
     const p = Math.round((kiniB - laluB) / laluB * 100), maks = Math.max(kiniB, laluB);
     const teksP = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%';
-    const batang = (b, v, kelas) => `<div class="${kelas}" style="--t:${Math.max(22, v / maks * 100).toFixed(1)}%"><span>${esc(bulanPendek(b))}</span><b>${rpPendek(v)}</b></div>`;
+    const batang = (b, v, kelas) => `<div class="${kelas}" style="--t:${Math.max(22, v / maks * 100).toFixed(1)}%"><span>${esc(bulanPendek(b))}</span><b>${uangPendek(v)}</b></div>`;
     slide.push({ s: p > 0 ? 'naik' : p < 0 ? 'hemat' : 'sama', h: `<div class="kl-atas"><small>${T('Dibanding {bulan}', { bulan: esc(namaBulan(lalu)) })}${wajib.size && (kiniB !== r.keluar || laluB !== sebelum.keluar) ? ' · ' + T('tanpa pengeluaran wajib') : ''}</small>
         <b class="kl-angka" style="--f:${muatKilas([teksP], 30)}">${teksP}</b>
-        <p class="kl-teks">${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: rp(kiniB - laluB) })
-          : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya.', { jumlah: rp(laluB - kiniB) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>
+        <p class="kl-teks">${p > 0 ? T('Pengeluaran naik {jumlah}. Cek lagi kategori yang membengkak, ya.', { jumlah: uang(kiniB - laluB) })
+          : p < 0 ? T('Hemat {jumlah} dari bulan sebelumnya.', { jumlah: uang(laluB - kiniB) }) : T('Pengeluaran sama persis. Konsisten!')}</p></div>
       <div class="kl-batang">${batang(lalu, laluB, 'lalu')}${batang(k, kiniB, 'kini')}</div>` });
   }
 
@@ -1105,13 +1107,55 @@ Object.assign(AKSI, {
   'kilas-maju': () => ketukKilas(1),
   'kilas-mundur': () => ketukKilas(-1),
   'kilas-tutup': () => tutupKilasBalik(),
-  'kilas-bagikan': async () => {
-    const k = kilas && kilas.k;
-    if (!k) return;
-    try { await bagikanLaporan(k); } catch (e) { toast(T('Gambar tidak bisa dibuat: {pesan}', { pesan: pesanError(e) }), true); }
-  },
+  'kilas-bagikan': () => { const k = kilas && kilas.k; if (k) bagikanVideoRapor(k, true); },
+  'video-rapor-mode': el => { const v = videoRapor; if (v && v.aman !== (el.dataset.aman === '1')) bagikanVideoRapor(v.k, el.dataset.aman === '1'); },
   'kilas-putar': el => bukaKilasBalik(el.dataset.bulan),
 });
+
+// ---------- Rapor bulanan jadi video ----------
+// Dibuat di HP ini juga (video-rapor.js, dimuat saat diperlukan), lalu ditonton dulu sebelum dibagikan atau diunduh.
+
+let videoRapor = null; // { k, aman } yang sedang dibuat atau ditampilkan
+const muatSkrip = src => new Promise((ok, gagal) => {
+  const s = document.createElement('script');
+  s.src = src; s.onload = ok; s.onerror = () => { s.remove(); gagal(Error(T('Tidak bisa memuat pembuat video. Periksa koneksi internet.'))); };
+  document.head.appendChild(s);
+});
+async function bagikanVideoRapor(k, aman) {
+  const v = videoRapor = { k, aman };
+  tutupKilasBalik(); // lembarnya ada di bawah layar rapor
+  const judul = T('Rapor {bulan}', { bulan: namaBulan(k) });
+  bukaSheet(judul, `
+    <div class="chips">
+      <button type="button" class="chip ${aman ? 'aktif' : ''}" data-aksi="video-rapor-mode" data-aman="1" aria-pressed="${!!aman}">${T('🔒 Tanpa nominal')}</button>
+      <button type="button" class="chip ${aman ? '' : 'aktif'}" data-aksi="video-rapor-mode" data-aman="0" aria-pressed="${!aman}">${T('Dengan nominal')}</button>
+    </div>
+    <p class="info-kecil">${aman ? T('Aman dibagikan: hanya persen & emoji, tanpa angka rupiah.') : T('Nominal rupiah ikut tampil. Bagikan hanya ke orang yang Anda percaya.')}</p>
+    <div class="pratinjau-bagikan video-rapor"><canvas width="1080" height="1920" aria-hidden="true"></canvas></div>
+    <div class="aksi-form" id="aksi-video-rapor"><p class="maju-video" role="status"><span>${T('Membuat video…')}</span> <b>0%</b><i></i></p></div>${KOTAK_AJAK()}`);
+  const kotak = $('#sheet-isi .video-rapor'), batal = () => videoRapor !== v || !kotak.isConnected || $('#sheet').hidden;
+  try {
+    if (typeof VIDEO_RAPOR === 'undefined') await muatSkrip('assets/video-rapor.js');
+    if (typeof Mp4Muxer === 'undefined') await muatSkrip('studio/mp4-muxer.js');
+    const maju = $('#aksi-video-rapor .maju-video');
+    const blob = await VIDEO_RAPOR.buat(slideKilas(k, aman), kotak.querySelector('canvas'), x => {
+      maju.querySelector('b').textContent = Math.round(x * 100) + '%'; maju.style.setProperty('--p', x);
+    }, batal);
+    if (!blob || batal()) return;
+    const r = ringkasBulan(k), ps = personaBulan(r);
+    const keterangan = aman ? T('Rangkuman {bulan} saya: {persona} {emoji}', { bulan: namaBulan(k), persona: ps.nama, emoji: ps.emoji }) : T('Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { bulan: namaBulan(k), masuk: rp(r.masuk), keluar: rp(r.keluar), selisih: rp(r.masuk - r.keluar) });
+    const bisaBagi = siapkanBagikan(blob, 'rapor-' + k + '.mp4', judul, keterangan);
+    kotak.innerHTML = `<video src="${GAMBAR_BAGIKAN.url}" controls autoplay muted loop playsinline aria-label="${esc(judul)}"></video>`;
+    $('#aksi-video-rapor').innerHTML = `
+      <button type="button" class="btn ${bisaBagi ? 'btn-kedua' : 'btn-utama'}" data-aksi="pratinjau-simpan">${T('⬇️ Unduh video')}</button>
+      ${bisaBagi ? `<button type="button" class="btn btn-utama" data-aksi="pratinjau-bagikan">${T('📤 Bagikan')}</button>` : ''}`;
+  } catch (e) {
+    if (batal()) return;
+    // Browser lama tidak bisa membuat video: gantinya gambar Story.
+    toast(T('Video tidak bisa dibuat: {pesan}', { pesan: pesanError(e) }), true);
+    await bukaBagikanStory(k);
+  }
+}
 
 // ---------- Ringkasan hasil suara ----------
 // Setelah bicara, hasil aturan biasa (tanpa AI, instan) langsung tampil di kartu: Simpan, Koreksi, atau Ulangi.
