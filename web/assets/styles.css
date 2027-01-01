@@ -1774,6 +1774,11 @@ body.samar .komp-tabel tbody td { filter: blur(7px); user-select: none; }
 .kartu-akun { padding: 4px 16px 14px; }
 .kartu-akun .baris { border-bottom: 0; }
 .btn-keluar { width: 100%; flex: none; color: var(--keluar); background: color-mix(in srgb, var(--keluar) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--keluar) 30%, transparent); }
+.btn-ganti-akun { width: 100%; flex: none; margin-bottom: 8px; color: var(--primary); background: var(--primary-soft); }
+.pilih-akun { width: 100%; max-width: 360px; padding: 4px 14px; margin: 6px 0 0; }
+.pilih-akun .akun-ini { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; }
+.pilih-akun .isi small { overflow: hidden; text-overflow: ellipsis; }
+.pilih-akun .tombol-ikon { width: 44px; height: 44px; box-shadow: none; font-size: 14px; color: var(--muted); }
 .kartu-akun .info-kecil { margin: 8px 0 0; }
 
 /* Tips & trik */

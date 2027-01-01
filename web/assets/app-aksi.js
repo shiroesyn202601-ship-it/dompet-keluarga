@@ -943,6 +943,31 @@ const AKSI = {
       el.disabled = false;
     }
   },
+  'pilih-akun': el => {
+    if (!GOOGLE.pakaiAkun(el.dataset.email)) return tampilMasuk(); // baru saja dihapus di jendela lain
+    SERVER.lupakanStatusLisensi();
+    S.data = null;
+    bukaAkun();
+    // Token akun ini sudah habis: disambung ulang sekarang juga, selagi masih dalam ketukan (syarat popup Google).
+    const p = GOOGLE.sudahMasuk() ? null : GOOGLE.segarkanKalauPerlu();
+    if (p) p.then(email => { if (email) return setelahTersambung(email, false); }).catch(() => {});
+  },
+  'lupakan-akun': async el => {
+    const email = el.dataset.email;
+    let n = 0;
+    try { n = (JSON.parse(bacaHp('dk_tertunda_' + email)) || []).length; } catch (e) { /* tidak terbaca */ }
+    if (!await tanya(n ? T('{n} transaksi belum terkirim dan akan hilang. Tetap keluar dari {email}?', { n, email }) : T('Keluar dari {email}?', { email }), T('Keluar'))) return;
+    tulisHp('dk_data_' + email, null);
+    tulisHp('dk_tertunda_' + email, null);
+    GOOGLE.lupakanAkun(email);
+    tampilMasuk();
+  },
+  'ganti-akun': () => {
+    if (ANTRIAN.length) return toast(T('Masih ada foto struk yang diproses. Selesaikan dulu, lalu ganti akun.'), true);
+    GOOGLE.pilihUlang();
+    keHalamanAwal();
+    location.reload(); // mulai bersih, supaya tidak ada data akun sebelumnya yang tertinggal di memori
+  },
   'lanjut-sesi': async el => {
     el.disabled = true;
     try {
@@ -1029,7 +1054,7 @@ const AKSI = {
  * (kamera, bagikan, salin, sidik jari, pasang) — popup Google bisa memakai izin ketukan itu lebih dulu.
  */
 const AKSI_TANPA_SEGARKAN = new Set([
-  'masuk', 'lanjut-sesi', 'demo-mulai', 'demo-masuk', 'pilih-db', 'pin', 'pin-hapus', 'buka-bio', 'lupa-pin', 'simpan-kunci',
+  'masuk', 'pilih-akun', 'lupakan-akun', 'ganti-akun', 'lanjut-sesi', 'demo-mulai', 'demo-masuk', 'pilih-db', 'pin', 'pin-hapus', 'buka-bio', 'lupa-pin', 'simpan-kunci',
   'foto-struk', 'cepat-struk', 'lampiran-pilih', 'bagikan-laporan', 'bagikan-tahunan', 'pratinjau-bagikan', 'pratinjau-simpan', 'kilas-bagikan', 'video-rapor-mode', 'cetak-laporan','salin-link', 'salin-rekening', 'pasang-aplikasi', 'suara', 'cepat-suara', 'contoh-suara', 'ketuk-catat', 'tugas-jadi-trx', 'pakai-saran-anggaran', 'isi-saran-anggaran', 'buang-banyak', 'kilas-maju', 'kilas-mundur', 'kilas-tutup', 'kilas-bagikan', 'kilas-putar', 'tawaran-ai-ya', 'tawaran-ai-tidak', 'suara-versi-aturan', 'suara-versi-ai', 'suara-catatan', 'ringkas-koreksi', 'ringkas-ulang', 'cek-undangan', 'kompas', 'lokasi-gps',
   'ajak-ai-lanjut', 'ajak-ai-tolak', // meneruskan ke kamera / mikrofon
   'ajak-keluarga', 'bagikan-wa-undangan', // menu berbagi HP

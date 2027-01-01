@@ -2,6 +2,10 @@
  * Login Google (Google Identity Services) dan pemanggil REST API Google langsung dari browser.
  * Token akses berlaku ±1 jam dan disimpan di localStorage supaya tidak perlu login ulang setiap buka.
  *
+ * Beberapa akun di satu HP: aplikasi yang dikloning / dipasang dua kali tetap memakai penyimpanan browser yang SAMA,
+ * dan halaman web tidak bisa tahu ikon mana yang diketuk. Jadi semua akun yang pernah masuk diingat (dk_akun), tiap
+ * jendela memegang akunnya sendiri (sessionStorage), dan kalau akunnya lebih dari satu, pengguna memilih saat membuka.
+ *
  * Hanya memakai scope non-sensitif, supaya aplikasi bisa dipakai siapa saja tanpa layar
  * "Google hasn't verified this app". Akibatnya aplikasi hanya bisa membuka spreadsheet yang
  * dibuatnya sendiri, atau yang dipilih pengguna lewat Google Picker (pilihSpreadsheet).
@@ -14,18 +18,82 @@ const GOOGLE = (() => {
   const SCOPE = ['openid', 'email'].concat(IZIN).join(' ');
   const SIMPAN = window.KUNCI_SESI || 'dk_sesi'; // admin.html memakai kunci sendiri (lihat admin-awal.js)
 
+  const BANYAK_AKUN = SIMPAN === 'dk_sesi'; // halaman admin cukup satu akun
+  const DAFTAR = 'dk_akun';          // localStorage: [{ token, kadaluarsa, email }] semua akun di HP ini
+  const JENDELA = 'dk_akun_jendela'; // sessionStorage: email yang dipakai jendela ini (bertahan saat dimuat ulang)
+  const PILIH = '-';                 // isi JENDELA: pengguna sedang memilih akun
+
   class PerluMasuk extends Error {}
 
   let sesi = bacaSesi(); // { token, kadaluarsa, email }
 
+  function bacaJson(k) {
+    try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; }
+  }
+  function tulisJson(k, v) {
+    try {
+      if (v) localStorage.setItem(k, JSON.stringify(v));
+      else localStorage.removeItem(k);
+    } catch (e) { /* mode privat: sesi hanya di memori */ }
+  }
+  function tulisJendela(v) {
+    if (!BANYAK_AKUN) return;
+    try { sessionStorage.setItem(JENDELA, v); } catch (e) { /* mode privat */ }
+  }
+
+  /** Semua akun yang diingat di HP ini, termasuk sesi dari versi lama yang hanya mengenal satu akun. */
+  function daftarSesi() {
+    if (!BANYAK_AKUN) return [];
+    const isi = bacaJson(DAFTAR), akhir = bacaJson(SIMPAN);
+    const daftar = (Array.isArray(isi) ? isi : []).filter(x => x && x.email);
+    return akhir && akhir.email && !daftar.some(x => x.email === akhir.email) ? daftar.concat([akhir]) : daftar;
+  }
+
+  /** Sesi untuk jendela ini; null kalau belum masuk atau akunnya harus dipilih dulu. */
   function bacaSesi() {
-    try { return JSON.parse(localStorage.getItem(SIMPAN)) || null; } catch (e) { return null; }
+    const akhir = bacaJson(SIMPAN);
+    if (!BANYAK_AKUN) return akhir;
+    let jendela = null;
+    try { jendela = sessionStorage.getItem(JENDELA); } catch (e) { /* mode privat */ }
+    const daftar = daftarSesi();
+    const milik = daftar.find(x => x.email === jendela);
+    if (milik) return milik;
+    if (jendela === PILIH || daftar.length > 1) return null;
+    if (akhir && akhir.email) tulisJendela(akhir.email);
+    return akhir;
   }
   function tulisSesi(s) {
-    try {
-      if (s) localStorage.setItem(SIMPAN, JSON.stringify(s));
-      else localStorage.removeItem(SIMPAN);
-    } catch (e) { /* mode privat: sesi hanya di memori */ }
+    if (BANYAK_AKUN && s.email) {
+      const daftar = daftarSesi(); // dibaca ulang: jendela lain mungkin baru menambah akun
+      const i = daftar.findIndex(x => x.email === s.email);
+      if (i >= 0) daftar[i] = s; else daftar.push(s);
+      tulisJson(DAFTAR, daftar);
+      tulisJendela(s.email);
+    }
+    tulisJson(SIMPAN, s);
+  }
+
+  /** Jendela ini memakai akun yang sudah diingat. false kalau akunnya sudah tidak ada (dihapus di jendela lain). */
+  function pakaiAkun(email) {
+    const s = daftarSesi().find(x => x.email === email);
+    if (!s) return false;
+    sesi = s;
+    tulisSesi(s);
+    return true;
+  }
+
+  /** Setelah dimuat ulang, jendela ini menampilkan pilihan akun. Tidak ada akun yang dikeluarkan. */
+  const pilihUlang = () => tulisJendela(PILIH);
+
+  /** Menghapus satu akun dari HP ini; akun lain tidak tersentuh. */
+  function lupakanAkun(email) {
+    const daftar = daftarSesi().filter(x => x.email !== email), akhir = bacaJson(SIMPAN);
+    if (BANYAK_AKUN) tulisJson(DAFTAR, daftar.length ? daftar : null);
+    if (!akhir || !BANYAK_AKUN || akhir.email === email) tulisJson(SIMPAN, null);
+    if (!sesi || sesi.email === email) {
+      sesi = null;
+      tulisJendela(PILIH);
+    }
   }
 
   function tungguGis() {
@@ -82,8 +150,8 @@ const GOOGLE = (() => {
    * Token yang tertinggal habis sendiri dalam ±1 jam; mencabut akses penuh lewat Akun Google.
    */
   function keluar() {
+    lupakanAkun(sesi ? sesi.email : undefined);
     sesi = null;
-    tulisSesi(null);
   }
 
   function sudahMasuk() {
@@ -254,5 +322,6 @@ const GOOGLE = (() => {
 
   // token(): dikirim ke bot (permintaan aktivasi & halaman admin) supaya bot bisa memastikan akun pengirimnya.
   return { masuk, keluar, sudahMasuk, segarkanKalauPerlu, email: () => sesi && sesi.email, token: () => (sudahMasuk() ? sesi.token : null),
+    daftarAkun: () => daftarSesi().map(x => x.email), pakaiAkun, pilihUlang, lupakanAkun,
     api, multipart, pilihSpreadsheet, PerluMasuk };
 })();

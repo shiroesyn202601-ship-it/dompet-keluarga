@@ -442,6 +442,8 @@ function resetKunci() {
   tulisHp('dk_kunci', null);
   tulisHp('dk_pin_salah', null);
   tulisLokal('data', null);
+  // PIN berlaku untuk semua akun di HP ini, jadi akun lain juga harus masuk ulang.
+  GOOGLE.daftarAkun().forEach(email => { tulisHp('dk_data_' + email, null); GOOGLE.lupakanAkun(email); });
   GOOGLE.keluar();
   S.data = null;
   keHalamanAwal();

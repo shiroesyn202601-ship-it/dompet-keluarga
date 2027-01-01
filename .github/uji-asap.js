@@ -151,6 +151,80 @@ async function uji(browser, alamat, bahasa) {
   return gagal.concat(galat.map(g => 'error JS: ' + g));
 }
 
+/**
+ * Dua akun di satu HP (aplikasi dikloning): semua jendela berbagi localStorage, tapi masing-masing harus tetap di akunnya.
+ * Login Google diganti tiruan dan API-nya diputus, jadi yang tampil adalah data terakhir tiap akun di HP.
+ */
+async function ujiDuaAkun(browser, alamat) {
+  const gagal = [], ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const A = 'ani@uji.com', B = 'budi@uji.com';
+  await ctx.route(u => !u.href.startsWith(alamat), r => r.abort());
+  const cek = (ya, ket) => { if (!ya) gagal.push('dua akun: ' + ket); };
+  const buka = async () => {
+    const p = await ctx.newPage();
+    p.on('pageerror', e => gagal.push('dua akun, error JS: ' + e.message.split('\n')[0]));
+    await p.goto(alamat, { waitUntil: 'load' });
+    await p.waitForTimeout(400);
+    return p;
+  };
+  const pilihan = p => p.evaluate(() => [...document.querySelectorAll('[data-aksi="pilih-akun"]')].map(b => b.dataset.email).join());
+  const akun = p => p.evaluate(() => [GOOGLE.email(), S.data && S.data.user].join());
+  const pilih = async (p, email) => { await p.evaluate(e => document.querySelector('[data-aksi="pilih-akun"][data-email="' + e + '"]').click(), email); await p.waitForTimeout(400); };
+
+  let p = await ctx.newPage();
+  await p.goto(alamat + '?coba', { waitUntil: 'load' });
+  // Bukan waitForFunction: CSP aplikasi melarang eval yang dipakainya.
+  for (let i = 0; i < 50 && !(await p.evaluate(() => !!S.data && !S.menyegarkan)); i++) await p.waitForTimeout(200);
+  await p.evaluate(([a, b]) => {
+    const d = S.data;
+    DEMO.selesai();
+    localStorage.clear();
+    [a, b].forEach(e => localStorage.setItem('dk_data_' + e, JSON.stringify(Object.assign({}, d, { user: e }))));
+    // Sesi dari versi lama: hanya satu akun yang dikenal.
+    localStorage.setItem('dk_sesi', JSON.stringify({ token: 'a', kadaluarsa: Date.now() + 36e5, email: a }));
+  }, [A, B]);
+  await p.close();
+
+  const p1 = await buka();
+  cek(await akun(p1) === A + ',' + A, 'sesi versi lama tidak terbuka langsung');
+  const p2 = await buka();
+  // Login akun kedua di jendela kedua, lewat login Google tiruan.
+  await p2.evaluate(async b => {
+    window.google = { accounts: { oauth2: { hasGrantedAllScopes: () => true,
+      initTokenClient: o => ({ requestAccessToken: () => o.callback({ access_token: 'b', expires_in: 3600 }) }) } } };
+    const asli = window.fetch;
+    window.fetch = (u, o) => (/userinfo/.test(u) ? Promise.resolve(new Response(JSON.stringify({ email: b }))) : asli(u, o));
+    await GOOGLE.masuk(true);
+    await muatDariAwal();
+  }, B);
+  cek(await akun(p2) === B + ',' + B, 'login akun kedua gagal');
+  await p1.reload(); await p1.waitForTimeout(400);
+  cek(await akun(p1) === A + ',' + A, 'jendela pertama ikut berpindah akun saat dimuat ulang');
+  await p1.close(); await p2.close();
+
+  // Semua ditutup, lalu dibuka lagi.
+  const q1 = await buka(), q2 = await buka();
+  cek(await pilihan(q1) === A + ',' + B, 'pilihan akun tidak muncul');
+  if (process.env.UJI_FOTO) await q1.screenshot({ path: process.env.UJI_FOTO });
+  await pilih(q1, A); await pilih(q2, B);
+  cek(await akun(q1) === A + ',' + A && await akun(q2) === B + ',' + B, 'akun yang dipilih tidak terbuka');
+
+  // Ganti akun tidak mengeluarkan siapa pun; keluar hanya mengeluarkan akun jendela itu.
+  await q1.evaluate(() => AKSI['ganti-akun']()); await q1.waitForTimeout(1000);
+  cek(await pilihan(q1) === A + ',' + B, 'ganti akun tidak menampilkan pilihan');
+  await pilih(q1, A);
+  await q1.evaluate(() => { AKSI.keluar(); document.querySelector('#tanya [data-jawab="1"]').click(); }); await q1.waitForTimeout(400);
+  cek(await pilihan(q1) === B, 'keluar tidak menyisakan akun lain');
+  cek(await q1.evaluate(([a, b]) => !localStorage.getItem('dk_data_' + a) && !!localStorage.getItem('dk_data_' + b), [A, B]), 'keluar menghapus data yang salah');
+  await q2.reload(); await q2.waitForTimeout(400);
+  cek(await akun(q2) === B + ',' + B, 'akun lain ikut keluar');
+  // Lupa PIN: semua akun harus masuk ulang.
+  await q2.evaluate(() => resetKunci());
+  cek(await q2.evaluate(() => !GOOGLE.daftarAkun().length && !localStorage.getItem('dk_sesi') && !Object.keys(localStorage).some(k => /^dk_data_/.test(k))), 'lupa PIN menyisakan akun');
+  await ctx.close();
+  return gagal;
+}
+
 // Halaman yang beku (mis. loop tak berujung) membuat page.evaluate menunggu selamanya: hentikan setelah 5 menit.
 setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungkinan ada loop tak berujung di halaman).'); process.exit(1); }, 5 * 60000).unref();
 
@@ -161,7 +235,11 @@ setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungk
   let semua = [];
   try {
     // Tiap bahasa punya konteks browser sendiri (localStorage terpisah), jadi aman dijalankan bersamaan.
-    semua = (await Promise.all(['id', 'en'].map(async b => (await uji(browser, alamat, b)).map(x => '[' + b + '] ' + x)))).flat();
+    // UJI_HANYA=id | en | akun: jalankan satu bagian saja (saat mengembangkan).
+    const hanya = process.env.UJI_HANYA;
+    const bagian = ['id', 'en'].map(b => [b, async () => (await uji(browser, alamat, b)).map(x => '[' + b + '] ' + x)])
+      .concat([['akun', () => ujiDuaAkun(browser, alamat)]]);
+    semua = (await Promise.all(bagian.filter(([n]) => !hanya || n === hanya).map(([, jalan]) => jalan()))).flat();
   } finally {
     await browser.close();
     s.close();
@@ -170,5 +248,5 @@ setTimeout(() => { console.error('❌ Uji asap macet lebih dari 5 menit (kemungk
     console.log('❌ Uji asap gagal:\n' + Array.from(new Set(semua)).map(x => '  - ' + x).join('\n'));
     process.exit(1);
   }
-  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, buku usaha 7 jenis, 2 bahasa)');
+  console.log('✅ Uji asap lolos (' + TAB.length + ' tab, ' + (DIALOG.length + 1) + ' dialog, buku usaha 7 jenis, 2 bahasa, dua akun)');
 })().catch(e => { console.error('❌ Uji asap tidak bisa dijalankan:', e.message); process.exit(1); });

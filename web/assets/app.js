@@ -315,10 +315,15 @@ async function mulai() {
   if (/[?&#]coba\b/.test(location.search + location.hash)) {
     const keUsaha = /[?&#]coba=usaha\b/.test(location.search + location.hash);
     history.replaceState(null, '', location.pathname);
-    if (!GOOGLE.sudahMasuk() && !S.gabung) mulaiDemo();
+    if (!GOOGLE.sudahMasuk() && !GOOGLE.daftarAkun().length && !S.gabung) mulaiDemo();
     if (DEMO.aktif() && keUsaha) DEMO.buka(JENIS_BUKU.USAHA);
   }
   pulihkanPosisi();
+  bukaAkun();
+}
+
+/** Membuka data akun jendela ini; belum ada akunnya → layar masuk / pilihan akun. */
+function bukaAkun() {
   if (GOOGLE.sudahMasuk()) {
     // Tampilkan data terakhir di HP seketika (kalau periodenya sama), lalu perbarui dari spreadsheet di latar.
     const d = bacaLokal('data', null);
@@ -550,14 +555,40 @@ function pilihBahasa() {
     `<option value="${b}" ${BAHASA === b ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 }
 
+const kartuUndangan = () => (S.gabung ? `<div class="kartu-undangan">
+        <span class="avatar-undangan" aria-hidden="true">${esc((S.pengundang || '👋').charAt(0).toUpperCase())}</span>
+        <div><b>${S.pengundang ? T('{nama} mengajak Anda mencatat keuangan keluarga bersama', { nama: esc(S.pengundang) }) : T('Anda diajak mencatat keuangan keluarga bersama')}</b>
+        <small>${T('Masuk dengan akun Google yang diundang. Setelah itu, catatan Anda berdua langsung tersambung di satu buku.')}</small></div></div>` : '');
+
+/** Layar masuk saat HP ini mengingat akun tapi jendela ini belum memakai salah satunya (lihat google.js → Beberapa akun). */
+function viewPilihAkun(daftar) {
+  return `
+    <div class="sambut">
+      <img class="logo" id="logo-masuk" src="ikon/logo.svg" alt="" draggable="false" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent">
+      <h1>${T('Buka sebagai siapa?')}</h1>
+      <p>${T('Kalau aplikasi ini ada dua di HP Anda, pilih akun yang berbeda di masing-masing aplikasi.')}</p>
+      ${kartuUndangan()}
+      <section class="kartu pilih-akun">${daftar.map(email => `
+        <div class="baris">
+          <button type="button" class="akun-ini" data-aksi="pilih-akun" data-email="${esc(email)}">
+            <span class="ikon-bulat huruf" aria-hidden="true">${esc(namaPendek(email).charAt(0))}</span>
+            <span class="isi"><b>${esc(namaPendek(email))}</b><small>${esc(email)}</small></span>
+          </button>
+          <button type="button" class="tombol-ikon" data-aksi="lupakan-akun" data-email="${esc(email)}" aria-label="${T('Hapus {email} dari HP ini', { email: esc(email) })}">✕</button>
+        </div>`).join('')}
+      </section>
+      <button type="button" class="tombol-teks" data-aksi="masuk" data-akun-lain="1">${T('Pakai akun Google lain')}</button>
+    </div>`;
+}
+
 function tampilMasuk() {
   document.body.classList.remove('buku-usaha');
   tutupSheet();
   loading(false);
   $('#sesi').hidden = true;
   $('#nav').hidden = true;
-  const email = GOOGLE.email();
-  $('#view').innerHTML = `
+  const email = GOOGLE.email(), diingat = email ? [] : GOOGLE.daftarAkun();
+  $('#view').innerHTML = diingat.length ? viewPilihAkun(diingat) : `
     <div class="sambut">
       <img class="logo" id="logo-masuk" src="ikon/logo.svg" alt="" draggable="false" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent">
       <h1>Dompet Keluarga</h1>
@@ -567,10 +598,7 @@ function tampilMasuk() {
         <li><span class="ik-bulat">${svg('ramal')}</span>${T('Tahu berapa yang aman dibelanjakan tiap hari')}</li>
         <li><span class="ik-bulat">${svg('gembok')}</span>${T('Data di Google Drive Anda sendiri, gratis tanpa iklan')}</li>
       </ul>
-      ${S.gabung ? `<div class="kartu-undangan">
-        <span class="avatar-undangan" aria-hidden="true">${esc((S.pengundang || '👋').charAt(0).toUpperCase())}</span>
-        <div><b>${S.pengundang ? T('{nama} mengajak Anda mencatat keuangan keluarga bersama', { nama: esc(S.pengundang) }) : T('Anda diajak mencatat keuangan keluarga bersama')}</b>
-        <small>${T('Masuk dengan akun Google yang diundang. Setelah itu, catatan Anda berdua langsung tersambung di satu buku.')}</small></div></div>` : ''}
+      ${kartuUndangan()}
       ${email ? `
         <button type="button" class="btn btn-utama" data-aksi="masuk">${T('Lanjutkan sebagai {email}', { email: esc(email) })}</button>
         <button type="button" class="tombol-teks" data-aksi="masuk" data-akun-lain="1">${T('Pakai akun Google lain')}</button>`

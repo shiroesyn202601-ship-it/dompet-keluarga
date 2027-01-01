@@ -2479,6 +2479,7 @@ function viewLainnya() {
         <span class="ikon-bulat">👤</span>
         <span class="isi"><b>${esc(namaPendek(d.user))}</b><small>${esc(d.user)}</small></span>
       </div>
+      ${DEMO.aktif() ? '' : `<button type="button" class="btn btn-ganti-akun" data-aksi="ganti-akun">${T('Ganti / tambah akun')}</button>`}
       <button type="button" class="btn btn-keluar" data-aksi="keluar">${T('Keluar dari akun')}</button>
       <p class="info-kecil">${T('Data yang tersimpan di HP ini ikut dihapus saat keluar. Data di Google Drive tetap aman.')}</p>
     </section>
