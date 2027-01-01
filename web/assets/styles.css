@@ -1199,11 +1199,15 @@ body.tanpa-nav #view:has(.bilah-catatan) { padding-bottom: calc(165px + env(safe
 .lap-panel > .kartu > .daftar-kat > .baris-kat { max-height: 52px; }
 @media (max-height: 740px) { .cincin-kat { width: clamp(140px, calc(var(--layar) * .27), 200px); } .baris-kat { min-height: 34px; padding-block: 3px; } }
 
-/* Harian: kalender di kartu toska (gaya sama dengan .kartu-rapor). --a = terangnya tanggal itu. Tinggi sel ikut tinggi layar. */
-.kartu-kal { --sel: clamp(28px, calc(var(--layar) * .0495), 54px); } .kartu-kal.enam { --sel: clamp(25px, calc(var(--layar) * .0425), 48px); }
+/* Harian: kalender di kartu toska (gaya sama dengan .kartu-rapor). --a = terangnya tanggal itu.
+   Tanggalnya selalu persegi: selebar kartu, paling besar --sel (ikut tinggi layar) supaya daftar di bawahnya tetap kebagian tempat. */
+.kartu-kal { --sel: calc(var(--layar) * .064); } .kartu-kal.enam { --sel: calc(var(--layar) * .0525); }
+@media (max-height: 740px) { .kartu-kal { --sel: max(28px, calc(var(--layar) * .05)); } .kartu-kal.enam { --sel: max(26px, calc(var(--layar) * .042)); } }
+.kartu-kal > div { width: 100%; max-width: calc(var(--sel) * 7 + 30px); margin-inline: auto; }
+.angka-hari { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: end; } .angka-hari p:first-child { grid-column: 1 / -1; white-space: nowrap; } .angka-hari p:last-child { grid-area: 2 / 2; max-width: 126px; text-align: right; line-height: 1.35; }
 .angka-hari p { margin: 0; font-size: 12.5px; line-height: 1.4; color: #c4e4e5; } .angka-hari b { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.kepala-hari, .grid-hari { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .kepala-hari { margin: 10px 0 5px; text-align: center; font-size: 11.5px; font-weight: 700; color: #a9d4d6; }
-.grid-hari button { position: relative; height: var(--sel); border-radius: 12px; font-size: 13px; font-weight: 700; color: #f0fffd; background: rgba(127, 240, 228, var(--a)); } .grid-hari .gelap { color: #05363d; }
+.kepala-hari, .grid-hari { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .kepala-hari { margin-block: 10px 5px; text-align: center; font-size: 11.5px; font-weight: 700; color: #a9d4d6; }
+.grid-hari button { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 12px; font-size: 13px; font-weight: 700; color: #f0fffd; background: rgba(127, 240, 228, var(--a)); } .grid-hari .gelap { color: #05363d; }
 .grid-hari .pilih { box-shadow: 0 0 0 2px #0b5a63, 0 0 0 4px #fff; z-index: 1; } .grid-hari .nanti { opacity: .45; }
 .grid-hari .hari-ini::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
 .lap-panel > .kartu.kartu-kal { flex: none !important; padding: 16px 18px 18px; }
