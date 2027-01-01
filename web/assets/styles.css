@@ -2389,6 +2389,11 @@ body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
 .pratinjau-bagikan :is(img, video, canvas) { display: block; width: auto; max-width: 100%; height: auto; max-height: 58vh; }
 .pratinjau-bagikan.video-rapor :is(video, canvas) { height: min(54vh, 560px); aspect-ratio: 9 / 16; }
 #aksi-video-rapor { flex-wrap: wrap; } .suara-video { grid-column: 1 / -1; flex: 1 0 100%; margin: 0; text-align: center; }
+.video-basi { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #f5a524 18%, var(--card)); }
+.video-basi svg.ik { flex: none; width: 22px; height: 22px; color: #f5a524; } .video-basi p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .video-basi p b { display: block; font-size: 14px; color: var(--text); }
+.video-basi .btn { flex: none; width: auto; min-height: 44px; padding: 8px 14px; font-size: 13px; background: #f5a524; color: #2b1c00; }
+.chip.basi::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 7px; border-radius: 50%; background: #f5a524; }
+.ulang-video { grid-column: 1 / -1; flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 6px; } .ulang-video svg.ik { width: 17px; height: 17px; }
 .maju-video { position: relative; flex: 1; grid-column: 1 / -1; margin: 0; padding-bottom: 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); } .maju-video b { color: var(--text); font-variant-numeric: tabular-nums; }
 .maju-video i { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 6px; background: linear-gradient(var(--primary), var(--primary)) 0 / calc(var(--p, 0) * 100%) no-repeat var(--card-2); }
 /* ---------- Kartu dompet bergaya kartu fisik ---------- */

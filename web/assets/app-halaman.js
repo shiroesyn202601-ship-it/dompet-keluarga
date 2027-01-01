@@ -1260,6 +1260,7 @@ function pindahTabLaporan(i) {
 
 /** Dipanggil render(). */
 function pasangLaporan() {
+  tandaiVideoBasi();
   if (geserLap) { geserLap = null; document.documentElement.style.scrollSnapType = ''; } // digambar ulang di tengah geseran
   const ada = !!document.querySelector('.lap'), dulu = ada ? letakLaporan : null;
   document.documentElement.classList.toggle('lap-halaman', ada);

@@ -1214,6 +1214,7 @@ Object.assign(AKSI, {
   'kilas-mundur': () => ketukKilas(-1),
   'kilas-tutup': () => tutupKilasBalik(),
   'kilas-bagikan': el => { const k = el.dataset.bulan || (kilas && kilas.k); if (k) bagikanVideoRapor(k, true); },
+  'video-rapor-ulang': () => { if (videoRapor) bagikanVideoRapor(videoRapor.k, videoRapor.aman, true); },
   'video-rapor-mode': el => { const v = videoRapor; if (v && v.aman !== (el.dataset.aman === '1')) bagikanVideoRapor(v.k, el.dataset.aman === '1'); },
   'kilas-putar': el => bukaKilasBalik(el.dataset.bulan),
 });
@@ -1221,16 +1222,55 @@ Object.assign(AKSI, {
 // ---------- Rapor bulanan jadi video ----------
 // Dibuat di HP ini juga (video-rapor.js, dimuat saat diperlukan), lalu ditonton dulu sebelum dibagikan atau diunduh.
 
-let videoRapor = null; // { k, aman } yang sedang dibuat atau ditampilkan
+/*
+ * Tiap pilihan (tanpa / dengan nominal) punya pekerjaan sendiri. Yang tidak sedang dilihat dijeda, lalu dilanjutkan dari persen terakhir
+ * saat dibuka lagi; yang sudah jadi langsung diputar. Dibuat ulang hanya lewat tombol "Buat ulang".
+ */
+const KERJA_VIDEO = new Map(); // kunci → { k, aman, kunci, waktu (mulai dibuat), angka, kanvas, x (kemajuan 0–1), blob, batal, bangun }
+const MAKS_VIDEO = 4;          // video jadi yang disimpan di memori selama aplikasi terbuka
+let videoRapor = null; // pekerjaan yang sedang  sedang dibuat atau ditampilkan
 const muatSkrip = src => new Promise((ok, gagal) => {
   const s = document.createElement('script');
   s.src = src; s.onload = ok; s.onerror = () => { s.remove(); gagal(Error(T('Tidak bisa memuat pembuat video. Periksa koneksi internet.'))); };
   document.head.appendChild(s);
 });
-/** k: bulan ('yyyy-mm') atau tahun ('yyyy'), lihat slideKilas. */
-async function bagikanVideoRapor(k, aman) {
+const videoTampil = v => videoRapor === v && v.kanvas.isConnected && !$('#sheet').hidden;
+/** Dipanggil pembuat video di tiap bingkai: menunggu selama pekerjaannya tidak sedang dilihat. → true kalau sempat menunggu. */
+async function jedaVideo(v) {
+  if (v.batal || videoTampil(v)) return false;
+  while (!v.batal && !videoTampil(v)) await new Promise(ok => { v.bangun = ok; });
+  return true;
+}
+function buangVideo(v) {
+  v.batal = true;
+  KERJA_VIDEO.delete(v.kunci);
+  if (v.bangun) v.bangun();
+}
+const periodeVideo = k => (k.length === 4 ? Array.from({ length: 12 }, (_, i) => k + '-' + String(i + 1).padStart(2, '0')) : [k]);
+const angkaVideo = k => JSON.stringify(periodeVideo(k).map(ringkasBulan));
+/**
+ * Video ini sudah ketinggalan? Ya kalau ada transaksi di periodenya yang ditambah atau diubah setelah video mulai dibuat.
+ * Angkanya ikut dibandingkan, karena transaksi yang dihapus atau baru terkirim dari HP lain tidak ketahuan dari waktunya.
+ */
+const videoBasi = v => periodeVideo(v.k).some(b => ((S.data.ubahan || {})[b] || '') > v.waktu) || angkaVideo(v.k) !== v.angka;
+/** k: bulan ('yyyy-mm') atau tahun ('yyyy'), lihat slideKilas. ulang: buang yang lama, mulai dari awal. */
+async function bagikanVideoRapor(k, aman, ulang) {
   const tahunan = k.length === 4;
-  const v = videoRapor = { k, aman };
+  const kunci = [S.data.spreadsheetId, k, aman ? 1 : 0].join('|');
+  let v = KERJA_VIDEO.get(kunci);
+  if (v && (ulang || (!v.blob && videoBasi(v)))) { buangVideo(v); v = null; } // setengah jadi dengan angka lama tidak dilanjutkan
+  // Pekerjaan setengah jadi dari periode atau buku lain dilepas: pembuat video di HP terbatas.
+  [...KERJA_VIDEO.values()].filter(x => !x.blob && (x.k !== k || x.buku !== S.data.spreadsheetId)).forEach(buangVideo);
+  const baru = !v;
+  if (baru) {
+    const kanvas = document.createElement('canvas');
+    kanvas.width = 1080; kanvas.height = 1920; kanvas.setAttribute('aria-hidden', 'true');
+    const n = new Date(), waktu = new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 19); // jam HP, sama dengan kolom Diubah Pada
+    v = { k, aman, kunci, waktu, angka: angkaVideo(k), kanvas, buku: S.data.spreadsheetId, x: 0, blob: null, batal: false, bangun: null };
+  }
+  KERJA_VIDEO.delete(kunci); KERJA_VIDEO.set(kunci, v); // yang terakhir dibuka di urutan paling belakang
+  [...KERJA_VIDEO.values()].slice(0, -MAKS_VIDEO).forEach(buangVideo);
+  videoRapor = v;
   tutupKilasBalik(); // lembarnya ada di bawah layar rapor
   const judul = tahunan ? T('Kilas balik {tahun}', { tahun: k }) : T('Rapor {bulan}', { bulan: namaBulan(k) });
   bukaSheet(judul, `
@@ -1239,32 +1279,64 @@ async function bagikanVideoRapor(k, aman) {
       <button type="button" class="chip ${aman ? '' : 'aktif'}" data-aksi="video-rapor-mode" data-aman="0" aria-pressed="${!aman}">${T('Dengan nominal')}</button>
     </div>
     <p class="info-kecil">${aman ? T('Aman dibagikan: hanya persen & emoji, tanpa angka rupiah.') : T('Nominal rupiah ikut tampil. Bagikan hanya ke orang yang Anda percaya.')}</p>
-    <div class="pratinjau-bagikan video-rapor"><canvas width="1080" height="1920" aria-hidden="true"></canvas></div>
-    <div class="aksi-form" id="aksi-video-rapor"><p class="maju-video" role="status"><span>${T('Membuat video…')}</span> <b>0%</b><i></i></p></div>${KOTAK_AJAK()}`);
-  const kotak = $('#sheet-isi .video-rapor'), batal = () => videoRapor !== v || !kotak.isConnected || $('#sheet').hidden;
+    <div class="pratinjau-bagikan video-rapor"></div>
+    <div class="aksi-form" id="aksi-video-rapor"><p class="maju-video" role="status"><span>${T('Membuat video…')}</span> <b></b><i></i></p></div>${KOTAK_AJAK()}`);
+  const kotak = $('#sheet-isi .video-rapor');
+  if (v.blob) return tampilVideoRapor(v, judul);
+  kotak.appendChild(v.kanvas);
+  majuVideo(v);
+  tandaiVideoBasi();
+  if (!baru) { if (v.bangun) v.bangun(); return; } // dilanjutkan oleh pekerjaan yang dijeda
   try {
     if (typeof VIDEO_RAPOR === 'undefined') await muatSkrip('assets/video-rapor.js');
     if (typeof Mp4Muxer === 'undefined') await muatSkrip('studio/mp4-muxer.js');
     if (typeof SUARA_ALAT === 'undefined') await muatSkrip('studio/suara.js').catch(() => {}); // tanpa ini videonya tetap jadi, hanya tidak bermusik
-    const maju = $('#aksi-video-rapor .maju-video');
-    const blob = await VIDEO_RAPOR.buat(slideKilas(k, aman), kotak.querySelector('canvas'), x => {
-      maju.querySelector('b').textContent = Math.round(x * 100) + '%'; maju.style.setProperty('--p', x);
-    }, batal);
-    if (!blob || batal()) return;
-    const r = ringkasBulan(k), ps = personaBulan(r);
-    const keterangan = tahunan ? keteranganTahun(k, aman) : aman ? T('Rangkuman {bulan} saya: {persona} {emoji}', { bulan: namaBulan(k), persona: ps.nama, emoji: ps.emoji }) : T('Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { bulan: namaBulan(k), masuk: rp(r.masuk), keluar: rp(r.keluar), selisih: rp(r.masuk - r.keluar) });
-    const bisaBagi = siapkanBagikan(blob, (tahunan ? 'kilas-balik-' : 'rapor-') + k + '.mp4', judul, keterangan);
-    kotak.innerHTML = `<video src="${GAMBAR_BAGIKAN.url}" controls autoplay muted loop playsinline aria-label="${esc(judul)}"></video>`;
-    $('#aksi-video-rapor').innerHTML = `
-      <p class="info-kecil suara-video">${blob.bersuara ? T('🔊 Ada musiknya. Ketuk ikon suara di video untuk mendengar.') : T('HP ini belum bisa menambahkan musik, jadi videonya tanpa suara.')}</p>
-      <button type="button" class="btn ${bisaBagi ? 'btn-kedua' : 'btn-utama'}" data-aksi="pratinjau-simpan">${T('⬇️ Unduh video')}</button>
-      ${bisaBagi ? `<button type="button" class="btn btn-utama" data-aksi="pratinjau-bagikan">${T('📤 Bagikan')}</button>` : ''}`;
+    const blob = await VIDEO_RAPOR.buat(slideKilas(k, aman), v.kanvas, x => { v.x = x; if (videoTampil(v)) majuVideo(v); }, () => v.batal, () => jedaVideo(v));
+    if (!blob || v.batal) return;
+    v.blob = blob;
+    if (videoTampil(v)) tampilVideoRapor(v, judul);
+    v.kanvas.width = v.kanvas.height = 0; // memori kanvas dilepas, tinggal videonya
   } catch (e) {
-    if (batal()) return;
+    const tampil = videoTampil(v), batal = v.batal;
+    buangVideo(v);
+    if (batal || !tampil) return; // dicoba lagi saat tabnya dibuka
     // Browser lama tidak bisa membuat video: gantinya satu gambar.
     toast(T('Video tidak bisa dibuat: {pesan}', { pesan: pesanError(e) }), true);
     await (tahunan ? bagikanTahunan(k, aman) : bukaBagikanStory(k));
   }
+}
+function majuVideo(v) {
+  const maju = $('#aksi-video-rapor .maju-video');
+  if (!maju) return;
+  maju.querySelector('b').textContent = Math.round(v.x * 100) + '%'; maju.style.setProperty('--p', v.x);
+}
+/** Penanda kedaluwarsa: di atas video yang terbuka, dan titik di pilihan yang videonya sudah ketinggalan. Dipanggil lagi tiap data dimuat ulang. */
+function tandaiVideoBasi() {
+  const v = videoRapor;
+  if (!v || $('#sheet').hidden || !$('#sheet-isi .video-rapor')) return;
+  document.querySelectorAll('[data-aksi="video-rapor-mode"]').forEach(el => {
+    const x = KERJA_VIDEO.get([v.buku, v.k, el.dataset.aman].join('|'));
+    el.classList.toggle('basi', !!(x && x.blob && videoBasi(x)));
+  });
+  const ada = $('#video-basi'), basi = !!v.blob && videoBasi(v);
+  if (!basi) { if (ada) ada.remove(); return; }
+  if (ada) return;
+  const d = new Date(v.waktu), jam = d.toLocaleDateString(LOKAL, { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(LOKAL, { hour: '2-digit', minute: '2-digit' });
+  $('#sheet-isi .video-rapor').insertAdjacentHTML('beforebegin', `<div class="video-basi" id="video-basi" role="status">${svg('peringatan')}<p><b>${T('Video ini kedaluwarsa')}</b>${T('Dibuat {waktu}. Setelah itu ada transaksi yang ditambah atau berubah.', { waktu: esc(jam) })}</p>
+    <button type="button" class="btn" data-aksi="video-rapor-ulang">${T('Buat ulang')}</button></div>`);
+}
+/** Video yang sudah jadi di lembar yang terbuka. */
+function tampilVideoRapor(v, judul) {
+  const { k, aman, blob } = v, tahunan = k.length === 4, r = ringkasBulan(k), ps = personaBulan(r);
+  const keterangan = tahunan ? keteranganTahun(k, aman) : aman ? T('Rangkuman {bulan} saya: {persona} {emoji}', { bulan: namaBulan(k), persona: ps.nama, emoji: ps.emoji }) : T('Ringkasan keuangan {bulan}: pemasukan {masuk}, pengeluaran {keluar}, selisih {selisih}.', { bulan: namaBulan(k), masuk: rp(r.masuk), keluar: rp(r.keluar), selisih: rp(r.masuk - r.keluar) });
+  const bisaBagi = siapkanBagikan(blob, (tahunan ? 'kilas-balik-' : 'rapor-') + k + '.mp4', judul, keterangan);
+  $('#sheet-isi .video-rapor').innerHTML = `<video src="${GAMBAR_BAGIKAN.url}" controls autoplay muted loop playsinline aria-label="${esc(judul)}"></video>`;
+  $('#aksi-video-rapor').innerHTML = `
+      <p class="info-kecil suara-video">${blob.bersuara ? T('🔊 Ada musiknya. Ketuk ikon suara di video untuk mendengar.') : T('HP ini belum bisa menambahkan musik, jadi videonya tanpa suara.')}</p>
+      <button type="button" class="btn ${bisaBagi ? 'btn-kedua' : 'btn-utama'}" data-aksi="pratinjau-simpan">${T('⬇️ Unduh video')}</button>
+      ${bisaBagi ? `<button type="button" class="btn btn-utama" data-aksi="pratinjau-bagikan">${T('📤 Bagikan')}</button>` : ''}
+      <button type="button" class="tombol-teks ulang-video" data-aksi="video-rapor-ulang">${svg('ulang')}${T('Buat ulang')}</button>`;
+  tandaiVideoBasi();
 }
 
 // ---------- Ringkasan hasil suara ----------

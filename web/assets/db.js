@@ -622,8 +622,11 @@ const SERVER = (() => {
     // Ringkasan per periode untuk laporan:
     // { 'yyyy-mm': { masuk, keluar, ditabung, kategori: {nama: n} (pengeluaran), kategoriMasuk: {nama: n}, oleh: {email: n} } }
     const bulanan = {};
+    const kini = dariSerial_(serialSekarang_()); // waktu di masa depan (data contoh, jam HP lain yang terlalu cepat) tidak dihitung
+    const ubahan = {}; // { 'yyyy-mm': waktu terakhir ada transaksi periode itu yang ditambah / diubah } → penanda video rapor kedaluwarsa
     d.transaksi.forEach(t => {
       const b = periodeDari_(t.tanggal, mulai);
+      if (t.diubah <= kini && !(ubahan[b] >= t.diubah)) ubahan[b] = t.diubah;
       const r = bulanan[b] || (bulanan[b] = { masuk: 0, keluar: 0, ditabung: 0, kategori: {}, kategoriMasuk: {}, oleh: {} });
       if (t.tipe === TIPE.MASUK) {
         tambah_(saldo, t.dompet, t.jumlah);
@@ -674,6 +677,7 @@ const SERVER = (() => {
       emas: bacaJson_(pengaturan_(set).EMAS, {}),
       hargaEmas: bacaJson_(pengaturan_(set).HARGA_EMAS, {}),
       bulanan,
+      ubahan,
       lisensi: DEMO.aktif() ? null : (await muatJual_(), await statusLisensi_(id, d.transaksi.length, set)),
       transaksi: d.transaksi
         .filter(t => periodeDari_(t.tanggal, mulai) === bulan)
@@ -3136,6 +3140,7 @@ const SERVER = (() => {
         catatan: String(r[7]),
         oleh: String(r[8]),
         dibuat: dariSerial_(r[9]),
+        diubah: dariSerial_(r[10] || r[9]),
         lampiran: String(r[11] || ''),
       })),
       kategori: kat.filter(r => r[0] !== '').map(r => ({

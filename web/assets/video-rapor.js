@@ -268,10 +268,11 @@ const VIDEO_RAPOR = (() => {
   }
 
   /**
-   * slide: hasil slideKilas; kanvas: tempat melukis sekaligus pratinjau; lapor(0–1); batal() → true = berhenti (hasilnya null).
+   * slide: hasil slideKilas; kanvas: tempat melukis sekaligus pratinjau; lapor(0–1); batal() → true = berhenti (hasilnya null);
+   * jeda() → ditunggu di tiap bingkai, hasilnya true kalau pembuatannya sempat dijeda.
    * → Blob MP4, dengan tanda .bersuara (tetap Blob supaya cocok dengan aplikasi versi lama yang masih tersimpan di HP)
    */
-  async function buat(slide, kanvas, lapor, batal) {
+  async function buat(slide, kanvas, lapor, batal, jeda) {
     const daftar = didukung() ? await cariSetelan() : [];
     if (!daftar.length) throw Error(T('Browser ini belum bisa membuat video'));
     const [isi, berkas] = await Promise.all([tataSlide(slide), window.VideoDecoder ? closing() : null]);
@@ -285,7 +286,7 @@ const VIDEO_RAPOR = (() => {
     let sebab;
     for (const setelan of coba) {
       if (batal()) return null;
-      const ulang = async () => { const blob = await rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal); return blob && Object.assign(blob, { bersuara: !!suara }); };
+      const ulang = async () => { const blob = await rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal, jeda); return blob && Object.assign(blob, { bersuara: !!suara }); };
       try {
         try { return await ulang(); } catch (e) {
           if (!e.closing) throw e; // closing-nya yang tidak terbaca di HP ini: videonya dibuat tanpa closing
@@ -297,7 +298,7 @@ const VIDEO_RAPOR = (() => {
   }
 
   const BATAS_MACET = 8000; // ms tanpa kemajuan sama sekali
-  async function rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal) {
+  async function rekam(isi, panjang, tutup, suara, setelan, kanvas, lapor, batal, jeda) {
     kanvas.width = setelan.width; kanvas.height = setelan.height;
     const g = kanvas.getContext('2d', { alpha: false }), besar = setelan.width / LB;
     const jadi = document.createElement('canvas'); jadi.width = setelan.width; jadi.height = setelan.height; // slide sebelumnya dalam keadaan diam
@@ -315,6 +316,7 @@ const VIDEO_RAPOR = (() => {
       ve.encode(bingkai, { keyFrame: n % (FPS * 2) === 0 }); bingkai.close(); isiSuara(n * 1e6 / FPS);
       while (ve.encodeQueueSize > 6 && !galat) { await new Promise(ok => setTimeout(ok, 4)); macet(); }
       if (performance.now() - napas > 60) { lapor(n / semua); await new Promise(ok => setTimeout(ok)); napas = performance.now(); }
+      if (jeda && await jeda()) keluar = napas = performance.now(); // lama dijeda bukan berarti macet
       if (galat) throw galat;
       return !batal();
     };
