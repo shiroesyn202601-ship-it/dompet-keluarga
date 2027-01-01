@@ -271,8 +271,9 @@ function bukaLaciMenu() {
   const f = document.querySelector('#nav .fab').getBoundingClientRect();
   const cx = f.left + f.width / 2, cy = f.top + f.height / 2;
   const dasar = kipasMenu(tombol.length, Math.min(cx, innerWidth - cx)), ys = dasar.map(t => -t.y), tinggi = Math.max(...ys);
-  // Diangkat sampai kipasnya kira-kira di tengah layar, tetapi judul di atasnya tetap muat.
-  const angkat = Math.max(0, Math.min(cy - innerHeight * .5 - (tinggi + Math.min(...ys)) / 2, cy - tinggi - 100));
+  // Diangkat ke 80% jarak ＋ ke tengah layar: kelihatan semua, tetapi tidak jauh dari jempol. Di HP pendek tetap disisakan
+  // ruang geser di bawah ikonnya (lihat diLajur di menuDekat), dan judul di atasnya harus muat.
+  const rendah = Math.min(...ys), angkat = Math.max(0, Math.min(Math.max((cy - innerHeight * .5) * .8 - (tinggi + rendah) / 2, tinggi * KENDALI + 80 - rendah), cy - tinggi - 100));
   const kendali = dasar.map(t => ({ x: t.x * KENDALI, y: t.y * KENDALI })), titik = dasar.map(t => ({ x: t.x, y: t.y - angkat }));
   const lajur = lajurLaci(titik), tengah = (Math.min(...kendali.map(t => t.y)) + Math.max(...titik.map(t => t.y))) / 2;
   document.querySelectorAll('.petunjuk').forEach(x => x.remove());
