@@ -47,12 +47,12 @@ ${PD.isi('hubungan')}
 
 Memakai data dan hubungan itu:
 - Jangan bertentangan dengannya. Jangan mengarang pasangan, anak, saudara, atau pekerjaan lain. Tokoh yang hubungannya tidak tertulis bukan keluarga, dan boleh baru bertemu.
-- Pakai sapaan yang tertulis, dan pilih tokoh yang hubungannya cocok dengan idenya. Pertengkaran soal uang rumah tangga, misalnya, untuk Ibu dan Bapak, bukan Dinda dan Raka yang belum menikah.
+- Pakai sapaan yang tertulis, dan pilih tokoh yang hubungannya cocok dengan idenya. Uang belanja rumah, tagihan rumah, dan uang jajan anak urusan Ibu dan Bapak. Dinda, Raka, dan teman-temannya hanya mengurus uangnya sendiri.
 - Ini latar, bukan isi cerita: jangan dijelaskan ke penonton, cukup terasa dari ucapannya. Kalau idenya jelas meminta yang lain, ikuti idenya.`;
   // Gemini menolak skema yang daftar pilihannya terlalu panjang (galat 400), jadi daftar panjang cukup ditulis di perintah lalu dicocokkan lagi oleh rapikanCerita/rapikanGambar.
   const MAKS_PILIHAN = 40;
   const T = (type, lain) => ({ type, ...lain }), S = T('string'), pilihan = q => T('string', q.length > MAKS_PILIHAN ? {} : { enum: q }), daftar = (items, lain) => T('array', { items, ...lain }), O = (properties, required = Object.keys(properties)) => T('object', { properties, required });
-  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_TOPIK_LAYAR = O({ topik: daftar(O({ judul: S, isi: S, layar: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) }), SKEMA_CLOSING = O({ kalimat: S, slogan: S, ucap: S, tokoh: S, rasa: S });
+  const SKEMA_TOPIK = O({ topik: daftar(O({ judul: S, isi: S })) }), SKEMA_TOPIK_LAYAR = O({ topik: daftar(O({ layar: S, hitungan: S, kejutan: S, judul: S, isi: S })) }), SKEMA_CAPTION = O({ teks: S, tagar: daftar(S) }), SKEMA_CLOSING = O({ kalimat: S, slogan: S, ucap: S, tokoh: S, rasa: S });
   /** Skema cerita atau gambar yang sekalian meminta closing-nya. */
   const skemaBerclosing = s => ({ ...s, properties: { ...s.properties, closing: SKEMA_CLOSING }, required: [...s.required, 'closing'] });
   /** Ide yang tidak punya taruhan tidak bisa diselamatkan naskah sebagus apa pun. */
@@ -99,7 +99,7 @@ ${aturan()}`;
   const MAKS_SARAN = 80, samaTopik = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   /** Menambah saran baru tanpa yang kembar. Kalau penuh, yang dibuang dulu adalah yang sudah dibuat, lalu yang paling lama. */
   function tambahSaran(lama, baru, waktu = Date.now()) {
-    const q = baru.map(x => ({ judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), ...(x.layar && { layar: x.layar }), waktu })).filter((x, i, s) => x.judul && s.findIndex(z => samaTopik(z.judul, x.judul)) === i && !lama.some(z => samaTopik(z.judul, x.judul))), semua = [...q, ...lama];
+    const q = baru.map(x => ({ judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), ...(x.layar && { layar: x.layar }), ...(x.topik && { topik: x.topik }), waktu })).filter((x, i, s) => x.judul && s.findIndex(z => samaTopik(z.judul, x.judul)) === i && !lama.some(z => samaTopik(z.judul, x.judul))), semua = [...q, ...lama];
     while (semua.length > MAKS_SARAN) { const i = semua.findLastIndex(x => x.dibuat); semua.splice(i < 0 ? semua.length - 1 : i, 1); } return semua;
   }
   /** Saran yang dipakai sebuah teks ide. Teksnya boleh sudah disunting, asal judul atau isinya masih utuh. */
@@ -146,8 +146,10 @@ ${JSON.stringify(j)}
 
 Panjangnya belum sesuai. Setelah diukur, videonya jadi sekitar ${Math.round(kira)} detik (${jumlah} kata), padahal yang diminta ${detik} detik (sekitar ${mau} kata). Tulis ulang cerita yang sama secara lengkap dengan ukuran ini:
 ${Array.from({ length: n }, (_, i) => `- Adegan ${i + 1}: ${i < kata.length ? `sekarang ${kata[i]} kata, jadikan` : 'tambahkan,'} ${i === n - 1 ? 'sekitar 8 kata (penutup)' : `sekitar ${per} kata dalam ${dialog} "dialog"`}`).join('\n')}
-Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang. Balas hanya dengan JSON lengkapnya.`;
+Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, bukan mengulang dan bukan kata pengisi. Masalah, angka, hitungan, dan akhirnya tidak berubah. Balas hanya dengan JSON lengkapnya.`;
   }
+  /** Bunyi iklan yang tidak pernah diucapkan orang ke temannya. */
+  const BROSUR = /^\W*(yuk\W+|ayo\W+|mari\W+|coba\W+)?(mulai\s+|selalu\s+|terus\s+|tertib\s+)*(gunakan|pantau|kelola|nikmati|manfaatkan|kendalikan)\b|\baplikasi pencatat\b|\b(agar|supaya|biar|demi|bantu)\b[^.!?]*\b(keuangan|pengeluaran|arus kas|anggaran|kantong|dompetmu|belanja)\b[^.!?]*\b(terpantau|aman|rapi|terjaga|terkendali|sehat|stabil|transparan|terkontrol)\b|\bkeuangan (anda|keluarga anda)\b|\bdengan (lebih )?(mudah|praktis)\b|\b(solusi|cerdas|bijak) (keuangan|mengatur|mengelola)\b/i;
   /** Kelemahan yang bikin penonton pergi dan bisa diperiksa tanpa AI. Hasilnya kalimat perbaikan untuk AI, kosong kalau ceritanya sudah baik. */
   function lemah(j) {
     const q = (j && j.adegan) || [], dialog = q.flatMap(a => a.dialog || []), kata = s => String(s || '').split(/\s+/).filter(Boolean).length, h = []; if (!dialog.length) return h;
@@ -156,7 +158,23 @@ Tambahannya harus alasan, bantahan, atau kejadian baru yang memperkuat cerita, b
     if (/^\W*((halo|hai|hei) (semua|teman|guys|kak)|perkenalkan|pada suatu|suatu hari|tahukah)/i.test(awal)) h.push('Kalimat pertama masih berupa sapaan atau pengantar. Mulai langsung dari kejadiannya.');
     if (kata(penutup) > 14) h.push(`Adegan terakhir ${kata(penutup)} kata, jadi kejutannya tenggelam. Sisakan satu kalimat pemukul, sekitar 8 kata.`);
     if (/\b(yuk|jangan lupa|makanya|mulai sekarang|intinya|pelajarannya|kesimpulannya)\b/i.test(penutup)) h.push('Adegan terakhir menasihati penonton. Ganti dengan ucapan tokoh yang membalik keadaan.');
+    const sapa = (q[q.length - 1].dialog || []).find(x => /^\W*(pernah (punya|ngalamin|mengalami|merasa|nggak)|siapa (di sini|yang (juga|suka|sering))|kalian|ada yang (pernah|sama))\b.*\?\s*$/i.test(x.ucap || '')); if (sapa) h.push(`"${sapa.ucap}" menyapa penonton. Pertanyaan untuk penonton cukup di teks layar; tokohnya tetap bicara ke lawan bicaranya.`);
     if (new Set(dialog.map(x => x.siapa).filter(x => x !== 'narator')).size < 2) h.push('Yang bicara cuma satu tokoh. Harus ada lawan bicara yang keinginannya bertentangan.');
+    const bersih = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(), layar = a => (a.objek || []).some(o => String((o && o.pakai) || o).startsWith('layar-')), judul = a => (Array.isArray(a.teks_layar) ? a.teks_layar : []).map(t => (typeof t === 'string' ? t : (t && t.teks) || ''));
+    if (/\bnumpang lewat\b|\b(lebih|jadi|makin) (tertata|terkendali|teratur|terpantau)\b/i.test(dialog.map(x => x.ucap).join(' '))) h.push('Ada ucapan yang berbunyi slogan iklan ("numpang lewat", "lebih tertata"). Ganti dengan ucapan orang biasa tentang kejadiannya.');
+    const kembar = dialog.map(x => bersih(x.ucap)).filter((t, i, s) => t && s.indexOf(t) !== i); if (kembar.length) h.push(`Ucapan "${kembar[0]}" muncul dua kali. Ganti salah satunya.`);
+    if (dialog.length >= 6) { const per = {}; dialog.forEach(x => { per[x.siapa] = (per[x.siapa] || 0) + 1; }); const [siapa, n] = Object.entries(per).sort((a, b) => b[1] - a[1])[0]; if (n / dialog.length > .7) h.push(`${n} dari ${dialog.length} ucapan dikuasai ${siapa}. Beri lawan bicaranya bantahan dan kemauan sendiri.`); }
+    const sepi = q.length > 3 ? q.map((a, i) => (i < q.length - 1 && new Set((a.dialog || []).map(d => d.siapa)).size === 1 ? i + 1 : 0)).filter(Boolean) : []; if (sepi.length > 1) h.push(`Di adegan ${sepi.join(', ')} hanya satu orang yang bicara. Tambahkan ucapan lawan bicaranya yang menanggapi.`);
+    q.forEach((a, i) => { if (judul(a).some(t => bersih(t).split(' ').length > (layar(a) ? 1 : 2) && !/^dompet keluarga$/.test(bersih(t)) && (a.dialog || []).some(d => bersih(d.ucap).includes(bersih(t))))) h.push(`Teks layar adegan ${i + 1} mengulang ucapannya. Ganti dengan informasi atau lelucon lain.`); const hilang = !layar(a) && Array.isArray(a.objek) && a.objek.length ? [...new Set((a.dialog || []).map(d => d.siapa))].filter(s => s && s !== 'narator' && !a.objek.some(o => ((o && o.pakai) || o) === s)) : []; if (hilang.length) h.push(`Adegan ${i + 1}: ${hilang.join(', ')} berbicara tetapi tidak ada di "objek".`); });
+    const tanya = judul(q[q.length - 1]); if (tanya.length && (!/\?\s*$/.test(tanya[0]) || kata(tanya[0]) > 7)) h.push(`Teks layar di adegan terakhir ("${tanya[0]}") harus berupa pertanyaan untuk penonton, paling banyak 7 kata dan diakhiri tanda tanya.`);
+    const semuaUcap = dialog.map(x => x.ucap).join(' '); if (/\bdemi (allah|tuhan)\b|\bwallahi\b/i.test(semuaUcap)) h.push('Ada sumpah atas nama Tuhan. Ganti dengan bantahan biasa, misalnya "Beneran, Bu!".');
+    const gantung = dialog.find(x => /\b(sisa|sisanya|masih|tinggal|cuma|harganya|totalnya|jadi|jatah|lewat|kurang)\s+(?:(?!sejuta|juta)\p{L}+\s+){0,2}?(?:se(?:puluh|belas)|(?:dua|tiga|empat|lima|enam|tujuh|delapan|sembilan) (?:puluh|belas))(?: (?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan))?[.!?]*$/iu.test(String(x.ucap || '').trim())); if (gantung) h.push(`Jumlah di ucapan "${gantung.ucap}" belum lengkap. Sebut satuannya, misalnya "tiga puluh ribu".`);
+    const KOSONG = /\bdompet\w*( \p{L}+)? (ketinggalan|tertinggal|kosong)\b|\b(tidak|nggak|enggak|gak|lupa) bawa (uang|dompet)\b|\b(tidak|nggak|enggak|gak) punya uang\b/iu, BAYAR = /\b(bayar|lunasi|lunas)\b.*\b(sekarang|semua|semuanya|tunai|kontan)\b|\bini uang(nya|ku|mu)\b/i, k0 = dialog.findIndex(x => KOSONG.test(x.ucap || '')), k1 = k0 < 0 ? -1 : dialog.findIndex((x, i) => i > k0 && x.siapa === dialog[k0].siapa && BAYAR.test(x.ucap || '') && !/\?\s*$/.test(x.ucap)); if (k1 > 0 && !dialog.slice(k0 + 1, k1 + 1).some(x => /\b(transfer|qris|pinjam|ambil|ketemu|pura-pura|bohong|di saku)\b/i.test(x.ucap || ''))) h.push(`"${dialog[k0].ucap}" dibantah "${dialog[k1].ucap}". Jelaskan dari mana uangnya, misalnya dompetnya ternyata ada di saku, atau ganti akhirnya.`);
+    const tutup = j.closing && [j.closing.kalimat, j.closing.slogan, j.closing.ucap].join('. '); if (tutup && BROSUR.test(tutup)) h.push(`Closing-nya berbunyi brosur ("${j.closing.ucap || j.closing.kalimat}"). Tulis ulang seperti teman yang menyindir, memakai barang atau kejadian dari cerita ini, tanpa "gunakan", "pantau", "kelola", atau janji hasil.`);
+    const jual = dialog.find(x => BROSUR.test(x.ucap || '')); if (jual) h.push(`Ucapan "${jual.ucap}" berbunyi brosur. Ganti dengan ucapan orang biasa tentang kejadiannya.`);
+    const inti = s => new Set(bersih(s).split(' ').filter(w => w.length > 3 && !/^(ternyata|memang|sudah|tadi|juga|saja|kalau|bukan|yang|kita|kamu|saya|sendiri|dulu|lagi|banget)$/.test(w))), ujung = dialog[dialog.length - 1], punca = inti(ujung.ucap), ulang = punca.size > 1 && dialog.slice(0, -1).find(x => { const w = inti(x.ucap), sama = [...punca].filter(k => w.has(k)).length; return sama / punca.size >= .7; }); if (ulang && !kembar.length) h.push(`Ucapan terakhir ("${ujung.ucap}") hanya mengulang "${ulang.ucap}". Tutup dengan hal baru yang membalik keadaan, misalnya pelakunya ketahuan atau tokohnya termakan ucapannya sendiri.`);
+    const mirip = s => { const w = inti(s), n = Math.min(w.size, punca.size); return n > 1 && [...punca].filter(k => w.has(k)).length / n >= .75; }; if (!ulang && (mirip(j.judul) || judul(q[q.length - 1]).some(mirip))) h.push(`Ucapan terakhir ("${ujung.ucap}") hanya mengulang judul atau teks layarnya. Tutup dengan kejadian baru yang lucu.`);
+    if (/\b(ternyata|memang|jadi|lebih|sangat|sekali|banget|semua(nya)?)\b.*\b(rapi|praktis|gampang|mudah|tercatat|beres|aman|tenang|lega)\b|\b(rapi|praktis|gampang|mudah|tercatat|lega)\b.*\b(sekali|banget|ya|deh)\b|\buntung\b.*\b(cek|catat|lihat)|\b(nggak|tidak|jangan) (asal|perlu|usah)\b.*\b(panik|boros|khawatir)\b|\bmasih bisa\b.*\b(santai|aman|tenang|nongkrong|ngopi|jajan)\b/i.test(ujung.ucap || '')) h.push(`Ucapan terakhir ("${ujung.ucap}") hanya memuji atau lega. Ganti dengan hal yang membuat orang tertawa: pelakunya ketahuan, rahasianya terbongkar, atau tokohnya mengulangi kelakuannya.`);
     const rupa = a => JSON.stringify([(a.latar || {}).id, (a.latar || {}).waktu, (a.kamera || {}).jarak, (a.objek || []).map(o => o.pakai).sort()]);
     q.forEach((a, i) => { if (i && rupa(a) === rupa(q[i - 1])) h.push(`Gambar adegan ${i} dan ${i + 1} sama persis. Ganti jarak kamera, tempat, atau siapa yang tampil.`); }); return h;
   }
@@ -183,7 +201,7 @@ ${JSON.stringify(j)}
 
 Panjangnya sudah pas, tapi bagian ini akan membuat penonton berhenti menonton:
 ${salah.map(x => '- ' + x).join('\n')}
-Perbaiki bagian itu saja. Cerita, jumlah adegan, dan jumlah katanya tetap. Balas hanya dengan JSON lengkapnya.`;
+Perbaiki bagian itu saja. Cerita, angka, benda, jumlah adegan, dan jumlah katanya tetap, dan kalimat penggantinya harus cocok dengan masalah serta akhir ceritanya. Balas hanya dengan JSON lengkapnya.`;
   /**
    * periksa(jawaban): kelemahan tambahan, misalnya promosi yang belum disisipkan.
    * Meminta cerita, dan mengulangnya kalau kependekan atau masih lemah (lemah), paling banyak tiga kali. minta(perintah) → jawaban AI, ukur(jawaban) → { hasil, kira }.
@@ -354,6 +372,7 @@ Susunan:
 - Kalau idenya berupa daftar atau tips, ubah jadi kejadian. Jangan membacakan "pertama, kedua, ketiga".
 - Yang terlihat di layar hanya tokoh, benda, latar, dan teks_layar. Jangan membuat cerita yang bergantung pada gerakan di luar daftar gerak, seperti memeluk atau membuka sesuatu.
 - Pakaian tokoh selalu sama dan tidak bisa berganti. Yang disebut harus persis seperti keterangan "Terlihat", dan uang atau barang hanya bisa terselip di tempat yang tertulis di "Saku". Yang "Saku: tidak ada" menyimpannya di tas atau dompet. Benda yang dipegang, ditunjuk, atau ditemukan tokohnya juga harus ada di "objek" adegan itu, dan tempat yang disebut sama dengan "latar"-nya.
+- "ucap" ditulis seperti orang mengobrol: kalimat utuh, diawali huruf besar, diakhiri titik, tanda tanya, atau tanda seru. Jangan bahasa brosur seperti "agar pengeluaran lebih tertata".
 - Kalimat pertama terdengar sebelum detik pertama.
 - x dari 0 (kiri) sampai 1 (kanan). Dua tokoh: 0.3 dan 0.72, saling menghadap. Benda yang dipegang tidak perlu x.
 - intonasi menjelaskan cara mengucapkannya dengan jelas, misalnya "berbisik, merasa bersalah". Emosi tokoh tidak sama terus.
@@ -395,24 +414,36 @@ Sekarang tulis ceritanya: ${detik} detik, ${u.n} adegan, ${u.dari} sampai ${u.sa
       a.objek = (a.objek || []).filter((o, i, q) => K.objek[o.pakai] && q.findIndex(z => z.pakai === o.pakai) === i); a.dialog = (a.dialog || []).filter(q => q.ucap && q.ucap.trim()); a.teks_layar = (a.teks_layar || []).filter(x => x.teks && x.teks.trim()); const l = K.latar[a.latar && a.latar.id]; if (l && !l.waktu.includes(a.latar.waktu)) a.latar.waktu = l.waktu[0];
       a.objek.forEach(o => { const k = K.objek[o.pakai]; if (!o.dipegang || !a.objek.some(z => z.pakai === o.dipegang && K.objek[z.pakai].jenis === 'orang')) delete o.dipegang; if (o.sudut && !k.sudut[o.sudut]) delete o.sudut; if (!HIDUP.includes(k.jenis)) delete o.emosi; else if (o.emosi && !(k.sudut[o.sudut || 'depan'] || []).includes(o.emosi)) delete o.emosi; });
       a.dialog.forEach(q => { const k = K.objek[q.siapa], o = a.objek.find(z => z.pakai === q.siapa); if (k && q.emosi && !(k.sudut[(o && o.sudut) || 'depan'] || []).includes(q.emosi)) delete q.emosi; });
-    }); if (Array.isArray(j.adegan)) j.adegan = j.adegan.filter(a => a.objek.length || a.dialog.length || a.teks_layar.length); return j;
+      if (!a.objek.some(o => o.pakai.startsWith('layar-'))) a.dialog.forEach(q => { if (q.siapa !== 'narator' && !a.objek.some(o => o.pakai === q.siapa) && a.objek.filter(o => HIDUP.includes(K.objek[o.pakai].jenis)).length < 3) a.objek.push({ pakai: q.siapa, x: .5, ...(q.emosi && { emosi: q.emosi }) }); }); // yang bicara ikut terlihat
+      a.objek.forEach(o => { if (/^(tidur|pingsan)$/.test(o.gerak || '') && a.dialog.some(q => q.siapa === o.pakai)) delete o.gerak; }); // yang sedang bicara tidak tertidur
+      a.objek.forEach(o => { if (o.dipegang && K.objek[o.pakai].jenis === 'benda_hidup') delete o.dipegang; }); // benda bermuka berdiri sendiri; kalau dipegang, menutupi wajah tokohnya
+      const main = new Set(a.objek.filter(o => o.gerak === 'main-hp').map(o => o.pakai)), pegang = a.objek.find(o => o.pakai === 'hp' && !o.dipegang), orang = a.objek.filter(o => K.objek[o.pakai].jenis === 'orang');
+      if (main.size) a.objek = a.objek.filter(o => o.pakai !== 'hp'); else if (pegang) { const o = orang.find(z => !/^(makan|menyapu|angkat-barang|tidur|pingsan)$/.test(z.gerak || '') && !a.objek.some(x => x.dipegang === z.pakai)); if (o) pegang.dipegang = o.pakai; } // HP tidak melayang sendirian
+      a.dialog.forEach(q => { let u = q.ucap.replace(/\s+/g, ' ').trim().replace(/\b(dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)(puluh|ratus|belas|ribu)\b/gi, '$1 $2') /* "tigapuluh" */; if (!/[.!?…]["”')]*$/.test(u)) u += '.'; q.ucap = u.replace(/^(["“'(]*)(\p{Ll})/u, (m, x, y) => x + y.toUpperCase()); });
+    }); if (Array.isArray(j.adegan)) j.adegan = j.adegan.filter(a => a.objek.length || a.dialog.length || a.teks_layar.length);
+    if (j.unggahan && String(j.unggahan.teks || '').trim() && !/\bAI\b/.test(j.unggahan.teks)) j.unggahan.teks = `${j.unggahan.teks.trim()}\n\n(Cerita rekaan. Suaranya dibuat dengan AI.)`;
+    const gambar = a => JSON.stringify([(a.latar || {}).id, (a.latar || {}).waktu, (a.kamera || {}).jarak || 'sedang', a.objek.map(o => o.pakai).sort()]); (j.adegan || []).forEach((a, i, q) => { if (i && a.objek.length && gambar(a) === gambar(q[i - 1])) a.kamera = { ...a.kamera, jarak: ((q[i - 1].kamera || {}).jarak || 'sedang') === 'sedang' ? 'dekat' : 'sedang' }; }); return j; // dua adegan berurutan dengan gambar yang sama dibedakan jarak kameranya
   }
 
   /**
    * Merapikan letak tokoh dan benda satu adegan (rencana dari periksa.js): wajah sejajar di atas teks dialog, tidak berdempetan,
    * benda tidak menutupi wajah. Yang sudah pas tidak disentuh. Hasilnya [{ x, y, ukuran, lapis } atau null] per objek.
    */
+  const BERDIRI = /^(layar|grafik|mesin|kompor|tabung|kulkas|dispenser|galon|troli|oven|microwave|peti|karung|brankas|timbangan|koper|rice-cooker|blender|motor|mobil|sepeda|meja|kursi|sofa|rak|lemari|pohon|tv|label|uang-terbang|kue-ulang)/, SIBUK = /^(duduk|bersila|selonjor|makan|menyapu|angkat-barang|tidur|pingsan|main-hp|mengetik|tengkurap|merangkak|push-up|tepuk-tangan|sorak|dorong)$/;
   function tataLetak(s, ukur, orang, NAIK) {
     const L = 1080, T = 1920, DAGU = 1055, hasil = s.objek.map(x => ({ x: x.x, y: x.y, ukuran: x.ukuran, lapis: x.lapis })), jepit = (v, a, b) => Math.max(a, Math.min(b, v)), no = v => +v.toFixed(3), bentuk = x => (orang(x.objek) ? [-150, -535, 300, 275] : (u => [u[0], u[1], u[2], u[3] * .7])(ukur(x.objek)));
     const hidup = s.objek.map((x, k) => ({ x, k, o: hasil[k], b: bentuk(x) })).filter(z => z.x.emosi && !z.x.dipegang), n = hidup.length, jatah = { 1: 620, 2: 440, 3: 320 }[n] || 260;
-    hidup.forEach(z => { const lebar = orang(z.x.objek) ? 350 : z.b[2]; z.o.ukuran = no(orang(z.x.objek) ? jepit(z.o.ukuran, n > 2 ? .8 : .9, n > 2 ? 1 : 1.12) /* lebih besar dari ini, sepatunya keluar dari layar */ : jepit(z.o.ukuran, Math.min(1, 220 / lebar), Math.max(.3, jatah / lebar))); z.lebar = lebar * z.o.ukuran; });
+    hidup.forEach(z => { const lebar = orang(z.x.objek) ? (/^(duduk|bersila|selonjor)$/.test(z.x.gerak || '') ? 480 : 350) : z.b[2]; z.o.ukuran = no(orang(z.x.objek) ? jepit(z.o.ukuran, n > 2 ? .8 : .9, n > 2 ? 1 : 1.12) /* lebih besar dari ini, sepatunya keluar dari layar */ : jepit(z.o.ukuran, Math.min(1, 220 / lebar), Math.max(.3, jatah / lebar))); z.lebar = lebar * z.o.ukuran; });
     const urut = [...hidup].sort((a, b) => a.o.x - b.o.x); if (urut.some((z, i) => i && (z.o.x - urut[i - 1].o.x) * L < (z.lebar + urut[i - 1].lebar) / 2 * .92) || urut.some(z => z.o.x < .14 || z.o.x > .86)) urut.forEach((z, i) => { z.o.x = n === 1 ? .5 : no(({ 2: .28, 3: .2 }[n] || .16) + i * ({ 2: .46, 3: .3 }[n] || .68 / (n - 1))); });
     hidup.forEach(z => { const k = z.o.ukuran, py = z.o.y * T - NAIK, bawah = py + (z.b[1] + z.b[3]) * k, atas = py + z.b[1] * k; if (bawah > DAGU + 15 || bawah < 880 || atas < 420) z.o.y = no((Math.max(DAGU, 470 + z.b[3] * k) - (z.b[1] + z.b[3]) * k + NAIK) / T); });
     const kotak = hidup.map(z => { const px = z.o.x * L, py = z.o.y * T - NAIK, k = z.o.ukuran; return [px + z.b[0] * k, py + z.b[1] * k, px + (z.b[0] + z.b[2]) * k, py + (z.b[1] + z.b[3]) * k]; }), depan = Math.min(...hidup.map(z => z.o.lapis), 2);
-    s.objek.forEach((x, k) => { if (x.emosi || x.dipegang) return; const o = hasil[k], u = ukur(x.objek), px = () => o.x * L + (u[0] + u[2] / 2) * o.ukuran, w = u[2] * o.ukuran, h = u[3] * o.ukuran, atas = () => o.y * T - NAIK + u[1] * o.ukuran;
+    s.objek.forEach((x, k) => { if (x.emosi || x.dipegang) return; const o = hasil[k], u = ukur(x.objek);
+      if (hidup.length && hidup.length < 3 && u[2] * o.ukuran < 420 && u[3] * o.ukuran < 420 && !BERDIRI.test(x.objek)) { // benda kecil dipegang tokoh di sebelah kiri, jadi terlihat di antara keduanya dan tidak melayang
+        const z = [...hidup].sort((a, b) => a.o.x - b.o.x).find(z => orang(z.x.objek) && !SIBUK.test(z.x.gerak || '') && !s.objek.some((y, m) => y.dipegang === z.x.siapa || hasil[m].dipegang === z.x.siapa)); if (z) { o.dipegang = z.x.siapa; o.ukuran = no(Math.min(o.ukuran, 230 / u[3], 230 / u[2])); o.lapis = Math.max(o.lapis, z.o.lapis + 1); return; } }
+      const px = () => o.x * L + (u[0] + u[2] / 2) * o.ukuran, w = u[2] * o.ukuran, h = u[3] * o.ukuran, atas = () => o.y * T - NAIK + u[1] * o.ukuran;
       if (w < 420 && h < 420) { if (hidup.length === 1 && Math.abs(px() - hidup[0].o.x * L) < (w + 300) / 2) { if (hidup[0].o.x > .35 && hidup[0].o.x < .65) hidup[0].o.x = hidup[0].o.x < .5 || o.x >= .5 ? .34 : .66; o.x = no((hidup[0].o.x < .5 ? .76 : .24) - (u[0] + u[2] / 2) * o.ukuran / L); } if (s.dialog.length && atas() + h > DAGU + 20 && atas() < 1248) o.y = no((DAGU - (u[1] + u[3]) * o.ukuran + NAIK) / T); }
       const a = atas(); if (o.lapis >= depan && kotak.some(q => px() + w / 2 > q[0] && px() - w / 2 < q[2] && a < q[3] && a + h > q[1])) o.lapis = Math.max(0, depan - 1); });
-    return hasil.map((o, k) => (['x', 'y', 'ukuran', 'lapis'].every(z => Math.abs(o[z] - s.objek[k][z]) < .002) ? null : o));
+    return hasil.map((o, k) => (!o.dipegang && ['x', 'y', 'ukuran', 'lapis'].every(z => Math.abs(o[z] - s.objek[k][z]) < .002) ? null : o));
   }
 
   // ---------- Konten gambar ----------
@@ -563,6 +594,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, SKEMA_CLOSING, skemaBerclosing, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, benahiPakaian, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, SKEMA_TOPIK_LAYAR, SKEMA_CLOSING, skemaBerclosing, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, brosur: c => BROSUR.test([c.kalimat, c.slogan, c.ucap].join('. ')) || BROSUR.test(c.ucap || ''), benahiPakaian, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;

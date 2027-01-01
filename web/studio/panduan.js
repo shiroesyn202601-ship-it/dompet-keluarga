@@ -12,7 +12,7 @@ Yang membuat mereka betah: merasa "ini gue banget", tertawa, atau dapat satu hal
 Suasana akunnya: teman yang lucu dan jujur soal uang. Bukan guru, bukan motivator, bukan iklan.`,
     promosi: `Produknya Dompet Keluarga, aplikasi catatan keuangan untuk keluarga dan usaha kecil.
 Sebut paling banyak sekali, setelah masalahnya jelas. Ceritanya harus tetap lucu tanpa produk itu.
-Kalimatnya: "Biar gaji nggak cuma numpang lewat". Untuk usaha: "Biar untung nggak cuma numpang lewat".
+Slogannya, hanya untuk slide penutup dan tidak pernah diucapkan tokoh: "Biar gaji nggak cuma numpang lewat". Untuk usaha: "Biar untung nggak cuma numpang lewat".
 Tautannya ada di bio. Jangan menjanjikan hasil dan jangan menulis "coba dulu" atau "gratis".`,
     tokoh: `dinda: 20-an, karyawan, tinggal di kos. Lincah, ekspresif, cepat tergoda diskon, tapi jujur mengakui kelemahannya. Pasangan Raka. Bicara santai: "nggak", "udah", "banget".
 raka: awal 20-an, pacar Dinda. Polos, sering bokek, percaya diri dengan logika yang salah. Lucunya karena dia serius. Kalimatnya pendek dan datar.

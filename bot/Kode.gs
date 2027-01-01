@@ -2266,7 +2266,7 @@ function apiLisensi_(b) {
   if (b.aksi === 'kunciAI') return { kunci: kunciAIPublik_() };
   if (b.aksi === 'aturKunciAI') return aturKunciAI_(b);
   if (b.aksi === 'suaraAI') return suaraAI_(b.baris);
-  if (b.aksi === 'tulisAI') return tulisAI_(b.perintah, b.skema);
+  if (b.aksi === 'tulisAI') return tulisAI_(b.perintah, b.skema, b.ringan);
   if (b.aksi === 'studioDaftar') return { studio: studioDaftar_(), suara: true };
   if (b.aksi === 'studioAmbil') return studioAmbil_(b);
   if (b.aksi === 'studioSimpan') return studioSimpan_(b);
@@ -2661,19 +2661,26 @@ function ideSimpan_(b) {
   });
 }
 
-/** Menulis dengan Gemini gratis. Hasilnya JSON sesuai skema; halaman studio yang memeriksa dan menyusunnya. */
-function tulisAI_(perintah, skema) {
+/**
+ * Menulis dengan Gemini gratis. Hasilnya JSON sesuai skema; halaman studio yang memeriksa dan menyusunnya.
+ * ringan: true = pekerjaan kecil (mencocokkan kartu, menulis closing) memakai model ringan dulu, supaya jatah model utama yang cuma sedikit dipakai untuk ceritanya.
+ * 'sunting' = memeriksa naskah: kalau model utamanya habis, 3.1 didahulukan karena di uji coba lebih teliti daripada model ringan yang menulisnya.
+ */
+function tulisAI_(perintah, skema, ringan) {
   const teks = String(perintah || '').trim();
   if (!teks || teks.length > 90000 || !skema || typeof skema !== 'object' || JSON.stringify(skema).length > 20000) throw new Error('Permintaan untuk AI tidak valid.');
-  const h = panggilAI_(MODEL_TULIS_AI, model => JSON.stringify({ model, input: teks, store: false,
-    response_format: { type: 'text', mime_type: 'application/json', schema: skema } }), 'text', 'Gemini tidak bisa menulis ini. Ubah topiknya, lalu coba lagi.');
+  const [utama, cepat, teliti] = MODEL_TULIS_AI, urutan = ringan === 'sunting' ? [utama, teliti, cepat] : ringan ? [cepat, teliti, utama] : MODEL_TULIS_AI;
+  const h = panggilAI_(urutan, model => JSON.stringify({ model, input: teks, store: false,
+    // Model ringan bawaannya tidak berpikir sama sekali, jadi hitungan dan jalan ceritanya sering bertabrakan. Dengan ini tetap selesai sekitar 20 detik.
+    ...(/lite/.test(model) && { generation_config: { thinking_level: ringan === true ? 'medium' : 'high' } }),
+    response_format: { type: 'text', mime_type: 'application/json', schema: skema } }), 'text', 'Gemini tidak bisa menulis ini. Ubah topiknya, lalu coba lagi.', ringan !== true);
   let hasil;
   try { hasil = JSON.parse(h.hasil); } catch (e) { throw new Error('Jawaban Gemini tidak lengkap. Coba lagi.'); }
   return { hasil, ringan: h.ringan, nama: h.nama, kunci: h.kunci };
 }
 
-/** Mencoba model dan kunci satu per satu sampai ada yang menjawab. Kunci yang jatahnya habis atau ditolak ditandai supaya tidak dicoba lagi. */
-function panggilAI_(daftarModel, kirim, jenis, pesanTolak) {
+/** Mencoba model dan kunci satu per satu sampai ada yang menjawab. Kunci yang jatahnya habis atau ditolak ditandai supaya tidak dicoba lagi. sabar: model pertama yang penuh dicoba sekali lagi sebelum turun ke model ringan. */
+function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
   if (!kunciAI_().length) throw new Error('Belum ada kunci AI. Tambahkan dulu di menu Kunci AI.');
   const hari = hariGemini_(), tandai = (kunci, f) => ubahKunciAI_(d => { d.filter(k => k.kunci === kunci).forEach(f); });
   let sibuk = false;
@@ -2681,7 +2688,9 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak) {
   for (let putaran = 0; putaran < 2 && (putaran === 0 || sibuk); putaran++) {
    if (putaran) { Utilities.sleep(4000); sibuk = false; }
    for (const model of daftarModel) {
-    for (const k of kunciAI_()) {
+    const daftarKunci = kunciAI_();
+    for (let i = 0; i < daftarKunci.length; i++) {
+      const k = daftarKunci[i];
       if (k.tolak || (k.habis || {})[model] === hari) continue;
       let res;
       try {
@@ -2705,6 +2714,7 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak) {
         tandai(k.kunci, x => { x.tolak = true; });
       } else if (kode >= 500) {
         sibuk = true;
+        if (sabar) { sabar = false; Utilities.sleep(3000); i--; continue; }
         break; // modelnya yang penuh, bukan kuncinya: langsung ke model berikutnya
       } else {
         console.warn('AI: ' + kode + ' ' + teks.slice(0, 300));

@@ -75,6 +75,15 @@ const SUARA = {
   'motor-tua': ['Algenib', LAKON + 'old motorcycle, raspy, coughing, loyal and nostalgic', 1.06],
   'sepatu-baru': ['Despina', LAKON + 'flirty brand-new sneaker, glamorous and proud', 1.12],
   'toa-heboh': ['Achird', LAKON + 'village loudspeaker announcer, very loud, echoing and formal', 1.1],
+  // Tokoh yang dulu belum punya suara sendiri, jadi suaranya asal terpilih dan kadang tertukar laki-laki atau perempuan.
+  bapak: ['Charon', LAKON + 'calm Indonesian father in his fifties, low voice, few words, dry humor', 1.08],
+  nina: ['Aoede', LAKON + 'composed young female office worker, clear, realistic, gently teasing', 1.12],
+  sri: ['Sulafat', LAKON + 'middle-aged female food stall owner, friendly but sharp about money', 1.1],
+  teman: ['Zubenelgenubi', LAKON + 'laid-back young man who always persuades his friends to go out, playful', 1.12],
+  kucing: ['Umbriel', LAKON + 'lazy sarcastic orange cat, flat, deadpan, unimpressed', 1.06],
+  paket: ['Sadachbia', LAKON + 'proud talking parcel box, bouncy male voice, demanding attention', 1.14],
+  helm: ['Achird', LAKON + 'hardworking talking motorcycle helmet, blunt street-smart male voice', 1.12],
+  'sweater-rajut': ['Achernar', LAKON + 'a soft forgotten sweater, gentle female voice, resigned and wistful', 1.04],
   // Penutup dan narasi iklan: bergantian supaya tidak terdengar satu orang di semua video.
   pembaca: ['Charon', IKLAN + 'warm, confident, relaxed, with a smile'],
 };

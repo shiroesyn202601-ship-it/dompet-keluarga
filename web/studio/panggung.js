@@ -60,7 +60,7 @@ const penutup = (kalimat, w = LIME, c = '#14210a', apa = 'gaji') => ({ d: 3, w, 
 }, bunyi: [[0, 'wus'], [.7, 'ting']] });
 /** Takarir kata per kata, paling banyak dua baris. */
 function takarir(s, u, d, { dasar = 1490, muat = 800 } = {}) {
-  const kata = s.split(' '), jml = kata.reduce((a, k) => a + k.length + 1.5, 0), n = Math.ceil(jml / 36), bagian = [[]]; let lewat = 0, kini = 0;
+  const kata = s.replace(/\b(Dompet) (?=Keluarga\b)/gi, '$1\u00a0') /* nama aplikasinya tidak terpenggal */.split(' '), jml = kata.reduce((a, k) => a + k.length + 1.5, 0), n = Math.ceil(jml / 36), bagian = [[]]; let lewat = 0, kini = 0;
   kata.forEach((k, i) => { // dibagi rata; pindah lebih awal kalau kalimatnya selesai
     if (lewat / jml <= u / d) kini = i; const q = bagian[bagian.length - 1], isi = q.reduce((a, j) => a + kata[j].length + 1.5, 0), akhir = i && /[.!?…:,]$/.test(kata[i - 1]);
     if (q.length && bagian.length < n + 1 && jml - lewat > 9 && (isi + k.length > 36 || isi >= jml / n - 3 || (akhir && isi > jml / n * .62 && n > 1))) bagian.push([i]); else q.push(i); lewat += k.length + 1.5; });
