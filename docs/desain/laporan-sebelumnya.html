@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan sebelum 1 Januari 2027</title>
+<!-- Salinan diam halaman Laporan versi 30 Desember 2026 (commit 1b769ad), data contoh. Dipakai laporan.html sebagai pembanding. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root { --bg: #f4f5f8; --card: #ffffff; --card-2: #f1f2f6; --text: #0c111d; --muted: #667085; --line: #e8eaef; --primary: #0e7c86; --primary-soft: #e2f4f5; --on-primary: #ffffff; --masuk: #079455; --keluar: #d63c2f; --waspada: #e8590c; --transfer: #2e6bdc; --hero-1: #062a2e; --hero-2: #0b4f55; --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .05); --shadow-up: 0 10px 30px rgba(16, 24, 40, .14); --radius: 22px; --radius-sm: 14px; --nav-h: 68px; --seri-1: #2a78d6; --seri-2: #eb6834; --status-warning: #fab219; --status-critical: #d03b3b; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0b0c10; --card: #15171d; --card-2: #1d2028; --text: #f2f4f7; --muted: #98a2b3; --line: #252833; --primary: #4cc9d1; --primary-soft: #0f2e31; --on-primary: #04211f; --masuk: #3ccb8b; --keluar: #ff8a7a; --waspada: #ff9a5c; --transfer: #6ea2ff; --hero-1: #082b2e; --hero-2: #0e4c52; --shadow: none; --shadow-up: 0 10px 30px rgba(0, 0, 0, .5); --seri-1: #3987e5; --seri-2: #d95926; color-scheme: dark; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) { --bg: #0b0c10; --card: #15171d; --card-2: #1d2028; --text: #f2f4f7; --muted: #98a2b3; --line: #252833; --primary: #4cc9d1; --primary-soft: #0f2e31; --on-primary: #04211f; --masuk: #3ccb8b; --keluar: #ff8a7a; --waspada: #ff9a5c; --transfer: #6ea2ff; --hero-1: #082b2e; --hero-2: #0e4c52; --shadow: none; --shadow-up: 0 10px 30px rgba(0, 0, 0, .5); --seri-1: #3987e5; --seri-2: #d95926; color-scheme: dark; }}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0px; background: var(--bg); color: var(--text); overscroll-behavior-y: contain; }
+body { font: 15px / 1.45 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 520px; margin: 0px auto; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0px; background: none; padding: 0px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+h1, h2, h3 { margin: 0px; letter-spacing: -0.01em; }
+.besar, .nominal, .nilai, .tile b, .ringkas b, .input-jumlah input { font-variant-numeric: tabular-nums; }
+svg.ik { width: 22px; height: 22px; stroke: currentcolor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+#view { padding: 14px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom)); }
+.kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0px 18px; }
+.kepala h1 { font-size: 24px; font-weight: 800; }
+.pemilih-bulan { display: flex; align-items: center; gap: 2px; background: var(--card); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.pemilih-bulan span { font-size: 13px; font-weight: 700; min-width: 96px; text-align: center; }
+.pemilih-bulan button { width: 30px; height: 30px; border-radius: 50%; font-size: 18px; color: var(--muted); display: grid; place-items: center; }
+.pemilih-bulan button:active { background: var(--card-2); }
+.kartu { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.kartu h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bar-item { display: grid; grid-template-columns: 36px 1fr auto; gap: 5px 12px; align-items: center; padding: 8px 0px; }
+.bar-item .ikon { grid-row: span 2; width: 36px; height: 36px; border-radius: 12px; background: var(--card-2); display: grid; place-items: center; font-size: 18px; }
+.bar-item .nama { font-size: 14px; font-weight: 600; min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-item .nilai { font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; }
+.bar-item .nilai small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.bar { grid-column: 2 / 4; height: 6px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+.trx { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 0px; border-bottom: 1px solid var(--line); }
+.trx:last-child { border-bottom: 0px; }
+.trx-geser > .trx { border-bottom: 1px solid var(--line); }
+.trx-geser:last-child > .trx { border-bottom: 0px; }
+.ikon-bulat { width: 44px; height: 44px; border-radius: 15px; background: var(--card-2); display: grid; place-items: center; font-size: 21px; flex: 0 0 auto; }
+.trx-isi { flex: 1 1 0%; min-width: 0px; }
+.trx-isi b { display: block; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trx-isi small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nominal { font-weight: 800; font-size: 14px; white-space: nowrap; }
+.nominal.keluar { color: var(--text); }
+.kosong { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 14px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { padding: 8px 15px; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip.aktif { background: var(--text); color: var(--bg); border-color: var(--text); }
+.baris { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 0px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.baris:last-child { border-bottom: 0px; }
+.baris .isi { flex: 1 1 0%; min-width: 0px; }
+.baris .isi b { font-weight: 700; }
+.baris .isi small { display: block; color: var(--muted); font-size: 12px; }
+.baris .panah { color: var(--muted); font-size: 20px; }
+.tombol-tambah { width: 100%; padding: 14px; border-radius: 16px; border: 1.5px dashed var(--line); color: var(--primary); font-weight: 700; margin-top: 2px; background: none; }
+.kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.kpi .tile:last-child:nth-child(2n+1) { grid-column: 1 / -1; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; min-width: 0px; box-shadow: var(--shadow); }
+.tile small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.tile b { display: block; font-size: 17px; font-weight: 800; margin-top: 4px; overflow-wrap: anywhere; }
+.tile span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.legenda { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.sw.seri-1 { background: var(--seri-1); }
+.sw.seri-2 { background: var(--seri-2); }
+.grafik { display: block; width: 100%; height: auto; }
+.grafik .grid { stroke: var(--line); stroke-width: 1; }
+.grafik .dasar { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
+.grafik .sumbu { fill: var(--muted); font-size: 10px; font-family: inherit; }
+.grafik .sumbu.aktif { fill: var(--text); font-weight: 800; }
+.grafik .seri-1 { fill: var(--seri-1); }
+.grafik .seri-2 { fill: var(--seri-2); }
+.grafik .pilih { fill: var(--primary-soft); }
+.grafik .hit { fill: transparent; cursor: pointer; }
+.grafik .garis { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.1s 1 normal forwards running gambar-garis; }
+.grafik .garis.seri-1 { stroke: var(--seri-1); }
+.grafik .garis.seri-2 { stroke: var(--seri-2); }
+.grafik .area { stroke: none; opacity: 0; animation: 0.6s ease-out 0.6s 1 normal forwards running muncul-area; }
+.grafik .area.seri-1 { fill: var(--seri-1); }
+.grafik .area.seri-2 { fill: var(--seri-2); }
+.grafik .titik { stroke: var(--card); stroke-width: 1.5; opacity: 0; animation: 0.3s ease-out 0s 1 normal forwards running muncul-titik; transform-box: fill-box; transform-origin: center center; }
+.grafik .tumbuh { transform-box: fill-box; transform-origin: 50% 100%; animation: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal both running tumbuh; }
+.grafik .defisit.tumbuh { transform-origin: 50% 0px; }
+.slide-grafik:not(.main) .grafik * { animation: auto ease 0s 1 normal none running none !important; }
+.slide-grafik:not(.main):not(.diam) .tumbuh { transform: scaleY(0); }
+.slide-grafik.diam .garis { stroke-dashoffset: 0; }
+.slide-grafik.diam .area { opacity: 0.1; }
+.slide-grafik.diam .titik { opacity: 1; }
+.grafik .surplus, .sw.surplus { fill: var(--masuk); background: var(--masuk); }
+.grafik .defisit, .sw.defisit { fill: var(--keluar); background: var(--keluar); }
+.geser-grafik { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0px -2px; }
+.geser-grafik::-webkit-scrollbar { display: none; }
+.slide-grafik { flex: 0 0 100%; min-width: 0px; scroll-snap-align: start; scroll-snap-stop: always; padding: 0px 2px; }
+.titik-grafik { display: flex; justify-content: center; gap: 4px; margin: 6px 0px 2px; }
+.titik-grafik button { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.titik-grafik button span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: width 0.2s, background 0.2s; }
+.titik-grafik button.aktif { color: var(--text); }
+.titik-grafik button.aktif span { width: 18px; border-radius: 99px; background: var(--primary); }
+.detail-bulan { font-size: 13px; margin: 10px 0px 0px; }
+.detail-bulan small { color: var(--muted); font-size: 12px; }
+.tabel-data summary { font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; margin-top: 12px; }
+.tabel-data table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.tabel-data th, .tabel-data td { padding: 6px 2px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tabel-data th:first-child, .tabel-data td:first-child { text-align: left; }
+.banding { display: flex; align-items: center; gap: 10px; padding: 10px 0px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.banding .ikon { font-size: 18px; width: 36px; height: 36px; border-radius: 12px; background: var(--card-2); display: grid; place-items: center; flex: 0 0 auto; }
+.banding .isi { flex: 1 1 0%; min-width: 0px; }
+.banding .isi b { font-weight: 700; }
+.banding .isi small { display: block; color: var(--muted); font-size: 12px; }
+.banding > span:last-child { text-align: right; white-space: nowrap; font-weight: 700; }
+.banding .naik { color: var(--keluar); }
+.banding .turun { color: var(--masuk); }
+.bottomnav { position: fixed; left: 50%; transform: translateX(-50%); z-index: 10; bottom: calc(12px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 496px; height: var(--nav-h); display: block; padding: 0px; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-up); }
+.bottomnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; min-width: 0px; font-weight: 600; color: var(--muted); height: 100%; justify-content: center; }
+.bottomnav button:not(.fab) svg.ik { box-sizing: content-box; padding: 4px 16px; border-radius: 99px; transition: background 0.2s; }
+.bottomnav button.aktif { color: var(--primary); font-weight: 700; }
+.bottomnav button.aktif svg.ik { background: var(--primary-soft); }
+.nav-isi { height: 100%; }
+.nav-utama { box-sizing: border-box; height: 100%; padding: 0px 4px; display: grid; grid-template-columns: 1fr 1fr 70px 1fr 1fr; align-items: center; }
+.bottomnav .fab { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; height: 50px; width: 50px; border-radius: 50%; background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 78%, #fff), var(--primary) 65%); color: var(--on-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 13%, transparent),
+    0 6px 14px color-mix(in srgb, var(--primary) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, .28); transition: transform 0.15s; }
+.bottomnav .fab svg.ik { width: 24px; height: 24px; stroke-width: 2.6; }
+.bottomnav .fab:active { transform: translate(-50%, -50%) scale(0.92); }
+.bottomnav .fab.belum-tahu::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; background: conic-gradient(transparent 0 35%, var(--primary) 92%, color-mix(in srgb, var(--primary) 45%, #fff) 97%, transparent); mask: radial-gradient(closest-side, transparent calc(100% - 4px), rgb(0, 0, 0) calc(100% - 3px)); animation: 1.8s linear 0s infinite normal none running putar; }
+@media (prefers-reduced-motion: reduce){.bottomnav .fab.belum-tahu::before { animation: auto ease 0s 1 normal none running none; }}
+.bottomnav .fab { touch-action: none; user-select: none; }
+.bottomnav .fab svg.ik { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@media (prefers-reduced-motion: reduce){.laci-item span, .bottomnav .fab svg.ik { transition: none; }}
+:where(#view.pindah > :nth-child(3), #view.pindah > .grup-bagian > :nth-child(1)) { --jeda: .06s; }
+:where(#view.pindah > :nth-child(4), #view.pindah > .grup-bagian > :nth-child(2)) { --jeda: .09s; }
+:where(#view.pindah > :nth-child(n+5), #view.pindah > .grup-bagian > :nth-child(n+3)) { --jeda: .12s; }
+:where(#view.pindah > .bilah-catatan, #view.pindah > :has(.bilah-catatan)) { animation-name: pudar; }
+.bottomnav button.aktif:not(.fab) svg.ik { animation: 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) 0s 1 normal none running nav-pilih; }
+@media (prefers-reduced-motion: reduce){:where(#view.pindah > *, #view.pindah > .grup-bagian > *), .bottomnav button.aktif:not(.fab) svg.ik { animation: auto ease 0s 1 normal none running none; }}
+@supports (-webkit-touch-callout: none) {
+  .field, .salin .field, .cari { font-size: 16px; }
+}
+.info-kecil { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
+.pemilih-bulan span { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce){*, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }}
+.ilus { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.3em; flex: 0 0 auto; }
+.ilus-ubin { fill: color-mix(in srgb, var(--c) 16%, var(--card)); }
+:root[data-theme="dark"] .ilus-ubin { fill: color-mix(in srgb, var(--c) 30%, var(--card)); }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ilus-ubin { fill: color-mix(in srgb, var(--c) 30%, var(--card)); }}
+.ikon-bulat:has(> .ilus), .bar-item .ikon:has(> .ilus), .ikon-ringkas:has(> .ilus) { background: none; }
+.ikon-bulat > .ilus, .bar-item .ikon > .ilus, .ikon-ringkas > .ilus { width: 100%; height: 100%; vertical-align: 0px; }
+.sorotan { display: flex; flex-direction: column; gap: 8px; }
+.butir-sorotan { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card-2); }
+.butir-sorotan.baik { background: linear-gradient(135deg, color-mix(in srgb, var(--masuk) 15%, var(--card)), color-mix(in srgb, var(--masuk) 6%, var(--card))); }
+.butir-sorotan.buruk { background: linear-gradient(135deg, color-mix(in srgb, var(--keluar) 13%, var(--card)), color-mix(in srgb, var(--keluar) 5%, var(--card))); }
+.ikon-sorotan { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--card); font-size: 18px; }
+.butir-sorotan.baik .isi b { color: color-mix(in srgb, var(--masuk) 80%, var(--text)); }
+.butir-sorotan.buruk .isi b { color: color-mix(in srgb, var(--keluar) 80%, var(--text)); }
+.ikon-sorotan > .ilus { width: 100%; height: 100%; vertical-align: 0px; }
+.ikon-sorotan:has(> .ilus) { background: none; }
+.ikon-sorotan > svg.ik { width: 20px; height: 20px; stroke-width: 2.1; color: var(--primary); }
+.butir-sorotan.baik .ikon-sorotan > svg.ik { color: var(--masuk); }
+.butir-sorotan.buruk .ikon-sorotan > svg.ik { color: var(--keluar); }
+.butir-sorotan .isi { min-width: 0px; }
+.butir-sorotan b { display: block; font-size: 14px; font-weight: 800; }
+.butir-sorotan small { display: block; font-size: 12px; color: var(--muted); }
+.donat { display: flex; align-items: center; gap: 16px; margin: 4px 0px 14px; }
+.donat svg { flex: 0 0 auto; width: 128px; height: 128px; }
+.alas-donat { fill: none; stroke: var(--card-2); stroke-width: 14; }
+.busur-donat { fill: none; stroke-width: 14; animation: 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) 0s 1 normal both running muncul-busur; }
+.donat-label { font-size: 10px; font-weight: 600; fill: var(--muted); }
+.donat-nilai { font-size: 15px; font-weight: 800; fill: var(--text); }
+.legenda-donat { list-style: none; margin: 0px; padding: 0px; flex: 1 1 0%; min-width: 0px; display: flex; flex-direction: column; gap: 6px; }
+.legenda-donat li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legenda-donat i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+.legenda-donat span { flex: 1 1 0%; min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legenda-donat b { font-variant-numeric: tabular-nums; }
+.kal-panas { --panas: #f5a524; }
+.kepala-panas, .grid-panas { display: grid; grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 5px; }
+.kepala-panas span { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+.sel-panas { aspect-ratio: 1 / 1; min-width: 0px; padding: 0px; border-radius: 9px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--card-2); }
+.sel-panas.kosong { background: none; }
+.sel-panas.t1 { background: color-mix(in srgb, var(--panas) 22%, var(--card-2)); color: var(--text); }
+.sel-panas.t2 { background: color-mix(in srgb, var(--panas) 45%, var(--card-2)); color: var(--text); }
+.sel-panas.t3 { background: color-mix(in srgb, var(--panas) 70%, var(--card-2)); color: rgb(58, 38, 0); }
+.sel-panas.t4 { background: var(--panas); color: rgb(58, 38, 0); }
+.sel-panas.nanti { opacity: 0.35; }
+.sel-panas.hari-ini { box-shadow: 0 0 0 2px var(--primary); }
+.skala-panas { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+.skala-panas small { font-size: 11px; color: var(--muted); margin: 0px 4px; }
+.skala-panas i { width: 14px; height: 14px; border-radius: 4px; background: var(--card-2); }
+.skala-panas i.t1 { background: color-mix(in srgb, #f5a524 22%, var(--card-2)); }
+.skala-panas i.t2 { background: color-mix(in srgb, #f5a524 45%, var(--card-2)); }
+.skala-panas i.t3 { background: color-mix(in srgb, #f5a524 70%, var(--card-2)); }
+.skala-panas i.t4 { background: rgb(245, 165, 36); }
+.sub-laporan { margin: 18px 0px 10px; font-size: 13.5px; font-weight: 800; }
+.pola-pekan { display: grid; grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 6px; align-items: end; }
+.pola-pekan div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nilai-pekan { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.batang-pekan { width: 100%; max-width: 30px; height: 70px; display: flex; align-items: flex-end; border-radius: 8px; background: var(--card-2); overflow: hidden; }
+.batang-pekan i { display: block; width: 100%; border-radius: 8px; background: color-mix(in srgb, var(--primary) 55%, var(--card-2)); animation: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal both running tumbuh; transform-origin: 50% 100%; }
+.pola-pekan .puncak i { background: var(--primary); }
+.pola-pekan .puncak .nilai-pekan { color: var(--primary); }
+.pola-pekan small { font-size: 11px; font-weight: 700; color: var(--muted); }
+@media (prefers-reduced-motion: reduce){.busur-donat, .batang-pekan i { animation: auto ease 0s 1 normal none running none; }}
+.panah { display: inline-grid; place-items: center; flex: 0 0 auto; }
+.panah svg.ik { width: 18px; height: 18px; color: var(--muted); }
+.pemilih-bulan button svg.ik { width: 18px; height: 18px; }
+.trx-geser { position: relative; overflow: hidden; --dx: 0px; touch-action: pan-y; }
+.trx-geser > .trx { position: relative; z-index: 1; background: var(--card); transform: translateX(var(--dx)); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.latar-geser { position: absolute; inset: 0px; display: flex; align-items: center; justify-content: space-between; padding: 0px 18px; font-size: 13px; font-weight: 800; color: rgb(255, 255, 255); opacity: 0; transition: opacity 0.15s; }
+.latar-geser span { transition: transform 0.15s; }
+.kepala-kartu { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.kepala-kartu h3 { margin: 0px; }
+.chip-kilas { flex: 0 0 auto; font-size: 12px; padding: 6px 12px; min-height: 32px; }
+.trx, .trx-geser { user-select: none; }
+.pemilih-periode-lap { display: flex; align-items: center; gap: 8px; margin: 22px 0px 12px; padding: 6px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.pemilih-periode-lap span { flex: 1 1 0%; min-width: 0px; text-align: center; }
+.pemilih-periode-lap small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.pemilih-periode-lap b { display: block; font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pemilih-periode-lap button { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--text); background: var(--card-2); }
+.pemilih-periode-lap button:disabled { opacity: 0.35; }
+.bar-item.bisa-ketuk { width: 100%; border: 0px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.bar-item.bisa-ketuk:active { background: var(--card-2); }
+.pemisah-chip { flex: 0 0 auto; width: 1px; margin: 6px 2px; background: var(--line); }
+.banding > span:last-child small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.daftar-anggaran-lap { display: flex; flex-direction: column; }
+.baris-anggaran-lap { display: grid; grid-template-columns: 36px 1fr auto; gap: 4px 12px; align-items: center; width: 100%; padding: 10px 0px; border-top: 0px; border-right: 0px; border-left: 0px; border-image: none; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.baris-anggaran-lap:last-child { border-bottom: 0px; }
+.baris-anggaran-lap .ikon { grid-row: span 2; width: 36px; height: 36px; border-radius: 12px; background: var(--card-2); display: grid; place-items: center; font-size: 18px; }
+.baris-anggaran-lap .ikon:has(> .ilus) { background: none; }
+.baris-anggaran-lap .isi { min-width: 0px; }
+.baris-anggaran-lap .isi b { display: block; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.baris-anggaran-lap .isi small { display: block; font-size: 12px; color: var(--muted); }
+.baris-anggaran-lap .nilai { font-size: 13px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.baris-anggaran-lap .nilai small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.strip-anggaran { grid-column: 2 / 4; display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 3px; }
+.strip-anggaran i, .legenda-anggaran i { display: block; height: 10px; border-radius: 3px; background: var(--card-2); }
+.strip-anggaran i.aman, .legenda-anggaran i.aman { background: color-mix(in srgb, var(--masuk) 70%, var(--card)); }
+.strip-anggaran i.hampir, .legenda-anggaran i.hampir { background: var(--status-warning); }
+.strip-anggaran i.lewat, .legenda-anggaran i.lewat { background: var(--keluar); }
+.strip-anggaran i.dipilih { outline: 2px solid var(--text); outline-offset: 1px; }
+.legenda-anggaran { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.legenda-anggaran i { width: 14px; flex: 0 0 auto; }
+.legenda-anggaran small { margin-right: 6px; }
+.aksi-laporan { display: grid; gap: 10px; margin: 18px 0px 8px; }
+.aksi-laporan .tombol-tambah { margin: 0px; }
+.judul-cetak { display: none; }
+:is(.insight, .kartu-dompet, .chip-streak, .bento > button, .kartu-tantangan-beranda, .hari-streak:not(:disabled)):active { transform: scale(0.97); }
+.bottomnav .hanya-lebar, .hanya-lebar { display: none; }
+@container (min-width: 640px) {
+  .kisi-papan { columns: 3; }
+}
+@container (min-width: 880px) {
+  .kisi-papan { columns: 4; }
+}
+body { --j-jual: #079455; --j-belanja: #2a78d6; --j-biaya: #eb6834; --j-pribadi: #b98900; --j-pesanan: #b03bc4; }
+:root[data-theme="dark"] body { --j-jual: #3ccb8b; --j-belanja: #5b9bf0; --j-biaya: #ff8a55; --j-pribadi: #e5b93c; --j-pesanan: #dc7bec; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body { --j-jual: #3ccb8b; --j-belanja: #5b9bf0; --j-biaya: #ff8a55; --j-pribadi: #e5b93c; --j-pesanan: #dc7bec; }}
+
+
+::-webkit-scrollbar{width:0;height:0}html{scrollbar-width:none}</style></head><body class="">
+    <!-- Splash saat aplikasi dimuat: uang jatuh masuk ke dompet beratap rumah (= ikon/logo.svg). Ditutup app.js (aturSplash). -->
+    
+    <main id="view" class="" style="--arah: 1; --lewat: 0ms;">
+    <div class="kepala">
+      <h1>Laporan</h1>
+      <div class="pemilih-bulan">
+        <button data-aksi="tahun" data-geser="-1" aria-label="Tahun sebelumnya"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <span>2026</span>
+        <button data-aksi="tahun" data-geser="1" aria-label="Tahun berikutnya"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
+    </div>
+    <p class="judul-cetak">Laporan keuangan 2026 · Keluarga · dicetak 24 Des 2026</p>
+
+    <div class="kpi">
+      <div class="tile"><small>Pemasukan 2026</small><b>Rp47.350.000</b></div>
+      <div class="tile"><small>Pengeluaran 2026</small><b>Rp39.352.500</b></div>
+      <div class="tile"><small>Selisih</small><b>Rp7.997.500</b><span>17% dari pemasukan</span></div>
+      <div class="tile"><small>Rata-rata pengeluaran</small><b>Rp10.642.667</b><span>per bulan · 3 periode selesai</span></div>
+      <div class="tile"><small>Masuk tabungan</small><b>Rp6.000.000</b><span>setoran − penarikan</span></div>
+    </div>
+
+    <section class="kartu" style="padding:4px 16px">
+      <button class="baris" data-aksi="bandingkan">
+        <span class="ikon-bulat">⚖️</span>
+        <span class="isi"><b>Bandingkan periode</b><small>Sampai 6 bulan atau tahun dalam satu tabel</small></span>
+        <span class="panah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
+      </button>
+    </section>
+
+    <section class="kartu">
+      <h3>Pemasukan &amp; pengeluaran per bulan</h3>
+      
+    <div class="geser-grafik" id="geser-grafik" data-diam="" aria-roledescription="carousel" aria-label="Grafik per bulan, geser untuk ganti jenis">
+      
+        <div class="slide-grafik main" role="group" aria-label="Batang (1 dari 3)">
+          <div class="legenda"><span><i class="sw seri-1"></i>Pemasukan</span><span><i class="sw seri-2"></i>Pengeluaran</span></div>
+          <svg class="grafik" viewBox="0 0 340 190" role="img" aria-label="Pemasukan dan pengeluaran per bulan">
+    
+    <line class="grid" x1="36" x2="340" y1="88" y2="88"></line>
+    <text class="sumbu" x="30" y="91" text-anchor="end">10jt</text>
+    <line class="grid" x1="36" x2="340" y1="8" y2="8"></line>
+    <text class="sumbu" x="30" y="11" text-anchor="end">20jt</text><line class="dasar" x1="36" x2="340" y1="168" y2="168"></line>
+      
+      
+      
+      <text class="sumbu " x="48.666666666666664" y="184" text-anchor="middle">Jan</text>
+      <rect class="hit" x="36" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-01">
+        <title>Januari 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="74" y="184" text-anchor="middle">Feb</text>
+      <rect class="hit" x="61.33333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-02">
+        <title>Februari 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="99.33333333333333" y="184" text-anchor="middle">Mar</text>
+      <rect class="hit" x="86.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-03">
+        <title>Maret 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="124.66666666666667" y="184" text-anchor="middle">Apr</text>
+      <rect class="hit" x="112" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-04">
+        <title>April 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="149.99999999999997" y="184" text-anchor="middle">Mei</text>
+      <rect class="hit" x="137.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-05">
+        <title>Mei 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="175.33333333333331" y="184" text-anchor="middle">Jun</text>
+      <rect class="hit" x="162.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-06">
+        <title>Juni 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="200.66666666666666" y="184" text-anchor="middle">Jul</text>
+      <rect class="hit" x="188" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-07">
+        <title>Juli 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      
+      
+      <text class="sumbu " x="225.99999999999997" y="184" text-anchor="middle">Agu</text>
+      <rect class="hit" x="213.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-08">
+        <title>Agustus 2026: pemasukan Rp0, pengeluaran Rp0</title></rect>
+      
+      <path class="seri-1 tumbuh" style="animation-delay:280ms" d="M241.66666666666666,168 V76.73333333333332 Q241.66666666666666,72.39999999999999 246,72.39999999999999 H245.99999999999997 Q250.33333333333331,72.39999999999999 250.33333333333331,76.73333333333332 V168 Z"></path>
+      <path class="seri-2 tumbuh" style="animation-delay:300ms" d="M252.33333333333331,168 V93.98533333333333 Q252.33333333333331,89.652 256.66666666666663,89.652 H256.6666666666667 Q261,89.652 261,93.98533333333333 V168 Z"></path>
+      <text class="sumbu " x="251.33333333333331" y="184" text-anchor="middle">Sep</text>
+      <rect class="hit" x="238.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-09">
+        <title>September 2026: pemasukan Rp11.950.000, pengeluaran Rp9.793.500</title></rect>
+      
+      <path class="seri-1 tumbuh" style="animation-delay:315ms" d="M267,168 V77.93333333333334 Q267,73.60000000000001 271.3333333333333,73.60000000000001 H271.33333333333337 Q275.6666666666667,73.60000000000001 275.6666666666667,77.93333333333334 V168 Z"></path>
+      <path class="seri-2 tumbuh" style="animation-delay:335ms" d="M277.6666666666667,168 V71.21333333333332 Q277.6666666666667,66.88 282,66.88 H282.00000000000006 Q286.33333333333337,66.88 286.33333333333337,71.21333333333332 V168 Z"></path>
+      <text class="sumbu " x="276.6666666666667" y="184" text-anchor="middle">Okt</text>
+      <rect class="hit" x="264" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-10">
+        <title>Oktober 2026: pemasukan Rp11.800.000, pengeluaran Rp12.640.000</title></rect>
+      
+      <path class="seri-1 tumbuh" style="animation-delay:350ms" d="M292.3333333333333,168 V75.53333333333333 Q292.3333333333333,71.2 296.66666666666663,71.2 H296.6666666666667 Q301,71.2 301,75.53333333333333 V168 Z"></path>
+      <path class="seri-2 tumbuh" style="animation-delay:370ms" d="M303,168 V96.37733333333333 Q303,92.044 307.3333333333333,92.044 H307.33333333333337 Q311.6666666666667,92.044 311.6666666666667,96.37733333333333 V168 Z"></path>
+      <text class="sumbu " x="302" y="184" text-anchor="middle">Nov</text>
+      <rect class="hit" x="289.3333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-11">
+        <title>November 2026: pemasukan Rp12.100.000, pengeluaran Rp9.494.500</title></rect>
+      <rect class="pilih" x="315.66666666666663" y="8" width="23.333333333333332" height="160" rx="6"></rect>
+      <path class="seri-1 tumbuh" style="animation-delay:385ms" d="M317.66666666666663,168 V80.33333333333333 Q317.66666666666663,76 321.99999999999994,76 H322 Q326.3333333333333,76 326.3333333333333,80.33333333333333 V168 Z"></path>
+      <path class="seri-2 tumbuh" style="animation-delay:405ms" d="M328.3333333333333,168 V112.93733333333333 Q328.3333333333333,108.604 332.66666666666663,108.604 H332.6666666666667 Q337,108.604 337,112.93733333333333 V168 Z"></path>
+      <text class="sumbu aktif" x="327.3333333333333" y="184" text-anchor="middle">Des</text>
+      <rect class="hit" x="314.66666666666663" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-12">
+        <title>Desember 2026: pemasukan Rp11.500.000, pengeluaran Rp7.424.500</title></rect></svg>
+        </div>
+        <div class="slide-grafik" role="group" aria-label="Tren (2 dari 3)">
+          <div class="legenda"><span><i class="sw seri-1"></i>Pemasukan</span><span><i class="sw seri-2"></i>Pengeluaran</span></div>
+          <svg class="grafik" viewBox="0 0 340 190" role="img" aria-label="Tren pemasukan dan pengeluaran per bulan">
+    
+    <line class="grid" x1="36" x2="340" y1="89" y2="89"></line>
+    <text class="sumbu" x="30" y="92" text-anchor="end">10jt</text>
+    <line class="grid" x1="36" x2="340" y1="10" y2="10"></line>
+    <text class="sumbu" x="30" y="13" text-anchor="end">20jt</text>
+    
+    <text class="sumbu " x="48.666666666666664" y="184" text-anchor="middle">Jan</text>
+    
+    <text class="sumbu " x="74" y="184" text-anchor="middle">Feb</text>
+    
+    <text class="sumbu " x="99.33333333333333" y="184" text-anchor="middle">Mar</text>
+    
+    <text class="sumbu " x="124.66666666666667" y="184" text-anchor="middle">Apr</text>
+    
+    <text class="sumbu " x="149.99999999999997" y="184" text-anchor="middle">Mei</text>
+    
+    <text class="sumbu " x="175.33333333333331" y="184" text-anchor="middle">Jun</text>
+    
+    <text class="sumbu " x="200.66666666666666" y="184" text-anchor="middle">Jul</text>
+    
+    <text class="sumbu " x="225.99999999999997" y="184" text-anchor="middle">Agu</text>
+    
+    <text class="sumbu " x="251.33333333333331" y="184" text-anchor="middle">Sep</text>
+    
+    <text class="sumbu " x="276.6666666666667" y="184" text-anchor="middle">Okt</text>
+    
+    <text class="sumbu " x="302" y="184" text-anchor="middle">Nov</text>
+    <rect class="pilih" x="315.66666666666663" y="6" width="23.333333333333332" height="162" rx="6"></rect>
+    <text class="sumbu aktif" x="327.3333333333333" y="184" text-anchor="middle">Des</text><line class="dasar" x1="36" x2="340" y1="168" y2="168"></line>
+    
+      <path class="area seri-1" d="M48.7,168 C57.1,168 65.6,168 74,168 C82.4,168 90.9,168 99.3,168 C107.8,168 116.2,168 124.7,168 C133.1,168 141.6,168 150,168 C158.4,168 166.9,168 175.3,168 C183.8,168 192.2,168 200.7,168 C209.1,168 217.6,168 226,168 C234.4,168 242.9,73.6 251.3,73.6 C259.8,73.6 268.2,74.8 276.7,74.8 C285.1,74.8 293.6,72.4 302,72.4 C310.4,72.4 318.9,75.6 327.3,77.2 L327.3333333333333,168 L48.666666666666664,168 Z"></path>
+      <path class="garis seri-1" d="M48.7,168 C57.1,168 65.6,168 74,168 C82.4,168 90.9,168 99.3,168 C107.8,168 116.2,168 124.7,168 C133.1,168 141.6,168 150,168 C158.4,168 166.9,168 175.3,168 C183.8,168 192.2,168 200.7,168 C209.1,168 217.6,168 226,168 C234.4,168 242.9,73.6 251.3,73.6 C259.8,73.6 268.2,74.8 276.7,74.8 C285.1,74.8 293.6,72.4 302,72.4 C310.4,72.4 318.9,75.6 327.3,77.2" pathLength="1"></path>
+      <circle class="titik seri-1" cx="48.666666666666664" cy="168" r="2.8" style="animation-delay:0.35s"></circle><circle class="titik seri-1" cx="74" cy="168" r="2.8" style="animation-delay:0.40s"></circle><circle class="titik seri-1" cx="99.33333333333333" cy="168" r="2.8" style="animation-delay:0.45s"></circle><circle class="titik seri-1" cx="124.66666666666667" cy="168" r="2.8" style="animation-delay:0.50s"></circle><circle class="titik seri-1" cx="149.99999999999997" cy="168" r="2.8" style="animation-delay:0.55s"></circle><circle class="titik seri-1" cx="175.33333333333331" cy="168" r="2.8" style="animation-delay:0.60s"></circle><circle class="titik seri-1" cx="200.66666666666666" cy="168" r="2.8" style="animation-delay:0.65s"></circle><circle class="titik seri-1" cx="225.99999999999997" cy="168" r="2.8" style="animation-delay:0.70s"></circle><circle class="titik seri-1" cx="251.33333333333331" cy="73.595" r="2.8" style="animation-delay:0.75s"></circle><circle class="titik seri-1" cx="276.6666666666667" cy="74.78" r="2.8" style="animation-delay:0.80s"></circle><circle class="titik seri-1" cx="302" cy="72.41" r="2.8" style="animation-delay:0.85s"></circle><circle class="titik seri-1" cx="327.3333333333333" cy="77.15" r="4.5" style="animation-delay:0.90s"></circle>
+      <path class="area seri-2" d="M48.7,168 C57.1,168 65.6,168 74,168 C82.4,168 90.9,168 99.3,168 C107.8,168 116.2,168 124.7,168 C133.1,168 141.6,168 150,168 C158.4,168 166.9,168 175.3,168 C183.8,168 192.2,168 200.7,168 C209.1,168 217.6,168 226,168 C234.4,168 242.9,107.3 251.3,90.6 C259.8,74 268.2,68.1 276.7,68.1 C285.1,68.1 293.6,86.1 302,93 C310.4,99.9 318.9,103.9 327.3,109.3 L327.3333333333333,168 L48.666666666666664,168 Z"></path>
+      <path class="garis seri-2" d="M48.7,168 C57.1,168 65.6,168 74,168 C82.4,168 90.9,168 99.3,168 C107.8,168 116.2,168 124.7,168 C133.1,168 141.6,168 150,168 C158.4,168 166.9,168 175.3,168 C183.8,168 192.2,168 200.7,168 C209.1,168 217.6,168 226,168 C234.4,168 242.9,107.3 251.3,90.6 C259.8,74 268.2,68.1 276.7,68.1 C285.1,68.1 293.6,86.1 302,93 C310.4,99.9 318.9,103.9 327.3,109.3" pathLength="1"></path>
+      <circle class="titik seri-2" cx="48.666666666666664" cy="168" r="2.8" style="animation-delay:0.35s"></circle><circle class="titik seri-2" cx="74" cy="168" r="2.8" style="animation-delay:0.40s"></circle><circle class="titik seri-2" cx="99.33333333333333" cy="168" r="2.8" style="animation-delay:0.45s"></circle><circle class="titik seri-2" cx="124.66666666666667" cy="168" r="2.8" style="animation-delay:0.50s"></circle><circle class="titik seri-2" cx="149.99999999999997" cy="168" r="2.8" style="animation-delay:0.55s"></circle><circle class="titik seri-2" cx="175.33333333333331" cy="168" r="2.8" style="animation-delay:0.60s"></circle><circle class="titik seri-2" cx="200.66666666666666" cy="168" r="2.8" style="animation-delay:0.65s"></circle><circle class="titik seri-2" cx="225.99999999999997" cy="168" r="2.8" style="animation-delay:0.70s"></circle><circle class="titik seri-2" cx="251.33333333333331" cy="90.63135" r="2.8" style="animation-delay:0.75s"></circle><circle class="titik seri-2" cx="276.6666666666667" cy="68.144" r="2.8" style="animation-delay:0.80s"></circle><circle class="titik seri-2" cx="302" cy="92.99345" r="2.8" style="animation-delay:0.85s"></circle><circle class="titik seri-2" cx="327.3333333333333" cy="109.34645" r="4.5" style="animation-delay:0.90s"></circle><rect class="hit" x="36" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-01">
+    <title>Januari 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="61.33333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-02">
+    <title>Februari 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="86.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-03">
+    <title>Maret 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="112" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-04">
+    <title>April 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="137.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-05">
+    <title>Mei 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="162.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-06">
+    <title>Juni 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="188" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-07">
+    <title>Juli 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="213.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-08">
+    <title>Agustus 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="238.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-09">
+    <title>September 2026: pemasukan Rp11.950.000, pengeluaran Rp9.793.500, selisih Rp2.156.500</title></rect><rect class="hit" x="264" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-10">
+    <title>Oktober 2026: pemasukan Rp11.800.000, pengeluaran Rp12.640.000, selisih −Rp840.000</title></rect><rect class="hit" x="289.3333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-11">
+    <title>November 2026: pemasukan Rp12.100.000, pengeluaran Rp9.494.500, selisih Rp2.605.500</title></rect><rect class="hit" x="314.66666666666663" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-12">
+    <title>Desember 2026: pemasukan Rp11.500.000, pengeluaran Rp7.424.500, selisih Rp4.075.500</title></rect></svg>
+        </div>
+        <div class="slide-grafik" role="group" aria-label="Selisih (3 dari 3)">
+          <div class="legenda"><span><i class="sw surplus"></i>Surplus</span><span><i class="sw defisit"></i>Defisit</span></div>
+          <svg class="grafik" viewBox="0 0 340 190" role="img" aria-label="Selisih pemasukan dan pengeluaran per bulan">
+    
+    <line class="grid" x1="36" x2="340" y1="8" y2="8"></line>
+    <text class="sumbu" x="30" y="11" text-anchor="end">5jt</text>
+    <line class="grid" x1="36" x2="340" y1="168" y2="168"></line>
+    <text class="sumbu" x="30" y="171" text-anchor="end">−5jt</text><line class="dasar" x1="36" x2="340" y1="88" y2="88"></line>
+      
+      
+      <text class="sumbu " x="48.666666666666664" y="184" text-anchor="middle">Jan</text>
+      
+      
+      <text class="sumbu " x="74" y="184" text-anchor="middle">Feb</text>
+      
+      
+      <text class="sumbu " x="99.33333333333333" y="184" text-anchor="middle">Mar</text>
+      
+      
+      <text class="sumbu " x="124.66666666666667" y="184" text-anchor="middle">Apr</text>
+      
+      
+      <text class="sumbu " x="149.99999999999997" y="184" text-anchor="middle">Mei</text>
+      
+      
+      <text class="sumbu " x="175.33333333333331" y="184" text-anchor="middle">Jun</text>
+      
+      
+      <text class="sumbu " x="200.66666666666666" y="184" text-anchor="middle">Jul</text>
+      
+      
+      <text class="sumbu " x="225.99999999999997" y="184" text-anchor="middle">Agu</text>
+      
+      <rect class="surplus tumbuh" style="animation-delay:280ms" x="243.33333333333331" y="53.495999999999995" width="16" height="34.504000000000005" rx="5"></rect>
+      <text class="sumbu " x="251.33333333333331" y="184" text-anchor="middle">Sep</text>
+      
+      <rect class="defisit tumbuh" style="animation-delay:315ms" x="268.6666666666667" y="88" width="16" height="13.439999999999998" rx="5"></rect>
+      <text class="sumbu " x="276.6666666666667" y="184" text-anchor="middle">Okt</text>
+      
+      <rect class="surplus tumbuh" style="animation-delay:350ms" x="294" y="46.312" width="16" height="41.688" rx="5"></rect>
+      <text class="sumbu " x="302" y="184" text-anchor="middle">Nov</text>
+      <rect class="pilih" x="315.66666666666663" y="8" width="23.333333333333332" height="160" rx="6"></rect>
+      <rect class="surplus tumbuh" style="animation-delay:385ms" x="319.3333333333333" y="22.792" width="16" height="65.208" rx="5"></rect>
+      <text class="sumbu aktif" x="327.3333333333333" y="184" text-anchor="middle">Des</text><rect class="hit" x="36" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-01">
+    <title>Januari 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="61.33333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-02">
+    <title>Februari 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="86.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-03">
+    <title>Maret 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="112" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-04">
+    <title>April 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="137.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-05">
+    <title>Mei 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="162.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-06">
+    <title>Juni 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="188" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-07">
+    <title>Juli 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="213.33333333333331" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-08">
+    <title>Agustus 2026: pemasukan Rp0, pengeluaran Rp0, selisih Rp0</title></rect><rect class="hit" x="238.66666666666666" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-09">
+    <title>September 2026: pemasukan Rp11.950.000, pengeluaran Rp9.793.500, selisih Rp2.156.500</title></rect><rect class="hit" x="264" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-10">
+    <title>Oktober 2026: pemasukan Rp11.800.000, pengeluaran Rp12.640.000, selisih −Rp840.000</title></rect><rect class="hit" x="289.3333333333333" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-11">
+    <title>November 2026: pemasukan Rp12.100.000, pengeluaran Rp9.494.500, selisih Rp2.605.500</title></rect><rect class="hit" x="314.66666666666663" y="0" width="25.333333333333332" height="190" data-aksi="lap-bulan" data-bulan="2026-12">
+    <title>Desember 2026: pemasukan Rp11.500.000, pengeluaran Rp7.424.500, selisih Rp4.075.500</title></rect></svg>
+        </div>
+    </div>
+    <div class="titik-grafik" role="tablist" aria-label="Jenis grafik">
+      <button type="button" role="tab" class="aktif" aria-selected="true" data-aksi="jenis-grafik" data-i="0"><span></span>Batang</button><button type="button" role="tab" class="" aria-selected="false" data-aksi="jenis-grafik" data-i="1"><span></span>Tren</button><button type="button" role="tab" class="" aria-selected="false" data-aksi="jenis-grafik" data-i="2"><span></span>Selisih</button>
+    </div>
+      <p class="detail-bulan"><b>Desember 2026</b> · Pemasukan Rp11.500.000 · Pengeluaran Rp7.424.500
+        <br><small>Ketuk bulan di grafik untuk melihat rinciannya.</small></p>
+      <button type="button" class="tombol-tambah" style="margin:0 0 12px" data-aksi="bagikan-laporan" data-bulan="2026-12">📤 Bagikan ringkasan Desember 2026</button>
+      <button type="button" class="tombol-tambah" style="margin:0 0 12px" data-aksi="bagikan-story" data-bulan="2026-12">📱 Bagikan ke Story (bisa tanpa nominal)</button>
+      <button type="button" class="tombol-tambah" style="margin:0 0 12px" data-aksi="riwayat-harga">🏷️ Riwayat harga barang dari struk</button>
+      <details class="tabel-data">
+        <summary>Lihat sebagai tabel</summary>
+        <table>
+          <thead><tr><th>Bulan</th><th>Pemasukan</th><th>Pengeluaran</th><th>Selisih</th></tr></thead>
+          <tbody><tr><td>Jan</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Feb</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Mar</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Apr</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Mei</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Jun</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Jul</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Agu</td><td>Rp0</td><td>Rp0</td><td>Rp0</td></tr><tr><td>Sep</td><td>Rp11.950.000</td><td>Rp9.793.500</td><td>Rp2.156.500</td></tr><tr><td>Okt</td><td>Rp11.800.000</td><td>Rp12.640.000</td><td>−Rp840.000</td></tr><tr><td>Nov</td><td>Rp12.100.000</td><td>Rp9.494.500</td><td>Rp2.605.500</td></tr><tr><td>Des</td><td>Rp11.500.000</td><td>Rp7.424.500</td><td>Rp4.075.500</td></tr></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="kartu">
+    <h3>Kekayaan bersih</h3>
+    <div class="banding" style="border:0;padding-top:0">
+      <span class="isi"><b>Rp42.237.500</b><small>akhir Desember 2026</small></span>
+      <span class="turun">▲ Rp5.841.000<small>sejak Sep</small></span>
+    </div>
+    <div class="slide-grafik diam" style="padding:0">
+      <svg class="grafik" viewBox="0 0 340 150" role="img" aria-label="Tren kekayaan bersih per bulan">
+        
+    <line class="grid" x1="40" x2="340" y1="10" y2="10"></line>
+    <text class="sumbu" x="34" y="13" text-anchor="end">50jt</text><text class="sumbu" x="52.5" y="144" text-anchor="middle">Jan</text><text class="sumbu" x="77.5" y="144" text-anchor="middle">Feb</text><text class="sumbu" x="102.5" y="144" text-anchor="middle">Mar</text><text class="sumbu" x="127.5" y="144" text-anchor="middle">Apr</text><text class="sumbu" x="152.5" y="144" text-anchor="middle">Mei</text><text class="sumbu" x="177.5" y="144" text-anchor="middle">Jun</text><text class="sumbu" x="202.5" y="144" text-anchor="middle">Jul</text><text class="sumbu" x="227.5" y="144" text-anchor="middle">Agu</text><text class="sumbu" x="252.5" y="144" text-anchor="middle">Sep</text><text class="sumbu" x="277.5" y="144" text-anchor="middle">Okt</text><text class="sumbu" x="302.5" y="144" text-anchor="middle">Nov</text><text class="sumbu" x="327.5" y="144" text-anchor="middle">Des</text><line class="dasar" x1="40" x2="340" y1="128" y2="128"></line>
+        <path class="area seri-1" d="M252.5,42.1 C260.8,42.8 269.2,44.1 277.5,44.1 C285.8,44.1 294.2,40.6 302.5,37.9 C310.8,35.3 319.2,31.5 327.5,28.3 L327.5,128 L252.5,128 Z"></path>
+        <path class="garis seri-1" d="M252.5,42.1 C260.8,42.8 269.2,44.1 277.5,44.1 C285.8,44.1 294.2,40.6 302.5,37.9 C310.8,35.3 319.2,31.5 327.5,28.3" pathLength="1"></path>
+        <circle class="titik seri-1" cx="252.5" cy="42.10426" r="2.8"></circle><circle class="titik seri-1" cx="277.5" cy="44.08666" r="2.8"></circle><circle class="titik seri-1" cx="302.5" cy="37.93768" r="2.8"></circle><circle class="titik seri-1" cx="327.5" cy="28.3195" r="2.8"></circle><rect class="hit" x="240" y="0" width="25" height="150">
+    <title>Akhir September 2026: Rp36.396.500</title></rect><rect class="hit" x="265" y="0" width="25" height="150">
+    <title>Akhir Oktober 2026: Rp35.556.500</title></rect><rect class="hit" x="290" y="0" width="25" height="150">
+    <title>Akhir November 2026: Rp38.162.000</title></rect><rect class="hit" x="315" y="0" width="25" height="150">
+    <title>Akhir Desember 2026: Rp42.237.500</title></rect>
+      </svg>
+    </div>
+    <p class="info-kecil" style="text-align:left;margin-top:6px">Dompet + tabungan + aset + piutang − utang. Dihitung mundur dari saldo sekarang, jadi perubahan nilai aset atau saldo yang disesuaikan tidak tercatat per bulan.</p>
+  </section>
+
+    <div class="pemilih-periode-lap">
+    <button type="button" data-aksi="lap-geser" data-geser="-1" aria-label="Periode sebelumnya"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+    <span><small>Rincian periode</small><b>Desember 2026</b></span>
+    <button type="button" data-aksi="lap-geser" data-geser="1" aria-label="Periode berikutnya" disabled=""><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+  </div>
+    <section class="kartu">
+    <div class="kepala-kartu"><h3>✨ Sorotan · Desember 2026</h3>
+      <button type="button" class="chip chip-kilas" data-aksi="kilas-putar" data-bulan="2026-12">▶ Rapor bulanan</button></div>
+    <div id="ringkas-ai"></div>
+    <div class="sorotan">
+      <div class="butir-sorotan buruk"><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.3 19a10 10 0 1 1 17.4 0"></path></svg></span>
+        <span class="isi"><b>Perkiraan akhir periode: Rp9.298.000</b><small>Kalau laju belanja tetap Rp267.688/hari · lewat Rp298.000 dari total anggaran</small></span></div>
+      <div class="butir-sorotan "><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><path d="M3 9.5h18M8 2.5v4M16 2.5v4"></path><path d="M7.5 13.5h3M7.5 17h6"></path></svg></span>
+        <span class="isi"><b>Rp309.354 per hari</b><small>Rata-rata pengeluaran selama 24 hari</small></span></div>
+      <div class="butir-sorotan baik"><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9.5c-.5-3-3.6-5.5-7.5-5.5C7.4 4 4 7 4 10.7c0 2 1 3.8 2.6 5V19h3v-1.5h4V19h3v-3.2c1-.7 1.8-1.6 2.3-2.8H21v-3.5z"></path><path d="M15.5 9.5h.01"></path></svg></span>
+        <span class="isi"><b>Tersisa 35% dari pemasukan</b><small>Bagus! Di atas 20% yang biasa disarankan</small></span></div>
+      <div class="butir-sorotan baik"><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"></path><path d="M16 17h6v-6"></path></svg></span>
+        <span class="isi"><b>Pengeluaran turun 9%</b><small>Dibanding November 2026 di hari ke-24 yang sama (Rp7.041.500) · tanpa pengeluaran wajib</small></span></div>
+      <div class="butir-sorotan "><span class="ikon-sorotan"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#3B82F6"></rect>
+      <path d="M7 10h5l4 18h19l4-13H14" fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15.5 16h22l-3 10H17.5z" fill="#3B82F6"></path>
+      <rect x="18" y="12" width="7" height="7" rx="1.5" fill="#22C55E"></rect>
+      <circle cx="26" cy="13" r="3.5" fill="#F97316"></circle>
+      <circle cx="18" cy="35" r="3.2" fill="#1E3A8A"></circle><circle cx="32" cy="35" r="3.2" fill="#1E3A8A"></circle></svg></span>
+        <span class="isi"><b>Belanja Harian paling besar</b><small>Rp2.490.000 · 34% dari pengeluaran</small></span></div>
+      <div class="butir-sorotan "><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path><path d="M12 15v2"></path></svg></span>
+        <span class="isi"><b>Pengeluaran wajib Rp1.000.000</b><small>Nafkah &amp;amp; Orang Tua · 13% dari pengeluaran, tidak dihitung boros</small></span></div>
+      <div class="butir-sorotan "><span class="ikon-sorotan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.7 0-3.3-2.3-5.6-3.6-7.3-.4 1.8-1.4 3-2.6 3.6.2-3.4-1.4-6.6-4.3-8.6.2 3-1.4 5-3 6.8C4.3 11.2 5 13.6 5 15.3 5 19.3 8 22 12 22z"></path></svg></span>
+        <span class="isi"><b>Paling boros: Kamis, 10 Des</b><small>Rp909.000 dalam sehari</small></span></div></div>
+    
+  </section>
+    <section class="kartu">
+    <h3>Pengeluaran per kategori</h3>
+    <div class="chips">
+      <button class="chip aktif" data-aksi="lap-tipe" data-mode="Pengeluaran">Pengeluaran</button>
+      <button class="chip " data-aksi="lap-tipe" data-mode="Pemasukan">Pemasukan</button>
+      <span class="pemisah-chip" aria-hidden="true"></span>
+      <button class="chip aktif" data-aksi="lap-kategori" data-mode="bulan">Desember 2026</button>
+      <button class="chip " data-aksi="lap-kategori" data-mode="tahun">Setahun 2026</button>
+    </div>
+    <div class="donat">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Komposisi pengeluaran per kategori">
+        <circle cx="60" cy="60" r="42" class="alas-donat"></circle>
+        <g transform="rotate(-90 60 60)"><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#0E7C86" stroke-dasharray="86.5036728971434 263.89378290154264" stroke-dashoffset="0" style="animation-delay:0ms"></circle><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#F5A524" stroke-dasharray="33.54364373379253 263.89378290154264" stroke-dashoffset="-88.5036728971434" style="animation-delay:90ms"></circle><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#2A78D6" stroke-dasharray="33.54364373379253 263.89378290154264" stroke-dashoffset="-124.04731663093594" style="animation-delay:180ms"></circle><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#E8553E" stroke-dasharray="27.78557344891814 263.89378290154264" stroke-dashoffset="-159.59096036472846" style="animation-delay:270ms"></circle><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#65A30D" stroke-dasharray="24.657732800344395 263.89378290154264" stroke-dashoffset="-189.3765338136466" style="animation-delay:360ms"></circle><circle class="busur-donat" cx="60" cy="60" r="42" stroke="#94A3B8" stroke-dasharray="45.85951628755164 263.89378290154264" stroke-dashoffset="-216.034266613991" style="animation-delay:450ms"></circle></g>
+        <text x="60" y="56" text-anchor="middle" class="donat-label">Total</text>
+        <text x="60" y="72" text-anchor="middle" class="donat-nilai">7,4jt</text>
+      </svg>
+      <ul class="legenda-donat">
+        <li><i style="background:#0E7C86"></i><span>Belanja Harian</span><b>34%</b></li>
+        <li><i style="background:#F5A524"></i><span>Nafkah &amp; Orang Tua</span><b>13%</b></li>
+        <li><i style="background:#2A78D6"></i><span>Makan &amp; Minum</span><b>13%</b></li>
+        <li><i style="background:#E8553E"></i><span>Tagihan &amp; Utilitas</span><b>11%</b></li>
+        <li><i style="background:#65A30D"></i><span>Pendidikan</span><b>10%</b></li>
+        <li><i style="background:#94A3B8"></i><span>Lainnya</span><b>18%</b></li></ul>
+    </div>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Belanja Harian" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#3B82F6"></rect>
+      <path d="M7 10h5l4 18h19l4-13H14" fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15.5 16h22l-3 10H17.5z" fill="#3B82F6"></path>
+      <rect x="18" y="12" width="7" height="7" rx="1.5" fill="#22C55E"></rect>
+      <circle cx="26" cy="13" r="3.5" fill="#F97316"></circle>
+      <circle cx="18" cy="35" r="3.2" fill="#1E3A8A"></circle><circle cx="32" cy="35" r="3.2" fill="#1E3A8A"></circle></svg></span>
+      <span class="nama">Belanja Harian</span>
+      <span class="nilai">Rp2.490.000 <small>34%</small></span>
+      <span class="bar"><i style="width:100%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Nafkah &amp; Orang Tua" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#14B8A6"></rect>
+      <circle cx="15" cy="13" r="5" fill="#FCD34D"></circle>
+      <circle cx="33" cy="13" r="5" fill="#FCD34D"></circle>
+      <path d="M8 38v-9a7 7 0 0 1 14 0v9z" fill="#14B8A6"></path>
+      <path d="M26 38v-9a7 7 0 0 1 14 0v9z" fill="#0E7C86"></path>
+      <circle cx="24" cy="24" r="4" fill="#FDBA74"></circle>
+      <path d="M18.5 40v-4.5a5.5 5.5 0 0 1 11 0V40z" fill="#F97316"></path>
+      <path d="M24 9.5c-1.2-1.6-3.6-.8-3.3 1.1.3 1.6 3.3 3.4 3.3 3.4s3-1.8 3.3-3.4c.3-1.9-2.1-2.7-3.3-1.1z" fill="#EC4899"></path></svg></span>
+      <span class="nama">Nafkah &amp; Orang Tua</span>
+      <span class="nilai">Rp1.000.000 <small>13%</small></span>
+      <span class="bar"><i style="width:40.16064257028113%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Makan &amp; Minum" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <path d="M29 7l7 15M34 6l5 15" stroke="#92400E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M9 23h30a15 13 0 0 1-30 0z" fill="#EF4444"></path>
+      <path d="M9 23h30" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M14 22c1.5-3 3 0 4.5-3s3 0 4.5-3 3 0 4.5-3" fill="none" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15 28h18" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="18" y="35" width="12" height="3.5" rx="1.75" fill="#B91C1C"></rect></svg></span>
+      <span class="nama">Makan &amp; Minum</span>
+      <span class="nilai">Rp1.000.000 <small>13%</small></span>
+      <span class="bar"><i style="width:40.16064257028113%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Tagihan &amp; Utilitas" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <path d="M24 8a11 11 0 0 1 6.5 19.8c-1 .8-1.5 2-1.5 3.2V32H19v-1c0-1.2-.5-2.4-1.5-3.2A11 11 0 0 1 24 8z" fill="#FACC15"></path>
+      <path d="M20 19a5 5 0 0 1 4-4" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="19" y="32" width="10" height="4" rx="1.5" fill="#9CA3AF"></rect>
+      <rect x="20.5" y="36" width="7" height="3.5" rx="1.5" fill="#6B7280"></rect>
+      <path d="M8 18h3M37 18h3M11 8.5l2 2M37 8.5l-2 2" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <span class="nama">Tagihan &amp; Utilitas</span>
+      <span class="nilai">Rp838.000 <small>11%</small></span>
+      <span class="bar"><i style="width:33.65461847389558%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Pendidikan" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#8B5CF6"></rect>
+      <rect x="9" y="30" width="30" height="8" rx="2" fill="#8B5CF6"></rect><path d="M12 32.5h20" stroke="#EDE9FE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="11" y="21" width="26" height="8" rx="2" fill="#22C55E"></rect><path d="M14 23.5h17" stroke="#DCFCE7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="8" y="12" width="28" height="8" rx="2" fill="#F97316" transform="rotate(-6 22 16)"></rect>
+      <path d="M33 34v6l2.5-1.5L38 40v-6" fill="#EF4444"></path></svg></span>
+      <span class="nama">Pendidikan</span>
+      <span class="nilai">Rp750.000 <small>10%</small></span>
+      <span class="bar"><i style="width:30.120481927710845%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Anak" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <circle cx="24" cy="25" r="13" fill="#FDBA74"></circle>
+      <path d="M21 12.5c0-3 5-3 4.5 0-.3 1.5-2 1.8-2 3" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="19" cy="24" r="1.8" fill="#1F2937"></circle><circle cx="29" cy="24" r="1.8" fill="#1F2937"></circle>
+      <circle cx="16" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle><circle cx="32" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle>
+      <circle cx="24" cy="31" r="3.4" fill="#38BDF8"></circle><circle cx="24" cy="31" r="1.4" fill="#E0F2FE"></circle></svg></span>
+      <span class="nama">Anak</span>
+      <span class="nilai">Rp448.000 <small>6%</small></span>
+      <span class="bar"><i style="width:17.991967871485944%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Transportasi" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <rect x="10" y="9" width="18" height="30" rx="3" fill="#EF4444"></rect>
+      <rect x="13" y="13" width="12" height="8" rx="1.5" fill="#FEF3C7"></rect>
+      <rect x="8" y="37" width="22" height="4" rx="2" fill="#7F1D1D"></rect>
+      <path d="M28 16h4l4 5v12a2.5 2.5 0 0 1-5 0v-6h-3" fill="none" stroke="#374151" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M19 26c2 3 2 5 0 6.5-2-1.5-2-3.5 0-6.5z" fill="#FACC15"></path></svg></span>
+      <span class="nama">Transportasi</span>
+      <span class="nilai">Rp335.500 <small>5%</small></span>
+      <span class="bar"><i style="width:13.473895582329318%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Sosial &amp; Donasi" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EC4899"></rect>
+      <path d="M24 33s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 35 19c0 7.5-11 14-11 14z" fill="#EC4899"></path>
+      <path d="M17 18a3 3 0 0 1 3-3" fill="none" stroke="#FBCFE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M6 30c3 0 5 1 7 3l4 4h14l4-4c2-2 4-3 7-3" fill="none" stroke="#FDBA74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <span class="nama">Sosial &amp; Donasi</span>
+      <span class="nilai">Rp200.000 <small>3%</small></span>
+      <span class="bar"><i style="width:8.032128514056225%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Hiburan" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#6366F1"></rect>
+      <rect x="9" y="20" width="30" height="19" rx="3" fill="#1F2937"></rect>
+      <path d="M9 20l29-6.5 1.3 5.6L10.3 25.6z" fill="#F9FAFB"></path>
+      <path d="M15 18.6l3.5 4.5M22.5 16.9l3.5 4.5M30 15.2l3.5 4.5" stroke="#1F2937" stroke-width="3"></path>
+      <path d="M21 26.5v8l7-4z" fill="#818CF8"></path></svg></span>
+      <span class="nama">Hiburan</span>
+      <span class="nilai">Rp161.000 <small>2%</small></span>
+      <span class="bar"><i style="width:6.4658634538152615%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Pakaian" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#0EA5E9"></rect>
+      <path d="M18 9l-10 5 3.5 8 4-1.5V39h17V20.5l4 1.5 3.5-8-10-5c-1 3-3.5 4.5-6 4.5s-5-1.5-6-4.5z" fill="#0EA5E9"></path>
+      <path d="M18 9c1 3 3.5 4.5 6 4.5s5-1.5 6-4.5" fill="none" stroke="#0369A1" stroke-width="2"></path>
+      <path d="M19 27h10" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <span class="nama">Pakaian</span>
+      <span class="nilai">Rp152.000 <small>2%</small></span>
+      <span class="bar"><i style="width:6.104417670682731%"></i></span>
+    </button>
+    <button class="bar-item bisa-ketuk" type="button" data-aksi="tren-kategori" data-nama="Rumah Tangga" data-tipe="Pengeluaran">
+      <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F97316"></rect>
+      <rect x="12" y="21" width="24" height="18" rx="2" fill="#FFF7ED"></rect>
+      <path d="M7 23L24 9l17 14" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="20.5" y="28" width="7" height="11" rx="1.5" fill="#F97316"></rect>
+      <rect x="14.5" y="25" width="5" height="5" rx="1" fill="#7DD3FC"></rect>
+      <rect x="31" y="11" width="4" height="7" rx="1" fill="#9A3412"></rect></svg></span>
+      <span class="nama">Rumah Tangga</span>
+      <span class="nilai">Rp50.000 <small>1%</small></span>
+      <span class="bar"><i style="width:2.0080321285140563%"></i></span>
+    </button><p class="info-kecil" style="margin-top:4px">Ketuk kategori untuk melihat trennya &amp; transaksinya.</p>
+  </section>
+    <section class="kartu">
+    <h3>Anggaran vs realisasi · 2026</h3>
+    <div class="daftar-anggaran-lap">
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Makan &amp; Minum" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <path d="M29 7l7 15M34 6l5 15" stroke="#92400E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M9 23h30a15 13 0 0 1-30 0z" fill="#EF4444"></path>
+      <path d="M9 23h30" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M14 22c1.5-3 3 0 4.5-3s3 0 4.5-3 3 0 4.5-3" fill="none" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15 28h18" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="18" y="35" width="12" height="3.5" rx="1.75" fill="#B91C1C"></rect></svg></span>
+        <span class="isi"><b>Makan &amp; Minum</b>
+          <small>Lewat 3 dari 4 bulan</small></span>
+        <span class="nilai">Rp1.000.000<small>/ Rp1.200.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="lewat " title="Sep: Rp2.300.500 · lewat anggaran"></i><i class="lewat " title="Okt: Rp1.732.500 · lewat anggaran"></i><i class="lewat " title="Nov: Rp2.181.000 · lewat anggaran"></i><i class="hampir dipilih" title="Des: Rp1.000.000 · hampir habis"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Belanja Harian" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#3B82F6"></rect>
+      <path d="M7 10h5l4 18h19l4-13H14" fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15.5 16h22l-3 10H17.5z" fill="#3B82F6"></path>
+      <rect x="18" y="12" width="7" height="7" rx="1.5" fill="#22C55E"></rect>
+      <circle cx="26" cy="13" r="3.5" fill="#F97316"></circle>
+      <circle cx="18" cy="35" r="3.2" fill="#1E3A8A"></circle><circle cx="32" cy="35" r="3.2" fill="#1E3A8A"></circle></svg></span>
+        <span class="isi"><b>Belanja Harian</b>
+          <small>Lewat 2 dari 4 bulan</small></span>
+        <span class="nilai">Rp2.490.000<small>/ Rp2.500.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="lewat " title="Sep: Rp2.583.000 · lewat anggaran"></i><i class="lewat " title="Okt: Rp3.293.000 · lewat anggaran"></i><i class="hampir " title="Nov: Rp2.019.000 · hampir habis"></i><i class="hampir dipilih" title="Des: Rp2.490.000 · hampir habis"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Anak" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <circle cx="24" cy="25" r="13" fill="#FDBA74"></circle>
+      <path d="M21 12.5c0-3 5-3 4.5 0-.3 1.5-2 1.8-2 3" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="19" cy="24" r="1.8" fill="#1F2937"></circle><circle cx="29" cy="24" r="1.8" fill="#1F2937"></circle>
+      <circle cx="16" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle><circle cx="32" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle>
+      <circle cx="24" cy="31" r="3.4" fill="#38BDF8"></circle><circle cx="24" cy="31" r="1.4" fill="#E0F2FE"></circle></svg></span>
+        <span class="isi"><b>Anak</b>
+          <small>Lewat 2 dari 4 bulan</small></span>
+        <span class="nilai">Rp448.000<small>/ Rp900.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="hampir " title="Sep: Rp885.000 · hampir habis"></i><i class="lewat " title="Okt: Rp994.000 · lewat anggaran"></i><i class="lewat " title="Nov: Rp925.000 · lewat anggaran"></i><i class="aman dipilih" title="Des: Rp448.000 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Kesehatan" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EC4899"></rect>
+      <g transform="rotate(-45 24 24)">
+        <rect x="9" y="17" width="30" height="14" rx="7" fill="#F9FAFB"></rect>
+        <path d="M24 17h8a7 7 0 0 1 0 14h-8z" fill="#EC4899"></path>
+        <rect x="9" y="17" width="30" height="14" rx="7" fill="none" stroke="#BE185D" stroke-width="1.6"></rect>
+        <path d="M14 21h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </g>
+      <circle cx="36" cy="36" r="4.5" fill="#FDE68A"></circle><path d="M33 36h6" stroke="#D97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="isi"><b>Kesehatan</b>
+          <small>Lewat 2 dari 4 bulan</small></span>
+        <span class="nilai">Rp0<small>/ Rp500.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="hampir " title="Sep: Rp488.000 · hampir habis"></i><i class="lewat " title="Okt: Rp639.000 · lewat anggaran"></i><i class="lewat " title="Nov: Rp550.000 · lewat anggaran"></i><i class="aman dipilih" title="Des: Rp0 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Transportasi" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <rect x="10" y="9" width="18" height="30" rx="3" fill="#EF4444"></rect>
+      <rect x="13" y="13" width="12" height="8" rx="1.5" fill="#FEF3C7"></rect>
+      <rect x="8" y="37" width="22" height="4" rx="2" fill="#7F1D1D"></rect>
+      <path d="M28 16h4l4 5v12a2.5 2.5 0 0 1-5 0v-6h-3" fill="none" stroke="#374151" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M19 26c2 3 2 5 0 6.5-2-1.5-2-3.5 0-6.5z" fill="#FACC15"></path></svg></span>
+        <span class="isi"><b>Transportasi</b>
+          <small>Lewat 1 dari 4 bulan</small></span>
+        <span class="nilai">Rp335.500<small>/ Rp500.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="aman " title="Sep: Rp278.000 · aman"></i><i class="lewat " title="Okt: Rp1.310.500 · lewat anggaran"></i><i class="hampir " title="Nov: Rp467.500 · hampir habis"></i><i class="aman dipilih" title="Des: Rp335.500 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Sosial &amp; Donasi" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EC4899"></rect>
+      <path d="M24 33s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 35 19c0 7.5-11 14-11 14z" fill="#EC4899"></path>
+      <path d="M17 18a3 3 0 0 1 3-3" fill="none" stroke="#FBCFE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M6 30c3 0 5 1 7 3l4 4h14l4-4c2-2 4-3 7-3" fill="none" stroke="#FDBA74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="isi"><b>Sosial &amp; Donasi</b>
+          <small>Lewat 1 dari 4 bulan</small></span>
+        <span class="nilai">Rp200.000<small>/ Rp300.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="lewat " title="Sep: Rp304.000 · lewat anggaran"></i><i class="hampir " title="Okt: Rp249.000 · hampir habis"></i><i class="aman " title="Nov: Rp235.000 · aman"></i><i class="aman dipilih" title="Des: Rp200.000 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Hiburan" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#6366F1"></rect>
+      <rect x="9" y="20" width="30" height="19" rx="3" fill="#1F2937"></rect>
+      <path d="M9 20l29-6.5 1.3 5.6L10.3 25.6z" fill="#F9FAFB"></path>
+      <path d="M15 18.6l3.5 4.5M22.5 16.9l3.5 4.5M30 15.2l3.5 4.5" stroke="#1F2937" stroke-width="3"></path>
+      <path d="M21 26.5v8l7-4z" fill="#818CF8"></path></svg></span>
+        <span class="isi"><b>Hiburan</b>
+          <small>Lewat 1 dari 4 bulan</small></span>
+        <span class="nilai">Rp161.000<small>/ Rp500.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="aman " title="Sep: Rp312.000 · aman"></i><i class="lewat " title="Okt: Rp1.568.000 · lewat anggaran"></i><i class="aman " title="Nov: Rp339.000 · aman"></i><i class="aman dipilih" title="Des: Rp161.000 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Pendidikan" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#8B5CF6"></rect>
+      <rect x="9" y="30" width="30" height="8" rx="2" fill="#8B5CF6"></rect><path d="M12 32.5h20" stroke="#EDE9FE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="11" y="21" width="26" height="8" rx="2" fill="#22C55E"></rect><path d="M14 23.5h17" stroke="#DCFCE7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="8" y="12" width="28" height="8" rx="2" fill="#F97316" transform="rotate(-6 22 16)"></rect>
+      <path d="M33 34v6l2.5-1.5L38 40v-6" fill="#EF4444"></path></svg></span>
+        <span class="isi"><b>Pendidikan</b>
+          <small>Aman 4 bulan 👍</small></span>
+        <span class="nilai">Rp750.000<small>/ Rp800.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="hampir " title="Sep: Rp750.000 · hampir habis"></i><i class="hampir " title="Okt: Rp750.000 · hampir habis"></i><i class="hampir " title="Nov: Rp750.000 · hampir habis"></i><i class="hampir dipilih" title="Des: Rp750.000 · hampir habis"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Tagihan &amp; Utilitas" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <path d="M24 8a11 11 0 0 1 6.5 19.8c-1 .8-1.5 2-1.5 3.2V32H19v-1c0-1.2-.5-2.4-1.5-3.2A11 11 0 0 1 24 8z" fill="#FACC15"></path>
+      <path d="M20 19a5 5 0 0 1 4-4" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="19" y="32" width="10" height="4" rx="1.5" fill="#9CA3AF"></rect>
+      <rect x="20.5" y="36" width="7" height="3.5" rx="1.5" fill="#6B7280"></rect>
+      <path d="M8 18h3M37 18h3M11 8.5l2 2M37 8.5l-2 2" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="isi"><b>Tagihan &amp; Utilitas</b>
+          <small>Aman 4 bulan 👍</small></span>
+        <span class="nilai">Rp838.000<small>/ Rp1.400.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="aman " title="Sep: Rp868.000 · aman"></i><i class="aman " title="Okt: Rp836.000 · aman"></i><i class="aman " title="Nov: Rp863.000 · aman"></i><i class="aman dipilih" title="Des: Rp838.000 · aman"></i></span>
+      </button>
+      <button type="button" class="baris-anggaran-lap" data-aksi="tren-kategori" data-nama="Rumah Tangga" data-tipe="Pengeluaran">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F97316"></rect>
+      <rect x="12" y="21" width="24" height="18" rx="2" fill="#FFF7ED"></rect>
+      <path d="M7 23L24 9l17 14" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="20.5" y="28" width="7" height="11" rx="1.5" fill="#F97316"></rect>
+      <rect x="14.5" y="25" width="5" height="5" rx="1" fill="#7DD3FC"></rect>
+      <rect x="31" y="11" width="4" height="7" rx="1" fill="#9A3412"></rect></svg></span>
+        <span class="isi"><b>Rumah Tangga</b>
+          <small>Aman 4 bulan 👍</small></span>
+        <span class="nilai">Rp50.000<small>/ Rp400.000</small></span>
+        <span class="strip-anggaran" aria-hidden="true"><i class="kosong " title="Jan: Rp0 · belum ada data"></i><i class="kosong " title="Feb: Rp0 · belum ada data"></i><i class="kosong " title="Mar: Rp0 · belum ada data"></i><i class="kosong " title="Apr: Rp0 · belum ada data"></i><i class="kosong " title="Mei: Rp0 · belum ada data"></i><i class="kosong " title="Jun: Rp0 · belum ada data"></i><i class="kosong " title="Jul: Rp0 · belum ada data"></i><i class="kosong " title="Agu: Rp0 · belum ada data"></i><i class="aman " title="Sep: Rp25.000 · aman"></i><i class="aman " title="Okt: Rp50.000 · aman"></i><i class="aman " title="Nov: Rp165.000 · aman"></i><i class="aman dipilih" title="Des: Rp50.000 · aman"></i></span>
+      </button></div>
+    <div class="legenda-anggaran">
+      <i class="aman"></i><small>aman</small><i class="hampir"></i><small>≥80%</small><i class="lewat"></i><small>lewat</small>
+    </div>
+    <p class="info-kecil" style="text-align:left;margin-top:6px">Dibanding anggaran yang berlaku sekarang; tambahan sisa amplop tidak dihitung.</p>
+  </section>
+    <section class="kartu">
+    <h3>Pola belanja harian</h3>
+    <div class="kal-panas">
+      <div class="kepala-panas"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+      <div class="grid-panas"><span class="sel-panas kosong"></span><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-01" data-n="44000" data-k="2" aria-label="Selasa, 1 Des: Rp44.000">1</button><button type="button" class="sel-panas t4  " data-aksi="hari-laporan" data-tgl="2026-12-02" data-n="1124000" data-k="4" aria-label="Rabu, 2 Des: Rp1.124.000">2</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-03" data-n="150000" data-k="3" aria-label="Kamis, 3 Des: Rp150.000">3</button><button type="button" class="sel-panas t3  " data-aksi="hari-laporan" data-tgl="2026-12-04" data-n="695000" data-k="3" aria-label="Jumat, 4 Des: Rp695.000">4</button><button type="button" class="sel-panas t3  " data-aksi="hari-laporan" data-tgl="2026-12-05" data-n="690000" data-k="3" aria-label="Sabtu, 5 Des: Rp690.000">5</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-06" data-n="134000" data-k="1" aria-label="Minggu, 6 Des: Rp134.000">6</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-07" data-n="30500" data-k="1" aria-label="Senin, 7 Des: Rp30.500">7</button><button type="button" class="sel-panas t3  " data-aksi="hari-laporan" data-tgl="2026-12-08" data-n="579000" data-k="4" aria-label="Selasa, 8 Des: Rp579.000">8</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-09" data-n="238500" data-k="2" aria-label="Rabu, 9 Des: Rp238.500">9</button><button type="button" class="sel-panas t4  " data-aksi="hari-laporan" data-tgl="2026-12-10" data-n="909000" data-k="5" aria-label="Kamis, 10 Des: Rp909.000">10</button><button type="button" class="sel-panas t2  " data-aksi="hari-laporan" data-tgl="2026-12-11" data-n="350000" data-k="3" aria-label="Jumat, 11 Des: Rp350.000">11</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-12" data-n="159000" data-k="2" aria-label="Sabtu, 12 Des: Rp159.000">12</button><button type="button" class="sel-panas t2  " data-aksi="hari-laporan" data-tgl="2026-12-13" data-n="302500" data-k="4" aria-label="Minggu, 13 Des: Rp302.500">13</button><button type="button" class="sel-panas t2  " data-aksi="hari-laporan" data-tgl="2026-12-14" data-n="372500" data-k="5" aria-label="Senin, 14 Des: Rp372.500">14</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-15" data-n="26500" data-k="1" aria-label="Selasa, 15 Des: Rp26.500">15</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-16" data-n="179000" data-k="4" aria-label="Rabu, 16 Des: Rp179.000">16</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-17" data-n="154000" data-k="2" aria-label="Kamis, 17 Des: Rp154.000">17</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-18" data-n="138500" data-k="3" aria-label="Jumat, 18 Des: Rp138.500">18</button><button type="button" class="sel-panas t2  " data-aksi="hari-laporan" data-tgl="2026-12-19" data-n="433000" data-k="3" aria-label="Sabtu, 19 Des: Rp433.000">19</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-20" data-n="208000" data-k="2" aria-label="Minggu, 20 Des: Rp208.000">20</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-21" data-n="127500" data-k="2" aria-label="Senin, 21 Des: Rp127.500">21</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-22" data-n="140000" data-k="1" aria-label="Selasa, 22 Des: Rp140.000">22</button><button type="button" class="sel-panas t1  " data-aksi="hari-laporan" data-tgl="2026-12-23" data-n="218000" data-k="2" aria-label="Kemarin: Rp218.000">23</button><button type="button" class="sel-panas t1 hari-ini " data-aksi="hari-laporan" data-tgl="2026-12-24" data-n="22000" data-k="1" aria-label="Hari ini: Rp22.000">24</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-25" data-n="0" data-k="0" aria-label="Besok: Rp0">25</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-26" data-n="0" data-k="0" aria-label="Sabtu, 26 Des: Rp0">26</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-27" data-n="0" data-k="0" aria-label="Minggu, 27 Des: Rp0">27</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-28" data-n="0" data-k="0" aria-label="Senin, 28 Des: Rp0">28</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-29" data-n="0" data-k="0" aria-label="Selasa, 29 Des: Rp0">29</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-30" data-n="0" data-k="0" aria-label="Rabu, 30 Des: Rp0">30</button><button type="button" class="sel-panas t0  nanti" data-aksi="hari-laporan" data-tgl="2026-12-31" data-n="0" data-k="0" aria-label="Kamis, 31 Des: Rp0">31</button></div>
+      <div class="skala-panas"><small>Sedikit</small><i class="t0"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><small>Banyak</small></div>
+    </div>
+    <h4 class="sub-laporan">Rata-rata per hari dalam seminggu</h4>
+    <div class="pola-pekan">
+      <div class=""><span class="nilai-pekan">176,8rb</span>
+        <span class="batang-pekan"><i style="height:40.20081462536706%"></i></span><small>Sen</small></div>
+      <div class=""><span class="nilai-pekan">197,4rb</span>
+        <span class="batang-pekan"><i style="height:44.870701903949985%"></i></span><small>Sel</small></div>
+      <div class="puncak"><span class="nilai-pekan">439,9rb</span>
+        <span class="batang-pekan"><i style="height:100%"></i></span><small>Rab</small></div>
+      <div class=""><span class="nilai-pekan">308,8rb</span>
+        <span class="batang-pekan"><i style="height:70.19039499857914%"></i></span><small>Kam</small></div>
+      <div class=""><span class="nilai-pekan">394,5rb</span>
+        <span class="batang-pekan"><i style="height:89.6845694799659%"></i></span><small>Jum</small></div>
+      <div class=""><span class="nilai-pekan">427,3rb</span>
+        <span class="batang-pekan"><i style="height:97.14881121530738%"></i></span><small>Sab</small></div>
+      <div class=""><span class="nilai-pekan">214,8rb</span>
+        <span class="batang-pekan"><i style="height:48.83963247134603%"></i></span><small>Min</small></div></div>
+    <p class="info-kecil" style="text-align:left;margin:8px 0 0">Paling banyak keluar uang di hari <b>Rabu</b>.</p>
+  </section><section class="kartu" style="padding-bottom:6px">
+    <h3>Pengeluaran terbesar · Desember 2026</h3>
+    <div class="trx-geser ">
+    <div class="latar-geser" aria-hidden="true"><span class="ulang">🔁 Catat lagi</span><span class="hapus">🗑 Hapus</span></div>
+    <button class="trx" data-aksi="edit-trx" data-id="coba-008awFjKJoYs54XZ">
+      <span class="ikon-bulat"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#14B8A6"></rect>
+      <circle cx="15" cy="13" r="5" fill="#FCD34D"></circle>
+      <circle cx="33" cy="13" r="5" fill="#FCD34D"></circle>
+      <path d="M8 38v-9a7 7 0 0 1 14 0v9z" fill="#14B8A6"></path>
+      <path d="M26 38v-9a7 7 0 0 1 14 0v9z" fill="#0E7C86"></path>
+      <circle cx="24" cy="24" r="4" fill="#FDBA74"></circle>
+      <path d="M18.5 40v-4.5a5.5 5.5 0 0 1 11 0V40z" fill="#F97316"></path>
+      <path d="M24 9.5c-1.2-1.6-3.6-.8-3.3 1.1.3 1.6 3.3 3.4 3.3 3.4s3-1.8 3.3-3.4c.3-1.9-2.1-2.7-3.3-1.1z" fill="#EC4899"></path></svg></span>
+      <span class="trx-isi"><b>Kiriman bulanan orang tua</b><small>Nafkah &amp; Orang Tua · BCA</small></span>
+      <span class="nominal keluar">−Rp1.000.000</span>
+    </button>
+  </div><div class="trx-geser ">
+    <div class="latar-geser" aria-hidden="true"><span class="ulang">🔁 Catat lagi</span><span class="hapus">🗑 Hapus</span></div>
+    <button class="trx" data-aksi="edit-trx" data-id="coba-008xZ1TK2v3jrqTl">
+      <span class="ikon-bulat"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#8B5CF6"></rect>
+      <rect x="9" y="30" width="30" height="8" rx="2" fill="#8B5CF6"></rect><path d="M12 32.5h20" stroke="#EDE9FE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="11" y="21" width="26" height="8" rx="2" fill="#22C55E"></rect><path d="M14 23.5h17" stroke="#DCFCE7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="8" y="12" width="28" height="8" rx="2" fill="#F97316" transform="rotate(-6 22 16)"></rect>
+      <path d="M33 34v6l2.5-1.5L38 40v-6" fill="#EF4444"></path></svg></span>
+      <span class="trx-isi"><b>SPP sekolah Kakak</b><small>Pendidikan · BCA</small></span>
+      <span class="nominal keluar">−Rp750.000</span>
+    </button>
+  </div><div class="trx-geser ">
+    <div class="latar-geser" aria-hidden="true"><span class="ulang">🔁 Catat lagi</span><span class="hapus">🗑 Hapus</span></div>
+    <button class="trx" data-aksi="edit-trx" data-id="coba-008jgCNRLFw5f1cS">
+      <span class="ikon-bulat"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#3B82F6"></rect>
+      <path d="M7 10h5l4 18h19l4-13H14" fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15.5 16h22l-3 10H17.5z" fill="#3B82F6"></path>
+      <rect x="18" y="12" width="7" height="7" rx="1.5" fill="#22C55E"></rect>
+      <circle cx="26" cy="13" r="3.5" fill="#F97316"></circle>
+      <circle cx="18" cy="35" r="3.2" fill="#1E3A8A"></circle><circle cx="32" cy="35" r="3.2" fill="#1E3A8A"></circle></svg></span>
+      <span class="trx-isi"><b>Belanja bulanan di supermarket</b><small>Belanja Harian · BCA</small></span>
+      <span class="nominal keluar">−Rp562.000</span>
+    </button>
+  </div><div class="trx-geser ">
+    <div class="latar-geser" aria-hidden="true"><span class="ulang">🔁 Catat lagi</span><span class="hapus">🗑 Hapus</span></div>
+    <button class="trx" data-aksi="edit-trx" data-id="coba-008mknlTD3nrqTdm">
+      <span class="ikon-bulat"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <path d="M24 8a11 11 0 0 1 6.5 19.8c-1 .8-1.5 2-1.5 3.2V32H19v-1c0-1.2-.5-2.4-1.5-3.2A11 11 0 0 1 24 8z" fill="#FACC15"></path>
+      <path d="M20 19a5 5 0 0 1 4-4" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="19" y="32" width="10" height="4" rx="1.5" fill="#9CA3AF"></rect>
+      <rect x="20.5" y="36" width="7" height="3.5" rx="1.5" fill="#6B7280"></rect>
+      <path d="M8 18h3M37 18h3M11 8.5l2 2M37 8.5l-2 2" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <span class="trx-isi"><b>Token listrik</b><small>Tagihan &amp; Utilitas · BCA</small></span>
+      <span class="nominal keluar">−Rp453.000</span>
+    </button>
+  </div><div class="trx-geser ">
+    <div class="latar-geser" aria-hidden="true"><span class="ulang">🔁 Catat lagi</span><span class="hapus">🗑 Hapus</span></div>
+    <button class="trx" data-aksi="edit-trx" data-id="coba-008rONIKWCwPLfhz">
+      <span class="ikon-bulat"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <path d="M24 8a11 11 0 0 1 6.5 19.8c-1 .8-1.5 2-1.5 3.2V32H19v-1c0-1.2-.5-2.4-1.5-3.2A11 11 0 0 1 24 8z" fill="#FACC15"></path>
+      <path d="M20 19a5 5 0 0 1 4-4" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="19" y="32" width="10" height="4" rx="1.5" fill="#9CA3AF"></rect>
+      <rect x="20.5" y="36" width="7" height="3.5" rx="1.5" fill="#6B7280"></rect>
+      <path d="M8 18h3M37 18h3M11 8.5l2 2M37 8.5l-2 2" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <span class="trx-isi"><b>Internet rumah</b><small>Tagihan &amp; Utilitas · BCA</small></span>
+      <span class="nominal keluar">−Rp385.000</span>
+    </button>
+  </div>
+  </section>
+    <section class="kartu">
+    <h3>Dibanding November 2026</h3>
+    <div class="chips">
+      <button class="chip aktif" data-aksi="lap-banding" data-mode="lalu">Periode lalu</button>
+      <button class="chip " data-aksi="lap-banding" data-mode="tahun">Sama, tahun lalu</button>
+    </div>
+    <p class="info-kecil" style="text-align:left;margin:-6px 0 4px">Periode ini baru berjalan 24 hari, jadi keduanya dihitung sampai hari ke-24 saja.</p>
+    <div class="banding"><span class="isi"><b>Total di luar pengeluaran wajib</b><small>Rp7.041.500 → Rp6.424.500</small></span><span class="turun">▼ Rp617.000 (−9%)</span></div>
+    
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <path d="M29 7l7 15M34 6l5 15" stroke="#92400E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M9 23h30a15 13 0 0 1-30 0z" fill="#EF4444"></path>
+      <path d="M9 23h30" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M14 22c1.5-3 3 0 4.5-3s3 0 4.5-3 3 0 4.5-3" fill="none" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15 28h18" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <rect x="18" y="35" width="12" height="3.5" rx="1.75" fill="#B91C1C"></rect></svg></span>
+        <span class="isi"><b>Makan &amp; Minum</b><small>Rp1.913.000 → Rp1.000.000</small></span>
+        <span class="turun">▼ Rp913.000 (−48%)</span>
+      </div>
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#3B82F6"></rect>
+      <path d="M7 10h5l4 18h19l4-13H14" fill="none" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M15.5 16h22l-3 10H17.5z" fill="#3B82F6"></path>
+      <rect x="18" y="12" width="7" height="7" rx="1.5" fill="#22C55E"></rect>
+      <circle cx="26" cy="13" r="3.5" fill="#F97316"></circle>
+      <circle cx="18" cy="35" r="3.2" fill="#1E3A8A"></circle><circle cx="32" cy="35" r="3.2" fill="#1E3A8A"></circle></svg></span>
+        <span class="isi"><b>Belanja Harian</b><small>Rp1.760.000 → Rp2.490.000</small></span>
+        <span class="naik">▲ Rp730.000 (+41%)</span>
+      </div>
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EC4899"></rect>
+      <g transform="rotate(-45 24 24)">
+        <rect x="9" y="17" width="30" height="14" rx="7" fill="#F9FAFB"></rect>
+        <path d="M24 17h8a7 7 0 0 1 0 14h-8z" fill="#EC4899"></path>
+        <rect x="9" y="17" width="30" height="14" rx="7" fill="none" stroke="#BE185D" stroke-width="1.6"></rect>
+        <path d="M14 21h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </g>
+      <circle cx="36" cy="36" r="4.5" fill="#FDE68A"></circle><path d="M33 36h6" stroke="#D97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="isi"><b>Kesehatan</b><small>Rp250.000 → Rp0</small></span>
+        <span class="turun">▼ Rp250.000 (−100%)</span>
+      </div>
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#0EA5E9"></rect>
+      <path d="M18 9l-10 5 3.5 8 4-1.5V39h17V20.5l4 1.5 3.5-8-10-5c-1 3-3.5 4.5-6 4.5s-5-1.5-6-4.5z" fill="#0EA5E9"></path>
+      <path d="M18 9c1 3 3.5 4.5 6 4.5s5-1.5 6-4.5" fill="none" stroke="#0369A1" stroke-width="2"></path>
+      <path d="M19 27h10" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="isi"><b>Pakaian</b><small>Rp0 → Rp152.000</small></span>
+        <span class="naik">▲ Rp152.000 (baru)</span>
+      </div>
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#F59E0B"></rect>
+      <circle cx="24" cy="25" r="13" fill="#FDBA74"></circle>
+      <path d="M21 12.5c0-3 5-3 4.5 0-.3 1.5-2 1.8-2 3" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="19" cy="24" r="1.8" fill="#1F2937"></circle><circle cx="29" cy="24" r="1.8" fill="#1F2937"></circle>
+      <circle cx="16" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle><circle cx="32" cy="28.5" r="2" fill="#FB7185" opacity=".6"></circle>
+      <circle cx="24" cy="31" r="3.4" fill="#38BDF8"></circle><circle cx="24" cy="31" r="1.4" fill="#E0F2FE"></circle></svg></span>
+        <span class="isi"><b>Anak</b><small>Rp553.000 → Rp448.000</small></span>
+        <span class="turun">▼ Rp105.000 (−19%)</span>
+      </div>
+      <div class="banding">
+        <span class="ikon"><svg class="ilus" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="ilus-ubin" width="48" height="48" rx="14" style="--c:#EF4444"></rect>
+      <rect x="10" y="9" width="18" height="30" rx="3" fill="#EF4444"></rect>
+      <rect x="13" y="13" width="12" height="8" rx="1.5" fill="#FEF3C7"></rect>
+      <rect x="8" y="37" width="22" height="4" rx="2" fill="#7F1D1D"></rect>
+      <path d="M28 16h4l4 5v12a2.5 2.5 0 0 1-5 0v-6h-3" fill="none" stroke="#374151" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M19 26c2 3 2 5 0 6.5-2-1.5-2-3.5 0-6.5z" fill="#FACC15"></path></svg></span>
+        <span class="isi"><b>Transportasi</b><small>Rp417.500 → Rp335.500</small></span>
+        <span class="turun">▼ Rp82.000 (−20%)</span>
+      </div>
+    <p class="info-kecil" style="text-align:left">▲ pengeluaran naik · ▼ pengeluaran turun</p>
+  </section>
+    <section class="kartu">
+    <h3>Pengeluaran per anggota · Desember 2026</h3>
+    
+    <div class="bar-item">
+      <span class="ikon">👤</span>
+      <span class="nama">Andi</span>
+      <span class="nilai">Rp3.875.500 <small>52%</small></span>
+      <span class="bar"><i style="width:100%"></i></span>
+    </div>
+    <div class="bar-item">
+      <span class="ikon">👤</span>
+      <span class="nama">Sari</span>
+      <span class="nilai">Rp3.549.000 <small>48%</small></span>
+      <span class="bar"><i style="width:91.57528060895368%"></i></span>
+    </div>
+  </section>
+    <section class="kartu" style="padding:4px 16px">
+    <button class="baris" data-aksi="buka-label">
+      <span class="ikon-bulat">🏷️</span>
+      <span class="isi"><b>Label &amp; acara</b><small>Kumpulkan pengeluaran lintas kategori, mis. #lebaran</small></span>
+      <span class="panah"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
+    </button>
+  </section>
+
+    <div class="aksi-laporan">
+      <button type="button" class="tombol-tambah" data-aksi="bagikan-tahunan">📤 Bagikan kilas balik 2026</button>
+      <button type="button" class="tombol-tambah" data-aksi="cetak-laporan">🖨️ Cetak / simpan PDF</button>
+    </div></main>
+
+    <nav class="bottomnav" id="nav">
+      <!-- Layar lebar (≥ 960px): navigasi jadi sidebar kiri; elemen .hanya-lebar hanya tampil di sana (lihat styles.css → Tampilan web). -->
+      
+      <!-- HP: .nav-utama tampil di bar bawah (＋ di tengah), .nav-lain muncul saat ＋ ditahan.
+           Layar lebar: pembungkusnya tidak berpengaruh (display: contents), semua jadi sidebar. -->
+      <div class="nav-isi" id="nav-isi"><div class="nav-utama">
+      <button data-aksi="tab" data-tab="beranda" data-t="" class="">
+        <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>Beranda</button>
+      <button data-aksi="tab" data-tab="riwayat" data-t="">
+        <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>Riwayat</button>
+      <span class="nav-celah" aria-hidden="true"></span>
+      <button data-aksi="tab" data-tab="dompet" data-t="">
+        <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>Dompet</button>
+      <button data-aksi="tab" data-tab="laporan" data-t="" class="aktif">
+        <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15v3M12 10v8M17 6v12"></path></svg>Laporan</button>
+      </div></div>
+      <button class="fab belum-tahu" data-aksi="tambah-trx" aria-label="Catat transaksi" data-t-label="">
+        <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="hanya-lebar" data-t="">Catat transaksi</span></button>    </nav>
+
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  
+
+
+<script>addEventListener('message',e=>{const d=e.data||{};if(d.tema)document.documentElement.dataset.theme=d.tema;if(d.cari!=null){const t=d.cari&&[...document.querySelectorAll('h3,b,button')].find(x=>x.textContent.includes(d.cari));const k=t&&(t.closest('.kartu,.pemilih-periode-lap,.aksi-laporan')||t);scrollTo(0,k?k.getBoundingClientRect().top+scrollY-14:0)}})</script></body></html>
