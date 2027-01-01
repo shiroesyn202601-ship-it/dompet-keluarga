@@ -65,11 +65,17 @@ const SUARA_ALAT = (() => {
     const per = {}; baris.forEach(b => (per[b.suara] = per[b.suara] || []).push(b)); const ikat = Object.values(per).flatMap(q => Array.from({ length: Math.ceil(q.length / isi) }, (_, i) => q.slice(i * isi, (i + 1) * isi))).sort((a, b) => b.length - a.length), hasil = [];
     while (ikat.length) { const q = ikat.shift(), k = ikat.findIndex(z => q.length + z.length <= isi && z[0].suara !== q[0].suara); hasil.push(k < 0 ? q : [...q, ...ikat.splice(k, 1)[0]]); } return hasil;
   }
+  /** Lama bagian sebelum orangnya benar-benar bicara (hening, desis, atau napas), dalam detik. Ucapan: minimal 6 dari 8 bingkai terdengar jelas dibanding suara utamanya. */
+  function jedaAwal(x) {
+    const r = bingkai(x), b = .14 * persen(r, .92), i = r.findIndex((_, k) => r[k] > b && r.slice(k, k + 8).filter(v => v > b).length >= 6); return Math.max(0, i * H / SR - .06);
+  }
+  /** Potongan dari detik a sampai b, ujungnya dihaluskan supaya tidak berbunyi klik. */
+  function potongan(x, a, b) { const o = x.slice(Math.round(a * SR), Math.round(b * SR)), n = Math.min(240, o.length >> 1); for (let i = 0; i < n; i++) { o[i] *= i / n; o[o.length - 1 - i] *= i / n; } return o; }
   /** Berkas WAV 16 bit untuk diunduh. */
   function wav(x) {
     const b = new DataView(new ArrayBuffer(44 + x.length * 2)), t = (i, s) => [...s].forEach((c, k) => b.setUint8(i + k, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + x.length * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, SR, true); b.setUint32(28, SR * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, x.length * 2, true);
     for (let i = 0; i < x.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); return new Blob([b.buffer], { type: 'audio/wav' });
   }
-  return { SR, potong, ratakan, regang, rapi, lufs, campur, kemas, wav };
+  return { SR, potong, ratakan, regang, rapi, lufs, campur, kemas, wav, jedaAwal, potongan };
 })();
 if (typeof module !== 'undefined') module.exports = SUARA_ALAT;

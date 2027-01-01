@@ -34,8 +34,9 @@ const CLOSING = (() => {
   /** Tagline yang diucapkan, bentuknya sama dengan satu dialog video, atau null kalau kosong. pakai: nama suara Gemini atau gaya siap pakai; gaya yang ditulis sendiri didahulukan. berkas: { id, nama } kalau suaranya diunggah sendiri; suara itu tidak bergantung pada tulisan taglinenya. */
   function ucapan(isi) {
     const s = isi.suara || {}, ucap = String(s.ucap || '').trim(), pakai = s.pakai || SUARA_AWAL, siap = GAYA_SUARA[pakai], gaya = String(s.gaya || '').trim(), cepat = Math.min(1.5, Math.max(.7, +s.cepat || 1));
-    if (s.berkas && s.berkas.id) return { siapa: 'closing', ucap: String(s.berkas.nama || 'Suara'), berkas: true, suara: { nama: 'berkas', gaya: String(s.berkas.id), laju: cepat } }; if (!ucap) return null;
-    return { siapa: 'closing', ucap, suara: { nama: siap ? siap[1] : pakai, gaya: gaya ? IKLAN + gaya : siap ? siap[2] : IKLAN + BAWAAN, laju: (siap ? siap[3] : 1) * cepat } };
+    const potong = s.potong && typeof s.potong === 'object' ? { potong: s.potong } : {};
+    if (s.berkas && s.berkas.id) return { ...potong, siapa: 'closing', ucap: String(s.berkas.nama || 'Suara'), berkas: true, suara: { nama: 'berkas', gaya: String(s.berkas.id), laju: cepat } }; if (!ucap) return null;
+    return { ...potong, siapa: 'closing', ucap, suara: { nama: siap ? siap[1] : pakai, gaya: gaya ? IKLAN + gaya : siap ? siap[2] : IKLAN + BAWAAN, laju: (siap ? siap[3] : 1) * cepat } };
   }
   /** Kebalikan ucapan: dari nama suara dan arahan gaya ke isian panel, atau null kalau itu bukan suara closing (suara tokoh dan narator selalu diakhiri intonasi). */
   function dariSuara(nama, gaya) {
@@ -58,10 +59,10 @@ const CLOSING = (() => {
     q.forEach(b => { b.kiri = Math.min(...b.u.map(u => u.x)); b.atas = Math.min(...b.u.map(u => u.y)); b.cx = (b.kiri + Math.max(...b.u.map(u => u.x + u.w))) / 2; b.cy = (b.atas + Math.max(...b.u.map(u => u.y + u.h))) / 2; });
     const urut = q.filter(b => !b.tetap).sort((a, b) => (Math.abs(a.atas - b.atas) < 90 ? a.kiri - b.kiri : a.atas - b.atas)), sela = Math.min(.16, .9 / Math.max(1, urut.length)); urut.forEach((b, i) => { b.mulai = .15 + i * sela; }); return q;
   }
-  /** Dari isi closing ke bahan perender: { d, lama (yang dipilih; d bisa lebih panjang supaya suaranya selesai), ucapan, mulai, gerak, bunyi: [[detik, nama]], latar, langkah }. */
+  /** Dari isi closing ke bahan perender: { d, lama (yang dipilih; d bisa lebih panjang supaya suaranya selesai), ekor (sisa waktu setelah suara; pendek kalau lamanya ditarik sendiri di garis waktu), ucapan, mulai, gerak, bunyi: [[detik, nama]], latar, langkah }. */
   function siapkan(isi) {
-    const H = SUSUN.UK.story, s = slideUntuk(isi, 'story'), lama = isi.durasi || 3.5;
-    return { d: lama, lama, ucapan: ucapan(isi), mulai: MULAI, gerak: GERAK[isi.gerak] ? isi.gerak : 'naik', bunyi: isi.bunyi ? [[.5, isi.bunyi]] : [], latar: s.latar, langkah: langkah(s, H) };
+    const H = SUSUN.UK.story, s = slideUntuk(isi, 'story'), lama = Math.min(15, Math.max(1, +isi.durasi || 3.5)), angka = (v, baku) => (Number.isFinite(v) ? Math.min(14, Math.max(0, v)) : baku);
+    return { d: lama, lama, ucapan: ucapan(isi), ekor: isi.pas ? .1 : .8, mulai: angka((isi.suara || {}).mulai, MULAI), gerak: GERAK[isi.gerak] ? isi.gerak : 'naik', bunyi: isi.bunyi ? [[angka(isi.bunyiDi, .5), isi.bunyi]] : [], latar: s.latar, langkah: langkah(s, H) };
   }
   const lembar = [0, 1].map(() => document.createElement('canvas'));
   /** Menggambar lewat kanvas sementara supaya yang setengah terlihat tidak memperlihatkan bagian yang bertumpuk. */
