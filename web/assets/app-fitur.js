@@ -179,13 +179,7 @@ function bukaDetailTrx(t) {
       </div>
       <div id="detail-barang">${hargaBukuIni() ? htmlBarangTrx(t) : ''}</div>
       ${riwayat.length ? `<h4 class="judul-kecil">${T('Riwayat perubahan')}</h4>
-        <div class="daftar-aktivitas">${riwayat.map(x => `
-          <div class="baris-aktivitas ${x.aksi}">
-            <span class="ikon-aksi">${ikonAksi[x.aksi] || '•'}</span>
-            <span class="isi">${htmlAvatar(x.oleh, 'mini')} <b>${esc(x.oleh === S.data.user ? T('Anda') : namaPendek(x.oleh))}</b> ${kataAksi[x.aksi] || esc(x.aksi)}
-              <small>${esc(x.ringkasan)}</small></span>
-            <small class="waktu">${esc(waktuRelatif(x.waktu))}</small>
-          </div>`).join('')}</div>` : ''}
+        <div class="daftar-aktivitas">${riwayat.map(barisRiwayatTrx).join('')}</div>` : ''}
       ${bukuUsaha() && jenisTrxUsaha(t) === 'jual' ? `<button type="button" class="btn btn-kedua penuh-u" data-aksi="u-nota-trx">${T('Kirim nota')}</button>` : ''}
       <div class="aksi-detail">
         <button type="button" class="btn btn-hapus" data-aksi="hapus-trx-detail">${T('Hapus')}</button>

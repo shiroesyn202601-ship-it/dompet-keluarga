@@ -146,6 +146,9 @@ const AKSI = {
   'cari-global': () => bukaCariGlobal(),
   'log-update': () => { $('#toast').hidden = true; bukaLogUpdate(); },
   'aktivitas': () => bukaAktivitas(),
+  'aktivitas-trx': el => bukaDetailTrx(cariTrxId(el.dataset.id)),
+  'saring-aktivitas': el => { saringAktivitas = el.dataset.nilai; batasAktivitas = LANGKAH_AKTIVITAS; segarkanAktivitas(); },
+  'lagi-aktivitas': () => { batasAktivitas += LANGKAH_AKTIVITAS; segarkanAktivitas(); },
   'saran-rutin': el => {
     const x = (S.data.saranRutin || []).find(s => s.kunci === el.dataset.kunci);
     if (!x) return;

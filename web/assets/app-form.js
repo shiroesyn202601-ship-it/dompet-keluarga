@@ -1175,16 +1175,17 @@ function labelJatuhTempo(tgl) {
 // ---------- Aktivitas keluarga ----------
 
 const kunciAktivitas = () => 'dk_aktivitas_' + (S.data && S.data.spreadsheetId || '');
-const ikonAksi = { catat: '➕', ubah: '✏️', hapus: '🗑️', kembalikan: '↩️' };
 const kataAksi = { catat: T('mencatat'), ubah: T('mengubah'), hapus: T('menghapus'), kembalikan: T('mengembalikan') };
+const labelAksi = { ubah: T('Diubah'), hapus: T('Dihapus'), kembalikan: T('Dikembalikan') };
 
 /** Gabungan log perubahan + transaksi baru periode ini, terbaru dulu. */
 function daftarAktivitas() {
-  const baru = (S.data.transaksi || []).filter(t => t.oleh && t.dibuat).map(t => ({
-    waktu: t.dibuat, oleh: t.oleh, aksi: 'catat',
-    ringkasan: (t.tipe === TIPE.TRANSFER ? T('Transfer {dari} → {ke}', { dari: namaT(t.dompet), ke: namaT(t.dompetTujuan) }) : namaT(t.kategori)) + ' ' + rp(t.jumlah) + (t.catatan ? ' · ' + t.catatan : ''),
-  }));
-  return (S.data.log || []).concat(baru).sort((a, b) => String(b.waktu).localeCompare(String(a.waktu))).slice(0, 80);
+  const baru = (S.data.transaksi || []).filter(t => t.oleh && t.dibuat).map(t => ({ waktu: t.dibuat, oleh: t.oleh, aksi: 'catat', trx: t }));
+  const semua = (S.data.log || []).concat(baru).sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)));
+  if (!DEMO.aktif()) return semua;
+  // Data contoh terisi setahun penuh; yang tanggalnya belum tiba tidak ikut.
+  const besok = new Date(); besok.setHours(24, 0, 0, 0);
+  return semua.filter(x => new Date(String(x.waktu).replace(' ', 'T')) < besok);
 }
 
 function waktuRelatif(w) {
@@ -1205,7 +1206,7 @@ function kartuAktivitasBaru() {
   if (!lain.length) return '';
   const x = lain[0];
   return `<button type="button" class="kartu kartu-aktivitas" data-aksi="aktivitas">
-    <span class="ikon-bulat">${ikonAksi[x.aksi] || '👥'}</span>
+    <span class="ikon-bulat">${htmlAvatar(x.oleh)}</span>
     <span class="isi"><b>${T('{nama} {aksi} transaksi', { nama: esc(namaPendek(x.oleh)), aksi: kataAksi[x.aksi] || x.aksi })}</b>
       <small>${esc(x.ringkasan)}</small>
       ${lain.length > 1 ? `<small class="lagi">${T('+{n} perubahan lain · {waktu}', { n: lain.length - 1, waktu: esc(waktuRelatif(x.waktu)) })}</small>` : `<small class="lagi">${esc(waktuRelatif(x.waktu))}</small>`}</span>
@@ -1213,19 +1214,86 @@ function kartuAktivitasBaru() {
   </button>`;
 }
 
+const namaPelaku = email => (email === S.data.user ? T('Anda') : namaPendek(email));
+
+/** Isi satu aktivitas untuk ditampilkan. Log hanya menyimpan satu kalimat (lihat catatLog_ di db.js), jadi dipecah lagi; yang polanya lain tampil apa adanya. */
+function uraiAktivitas(x) {
+  const t = x.trx || (x.idTrx && (S.data.transaksi || []).find(y => y.id === x.idTrx));
+  if (x.trx) {
+    const info = infoTrx(t), catatan = String(t.catatan || '').trim();
+    return { t, ikon: info.ikon, judul: catatan || info.judul, ket: catatan ? info.judul : '', nominal: info.tanda + rp(t.jumlah), kelas: info.kelas };
+  }
+  const teks = String(x.ringkasan || '');
+  const ubah = x.aksi === 'ubah' && teks.match(/^(.+?) (Rp[\d.]+): (.+)$/);
+  const lain = !ubah && !/^\d+ transaksi/.test(teks) && teks.match(/^(.+?) (Rp[\d.]+)(?: · (.*?))?(?: \(\d{4}-\d\d-\d\d\))?$/);
+  const m = ubah || lain;
+  if (!m) {
+    const [, judul, rinci] = teks.match(/^(\d+ transaksi): (.+)$/) || [0, teks, '']; // banyak transaksi sekaligus
+    return { t, ikon: x.aksi === 'hapus' ? '🗑️' : '📝', judul, ket: '', rinci: rinci.replace(/ \(\d{4}-\d\d-\d\d\)/g, ''), nominal: '', kelas: '' };
+  }
+  const k = S.data.kategori.find(y => y.nama === m[1]), catatan = ubah ? t && String(t.catatan || '').trim() : m[3];
+  return { t, ikon: k ? k.ikon : /^Transfer /.test(m[1]) ? '🔁' : '📝', judul: catatan || namaT(m[1]), ket: catatan ? namaT(m[1]) : '', rinci: ubah ? m[3] : '', nominal: m[2], kelas: '' };
+}
+
+function barisAktivitas(x) {
+  const u = uraiAktivitas(x), d = new Date(String(x.waktu).replace(' ', 'T'));
+  const jam = isNaN(d) ? '' : d.toLocaleTimeString(LOKAL, { hour: '2-digit', minute: '2-digit' });
+  const tag = u.t ? 'button' : 'div';
+  return `<${tag} ${u.t ? `type="button" data-aksi="aktivitas-trx" data-id="${esc(u.t.id)}"` : ''} class="baris-aktivitas ${esc(x.aksi)}">
+    <span class="ikon-pelaku"><span class="ikon-bulat">${ilus(u.ikon)}</span>${htmlAvatar(x.oleh, 'mini')}</span>
+    <span class="isi"><b>${esc(u.judul)}</b>
+      <small>${esc([namaPelaku(x.oleh), u.ket].filter(Boolean).join(' · '))}</small>
+      ${labelAksi[x.aksi] ? `<small class="perubahan"><i>${labelAksi[x.aksi]}</i>${esc(u.rinci || '')}</small>` : ''}</span>
+    <span class="kanan">${u.nominal ? `<span class="nominal ${u.kelas}">${esc(u.nominal)}</span>` : ''}<small>${esc(jam)}</small></span>
+  </${tag}>`;
+}
+
+/** Riwayat perubahan satu transaksi (lembar Detail transaksi): transaksinya sudah jelas, jadi cukup siapa, apa, dan kapan. */
+function barisRiwayatTrx(x) {
+  const u = uraiAktivitas(x);
+  return `<div class="baris-aktivitas ${esc(x.aksi)}">${htmlAvatar(x.oleh, 'sedang')}
+    <span class="isi"><b>${esc(namaPelaku(x.oleh))} ${kataAksi[x.aksi] || esc(x.aksi)}</b><small class="penuh">${esc(u.rinci || x.ringkasan)}</small></span>
+    <span class="kanan"><small>${esc(waktuRelatif(x.waktu))}</small></span></div>`;
+}
+
+/** Saringan lembar Aktivitas: '' = semua, 'ubahan' = selain pencatatan, selain itu email pencatat. */
+const LANGKAH_AKTIVITAS = 60;
+let saringAktivitas = '', batasAktivitas = LANGKAH_AKTIVITAS;
+
+function htmlAktivitas() {
+  const semua = daftarAktivitas();
+  if (!semua.length) return kosong('👥', T('Belum ada aktivitas.'));
+  const ubahan = semua.filter(x => x.aksi !== 'catat');
+  const orang = [...new Set(semua.map(x => x.oleh))].sort((a, b) => (b === S.data.user) - (a === S.data.user));
+  const daftar = !saringAktivitas ? semua : saringAktivitas === 'ubahan' ? ubahan : semua.filter(x => x.oleh === saringAktivitas);
+  const chip = (nilai, isi, n) => `<button type="button" class="chip ${saringAktivitas === nilai ? 'aktif' : ''}" data-aksi="saring-aktivitas" data-nilai="${esc(nilai)}" aria-pressed="${saringAktivitas === nilai}">${isi} <small>${n}</small></button>`;
+  const pilihan = [chip('', T('Semua'), semua.length)]
+    .concat(orang.length > 1 ? orang.map(o => chip(o, `${htmlAvatar(o, 'mini')} ${esc(namaPelaku(o))}`, semua.filter(x => x.oleh === o).length)) : [])
+    .concat(ubahan.length && ubahan.length < semua.length ? [chip('ubahan', T('Perubahan'), ubahan.length)] : []);
+  const hari = new Map(), jumlahHari = {};
+  daftar.forEach(x => { const h = String(x.waktu).slice(0, 10); jumlahHari[h] = (jumlahHari[h] || 0) + 1; });
+  daftar.slice(0, batasAktivitas).forEach(x => { const h = String(x.waktu).slice(0, 10); hari.set(h, (hari.get(h) || []).concat(x)); });
+  return `${pilihan.length > 1 ? `<div class="chips chips-aktivitas">${pilihan.join('')}</div>` : ''}
+    ${[...hari].map(([h, isi]) => `<div class="grup-tanggal"><span>${esc(labelTanggal(h))}</span><span>${T('{n} aktivitas', { n: jumlahHari[h] })}</span></div>
+      <div class="daftar-aktivitas">${isi.map(barisAktivitas).join('')}</div>`).join('')}
+    ${daftar.length > batasAktivitas ? `<button type="button" class="btn btn-kedua lagi-aktivitas" data-aksi="lagi-aktivitas">${T('Tampilkan lebih banyak')}</button>` : ''}
+    <p class="info-kecil">${T('Perubahan & penghapusan tercatat di sheet <b>Log</b> spreadsheet. Pencatatan baru dari periode ini.')}</p>`;
+}
+
 function bukaAktivitas() {
   const daftar = daftarAktivitas();
   if (daftar.length) tulisHp(kunciAktivitas(), String(daftar[0].waktu));
-  bukaSheet(T('Aktivitas keluarga'), `
-    <p class="info-kecil" style="text-align:left;margin-top:0">${T('Perubahan & penghapusan tercatat di sheet <b>Log</b> spreadsheet. Pencatatan baru dari periode ini.')}</p>
-    <div class="daftar-aktivitas">${daftar.map(x => `
-      <div class="baris-aktivitas ${x.aksi}">
-        <span class="ikon-aksi">${ikonAksi[x.aksi] || '•'}</span>
-        <span class="isi">${htmlAvatar(x.oleh, 'mini')} <b>${esc(x.oleh === S.data.user ? T('Anda') : namaPendek(x.oleh))}</b> ${kataAksi[x.aksi] || esc(x.aksi)}
-          <small>${esc(x.ringkasan)}</small></span>
-        <small class="waktu">${esc(waktuRelatif(x.waktu))}</small>
-      </div>`).join('') || kosong('👥', T('Belum ada aktivitas.'))}</div>`);
+  saringAktivitas = ''; batasAktivitas = LANGKAH_AKTIVITAS;
+  bukaSheet(bukuUsaha() ? T('Aktivitas') : T('Aktivitas keluarga'), `<div id="isi-aktivitas">${htmlAktivitas()}</div>`);
   if (S.tab === 'beranda') render();
+}
+/** Gambar ulang isi lembar setelah saringan atau batasnya berubah; deretan saringan tetap di posisi gesernya. */
+function segarkanAktivitas() {
+  const el = $('#isi-aktivitas');
+  if (!el) return;
+  const geser = ($('.chips-aktivitas') || {}).scrollLeft || 0;
+  el.innerHTML = htmlAktivitas();
+  if ($('.chips-aktivitas')) $('.chips-aktivitas').scrollLeft = geser;
 }
 
 // ---------- Cari fitur & Tips (fitur yang tidak kelihatan) ----------
