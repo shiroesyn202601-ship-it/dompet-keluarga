@@ -53,7 +53,8 @@ Resolusi keuangan awal tahun yang realistis
 Kiriman uang untuk orang tua di kampung
 Kaget lihat mutasi rekening akhir bulan
 Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
-  let saranAI = { video: [], gambar: [] }, halSaran = 0, mencariSaran = false;
+  const SIMPAN_SARAN = 'dk_studio_saran', saranAI = { video: [], gambar: [] }; try { const x = JSON.parse(localStorage.getItem(SIMPAN_SARAN)) || {}; Object.keys(saranAI).forEach(b => { if (Array.isArray(x[b])) saranAI[b] = x[b].filter(z => typeof z === 'string'); }); } catch (e) { /* mode privat atau rusak */ }
+  let halSaran = 0, mencariSaran = false;
   /** Saran dari AI lebih dulu; topik yang sudah pernah dibuat tidak disarankan lagi. */
   const daftarSaran = () => { const ada = new Set(hidup().map(k => k.topik.toLowerCase())); return [...new Set([...saranAI[bentuk], ...SARAN])].filter(x => !ada.has(x.toLowerCase())); };
   function isiSaran() {
@@ -64,7 +65,7 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
   /** aksi: tombol yang baru ditekan, supaya fokus papan ketik tidak hilang saat digambar ulang. */
   const segarSaran = aksi => { const a = $('#bo-saran'); if (!a) return; a.innerHTML = isiSaran(); const b = aksi && a.querySelector(`[data-bo=${aksi}]`); if (b) b.focus(); }, geserSaran = (n, aksi) => { halSaran += n; segarSaran(aksi); };
   async function mintaSaran() {
-    if (mencariSaran) return; const b = bentuk; mencariSaran = true; segarSaran(); try { const lama = daftarSaran().concat(semua.map(k => k.topik)), kenal = new Set(lama.map(x => x.toLowerCase())), baru = (await s.cariTema(b, lama)).filter(x => !kenal.has(x.toLowerCase())); if (!baru.length) throw Error('AI belum punya saran baru. Coba lagi.'); saranAI[b] = [...baru, ...saranAI[b]]; halSaran = 0; } catch (e) { kabar(e.message); }
+    if (mencariSaran) return; const b = bentuk; mencariSaran = true; segarSaran(); try { const lama = daftarSaran().concat(semua.map(k => k.topik)), kenal = new Set(lama.map(x => x.toLowerCase())), baru = (await s.cariTema(b, lama)).filter(x => !kenal.has(x.toLowerCase())); if (!baru.length) throw Error('AI belum punya saran baru. Coba lagi.'); saranAI[b] = [...baru, ...saranAI[b]].slice(0, 80); try { localStorage.setItem(SIMPAN_SARAN, JSON.stringify(saranAI)); } catch (e) { /* mode privat */ } halSaran = 0; } catch (e) { kabar(e.message); }
     mencariSaran = false; segarSaran();
   }
 

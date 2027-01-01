@@ -90,6 +90,19 @@ ${akun(bidang)}
 
 ${aturan()}`;
 
+  // ---------- Saran topik yang disimpan: [{ judul, isi, waktu, dibuat }], yang terbaru di depan. dibuat: kapan dijadikan konten, atau tidak ada. ----------
+  const MAKS_SARAN = 80, samaTopik = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  /** Menambah saran baru tanpa yang kembar. Kalau penuh, yang dibuang dulu adalah yang sudah dibuat, lalu yang paling lama. */
+  function tambahSaran(lama, baru, waktu = Date.now()) {
+    const q = baru.map(x => ({ judul: String(x.judul || '').trim(), isi: String(x.isi || '').trim(), waktu })).filter((x, i, s) => x.judul && s.findIndex(z => samaTopik(z.judul, x.judul)) === i && !lama.some(z => samaTopik(z.judul, x.judul))), semua = [...q, ...lama];
+    while (semua.length > MAKS_SARAN) { const i = semua.findLastIndex(x => x.dibuat); semua.splice(i < 0 ? semua.length - 1 : i, 1); } return semua;
+  }
+  /** Saran yang dipakai sebuah teks ide. Teksnya boleh sudah disunting, asal judul atau isinya masih utuh. */
+  const saranDari = (daftar, ide) => { const t = String(ide || '').toLowerCase(), ada = s => s && t.includes(s.toLowerCase()); return daftar.find(x => ada(x.judul)) || daftar.find(x => ada(x.isi)); };
+  const tandaiSaran = (daftar, ide, waktu = Date.now()) => { const x = saranDari(daftar, ide); return x ? daftar.map(z => (z === x ? { ...z, dibuat: waktu } : z)) : daftar; };
+  /** Yang belum dibuat di atas. */
+  const urutSaran = daftar => [...daftar.filter(x => !x.dibuat), ...daftar.filter(x => x.dibuat)];
+
   /** Topik luas untuk Buat banyak: satu topik harus cukup untuk puluhan ide. */
   const perintahTema = (bentuk, lama = []) => `Sarankan 12 topik besar untuk membuat banyak ${bentuk === 'video' ? 'video cerita pendek' : 'postingan gambar geser'} tentang uang sehari-hari. "judul" adalah topiknya, 4 sampai 12 kata, cukup luas untuk 20 ide berbeda tapi tetap khusus soal situasi atau orangnya. "isi" satu kalimat singkat tentang sudut pandangnya. Buat beragam: pasangan, orang tua, anak kos, pekerja, usaha kecil, kebiasaan, musim.${bentuk === 'video' ? `
 Pilih topik yang di dalamnya orang mudah terjepit, supaya tiap idenya bisa jadi cerita yang ditonton sampai habis: dua orang dengan keinginan bertentangan, rahasia yang bisa terbongkar, gengsi, atau waktu yang hampir habis. "Uang yang disembunyikan dari pasangan" kuat, sedangkan "Pentingnya menabung sejak muda" lemah karena tidak ada kejadiannya.` : ''}
@@ -522,6 +535,6 @@ ${aturan()}`;
     const ambil = p => { const q = b.slice(letak, letak + p * 2); if (q.byteLength !== p * 2) throw Error('Berkas cadangannya tidak lengkap.'); letak += p * 2; return keF(new Int16Array(q)); };
     return { karya: h.karya || [], gambar: h.gambar || [], suara: (h.suara || []).map(({ n: p, lama, ...x }) => { const asal = ambil(p); return { ...x, asal, ...(lama && { lama: { sumber: lama.sumber, dibuat: lama.dibuat, asal: ambil(lama.n) } }) }; }) };
   }
-  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, perintahTopik, perintahTema, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
+  return { CEPAT, kecepatanUntuk, suara, ZONA, O, S, T, pilihan, daftar, tagar, gabungCaption, perintahCaption, SKEMA_CAPTION, SKEMA_TOPIK, perintahTopik, perintahTema, tambahSaran, saranDari, tandaiSaran, urutSaran, ukuranCerita, detikDiminta, panjangPas, perintahPanjang, lemah, tulisPas, SKEMA_RINGKAS, perintahRingkas, pasangRingkas, pisahPustaka, gabungPustaka, berkasPustaka, panduanCerita, skemaCerita, pasangSuara, rapikanCerita, tataLetak, perintahGambar, perintahSlide, skemaGambar, skemaSlide, rapikanGambar, cek, bungkus, buka };
 })();
 if (typeof module !== 'undefined') module.exports = BANTU;
