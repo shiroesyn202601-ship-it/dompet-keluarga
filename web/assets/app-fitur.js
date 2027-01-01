@@ -618,6 +618,13 @@ function bukaSemuaAcara() {
   bukaSheet(T('Label & acara'), `<div class="daftar-acara">${barisAcara(ringkasLabel(semuaTrxCari || S.data.transaksi))}</div>`);
 }
 
+/**
+ * Anggaran hanya ditawarkan selama acaranya masih berjalan (transaksi terakhirnya paling lama 7 hari lalu). Acara yang sudah lewat
+ * tidak perlu dianggarkan lagi; kalau dulu dianggarkan, hasilnya tetap tampil lewat meterLabel. Mode coba berisi transaksi
+ * sampai Desember: acara yang belum tiba di sana sudah lengkap, jadi dianggap selesai.
+ */
+const acaraBerjalan = g => g.akhir >= geserHari(hariIni(), -7) && (!DEMO.aktif() || g.awal <= hariIni());
+
 function bukaSatuLabel(label) {
   const g = ringkasLabel(semuaTrxCari || S.data.transaksi).find(x => x.label === label);
   if (!g) return;
@@ -631,13 +638,13 @@ function bukaSatuLabel(label) {
       ${g.masuk ? `<div class="tile"><small>${T('Pemasukan')}</small><b>${rp(g.masuk)}</b></div>` : ''}
     </div>
     ${meterLabel(g)}
-    <div class="grup-form" style="margin-top:12px">
-      <label class="label" for="anggaran-label">${T('Anggaran untuk #{label} (opsional)', { label: esc(label) })}</label>
+    ${acaraBerjalan(g) ? `<div class="grup-form" style="margin-top:12px">
+      <label class="label" for="anggaran-label">${T('Acaranya masih berjalan? Pasang batas belanjanya (opsional)')}</label>
       <div style="display:flex;gap:8px">
         <input class="field input-rp" id="anggaran-label" inputmode="numeric" placeholder="${T('mis. 5.000.000')}" value="${batas ? formatAngka(batas) : ''}">
         <button type="button" class="btn btn-utama" style="flex:none" data-aksi="simpan-anggaran-label" data-label="${esc(label)}">${T('Simpan')}</button>
       </div>
-    </div>
+    </div>` : ''}
     ${urut.length > 1 ? `<h4 class="judul-kecil">${T('Per kategori')}</h4><section class="kartu" style="padding:8px 14px">${barBerperingkat(urut, g.keluar)}</section>` : ''}
     <h4 class="judul-kecil">${T('Transaksi')}</h4>
     <section class="kartu" style="padding:4px 14px">${g.trx.map(itemTrx).join('')}</section>`);

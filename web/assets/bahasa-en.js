@@ -1239,7 +1239,7 @@ Object.assign(KAMUS, {
   // Detail transaksi, pilih banyak, label, kalender Riwayat, tur
   "Ada lampiran": "Has attachment",
   "Anggaran #{label} tersimpan ✔": "Budget for #{label} saved ✔",
-  "Anggaran untuk #{label} (opsional)": "Budget for #{label} (optional)",
+  "Acaranya masih berjalan? Pasang batas belanjanya (opsional)": "Still going on? Set a spending limit (optional)",
   "Batal memilih": "Cancel selection",
   "Belum ada label. Coba tulis \"Tiket kereta #mudik\" di catatan transaksi.": "No labels yet. Try writing \"Train tickets #homecoming\" in a transaction note.",
   "Boros": "High",
