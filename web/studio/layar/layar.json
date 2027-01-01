@@ -1,5 +1,5 @@
 {
- "dibuat": "2027-01-01T07:01:55.008Z",
+ "dibuat": "2027-01-01T07:10:23.722Z",
  "layar": {
   "beranda": {
    "nama": "Beranda",
@@ -46,7 +46,7 @@
   "beranda-gelap": {
    "nama": "Beranda mode gelap",
    "grup": "Keluarga",
-   "v": "316dec59",
+   "v": "a1a46d08",
    "sorot": {
     "saldo": [
      "total saldo semua dompet",
@@ -165,35 +165,28 @@
   "laporan-gelap": {
    "nama": "Laporan mode gelap",
    "grup": "Keluarga",
-   "v": "ea93681c",
+   "v": "19eecbc9",
    "sorot": {
     "masuk": [
      "jumlah pemasukan",
      16,
-     74,
-     173,
-     76
+     118,
+     358,
+     134
     ],
     "keluar": [
      "jumlah pengeluaran",
-     201,
-     74,
-     173,
-     76
+     16,
+     118,
+     358,
+     134
     ],
     "selisih": [
      "selisih pemasukan dan pengeluaran",
-     16,
-     162,
-     173,
-     110
-    ],
-    "grafik": [
-     "grafik pemasukan dan pengeluaran per bulan",
-     24,
-     549,
-     342,
-     202
+     200,
+     262,
+     174,
+     76
     ]
    }
   },
@@ -560,7 +553,7 @@
   "usaha-gelap": {
    "nama": "Beranda usaha mode gelap",
    "grup": "Usaha",
-   "v": "a15b6b69",
+   "v": "e88677fe",
    "sorot": {
     "untung": [
      "untung bulan ini",

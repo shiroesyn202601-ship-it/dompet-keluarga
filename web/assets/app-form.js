@@ -331,7 +331,7 @@ function tulisHp(k, v) {
   } catch (e) { /* mode privat */ }
 }
 
-const WARNA_BILAH = { light: '#f4f5f8', dark: '#0b0c10' }; // = --bg tiap tema
+const WARNA_BILAH = { light: '#f4f5f8', dark: '#1b2327' }; // = --bg tiap tema
 /** '' = belum memilih (ikut perangkat, bawaan), 'light', atau 'dark'. Dipasang awal di index.html supaya tidak berkedip. */
 const temaDipilih = () => bacaHp('dk_tema') || '';
 /** Tema yang sedang tampil: pilihan pengguna (Terang/Gelap), atau ikut tema perangkat selama belum memilih. */
