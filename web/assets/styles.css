@@ -1185,18 +1185,19 @@ body.tanpa-nav #view:has(.bilah-catatan) { padding-bottom: calc(165px + env(safe
 .butir-sorotan b { display: block; font-size: 14px; font-weight: 800; }
 .butir-sorotan small { display: block; font-size: 12px; color: var(--muted); }
 
-.donat { display: flex; align-items: center; gap: 16px; margin: 4px 0 14px; }
-.donat svg { flex: none; width: 128px; height: 128px; }
-.alas-donat { fill: none; stroke: var(--card-2); stroke-width: 14; }
-.busur-donat { fill: none; stroke-width: 14; animation: muncul-busur .7s cubic-bezier(.3, .8, .3, 1) both; }
-@keyframes muncul-busur { from { stroke-dasharray: 0 999; } }
-.donat-label { font-size: 10px; font-weight: 600; fill: var(--muted); }
-.donat-nilai { font-size: 15px; font-weight: 800; fill: var(--text); }
-.legenda-donat { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.legenda-donat li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.legenda-donat i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-.legenda-donat span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.legenda-donat b { font-variant-numeric: tabular-nums; }
+/* Kategori: cincin besar. Ukurannya ikut tinggi layar, isinya ikut ukuran cincin (cqw). */
+.cincin-kat { container-type: inline-size; position: relative; width: clamp(160px, calc(var(--layar) * .31), 290px); aspect-ratio: 1; margin: 2px auto 12px; }
+.cincin-kat svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ruas { fill: none; stroke-width: 34; opacity: .38; cursor: pointer; transition: opacity .2s, stroke-width .2s; } .ruas.pilih { opacity: 1; stroke-width: 42; }
+.cincin-kat > span { position: absolute; width: 11cqw; height: 11cqw; transform: translate(-50%, -50%); pointer-events: none; display: grid; place-items: center; font-size: 8cqw; } .cincin-kat > span > .ilus { width: 100%; height: 100%; vertical-align: 0; }
+.tengah-kat { position: absolute; inset: 21%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; color: var(--text); text-align: center; }
+.tengah-kat span { max-width: 100%; font-size: max(11px, 5cqw); font-weight: 700; line-height: 1.2; } .tengah-kat b { font-size: max(14px, 8cqw); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .tengah-kat small { max-width: 92%; font-size: max(10.5px, 4.5cqw); line-height: 1.25; color: var(--muted); }
+.baris-kat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 5px 8px; border-radius: 12px; color: var(--text); font-size: 14px; text-align: left; }
+.baris-kat i { flex: none; width: 10px; height: 10px; border-radius: 50%; } .baris-kat .nama { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.baris-kat .nilai { font-weight: 800; } .baris-kat .persen { width: 36px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.baris-kat svg.ik { flex: none; width: 15px; height: 15px; margin: 0 -4px 0 -6px; color: var(--muted); opacity: 0; } .baris-kat.pilih { background: var(--card-2); } .baris-kat.pilih svg.ik, .sheet-panel .baris-kat svg.ik { opacity: 1; } .sheet-panel .baris-kat { min-height: 44px; background: none; }
+.lap-panel > .kartu > .daftar-kat > .baris-kat { max-height: 52px; }
+@media (max-height: 740px) { .cincin-kat { width: clamp(140px, calc(var(--layar) * .27), 200px); } .baris-kat { min-height: 34px; padding-block: 3px; } }
 
 .kal-panas { --panas: #f5a524; } /* skala pola belanja: amber (aksen logo), bukan warna pengeluaran */
 .kepala-panas, .grid-panas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -1225,7 +1226,7 @@ body.tanpa-nav #view:has(.bilah-catatan) { padding-bottom: calc(165px + env(safe
 .pola-pekan .puncak i { background: var(--primary); }
 .pola-pekan .puncak .nilai-pekan { color: var(--primary); }
 .pola-pekan small { font-size: 11px; font-weight: 700; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .busur-donat, .batang-pekan i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ruas { transition: none; } .batang-pekan i { animation: none; } }
 
 /* Panah ‹ › sebagai ikon SVG (karakter teks duduk di garis dasar font, jadi tidak pas di tengah). */
 .panah { display: inline-grid; place-items: center; flex: none; }
@@ -1968,9 +1969,6 @@ html[data-ukuran="besar"] { --layar: calc(100vh / 1.12); } html[data-ukuran="san
   .lap-panel .lap-daftar > :is(.baris-anggaran-lap, .banding) > .ikon > .ilus { width: 100%; height: 100%; vertical-align: 0; }
   .lap-panel .lap-daftar .bar { height: calc(6px + min(var(--lega, 0px) * .16, 6px)); }
   .lap-panel .baris-anggaran-lap { align-content: center; row-gap: calc(4px + min(var(--lega, 0px) * .12, 5px)); }
-  .lap-panel .donat { flex: 1 0 auto; }
-  .lap-panel .donat svg { width: min(calc(128px + var(--sisa, 0px) * .4), 46%, 250px); height: auto; aspect-ratio: 1; }
-  .lap-panel .legenda-donat { gap: calc(6px + min(var(--sisa, 0px) * .03, 8px)); }
   .lap-panel .kal-panas { flex: 1 0 auto; display: flex; flex-direction: column; }
   .lap-panel .grid-panas { flex: 1 0 auto; grid-auto-rows: 1fr; }
   .lap-panel .sel-panas { align-content: center; }
@@ -2022,15 +2020,20 @@ html[data-ukuran="besar"] { --layar: calc(100vh / 1.12); } html[data-ukuran="san
 .batang-tahun small { position: absolute; bottom: 0; font-size: 11px; font-weight: 600; line-height: 14px; color: var(--muted); }
 .lap-panel > .kartu > .batang-tahun { background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 33.3%) 0 0 / 100% calc(100% - 18px) no-repeat; }
 .batang-tahun .kini i { background: linear-gradient(to top, color-mix(in srgb, var(--primary) 62%, var(--card)), var(--primary)); box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 38%, transparent); } .batang-tahun .kini small { color: var(--text); font-weight: 800; }
-/* Animasi tiap kali tab Bagikan dibuka (bukaBagikan): .siaga = belum dilihat, .buka = sedang dilihat. */
+/* Animasi tiap kali layar Kategori atau Bagikan dibuka (animasiLayar): .siaga = belum dilihat, .buka = sedang dilihat. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .siaga :is(.cincin-rapor .isi, .cincin-rapor b, .hitung, .duo-alat svg.ik), .siaga .cincin-rapor::before { opacity: 0; } .siaga .batang-tahun i { transform: scaleY(0); }
+  .siaga :is(.ruas, .cincin-kat > span, .tengah-kat, .cincin-rapor .isi, .cincin-rapor b, .hitung, .duo-alat svg.ik), .siaga .cincin-rapor::before { opacity: 0; } .siaga .batang-tahun i { transform: scaleY(0); }
+  .buka .ruas { animation: busur-kat .8s cubic-bezier(.3, .7, .2, 1) calc(var(--i) * .05s) backwards; }
+  .buka .cincin-kat > span { animation: ikon-kat .45s cubic-bezier(.2, 1.3, .4, 1) calc(.3s + var(--i) * .06s) backwards; }
+  .buka .tengah-kat { animation: muncul-rapor .5s cubic-bezier(.2, 1.2, .4, 1) .1s backwards; }
   .buka .cincin-rapor .isi { animation: busur-rapor 1.1s cubic-bezier(.3, .7, .2, 1) .1s backwards; }
   .buka .cincin-rapor b { animation: muncul-rapor .5s cubic-bezier(.2, 1.3, .4, 1) .1s backwards; } .buka .cincin-rapor .huruf { animation-delay: .5s; }
   .buka .cincin-rapor::before { animation: riak-rapor 1.3s cubic-bezier(.2, .8, .2, 1) backwards; }
   .buka .batang-tahun i { animation: batang-tahun .65s cubic-bezier(.2, 1.15, .35, 1) calc(.15s + var(--i) * .045s) backwards; }
   .buka .duo-alat svg.ik { animation: muncul-rapor .5s cubic-bezier(.2, 1.3, .4, 1) .5s backwards; }
 }
+@keyframes busur-kat { from { stroke-dasharray: 0 200; } to { stroke-dasharray: 100 200; } }
+@keyframes ikon-kat { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
 @keyframes busur-rapor { from { stroke-dasharray: 0 200; opacity: 0; } 12% { opacity: 1; } }
 @keyframes muncul-rapor { from { transform: scale(.6); opacity: 0; } }
 @keyframes riak-rapor { from { transform: scale(.45); opacity: 0; } }
@@ -2403,7 +2406,7 @@ button.lencana:active { transform: scale(.95); }
 .cb-alasan { list-style: none; margin: 0 0 10px; padding: 0; }
 .cb-alasan li { padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
 .cb-alasan li:last-child { border-bottom: 0; }
-body.samar #view .utama-tahun { filter: blur(6px); }
+body.samar #view :is(.utama-tahun, .tengah-kat b, .baris-kat .nilai) { filter: blur(6px); }
 body.samar .cb-alasan, body.samar .cb-vonis small { filter: blur(6px); }
 
 /* ---------- Story ---------- */

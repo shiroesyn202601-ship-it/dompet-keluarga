@@ -1160,24 +1160,25 @@ function tandaiLaporan() {
     const g = kini.querySelector('#geser-grafik');
     if (g) putarGrafik(g, S.grafikLaporan || 0, gerakSedikit());
   }
-  bukaBagikan(kini, panelLaporan !== kini && (!panelLaporan || panelLaporan.isConnected));
+  animasiLayar(kini, panelLaporan !== kini && (!panelLaporan || panelLaporan.isConnected));
   panelLaporan = kini;
   const dulu = letakLaporan && letakLaporan.i;
   letakLaporan = { i: halamanLaporan().indexOf(kini), geser: scrollY - awalLaporan(kini) };
   if (letakLaporan.i !== dulu) simpanPosisi();
 }
 /**
- * Tab Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
- * Selama tab lain yang dilihat, grafiknya siaga dalam keadaan kosong supaya tidak berkedip saat digeser masuk.
+ * Layar Kategori dan Bagikan beranimasi setiap kali didatangi: cincin melingkar, batang tumbuh, angkanya menghitung naik (lihat .siaga dan .buka di styles.css).
+ * Selama layar lain yang dilihat, grafiknya siaga dalam keadaan kosong supaya tidak berkedip saat digeser masuk.
  * baru = benar-benar baru dibuka; digambar ulang karena datanya berubah tidak mengulang animasi.
  */
-function bukaBagikan(kini, baru) {
-  const kartu = document.querySelector('.kartu-rapor'), panel = kartu && kartu.closest('.lap-panel');
-  if (!panel || gerakSedikit()) return;
-  const dilihat = kini.contains(panel);
-  panel.classList.toggle('siaga', !dilihat);
-  if (!dilihat) panel.classList.remove('buka');
-  else if (baru) { panel.classList.add('buka'); panel.querySelectorAll('.hitung').forEach(angkaNaik); }
+function animasiLayar(kini, baru) {
+  if (gerakSedikit()) return;
+  document.querySelectorAll('.cincin-kat, .kartu-rapor').forEach(x => {
+    const panel = x.closest('.lap-panel'), dilihat = kini.contains(panel);
+    panel.classList.toggle('siaga', !dilihat);
+    if (!dilihat) panel.classList.remove('buka');
+    else if (baru) { panel.classList.add('buka'); panel.querySelectorAll('.hitung').forEach(angkaNaik); }
+  });
 }
 /** Angka di dalam teks (Rp123.000, 23%) dihitung naik dari nol, lalu kembali persis ke tulisan aslinya. */
 function angkaNaik(el) {
@@ -1987,29 +1988,24 @@ function kartuKategoriLaporan(pilih, data) {
     const k = kategoriRingkas(x, tipe);
     Object.keys(k).forEach(n => { per[n] = (per[n] || 0) + k[n]; });
   });
-  // Baris kedua tiap kategori, tampil kalau layarnya lega.
   const trx = setahun ? null : trxLaporan(pilih), isiBulan = setahun ? data.filter(x => kategoriRingkas(x, tipe) && adaIsi(x)).length : 0;
-  const rinciBaris = n => {
+  const rinci = n => {
     if (setahun) return isiBulan > 1 ? T('{jumlah} per bulan', { jumlah: rp(Math.round(per[n] / isiBulan)) }) : '';
-    const k = trx ? trx.filter(t => t.tipe === tipe && t.kategori === n) : [];
-    if (!k.length) return '';
-    return T('{n} transaksi', { n: k.length }) + (k.length > 1 ? ' · ' + T('rata-rata {jumlah}', { jumlah: rp(Math.round(per[n] / k.length)) }) : '');
+    const k = trx ? trx.filter(t => t.tipe === tipe && t.kategori === n).length : 0;
+    return k ? T('{n} transaksi', { n: k }) : '';
   };
-  const urut = Object.keys(per).map(n => ({
-    ikon: ikonKategori(n, tipe), nama: namaT(n), nilai: per[n],
-    atribut: `data-aksi="tren-kategori" data-nama="${esc(n)}" data-tipe="${esc(tipe)}"`, rinci: rinciBaris(n),
-  })).sort((a, b) => b.nilai - a.nilai);
-  urut.forEach((x, i) => { x.warna = WARNA_DONAT[Math.min(i, 5)]; }); // batang di daftar sewarna dengan donatnya
+  const urut = Object.keys(per).filter(n => per[n] > 0).map(n => ({ asli: n, ikon: ikonKategori(n, tipe), nama: namaT(n), nilai: per[n], rinci: rinci(n) })).sort((a, b) => b.nilai - a.nilai);
+  urut.forEach((x, i) => { x.warna = WARNA_CINCIN[Math.min(i, WARNA_CINCIN.length - 1)]; }); // titik di daftar sewarna dengan ruasnya
   const total = urut.reduce((a, x) => a + x.nilai, 0);
   const pil = (aksi, nilai, aktif, label) => `<button type="button" class="${aktif ? 'aktif' : ''}" aria-pressed="${aktif}" data-aksi="${aksi}" data-mode="${esc(nilai)}">${label}</button>`;
   return `<section class="kartu">
-    <h3>${tipe === TIPE.MASUK ? T('Pemasukan per kategori') : T('Pengeluaran per kategori')}</h3>
+    <h3 class="sr-only">${tipe === TIPE.MASUK ? T('Pemasukan per kategori') : T('Pengeluaran per kategori')}</h3>
     <div class="lap-saring">
       <div class="segmen segmen-kecil" role="group">${pil('lap-tipe', TIPE.KELUAR, tipe === TIPE.KELUAR, T('Pengeluaran'))}${pil('lap-tipe', TIPE.MASUK, tipe === TIPE.MASUK, T('Pemasukan'))}</div>
       <div class="segmen segmen-kecil" role="group">${pil('lap-kategori', 'bulan', !setahun, T('Bulan'))}${pil('lap-kategori', 'tahun', setahun, T('Tahun'))}</div>
     </div>
     ${urut.length
-      ? donatKategori(urut, total) + `<div class="lap-daftar" data-rinci>${barBerperingkat(urut, total)}</div>${TOMBOL_SEMUA()}`
+      ? cincinKategori(urut, total, tipe) + TOMBOL_SEMUA()
       : kosong('🧾', tipe === TIPE.MASUK ? T('Belum ada pemasukan.') : T('Belum ada pengeluaran.'))}
   </section>`;
 }
@@ -2111,6 +2107,7 @@ function kartuAnggaranLaporan(pilih) {
 /** Transaksi rinci hanya tersedia untuk periode yang sedang dimuat (S.data.bulan); periode lain cukup ringkasan bulanan. */
 const trxLaporan = pilih => (S.data.bulan === pilih ? S.data.transaksi : null);
 const WARNA_DONAT = ['#0E7C86', '#F5A524', '#2A78D6', '#E8553E', '#65A30D', '#94A3B8']; // teal dan amber merek lebih dulu, tanpa pink/ungu
+const WARNA_CINCIN = ['#17858d', '#c47a0c', '#3274c4', '#c9513d', '#5a8a1c', '#4b6fa8', '#2a8aa8', '#8a7a55', '#6b7c86']; // ruas cincin Laporan: cukup gelap untuk kartu terang, cukup terang untuk kartu gelap
 const NAMA_HARI_SEMINGGU = [T('Sen'), T('Sel'), T('Rab'), T('Kam'), T('Jum'), T('Sab'), T('Min')];
 
 /** Wawasan otomatis untuk periode terpilih, disusun dari yang paling berguna. */
@@ -2242,33 +2239,43 @@ function faktaLaporan(pilih) {
   return fakta;
 }
 
-/** Donat komposisi pengeluaran: 5 kategori terbesar + "Lainnya", total di tengah. */
-function donatKategori(urut, total) {
-  if (!urut.length || !total) return '';
-  const atas = urut.slice(0, 5);
-  const sisa = urut.slice(5).reduce((a, x) => a + x.nilai, 0);
-  const bagian = atas.map((x, i) => ({ nama: x.nama, nilai: x.nilai, warna: WARNA_DONAT[i] }));
-  if (sisa) bagian.push({ nama: T('Lainnya||sisa'), nilai: sisa, warna: WARNA_DONAT[5] });
-  const R = 42, K = 2 * Math.PI * R;
+/**
+ * Cincin komposisi per kategori dengan ikon di ruasnya, plus daftarnya. Satu kategori terpilih (S.lapKategoriPilih, awalnya yang terbesar) dan
+ * angkanya tampil di tengah cincin. Ketuk ruas/baris = pilih; ketuk tengah cincin atau baris yang sudah terpilih = lembar tren & transaksinya.
+ */
+function cincinKategori(urut, total, tipe) {
+  const pilih = urut.find(x => x.asli === S.lapKategoriPilih) || urut[0];
+  const R = 108, titik = (a, r = R) => `${(131 + r * Math.sin(a)).toFixed(2)} ${(131 - r * Math.cos(a)).toFixed(2)}`;
+  const persen = x => Math.round(x.nilai / total * 100) + '%';
+  const atribut = x => `data-aksi="pilih-kategori" data-nama="${esc(x.asli)}" data-tipe="${esc(tipe)}"`;
   let jalan = 0;
-  const busur = bagian.map((b, i) => {
-    const panjang = b.nilai / total * K;
-    const celah = bagian.length > 1 ? Math.min(2, panjang / 3) : 0;
-    const s = `<circle class="busur-donat" cx="60" cy="60" r="${R}" stroke="${b.warna}" stroke-dasharray="${Math.max(0, panjang - celah)} ${K}"
-      stroke-dashoffset="${-jalan}" style="animation-delay:${i * 90}ms"/>`;
-    jalan += panjang;
-    return s;
-  }).join('');
-  return `<div class="donat">
-      <svg viewBox="0 0 120 120" role="img" aria-label="${T('Komposisi pengeluaran per kategori')}">
-        <circle cx="60" cy="60" r="${R}" class="alas-donat"/>
-        <g transform="rotate(-90 60 60)">${busur}</g>
-        <text x="60" y="56" text-anchor="middle" class="donat-label">${T('Total')}</text>
-        <text x="60" y="72" text-anchor="middle" class="donat-nilai">${rpPendek(total)}</text>
-      </svg>
-      <ul class="legenda-donat">${bagian.map(b => `
-        <li><i style="background:${b.warna}"></i><span>${esc(namaT(b.nama))}</span><b>${Math.round(b.nilai / total * 100)}%</b></li>`).join('')}</ul>
-    </div>`;
+  const ruas = [], ikon = [];
+  urut.forEach((x, i) => {
+    const lebar = x.nilai / total * 2 * Math.PI, celah = urut.length > 1 ? Math.min(.028, lebar / 3) : .0001;
+    const a = jalan + celah / 2, b = jalan + lebar - celah / 2, tengah = jalan + lebar / 2;
+    ruas.push(`<path class="ruas ${x === pilih ? 'pilih' : ''}" ${atribut(x)} pathLength="100" stroke="${x.warna}" d="M${titik(a)}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${titik(b)}" style="--i:${i}"/>`);
+    if (lebar > .34) ikon.push(`<span style="--i:${i};left:${((131 + R * Math.sin(tengah)) / 2.62).toFixed(2)}%;top:${((131 - R * Math.cos(tengah)) / 2.62).toFixed(2)}%">${ilus(x.ikon)}</span>`);
+    jalan += lebar;
+  });
+  return `<div class="cincin-kat"><svg viewBox="0 0 262 262" role="img" aria-label="${T('Komposisi pengeluaran per kategori')}">${ruas.join('')}</svg>${ikon.join('')}
+      <button type="button" class="tengah-kat" data-aksi="tren-kategori" data-nama="${esc(pilih.asli)}" data-tipe="${esc(tipe)}"><span>${esc(pilih.nama)}</span><b class="hitung">${rp(pilih.nilai)}</b><small>${ketKategori(persen(pilih), pilih.rinci)}</small></button></div>
+    <div class="lap-daftar daftar-kat">${urut.map(x => `
+      <button type="button" class="baris-kat ${x === pilih ? 'pilih' : ''}" ${atribut(x)} data-tampil="${esc(x.nama)}" data-rp="${rp(x.nilai)}" data-ket="${esc(ketKategori(persen(x), x.rinci))}">
+        <i style="background:${x.warna}"></i><span class="nama">${esc(x.nama)}</span><b class="nilai">${rp(x.nilai)}</b><span class="persen">${persen(x)}</span>${svg('maju')}</button>`).join('')}</div>`;
+}
+const ketKategori = (persen, rinci) => persen + (rinci ? ' · ' + rinci : '');
+/** Ruas atau baris kategori diketuk. Diubah di tempat (tanpa render) supaya animasinya tidak mengulang. */
+function pilihKategoriLaporan(el) {
+  const { nama, tipe } = el.dataset, kartu = el.closest('.kartu');
+  if (!kartu || !kartu.querySelector('.cincin-kat') || el.classList.contains('pilih')) return bukaTrenKategori(nama, tipe); // dari lembar "Lihat semua", atau ketukan kedua
+  S.lapKategoriPilih = nama;
+  kartu.querySelectorAll('.ruas, .baris-kat').forEach(x => x.classList.toggle('pilih', x.dataset.nama === nama));
+  const d = [...kartu.querySelectorAll('.baris-kat')].find(x => x.dataset.nama === nama).dataset, tengah = kartu.querySelector('.tengah-kat'), angka = tengah.querySelector('b');
+  tengah.dataset.nama = nama;
+  tengah.querySelector('span').textContent = d.tampil;
+  tengah.querySelector('small').textContent = d.ket;
+  angka.dataset.giliran = ''; // hitungan naik yang masih jalan berhenti
+  angka.textContent = angka.dataset.teks = d.rp;
 }
 
 /** Kalender panas pengeluaran harian + pola per hari dalam seminggu (periode yang sedang dimuat). */
