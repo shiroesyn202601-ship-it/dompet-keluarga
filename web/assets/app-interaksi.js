@@ -428,6 +428,8 @@ document.addEventListener('visibilitychange', () => {
 // menutup aplikasi. Saat ditekan: tutup dialog/form → kembali ke Beranda → di Beranda harus ditekan
 // 2× dalam JEDA_KELUAR_MS untuk keluar.
 
+// Posisi gulir diatur aplikasi sendiri. Kalau dipulihkan browser, menutup dialog dengan tombol kembali ikut melempar halaman ke posisi lama (di Laporan: ke tab pertama).
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const JEDA_KELUAR_MS = 2000;
 let adaPenjaga = !!(history.state && history.state.dkJaga); // halaman dimuat ulang: penjaganya masih ada
 let timerPenjaga = 0;
