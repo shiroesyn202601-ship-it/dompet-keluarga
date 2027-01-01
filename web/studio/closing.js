@@ -3,6 +3,7 @@
  *   - konten gambar: jadi slide terakhir (JPG), ukurannya mengikuti kontennya;
  *   - konten video: jadi bagian akhir video, isinya masuk satu per satu.
  * Desainnya disimpan seperti konten lain dengan jenis 'closing': { uk, tema, slide: [satu], gerak, durasi, bunyi, suara }.
+ * bunyi: [{ nama, di }] = efek suara dari pustaka beserta detiknya. Closing lama menyimpan satu nama saja, dan detiknya di bunyiDi; dibaca lewat efek().
  * suara: { ucap, pakai, gaya } = tagline yang diucapkan Gemini di video. Rekamannya disimpan seperti suara tokoh, dengan kunci closing-nya sendiri.
  * untuk: 'rapor' = khusus ditampilkan di akhir video rapor bulanan yang dibuat pengguna di aplikasi (tayang.js); tanpa isian = untuk konten.
  * Konten hanya mencatat kuncinya (x.closing), jadi mengubah desain langsung mengubah semua konten yang memakainya.
@@ -27,7 +28,7 @@ const CLOSING = (() => {
     tokoh: ['Dengan tokoh', () => { const o = { ...B, rata: 'center' }, a = T('Yuk, mulai catat malam ini', 80, 480, 920, 112, { ...o, warna: '#ffffff', jarak: 1.08 }); return { latar: { warna: '#0b4f55' }, unsur: [SUSUN.objek('dinda', { x: 280, y: 980, w: 520, h: 1050, rasa: 'senang', tangan: 'lambai' }), logo(190, 330, 110), T(MEREK, 320, 352, 620, 58, { ...B, warna: '#ffe0a0' }), a, ...pil(155, bawah(a) + 44, 770, '#ffc65c', '#062a2e')] }; }],
     kosong: ['Kosong', () => SUSUN.kosong('toska')],
   };
-  const baru = k => ({ uk: 'story', tema: 'toska', teks: '', slide: [TEMPLAT[k][1]()], gerak: 'naik', durasi: 3.5, bunyi: 'ting', suara: { ucap: '', pakai: SUARA_AWAL, gaya: '' } });
+  const baru = k => ({ uk: 'story', tema: 'toska', teks: '', slide: [TEMPLAT[k][1]()], gerak: 'naik', durasi: 3.5, bunyi: [{ nama: 'ting', di: .5 }], suara: { ucap: '', pakai: SUARA_AWAL, gaya: '' } });
 
   // ---------- Suara tagline ----------
   const SUARA_AWAL = 'iklan-hangat', MULAI = .6;
@@ -45,6 +46,12 @@ const CLOSING = (() => {
     const siap = Object.entries(GAYA_SUARA).find(([, x]) => x[1] === nama && x[2] === gaya); if (siap) return { pakai: siap[0], gaya: '' };
     if (!gaya.startsWith(IKLAN) || Object.values(SUARA).some(x => gaya.startsWith(x[1] + ', '))) return null; const g = gaya.slice(IKLAN.length); return { pakai: nama, gaya: g === BAWAAN ? '' : g };
   }
+
+  // ---------- Efek suara ----------
+  const EFEK_MAKS = 20, detikAman = (v, baku) => (Number.isFinite(v) ? Math.min(14.8, Math.max(0, v)) : baku);
+  /** Semua efek suara closing: [{ nama, di (detik) }], urutannya tetap seperti saat ditambahkan. */
+  const efek = isi => (Array.isArray(isi.bunyi) ? isi.bunyi : isi.bunyi ? [{ nama: isi.bunyi, di: isi.bunyiDi }] : []).filter(b => b && PERIKSA.BUNYI.includes(b.nama)).slice(0, EFEK_MAKS).map(b => ({ nama: b.nama, di: detikAman(b.di, .5) }));
+  const aturEfek = (isi, daftar) => { isi.bunyi = daftar; delete isi.bunyiDi; };
 
   // ---------- Jadi gambar ----------
   const slideUntuk = (isi, uk) => SUSUN.ubahUkuran(salin(isi.slide[0]), isi.uk || 'feed', uk), penuh = (u, H) => u.w >= 1000 && u.h >= H * .8;
@@ -64,7 +71,7 @@ const CLOSING = (() => {
   /** Dari isi closing ke bahan perender: { d, lama (yang dipilih; d bisa lebih panjang supaya suaranya selesai), ekor (sisa waktu setelah suara; pendek kalau lamanya ditarik sendiri di garis waktu), ucapan, mulai, gerak, bunyi: [[detik, nama]], latar, langkah }. */
   function siapkan(isi) {
     const H = SUSUN.UK.story, s = slideUntuk(isi, 'story'), lama = Math.min(15, Math.max(1, +isi.durasi || 3.5)), angka = (v, baku) => (Number.isFinite(v) ? Math.min(14, Math.max(0, v)) : baku);
-    return { d: lama, lama, ucapan: ucapan(isi), ekor: isi.pas ? .1 : .8, mulai: angka((isi.suara || {}).mulai, MULAI), gerak: GERAK[isi.gerak] ? isi.gerak : 'naik', bunyi: isi.bunyi ? [[angka(isi.bunyiDi, .5), isi.bunyi]] : [], latar: s.latar, langkah: langkah(s, H) };
+    return { d: lama, lama, ucapan: ucapan(isi), ekor: isi.pas ? .1 : .8, mulai: angka((isi.suara || {}).mulai, MULAI), gerak: GERAK[isi.gerak] ? isi.gerak : 'naik', bunyi: efek(isi).map(b => [b.di, b.nama]), latar: s.latar, langkah: langkah(s, H) };
   }
   const lembar = [0, 1].map(() => document.createElement('canvas'));
   /** Menggambar lewat kanvas sementara supaya yang setengah terlihat tidak memperlihatkan bagian yang bertumpuk. */
@@ -77,5 +84,5 @@ const CLOSING = (() => {
       g.save(); if (c.gerak === 'naik') g.translate(0, (1 - n) * 130); else if (c.gerak === 'geser') g.translate((n - 1) * 260, 0); else if (c.gerak === 'muncul') { const k = Math.max(.02, pegas(t - b.mulai, .5)); g.translate(b.cx, b.cy); g.scale(k, k); g.translate(-b.cx, -b.cy); } tembus(0, c.gerak === 'muncul' ? Math.min(1, n * 2) : n, isi); g.restore();
     });
   }
-  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, ucapan, dariSuara, muat, baru, slideUntuk, terpotong, siapkan, lukis };
+  return { LOGO, GERAK, LAMA, TEMPLAT, SUARA_AWAL, CEPAT, EFEK_MAKS, efek, aturEfek, ucapan, dariSuara, muat, baru, slideUntuk, terpotong, siapkan, lukis };
 })();
