@@ -81,7 +81,7 @@ const CLOSING = (() => {
       if (a) a.u.push(u); else q.push({ u: [u] });
     });
     q.forEach(b => { b.anim = EFEK.rapikan(b.u[0].anim); b.kiri = Math.min(...b.u.map(u => u.x)); b.atas = Math.min(...b.u.map(u => u.y)); b.cx = (b.kiri + Math.max(...b.u.map(u => u.x + u.w))) / 2; b.cy = (b.atas + Math.max(...b.u.map(u => u.y + u.h))) / 2; b.kotak = { x: b.kiri, y: b.atas, w: (b.cx - b.kiri) * 2, h: (b.cy - b.atas) * 2, L: 1080, H }; });
-    const urut = q.filter(b => !b.tetap).sort((a, b) => (Math.abs(a.atas - b.atas) < 90 ? a.kiri - b.kiri : a.atas - b.atas)), sela = Math.min(.16, .9 / Math.max(1, urut.length)); urut.forEach((b, i) => { b.mulai = .15 + i * sela; if (b.anim && b.anim.mulai !== undefined) { b.mulai = b.anim.mulai; b.ditunda = true; } }); return q;
+    const urut = q.filter(b => !b.tetap).sort((a, b) => (Math.abs(a.atas - b.atas) < 90 ? a.kiri - b.kiri : a.atas - b.atas)), sela = Math.min(.08, .5 / Math.max(1, urut.length)); urut.forEach((b, i) => { b.mulai = i * sela - .2; /* masuk bersama sapuan layarnya: logo dan kalimat utama sudah terbaca begitu sapuannya selesai */ if (b.anim && b.anim.mulai !== undefined) { b.mulai = b.anim.mulai; b.ditunda = true; } }); return q;
   }
   /** Dari isi closing ke bahan perender: { d, lama (yang dipilih; d bisa lebih panjang supaya suaranya selesai), ekor (sisa waktu setelah suara; pendek kalau lamanya ditarik sendiri di garis waktu), ucapan, mulai, gerak, bunyi: [[detik, nama]], latar, langkah }. */
   function siapkan(isi) {
