@@ -54,6 +54,6 @@ Suara dari luar layar (`"di_luar_layar": true`) boleh diberi `"dari": "lemari-ba
 
 ## Library
 
-`web/studio/katalog.json` mencatat objek dan latar yang sudah bisa digambar; gambarnya ada di `web/studio/stok.js` dan berkas `latar-*.js`. Latar tiap tokoh dan hubungannya (rumah, tempat kerja, tempat nongkrong) punya `waktu` siang, sore, dan malam. Orang dan sweater punya sudut depan, serong, samping, dan belakang dengan 15 emosi. Benda lama baru punya sudut depan. Hadap kiri dicerminkan dari hadap kanan.
+`web/studio/katalog.json` mencatat objek dan latar yang sudah bisa digambar; orang digambar di `orang.js` dan `orang2.js`, benda dan hewan di berkas `benda-*.js`, latar di berkas `latar-*.js` (semuanya di `web/studio/`). Latar tiap tokoh dan hubungannya (rumah, tempat kerja, tempat nongkrong) punya `waktu` siang, sore, dan malam. Orang dan sweater punya sudut depan, serong, samping, dan belakang dengan 15 emosi. Benda lama baru punya sudut depan. Hadap kiri dicerminkan dari hadap kanan.
 
-Objek baru ditambahkan sebagai fungsi di `web/studio/stok.js`, lalu dicatat di `web/studio/katalog.json`. Setelah itu semua cerita bisa memakainya.
+Objek baru ditambahkan sebagai fungsi di berkas `benda-*.js` yang cocok (alat gambarnya di `benda-alat.js`), lalu dicatat di `web/studio/katalog.json`. Setelah itu semua cerita bisa memakainya.

@@ -85,7 +85,7 @@ sepatu-baru: sepatu baru. Merasa hidup pemiliknya akan berubah karenanya, sampai
 toa-heboh: pengeras suara kampung. Semua hal diumumkan keras-keras, termasuk rahasia saldo orang.
 narator: tidak terlihat. Tenang dan sedikit jail, seperti narator film dokumenter yang mengamati kebiasaan manusia.`,
     data: `dinda: staf administrasi kantor | lajang, pacaran dengan Raka | kos Bu Sri | tabungan darurat pertamanya, tapi keranjang belanja selalu menang
-raka: karyawan baru toko elektronik | lajang, pacaran dengan Dinda | kontrakan berdua dengan Teman | melamar Dinda, padahal tabungannya belum ada
+raka: karyawan baru toko elektronik | lajang, pacaran dengan Dinda | kontrakan berdua dengan Dimas | melamar Dinda, padahal tabungannya belum ada
 ibu: ibu rumah tangga, menerima pesanan kue | menikah dengan Bapak | rumah keluarga | melihat Dinda mandiri dan uang belanja cukup sampai akhir bulan
 bapak: pegawai kelurahan, sebentar lagi pensiun | menikah dengan Ibu | rumah keluarga | pensiun tanpa utang
 penyiar: pembaca berita TV | menikah, satu anak | apartemen dekat studio | berita yang lebih penting dari harga cabai
@@ -134,7 +134,7 @@ amplop-rapi: Ibu | laci dapur rumah keluarga
 diskon-licik: toko | etalase dan layar HP
 keranjang-rakus: toko | swalayan
 kulkas-lapar: Bu Sri, dipakai penghuni kos | dapur kos
-galon-haus: Raka dan Teman | kontrakan Raka
+galon-haus: Raka dan Dimas | kontrakan Raka
 gas-melon: Ibu | dapur rumah keluarga
 mi-sakti: Raka | dapur kontrakan Raka
 beras-setia: Ibu | dapur rumah keluarga
@@ -417,10 +417,10 @@ gudang-elektronik: Raka istirahat, hitung stok
 kamar-pas: mencoba baju, ragu membeli
 teras-kos: Dinda dan Bu Sri, paket datang
 dapur-kos: masak hemat, mi instan
-kontrakan-raka: Raka dan Teman patungan, main gim
+kontrakan-raka: Raka dan Dimas patungan, main gim
 kamar-raka: Raka menghitung tabungan melamar
-dapur-kontrakan: Raka dan Teman masak tanggal tua
-tongkrongan: Teman mengajak nongkrong, siapa yang bayar
+dapur-kontrakan: Raka dan Dimas masak tanggal tua
+tongkrongan: Dimas mengajak nongkrong, siapa yang bayar
 dapur-kue: Ibu, pesanan kue
 kamar-orang-tua: Ibu dan Bapak bicara berdua
 kamar-nenek: Nenek dan Kakek, simpanan rahasia
@@ -502,7 +502,7 @@ luar-angkasa: saldo yang hampa, khayalan
 bawah-laut: tenggelam dalam cicilan, dokumenter
 masjid: sedekah, sandal tertukar
 dalam-bus: perjalanan kerja
-toko-baju: tempat kerja Teman. Diskon
+toko-baju: tempat kerja Dimas. Diskon
 bengkel: servis mendadak
 ruang-rapat: presentasi serius untuk hal tidak penting
 kamar-tidur: obrolan suami istri, bangun pagi

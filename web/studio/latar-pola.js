@@ -1,4 +1,4 @@
-// Latar pola dan warna: gradasi, sinar, polkadot, dan sejenisnya. Sengaja datar, dipakai untuk kartu, tips, dan promosi. Dimuat setelah stok2.js.
+// Latar pola dan warna: gradasi, sinar, polkadot, dan sejenisnya. Sengaja datar, dipakai untuk kartu, tips, dan promosi. Dimuat setelah stok.js.
 (() => {
   const { TOSKA, MERAH, EMAS, poli, busur, miring } = STOK.ALAT, PINK = '#e2568a', UNGU = '#8a5cc2', MUDA = '#cdebec', acak = (i, n = 1) => Math.abs(Math.sin(i * 12.9 + n * 78.2) * 43758) % 1;
   const kabut = (c, a, f) => { g.globalAlpha = a; g.fillStyle = c; f(); g.globalAlpha = 1; };

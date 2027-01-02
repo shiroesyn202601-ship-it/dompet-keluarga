@@ -26,7 +26,7 @@ const SUARA = {
   cuaca: ['Despina', LAKON + 'bright TV weather presenter'],
   pemandu: ['Vindemiatrix', LAKON + 'elegant museum guide, soft and proud'],
   laci: ['Schedar', LAKON + 'a sad cash drawer confessing its feelings, melancholic and theatrical'],
-  // Tokoh tambahan di tokoh.js
+  // Tokoh tambahan di orang2.js
   nenek: ['Vindemiatrix', LAKON + 'very old Indonesian grandmother, frail, slow and affectionate', 1.02],
   kakek: ['Algenib', LAKON + 'very old Indonesian grandfather, raspy, slow, warm and joking', 1.04],
   bimo: ['Puck', LAKON + 'nine-year-old boy, high-pitched, innocent, curious and fast', 1.14],
@@ -45,7 +45,7 @@ const SUARA = {
   tagihan: ['Schedar', LAKON + 'polite but relentless bill, dry, formal and slightly tired', 1.06],
   weker: ['Laomedeia', LAKON + 'frantic alarm clock, very loud, impatient and panicky', 1.18],
   'meteran-bawel': ['Despina', LAKON + 'nagging electricity meter, high, chatty and beeping with worry', 1.14],
-  // Benda yang bisa bicara di tokoh2.js
+  // Benda yang bisa bicara di benda-hidup1.js dan benda-hidup2.js
   'atm-galak': ['Orus', LAKON + 'grumpy ATM machine, stern security guard tone, sarcastic', 1.08],
   'kalkulator-jujur': ['Iapetus', LAKON + 'brutally honest calculator, flat, precise and quick', 1.12],
   'receh': ['Aoede', LAKON + 'tiny cheerful coin, small bright voice, easily offended', 1.16],

@@ -1,4 +1,4 @@
-// Alat untuk latar rinci tiap tokoh (semua berkas latar-*.js): ruangan berperspektif, perabot, dan cahaya siang, sore, atau malam. Dimuat setelah stok2.js.
+// Alat untuk latar rinci tiap tokoh (semua berkas latar-*.js): ruangan berperspektif, perabot, dan cahaya siang, sore, atau malam. Dimuat setelah stok.js.
 // Latarnya digambar sampai y 2200, jadi di video lantainya tidak perlu diteruskan dengan menarik baris terakhir. Dinding belakang bertemu lantai di y 1480. Tokoh berdiri di depannya, telapaknya di sekitar y 1750 sampai 2050.
 const LATAR_ALAT = (() => {
   const { poli, kata, busur, miring, daun } = STOK.ALAT, B = 2200, TEMU = 900, LANTAI = 1480;
