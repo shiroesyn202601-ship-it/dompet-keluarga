@@ -583,7 +583,7 @@ ${aturan()}`;
   }
 
   /** Tempo tiap adegan supaya videonya tidak lebih panjang dari target, atau null kalau sudah pas. Hanya dipercepat, paling banyak maks; yang sudah lebih cepat dari itu dibiarkan. */
-  const TEMPO = 1.2, tempoPas = (asli, k, target) => { const kini = asli.reduce((a, d, i) => a + d / k[i], 0); if (!(target > 0) || kini <= target) return null; const baru = kecepatanUntuk(asli, k, target).map((v, i) => +Math.max(k[i], Math.min(TEMPO, v)).toFixed(3)); return baru.some((v, i) => v > k[i] + .002) ? baru : null; };
+  const TEMPO = 1.06 /* lebih cepat dari ini terasa terburu-buru */, tempoPas = (asli, k, target) => { const kini = asli.reduce((a, d, i) => a + d / k[i], 0); if (!(target > 0) || kini <= target) return null; const baru = kecepatanUntuk(asli, k, target).map((v, i) => +Math.max(k[i], Math.min(TEMPO, v)).toFixed(3)); return baru.some((v, i) => v > k[i] + .002) ? baru : null; };
 
   // ---------- Pemeriksaan sebelum unduh ----------
   /** [lolos, pesan, saran] untuk tiap hal yang memengaruhi hasil postingan. */
