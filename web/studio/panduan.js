@@ -337,6 +337,7 @@ grafik-turun: saldo atau penjualan turun
 peti-harta: harta terpendam, tabungan lama ketemu lagi
 toples-tabungan: menabung untuk satu tujuan
 kuitansi: bukti lunas
+tumpukan-tagihan: surat tagihan yang baru datang dan belum dibayar
 angpau: uang Lebaran, uang kondangan
 nasi-kotak: hajatan, katering, makan gratis kantor
 tumpeng: syukuran, target tercapai

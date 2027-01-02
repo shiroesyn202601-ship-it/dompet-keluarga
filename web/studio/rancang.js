@@ -34,7 +34,7 @@ const RANCANG = (() => {
   const WADAH = { tas: 'tas-sekolah', ransel: 'tas-sekolah', kantong: 'kantong-belanja', kresek: 'kantong-belanja', kardus: 'kardus', dus: 'kardus', amplop: 'amplop', koper: 'koper' }, BILANGAN = /\b(dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|selusin)\b/gi;
   const JAJAN_WAJAR = 600000, JAJAN = /jajan|kopi|bakso|martabak|cilok|es krim|boba|sate|seblak|gorengan|ngopi|camilan|kue/i, BAU = /\b(bau|wangi|aroma|harum|disembunyikan|menyembunyikan)\b/i, ATURAN = /\b(aturan\w*|peraturan\w*|dilarang|nggak boleh|tidak boleh|gak boleh|wajib|harus|maksimal|jatah\w*|batas\w*|jangan \w{3,}|langgar\w*|melanggar|khusus|cuma (buat|boleh))\b/i;
   /** Benda yang fungsinya sama dengan catatan di aplikasi; kalau ikut tampil, penonton mengira catatannya di kertas itu. */
-  const KERTAS = new Set(['buku', 'struk', 'kuitansi', 'catatan-tempel', 'papan-jepit', 'buku-tabungan', 'map-berkas', 'kertas']);
+  const KERTAS = new Set(['buku', 'struk', 'kuitansi', 'tumpukan-tagihan', 'catatan-tempel', 'papan-jepit', 'buku-tabungan', 'map-berkas', 'kertas']);
   /** Tugas tiap adegan. Layar aplikasi selalu tepat sebelum adegan terakhir, jadi tidak ada adegan pengulur sesudah jawabannya ketahuan. */
   const JUMLAH = detik => (detik <= 20 ? 4 : detik <= 35 ? 5 : detik <= 50 ? 6 : 7), bulat = v => t(v).replace(/^rp\.?\s*/i, '').replace(/[.,](?=\d{3}\b)/g, '').replace(/\D/g, '');
   /** Isi adegan "taruhan", diacak kode. Kalau cuma ancaman, semua video berbunyi "kalau kamu yang salah…". */

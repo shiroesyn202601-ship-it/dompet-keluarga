@@ -10,15 +10,15 @@ const TANGKAPAN = (() => {
   const lukis = (kode, ts) => { const i = foto.get(kode), h = halus(ts / .35); kotak(-w / 2 - TEPI, -T, w + TEPI * 2, T, 54, '#10191c'); g.save(); g.beginPath(); g.roundRect(-w / 2, -T + TEPI, w, T - TEPI * 2, 40); g.clip(); if (i) g.drawImage(i, -w / 2, -T + TEPI, w, T - TEPI * 2); else blok(-w / 2, -T, w, T, '#e8eef0');
     if (i && h > 0) { const a = g.globalAlpha; g.globalAlpha = a * h; g.drawImage(versiBuram(kode), -w / 2, -T + TEPI, w, T - TEPI * 2); g.globalAlpha = a * h * .16; blok(-w / 2, -T, w, T, '#0b2a2e'); g.globalAlpha = a; } g.restore(); };
   /**
-   * Bagian layar yang sedang dibahas keluar dari HP, membesar, dan berbingkai putih. o: { sorot: kode bagian, ts: detik sejak disorot (kosong = gambar diam), batas: y terbawah yang boleh dipakai, ganti: isi yang mengikuti cerita }.
+   * Bagian layar yang sedang dibahas keluar dari HP, membesar, dan berbingkai putih. o: { sorot: kode bagian, ts: detik sejak disorot (kosong = gambar diam), batas: y terbawah yang boleh dipakai, ganti: isi yang mengikuti cerita, ucapan: kalimat yang dibacakan selama kartunya tampil (kosong = kartunya langsung lengkap) }.
    * Letaknya dari layar.json, diukur saat difoto.
    */
-  function sorot(kode, { sorot: b, ts = 9, batas = -40, ganti, lama = 0 }) {
+  function sorot(kode, { sorot: b, ts = 9, batas = -40, ganti, ucapan }) {
     const i = foto.get(kode), isi = isian(kode, b), x = isi && SISIPAN.kartu((ganti || {})[b], isi), r = (sorotan.get(kode) || {})[b] || (x && ['', 0, 0, 0, 0, ''] /* kartu yang tidak ada di fotonya muncul dari tengah */); if (!r || (!i && !x) || ts <= 0) return; const ada = r[3] > 0, baca = SISIPAN.bacaDaftar, rw = x ? KARTU.W : r[3], rh = x ? KARTU.tinggi(x, baca) : r[4];
     const a = rw * k, t = rh * k, z = Math.max(1.05, Math.min(w * 1.42 / a, Math.min(x ? 420 : 300, batas + T - 60) / t, 2.3)), p = pegas(ts, .5), h = halus(ts / .35), s = 1 + (z - 1) * p, px = ada ? -w / 2 + (r[1] + r[3] / 2) * k : 0, py = ada ? -T + TEPI + (r[2] + r[4] / 2) * k : -T / 2, lega = Math.max(0, w * .72 - a * z / 2);
     const ke = [Math.max(-lega, Math.min(lega, px)), Math.max(-T + t * z / 2 + 30, Math.min(batas - t * z / 2 - 14, py))]; g.save(); if (x) g.globalAlpha *= Math.min(1, ts / .12); g.translate(px + (ke[0] - px) * h, py + (ke[1] - py) * h); g.rotate(-.022 * h); g.scale(s, s); const tepi = (x ? 5 : 9) / z * h, sudut = x ? 17 * k : Math.min(16, t / 2.4);
     bayang(() => kotak(-a / 2 - tepi, -t / 2 - tepi, a + tepi * 2, t + tepi * 2, sudut + tepi * .8, '#ffffff')); g.beginPath(); g.roundRect(-a / 2, -t / 2, a, t, sudut); g.clip();
-    if (x) { const gelap = /-gelap$/.test(kode); g.translate(-a / 2, -t / 2); g.scale(k, k); KARTU.gambar(x, { gelap, usaha: kode.startsWith('usaha-'), p: halus((ts - .15) / .9), urut: lama ? jepit((ts - .1) / (lama * .8)) : 1, gambarIkon: ikon(gelap), baca }); } else { const q = i.width / W; g.drawImage(i, r[1] * q, r[2] * q, rw * q, rh * q, -a / 2, -t / 2, a, t); } g.restore();
+    if (x) { const gelap = /-gelap$/.test(kode); g.translate(-a / 2, -t / 2); g.scale(k, k); KARTU.gambar(x, { gelap, usaha: kode.startsWith('usaha-'), p: halus((ts - .15) / .9), ts, buka: ucapan && ucapan.length ? KARTU.jadwal(x, ucapan, { baca, sebut: SISIPAN.nominal }) : null, gambarIkon: ikon(gelap), baca }); } else { const q = i.width / W; g.drawImage(i, r[1] * q, r[2] * q, rw * q, rh * q, -a / 2, -t / 2, a, t); } g.restore();
   }
   /** Dipanggil sekali saat studio dibuka. Foto yang gagal dimuat tampil sebagai layar kosong, tidak menghentikan studio. */
   async function muat(K) {
