@@ -33,6 +33,8 @@ jobs:
           cp bot/Kode.gs /tmp/Kode.js && node --check /tmp/Kode.js
       - name: Cek kamus bahasa
         run: node .github/cek-bahasa.js
+      - name: Uji kamus tebakan kategori (aplikasi dan bot)
+        run: node .github/uji-kamus.js
       - name: Cek hash CSP skrip inline
         run: node .github/cek-csp.js
       - name: Siapkan browser uji
