@@ -667,7 +667,7 @@ memphis: kuis
 komik: kejutan`,
     cerita: `- Satu cerita, satu ide. Ada yang diinginkan tokoh, ada yang menghalangi, ada kejutan.
 - Mulai di tengah kejadian. Jangan memperkenalkan diri, menyapa, atau menjelaskan latar belakang.
-- Pakai hal yang sangat khusus: "jam 23.47", "tiga hoodie warna sama", "kembalian dua ribu". Jangan yang umum seperti "belanja berlebihan".
+- Pakai hal yang sangat khusus: jam persisnya, jumlah barangnya, kembaliannya. Jangan yang umum seperti "belanja berlebihan".
 - Tiap kalimat mengubah keadaan: menggoda, menolak, membocorkan rahasia, atau membalik dugaan. Buang yang hanya mengulang.
 - Tokoh lucu karena dia serius. Jangan ada tokoh yang tahu dirinya sedang melucu.
 - Pelajarannya terlihat dari kejadian, bukan diucapkan. Jangan tutup dengan nasihat seperti "yuk mulai menabung" atau "makanya jangan boros".

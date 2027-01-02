@@ -34,7 +34,7 @@ const KARTU = (() => {
     'usaha-laporan': { jual: { jenis: 'saldo', judul: 'Penjualan bulan ini', angka: 5400000 }, stok: { jenis: 'saldo', judul: 'Belanja stok bulan ini', angka: 2600000 }, untung: { jenis: 'untung', nama: 'Bulan ini', angka: 3250000, dari: 5400000 } },
     'usaha-uang': { laci: { jenis: 'saldo', nama: 'Laci kas', angka: 480000 }, rekening: { jenis: 'saldo', nama: 'Rekening usaha', angka: 3600000 } }, 'usaha-pesanan': { total: { jenis: 'saldo', judul: 'Pesanan belum selesai', angka: 1370000 }, pesanan: { jenis: 'orang', nama: 'Hendra', ket: 'Kue wisuda · diambil besok', angka: 220000 } }, 'usaha-pesanan-rinci': { dibayar: { jenis: 'saldo', judul: 'Sudah dibayar', angka: 150000 }, sisa: { jenis: 'saldo', judul: 'Sisa bayar', angka: 215000 } },
     'usaha-pelanggan': { kasbon: { jenis: 'orang', nama: 'Bu Tini', ket: 'Kasbon · 1 pesanan', angka: 120000 }, pelanggan: { jenis: 'orang', nama: 'Budi', ket: '11 pesanan' } }, 'usaha-kasbon': { total: { jenis: 'saldo', judul: 'Kasbon belum dibayar', angka: 470000 }, orang: { jenis: 'orang', nama: 'Rina', ket: 'Jatuh tempo 4 hari lagi', angka: 150000 } },
-    'usaha-kas': { cocok: { jenis: 'kas', nama: 'Tutup kas hari ini', angka: 480000, dari: 480000 } }, 'usaha-tutup-kas': { seharusnya: { jenis: 'kas', nama: 'Tutup kas hari ini', angka: 460000, dari: 480000 } },
+    'usaha-kas': { cocok: { jenis: 'kas', judul: 'Tutup kas hari ini', angka: 480000, dari: 480000 } }, 'usaha-tutup-kas': { seharusnya: { jenis: 'kas', judul: 'Tutup kas hari ini', angka: 460000, dari: 480000 } },
   };
   const ALIAS = { 'usaha-gelap': 'usaha-beranda' }, dasar = kode => ALIAS[kode] || kode.replace('-gelap', ''), contoh = kode => CONTOH[dasar(kode)] || {};
   /** Arti "angka" dan "dari" di kartu yang membandingkan dua angka, dan nama hasil hitungannya. */
@@ -96,7 +96,7 @@ const KARTU = (() => {
       kata(x.judul, 86, 51, 19, 800, T.teks, { lega: 228 }); kata(`${x.nama} · ${uang(x.angka)}`, 86, 76, 14, 600, T.redup, { lega: 228 }); return;
     }
     if (x.jenis === 'baris' || x.jenis === 'orang') {
-      if (x.jenis === 'orang') { kotak(18, 20, 44, 44, 13, gelap ? '#37406a' : '#dfe8fb'); g.textAlign = 'center'; const s = (x.nama.replace(/^((warung|toko|bu|ibu|pak|bapak|mbak|mas|kak)\s+)+/i, '') || x.nama)[0].toUpperCase(); g.font = '800 20px "Plus Jakarta Sans", sans-serif'; g.fillStyle = gelap ? '#c9d6ff' : '#2653a3'; g.fillText(s, 40, 49); g.textAlign = 'left'; } else gambarIkon(x.ikon, 18, 20, 44);
+      if (x.jenis === 'orang') { kotak(18, 20, 44, 44, 13, gelap ? '#37406a' : '#dfe8fb'); g.textAlign = 'center'; const s = (x.nama.replace(/^((warung|toko|bu|ibu|pak|bapak|mbak|mas|kak|bang|mang|abang|nenek|kakek|om|tante)\s+)+/i, '') || x.nama)[0].toUpperCase(); g.font = '800 20px "Plus Jakarta Sans", sans-serif'; g.fillStyle = gelap ? '#c9d6ff' : '#2653a3'; g.fillText(s, 40, 49); g.textAlign = 'left'; } else gambarIkon(x.ikon, 18, 20, 44);
       const n = x.angka ? kata((x.tanda || '') + uang(x.angka), W - 18, 48, 17, 800, x.tanda === '+' ? T.baik : T.teks, { kanan: true, lega: 130 }) : 0, lega = W - 18 - 74 - n - (n ? 12 : 0); kata(nama, 74, x.ket ? 38 : 48, 16.5, 700, T.teks, { lega }); if (x.ket) kata(x.ket, 74, 59, 12.5, 500, T.redup, { lega }); return;
     }
     if (x.jenis === 'ketik') { // kolom "Ketik cepat": tulisannya muncul huruf demi huruf, lalu jadi satu catatan
