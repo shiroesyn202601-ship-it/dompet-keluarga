@@ -131,7 +131,7 @@
   async function buka(x) { hentikan(); GC.mulai(); ini = salinan(x); ke = 0; lalu = []; nanti = []; if (ini.jenis === 'video') rapikan(ini.isi); if (ini.jenis !== 'gambar') await muatKlip(); tabSifat = 'adegan'; pilihan = 0; pindah(ini.jenis === 'video' ? 'video' : 'gambar'); if (ini && ini.jenis === 'closing') { const id = ini.id; if (ini.isi.untuk === 'rapor' && !tayang.tahu()) tayang.muat(); awan.tungguSuara(id).then(() => { if (ini && ini.id === id && !membuat) return catatRiwayat(id); }); } }
   /** pr: pilihan promosi { closing, layar }. Kalau ada, tangkapan layar dan closing-nya dipastikan ikut. */
   async function tambahKarya(jenis, nama, isi, pr, cek) {
-    const x = { id: crypto.randomUUID(), jenis, nama, isi, diubah: Date.now() }, bahan = isi.closing; delete isi.closing; if (pr) { if (!PROMO.ai(pr)) x.closing = PROMO.wajib(pr).id; x.promosi = { layar: pr.layar || '' }; if (jenis === 'video') SISIPAN.video(isi, KATALOG, pr.layar); else SISIPAN.gambar(isi, KATALOG, pr.layar, SUSUN); if (cek) await cocokkan(isi, jenis, false); if (PROMO.ai(pr)) await closingCerita(x, bahan); }
+    const x = { id: crypto.randomUUID(), jenis, nama, isi, diubah: Date.now() }, bahan = isi.closing; delete isi.closing; if (pr) { if (!PROMO.ai(pr)) x.closing = PROMO.wajib(pr).id; x.promosi = { layar: pr.layar || '' }; if (jenis === 'video') SISIPAN.video(isi, KATALOG, pr.usul ? '' : pr.layar) /* layar usulan tidak boleh mengganti kartu yang sudah dipilih ceritanya */; else SISIPAN.gambar(isi, KATALOG, pr.layar, SUSUN); if (cek) await cocokkan(isi, jenis, false); if (PROMO.ai(pr)) await closingCerita(x, bahan); }
     await simpanan('karya', 'put', x); karya.push(x); awan.kirimNanti(); return x;
   }
 
