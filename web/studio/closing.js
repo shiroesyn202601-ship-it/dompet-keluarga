@@ -23,6 +23,7 @@ const CLOSING = (() => {
   /** Semua di kiri: logo, kalimat besar, slogan, lalu alamat. */
   function kiri(latar, warna, kalimat, slogan) { const a = T(kalimat, 80, 660, 920, 134, { ...B, warna, jarak: 1.08 }), b = T(slogan, 80, bawah(a) + 34, 920, 70, { ...B, warna }); return { latar: { warna: latar }, unsur: [logo(80, 410, 190), T(MEREK, 300, 466, 720, 62, { ...B, warna }), a, b, ...pil(80, bawah(b) + 56, 770, warna, latar)] }; }
   const TEMPLAT = {
+    ...CLOSING_TAGLINE.daftar({ T, logo, pil, MEREK }),
     level: ['Naik level', () => kiri('#1a1040', '#c9f24b', 'Naik level, bukan naik utang', 'Biar gaji nggak cuma numpang lewat.')],
     rapor: ['Rapor bulanan', () => kiri('#111412', '#c9f24b', 'Rapor uangmu dapat nilai apa?', 'Catat belanja, rapornya jadi sendiri.')],
     usaha: ['Untuk usaha', () => kiri('#062a2e', '#ffc65c', 'Warung ramai, catatan rapi', 'Biar untung nggak cuma numpang lewat.')],
