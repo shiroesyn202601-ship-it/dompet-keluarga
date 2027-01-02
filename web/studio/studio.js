@@ -831,7 +831,12 @@ Beberapa konten sekaligus: [ { … }, { … } ]`}'>${aman(teksBaru)}</textarea><
   async function jalankanOtomatis(asal, q) {
     while (membuat) await new Promise(o => setTimeout(o, 500));
     if (!karya.some(x => x.id === asal.id)) return; if (ini && ini.id === asal.id) { asal.nama = ini.nama; q = suaraKurang(); }
-    await mulaiSuara(q.filter(z => !klip.has(kunciKlip(z.ucap, z.suara))), asal);
+    await mulaiSuara(q.filter(z => !klip.has(kunciKlip(z.ucap, z.suara))), asal);    pasTempo(asal.id);
+  }
+  /** Suara asli bisa lebih lambat daripada taksirannya. Sekali sesudah suaranya jadi, temponya dinaikkan sedikit supaya videonya mendekati lama yang diminta; paling banyak 1,2 supaya ucapannya tetap wajar. */
+  function pasTempo(id) {
+    if (!ini || ini.id !== id || !ini.minta || !R || H.tolak.length || kurang.length || tanpaSuara().length) return; const tutup = durasi - akhirAdegan(), k = waktu.map(w => w.k), asli = waktu.map(w => w.d * w.k), baru = BANTU.tempoPas(asli, k, ini.minta * 1.03 - tutup);
+    if (baru) ubahV(() => J().adegan.forEach((a, i) => { if (Math.abs(baru[i] - 1) < .002) delete a.kecepatan; else a.kecepatan = baru[i]; }));
   }
   async function bukaRincian() {
     const h = membuat || hasilSuara; if (h && h.banyak) { if (!membuat) hasilSuara = null; bilahSuara(); return layar === 'daftar' ? 0 : pindah('daftar'); } const cl = h && karya.find(z => z.id === h.id && z.jenis === 'closing');

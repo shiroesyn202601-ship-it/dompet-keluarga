@@ -39,7 +39,7 @@ const LATAR_ALAT = (() => {
     const p = g; g = u; p.globalCompositeOperation = 'source-over'; g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingQuality = 'high'; g.drawImage(PETA, 0, 0, L, B); g.restore();
   }
   /** Warna cahaya sekitar. dalam: ruangan berlampu. luar: di bawah langit. remang: lampunya mati. */
-  const SEKITAR = { dalam: { sore: ['#e6bda9', '#fbd9b6', '#ffdfb6'], malam: ['#5d5a86', '#77709a', '#565480'] }, luar: { sore: ['#f0b6a0', '#f4b58c', '#d99a80'], malam: ['#4c5a98', '#55609c', '#3f4a82'] }, remang: { siang: ['#8d93ab', '#b9b6bd', '#8d8ea6'], sore: ['#a07a82', '#d0977f', '#a67f7e'], malam: ['#3c4678', '#4c5588', '#383f70'] }, studio: { siang: ['#5d5a86', '#8a84ad', '#565480'], sore: ['#5d5a86', '#8a84ad', '#565480'], malam: ['#4d4a76', '#77709a', '#464470'] }, kulkas: { malam: ['#c3d3ee', '#b9cbe8', '#7f93bd'] } };
+  const SEKITAR = { dalam: { sore: ['#e6bda9', '#fbd9b6', '#ffdfb6'], malam: ['#c6a59c', '#cdaba0', '#b99a96'] /* lampunya menyala: redup tetapi hangat */ }, luar: { sore: ['#f0b6a0', '#f4b58c', '#d99a80'], malam: ['#4c5a98', '#55609c', '#3f4a82'] }, remang: { siang: ['#8d93ab', '#b9b6bd', '#8d8ea6'], sore: ['#a07a82', '#d0977f', '#a67f7e'], malam: ['#3c4678', '#4c5588', '#383f70'] }, studio: { siang: ['#5d5a86', '#8a84ad', '#565480'], sore: ['#5d5a86', '#8a84ad', '#565480'], malam: ['#4d4a76', '#77709a', '#464470'] }, kulkas: { malam: ['#c3d3ee', '#b9cbe8', '#7f93bd'] } };
 
   // ---------- Langit dan pemandangan ----------
   const LANGIT = { siang: ['#5db8ea', '#a5dcf4', '#e6f6fb'], sore: ['#4f4a8c', '#c8607e', '#ff9d5c', '#ffd58a'], malam: ['#0a1230', '#18275a', '#35477e'] };
