@@ -44,7 +44,7 @@ const PERENDER = (() => {
     if (x.dipegang) { const p = tangan[x.dipegang]; if (p) { px = p[0]; py = p[1] + 90 * sk; } }
     if (sk <= .01) return; const f = STOK.objek[x.objek]; if (!f) throw Error('Belum ada gambarnya: ' + x.objek);
     g.save(); g.translate(px, py); g.rotate(r); g.scale(sk * arah, sk); JEJAK.set(s.id + '/' + x.siapa, g.getTransform()); TITIK.set(s.id + '/' + x.siapa, [px / L, (py + NAIK) / TG]); const pemegang = x.dipegang && SIAPA[s.objek.find(z => z.siapa === x.dipegang).objek]; BENDA_ALAT.SAAT.dipegang = !!x.dipegang; let h; try { h = f(sudut, o); } finally { BENDA_ALAT.SAAT.dipegang = false; }
-    if (pemegang) { const { nada, pijar } = MANUSIA.alat, K = pemegang.kulit; [0, 1, 2].forEach(i => { const a = -44 + i * 3, b = -92 + i * 30; bulat(a, b + 1.5, 27.5, 16.5, nada(K, .58)); bulat(a, b, 26, 15, pijar(a - 10, b - 7, 44, nada(K, 1.22), nada(K, 1.04), nada(K, .72))); bulat(a + 15, b - 1, 7, 7.5, nada(K, 1.3)); }); } // jari yang menggenggam
+    if (pemegang) MANUSIA.jari(pemegang.kulit); // jari yang menggenggam
     g.restore(); if (h) tangan[x.siapa] = [px + h[0] * sk * arah, py + h[1] * sk];
   }
   // ---------- Letak: kamera, wajah, dan tulisan ----------

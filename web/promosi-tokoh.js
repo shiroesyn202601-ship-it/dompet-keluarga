@@ -36,13 +36,13 @@ function orang(x, y, s, k, o = {}) {
   const c = SIAPA[k], t = o.t || 0, napas = Math.sin(t * 2.4 + k.length) * 4, m = o.mulut || 0;
   g.save(); g.translate(x, y); g.scale(s, s); g.rotate(o.miring || 0);
   // lengan belakang & depan memakai titik tangan relatif terhadap bahu
-  const lengan = (sisi, tangan) => { const bx = sisi * 128, by = -205 + napas, hx = bx + tangan[0], hy = by + tangan[1], ex = (bx + hx) / 2 + (tangan[2] ?? sisi * 46), ey = (by + hy) / 2 + (tangan[3] ?? 42); garis([[bx, by], [ex, ey], [hx, hy]], 66, gelap(c.baju, .88)); bulat(hx, hy, 34, 34, c.kulit); return [hx, hy]; };
+  const lengan = (sisi, tangan) => { const bx = sisi * 128, by = -205 + napas, hx = bx + tangan[0], hy = by + tangan[1], ex = (bx + hx) / 2 + (tangan[2] ?? sisi * 46), ey = (by + hy) / 2 + (tangan[3] ?? 42); garis([[bx, by], [ex, ey], [hx, hy]], 66, gelap(c.baju, .88)); if (o.telapak) o.telapak(hx, hy, Math.atan2(hy - ey, hx - ex), tangan, sisi); else bulat(hx, hy, 34, 34, c.kulit); return [hx, hy]; };
   // badan
   bentuk(c.baju, () => { const bw = o.potong ? 40 : 620; g.moveTo(-160, bw); g.lineTo(-160, 40); g.quadraticCurveTo(-172, -190, -138, -232 + napas); g.quadraticCurveTo(-70, -272 + napas, 0, -272 + napas); g.quadraticCurveTo(70, -272 + napas, 138, -232 + napas); g.quadraticCurveTo(172, -190, 160, 40); g.lineTo(160, bw); });
   if (c.gaya !== 'hijab') { garis([[0, -300 + napas], [0, -254 + napas]], 74, gelap(c.kulit, .86)); if (c.kerah) garis([[-42, -266 + napas], [0, -222 + napas], [42, -266 + napas]], 16, c.kerah); }
   if (c.jas) { bentuk('#fff', () => { g.moveTo(-44, -270 + napas); g.lineTo(44, -270 + napas); g.lineTo(0, -110); }); bentuk(k === 'penyiar' ? '#d93636' : '#f7b23b', () => { g.moveTo(-14, -236 + napas); g.lineTo(14, -236 + napas); g.lineTo(20, -130); g.lineTo(0, -104); g.lineTo(-20, -130); }); garis([[-46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); garis([[46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); }
   if (c.hoodie) { garis([[-66, -262 + napas], [0, -206 + napas], [66, -262 + napas]], 34, gelap(c.baju, .8)); garis([[-24, -222 + napas], [-26, -160]], 6, '#fff'); garis([[24, -222 + napas], [26, -160]], 6, '#fff'); }
-  if (c.hias && c.hias.badan) c.hias.badan('depan', napas); // hiasan tokoh tambahan: studio/tokoh.js
+  if (c.hias && c.hias.badan) c.hias.badan('depan', napas); // hiasan tokoh tambahan: studio/gaya-datar/tokoh.js
   // kepala
   g.save(); g.translate((o.kepala || [0])[0], -385 + napas - m * 5 + (o.kepala || [0, 0])[1]); g.rotate((o.angguk || 0) + Math.sin(t * 1.7 + k.length) * .025); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } if (c.hias && c.hias.dasar) c.hias.dasar('depan', t);
   if (c.gaya === 'hijab') { bentuk(gelap(c.hijab, .86), () => { g.moveTo(-128, 0); g.quadraticCurveTo(-150, 150, -120, 200); g.quadraticCurveTo(0, 262, 120, 200); g.quadraticCurveTo(150, 150, 128, 0); }); bulat(0, -14, 140, 152, c.hijab); bulat(0, 6, 100, 112, c.kulit); garis([[-84, 66], [10, 170], [104, 128]], 14, gelap(c.hijab, .76)); } else {
@@ -55,10 +55,10 @@ function orang(x, y, s, k, o = {}) {
     if (c.gaya === 'jambul') bentuk(c.rambut, () => { g.moveTo(-120, -22); g.quadraticCurveTo(-134, -120, -74, -136); g.quadraticCurveTo(-30, -226, 104, -178); g.quadraticCurveTo(142, -100, 118, -22); g.quadraticCurveTo(108, -84, 60, -90); g.quadraticCurveTo(-60, -70, -92, -92); g.quadraticCurveTo(-112, -60, -120, -22); });
     if (c.gaya === 'bob' || c.gaya === 'kuncir') bentuk(c.rambut, () => { g.moveTo(-120, 0); g.quadraticCurveTo(-136, -156, 0, -160); g.quadraticCurveTo(136, -156, 120, 0); g.quadraticCurveTo(110, -66, 50, -96); g.quadraticCurveTo(-40, -44, -100, -58); });
   }
-  wajah(k, Object.assign({}, o)); if (c.hias && c.hias.kepala) c.hias.kepala('depan', t); g.restore();
+  wajah(k, Object.assign({}, o)); if (c.hias && c.hias.kepala) c.hias.kepala('depan', t); if (o.atasKepala) o.atasKepala(); g.restore();
   if (o.sebelumLengan) o.sebelumLengan(); // kaki yang terlipat ke depan: studio/gerak.js
   lengan(-1, o.kiri || [-14, 190]); const h = lengan(1, o.kanan || [14, 190]);
-  if (c.mik && o.kanan) { garis([[h[0] - 6, h[1] + 44], [h[0] - 14, h[1] - 40]], 22, '#22252b'); bulat(h[0] - 16, h[1] - 60, 27, 32, '#4a505c'); bulat(h[0], h[1], 32, 28, c.kulit); }
+  if (c.mik && o.kanan && (!o.kanan[4] || o.kanan[4] === 'kepal')) { garis([[h[0] - 6, h[1] + 44], [h[0] - 14, h[1] - 40]], 22, '#22252b'); bulat(h[0] - 16, h[1] - 60, 27, 32, '#4a505c'); bulat(h[0], h[1], 32, 28, c.kulit); }
   g.restore();
 }
 
@@ -70,8 +70,10 @@ function dompet(x, y, s, o = {}) {
   garis([[-80, 150], [-84, 220]], 34, '#0a5a62'); garis([[80, 150], [84, 220]], 34, '#0a5a62'); bulat(-98, 226, 48, 22, '#073b40'); bulat(98, 226, 48, 22, '#073b40');
   g.save(); g.translate(-60, -150); g.rotate(-.18); kotak(-90, -60, 180, 150, 14, '#7fd08c'); g.restore(); g.save(); g.translate(50, -156); g.rotate(.12); kotak(-90, -56, 180, 150, 14, '#a9e3a0'); bulat(0, -8, 26, 26, '#5fb36c'); g.restore();
   kotak(-190, -130, 380, 300, 54, '#11888f'); kotak(-190, -130, 380, 74, [54, 54, 0, 0], '#0e7078'); kotak(118, -6, 104, 84, 34, '#0a5a62'); bulat(164, 36, 20, 20, '#f7b23b');
+  if (o.muka) o.muka(); else {
   [-1, 1].forEach(q => { const ex = -36 + q * 56; if (r === 'senang' && m < .1) garis([[ex - 22, 8], [ex, -18], [ex + 22, 8]], 9, '#fff'); else { bulat(ex, -4, 27, 31, '#fff'); bulat(ex + (o.lirik || 0) * 9, 0, 13, 16, '#06282c'); } if (r === 'marah') garis([[ex + q * 26, -58], [ex - q * 24, -40]], 11, '#06282c'); });
   if (m > .08) bulat(-36, 74, 26 + m * 6, 6 + m * 26, '#06282c'); else garis([[-62, 66], [-36, r === 'marah' ? 56 : 88], [-10, 66]], 9, '#06282c');
+  }
   if (o.aksesori === 'hakim') { for (let i = 0; i < 5; i++) { bulat(-172, -112 + i * 46, 38, 30, '#f3f1ea'); bulat(172, -112 + i * 46, 38, 30, '#f3f1ea'); } for (let i = 0; i < 7; i++) bulat(-150 + i * 50, -150 - Math.sin(i / 6 * Math.PI) * 48, 44, 40, '#f3f1ea'); }
   tangan(-1, o.kiri || [-10, 60]); tangan(1, o.kanan || [10, 60]);
   if (o.palu !== undefined) { g.save(); g.translate(200 + (o.kanan || [10, 60])[0], 60 + (o.kanan || [10, 60])[1]); g.rotate(o.palu); kotak(-12, -170, 24, 190, 10, '#9a5b2c'); kotak(-78, -226, 156, 82, 18, '#7a431c'); kotak(-52, -226, 14, 82, 0, '#f7b23b'); kotak(38, -226, 14, 82, 0, '#f7b23b'); g.restore(); }
@@ -80,7 +82,7 @@ function dompet(x, y, s, o = {}) {
 /** Benda hidup: kopi, hoodie, paket, helm, dan bola. */
 function benda(jenis, x, y, s, o = {}) {
   const t = o.t || 0; g.save(); g.translate(x, y); g.scale(s, s); g.rotate(o.miring || 0);
-  const mata = (dy, w = 34) => { [-w, w].forEach(q => { bulat(q, dy, 17, 20, '#fff'); bulat(q + (o.lirik || 0) * 6, dy + 2, 8, 10, '#1b1512'); }); if (o.jahat) { garis([[-w - 20, dy - 34], [-w + 18, dy - 20]], 8, '#1b1512'); garis([[w + 20, dy - 34], [w - 18, dy - 20]], 8, '#1b1512'); } const m = o.mulut || 0; if (m > .1) bulat(0, dy + 42, 15, 6 + m * 16, '#5b1a1f'); else garis([[-16, dy + 38], [0, dy + (o.jahat || o.senang ? 54 : 32)], [16, dy + 38]], 6, '#1b1512'); };
+  const mata = (dy, w = 34) => { if (o.muka) return o.muka(dy, w); [-w, w].forEach(q => { bulat(q, dy, 17, 20, '#fff'); bulat(q + (o.lirik || 0) * 6, dy + 2, 8, 10, '#1b1512'); }); if (o.jahat) { garis([[-w - 20, dy - 34], [-w + 18, dy - 20]], 8, '#1b1512'); garis([[w + 20, dy - 34], [w - 18, dy - 20]], 8, '#1b1512'); } const m = o.mulut || 0; if (m > .1) bulat(0, dy + 42, 15, 6 + m * 16, '#5b1a1f'); else garis([[-16, dy + 38], [0, dy + (o.jahat || o.senang ? 54 : 32)], [16, dy + 38]], 6, '#1b1512'); };
   if (o.kaki) { const a = Math.sin(t * 14) * 26; garis([[-34, 120], [-40 + a, 190]], 20, '#1b1512'); garis([[34, 120], [40 - a, 190]], 20, '#1b1512'); }
   if (jenis === 'kopi') { garis([[20, -120], [44, -230]], 14, '#ff6a3d'); bentuk('#ecd7bd', () => { g.moveTo(-86, -120); g.lineTo(86, -120); g.lineTo(64, 140); g.lineTo(-64, 140); }); bentuk('#8a5230', () => { g.moveTo(-80, -50); g.quadraticCurveTo(0, -74, 80, -50); g.lineTo(64, 140); g.lineTo(-64, 140); }); kotak(-100, -146, 200, 40, 18, '#fff'); mata(14); }
   if (jenis === 'hoodie') { bentuk('#2b3040', () => { g.moveTo(-60, -110); g.quadraticCurveTo(0, -190, 60, -110); g.lineTo(140, -66); g.lineTo(178, 90); g.lineTo(122, 104); g.lineTo(100, 10); g.lineTo(100, 140); g.lineTo(-100, 140); g.lineTo(-100, 10); g.lineTo(-122, 104); g.lineTo(-178, 90); g.lineTo(-140, -66); }); bulat(0, -100, 46, 32, '#454c62'); mata(-10, 32); kotak(-56, 66, 112, 56, 14, '#3a4156'); g.save(); g.translate(120, -96); g.rotate(.2 + Math.sin(t * 4) * .1); kotak(-52, -24, 104, 48, 10, '#f7b23b'); tulis('Sisa 1', 0, 11, F(800, 28), '#2a1b00', 'center'); g.restore(); }
