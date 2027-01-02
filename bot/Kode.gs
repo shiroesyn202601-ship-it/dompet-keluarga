@@ -2683,10 +2683,11 @@ function tulisAI_(perintah, skema, ringan) {
 function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
   if (!kunciAI_().length) throw new Error('Belum ada kunci AI. Tambahkan dulu di menu Kunci AI.');
   const hari = hariGemini_(), tandai = (kunci, f) => ubahKunciAI_(d => { d.filter(k => k.kunci === kunci).forEach(f); });
-  let sibuk = false;
+  let sibuk = false, tunggu = 4000;
+  // Batas per menit (jatah gratis: 3 suara semenit) disertai lama tunggunya, jadi ditunggu sesuai itu.
   // Lonjakan pemakaian di Gemini biasanya hanya sesaat: kalau semua model penuh, tunggu sebentar lalu coba sekali lagi.
-  for (let putaran = 0; putaran < 2 && (putaran === 0 || sibuk); putaran++) {
-   if (putaran) { Utilities.sleep(4000); sibuk = false; }
+  for (let putaran = 0; putaran < 3 && (putaran === 0 || (sibuk && (putaran === 1 || tunggu > 4000))); putaran++) {
+   if (putaran) { Utilities.sleep(tunggu); sibuk = false; tunggu = 4000; }
    for (const model of daftarModel) {
     const daftarKunci = kunciAI_();
     for (let i = 0; i < daftarKunci.length; i++) {
@@ -2709,7 +2710,11 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
         sibuk = true;
       } else if (kode === 429) {
         if (/per ?day/i.test(teks)) tandai(k.kunci, x => { x.habis = Object.assign({}, x.habis, { [model]: hari }); });
-        else sibuk = true;
+        else {
+          const lama = (teks.match(/retry in (\d+)(?:\.\d+)?s/i) || [])[1];
+          if (lama && +lama <= 60) tunggu = sibuk && tunggu > 4000 ? Math.min(tunggu, (+lama + 2) * 1000) : Math.max(4000, (+lama + 2) * 1000);
+          sibuk = true;
+        }
       } else if (kode === 401 || kode === 403 || (kode === 400 && /api key/i.test(teks))) {
         tandai(k.kunci, x => { x.tolak = true; });
       } else if (kode >= 500) {

@@ -22,6 +22,8 @@ const EKSPRESI = (() => {
     naksir: [[106, -22], [-106, -22]], kagum: [[66, -40], [-66, -40]], tergiur: [[112, 36], [-112, 30]], licik: [[108, 6], [-108, 6]], ngeledek: [[-36, -172], [36, -172]], cemberut: [[104, 84], [-104, 106]], jijik: [[-24, -24], [24, -24]], bosan: [[-4, 206], [4, 206]], lega: [[-10, 190], [-104, 46]], penasaran: [[104, 104], [-84, -62, 46, 42, 'telunjuk']], ngantuk: [[-10, 200], [-44, -134]], terharu: [[98, 44], [-98, 56]], melongo: [[-8, 206], [8, 206]], memelas: [[110, -8], [-110, -8]], pusing: [[-20, -196], [20, -196]] };
   /** Menunjuk lawan bicaranya dengan telunjuk. Dipakai perender.js kalau ucapannya menunjuk orang atau benda di tangan orang lain. */
   const TUNJUK = [[-14, 190], [60, -78, -52, -26, 'telunjuk']];
+  /** Tangan yang bebas waktu tangan satunya memegang benda: terangkat di atas teks dialog, supaya gerak tubuhnya ikut berubah bersama perasaannya. */
+  const BEBAS = { senang: [-76, -118, -36, 44], marah: [-78, -146, -40, 44], kaget: [24, -112], takut: [34, -84], malu: [-46, -158], bingung: [-92, -74, -44, 46], curiga: [52, -66, -50, 52], ngakak: [-46, -150, -44, 24], nangis: [30, -78], panik: [-40, -190], bangga: [-84, -58, -26, 60], naksir: [40, -82], kagum: [24, -104], tergiur: [44, -70], licik: [52, -66, -50, 52], ngeledek: [-36, -172], jijik: [-34, -64], lega: [40, -60], penasaran: [52, -66, -50, 52], ngantuk: [20, -134], terharu: [44, -66], memelas: [-40, -84, -40, 46], pusing: [-20, -196] };
   /** Tanda komik di sekitar kepala orang, supaya perasaannya terbaca dari jauh. */
   function tanda(rasa, t, s, { di, gores, pudar, isi, kilap, tetes }) {
     if (s === 'belakang') return; const tebal = (p, w, c) => { garis(p, w + 7, '#ffffff'); garis(p, w, c); }, sisi = s === 'samping' ? [1] : [-1, 1];
@@ -42,5 +44,5 @@ const EKSPRESI = (() => {
     else if (rasa === 'pusing') [0, 1, 2, 3].forEach(i => { const a = t * 3 + i * 1.571, y = -172 + Math.sin(a) * 24; di(Math.cos(a) * 128, y, () => { const d = Array.from({ length: 10 }, (_, j) => { const r = j % 2 ? 9 : 21, b = j * Math.PI / 5; return (j ? 'L' : 'M') + (Math.sin(b) * r).toFixed(1) + ' ' + (-Math.cos(b) * r).toFixed(1); }).join('') + 'Z'; gores('#ffffff', 8, d); isi('#f5a524', d); }, .8 + Math.sin(a) * .2); });
     else if (rasa === 'capek' || rasa === 'lega') { const n = (t * .55) % 1; pudar(Math.sin(n * Math.PI) * .95, () => di(s === 'samping' ? 150 + n * 46 : 92 + n * 58, 84 - n * 16, () => { [[0, 0, 15], [20, -7, 12], [17, 9, 11], [34, 1, 8]].forEach(([x, y, r]) => bulat(x, y, r + 2.5, r + 2.5, 'rgba(120,140,155,.55)')); [[0, 0, 15], [20, -7, 12], [17, 9, 11], [34, 1, 8]].forEach(([x, y, r]) => bulat(x, y, r, r, '#f4f8fa')); }, .7 + n * .6)); }
   }
-  return { RAUT, MATA, SIKAP, TANGAN, TUNJUK, tanda };
+  return { RAUT, MATA, SIKAP, TANGAN, TUNJUK, BEBAS, tanda };
 })();

@@ -314,7 +314,7 @@ const MANUSIA = (() => {
   /** Orang dari empat sudut. Hasil: letak tangan depan, untuk benda yang dipegang. */
   function manusia(k, sudut, o) {
     const s = sudut === 'atas' ? 'depan' : sudut, c = SIAPA[k], t = o.t || 0, n = Math.sin(t * 2.4 + k.length) * 4, [ki, ka] = o.tangan || TANGAN[o.rasa] || TANGAN.biasa, mt = jepit(o.mulut || 0), goyang = Math.sin(t * 1.7 + k.length) * .025, B = BAJU[k] || {};
-    const buka = p => (!o.pegang && !o.genggam && p[4]) || (!o.pegang && !o.genggam && p[1] < -15), atas = () => { leher(c, s, n); if (B.atas) di(0, n, () => B.atas(s)); if (c.hias && c.hias.badan) c.hias.badan(s, n); };
+    const bebas = p => !o.pegang || (o.bebas && p[1] === ki[1]), buka = p => bebas(p) && !o.genggam && (p[4] || p[1] < -15), atas = () => { leher(c, s, n); if (B.atas) di(0, n, () => B.atas(s)); if (c.hias && c.hias.badan) c.hias.badan(s, n); };
     const kepala = x => { const q = o.kepala || [0, 0], k = (SIKAP[o.rasa] || (() => [0, 0, 0]))(t); g.save(); g.translate(x + q[0] + k[0], -385 + n - mt * 5 + q[1] + k[1]); g.rotate(goyang + (o.angguk || 0) + k[2]); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } lukisKepala(k, c, s, { ...o, mulut: mt }, t); g.restore(); };
     if (!o.sendi && !o.tanpaKaki) kaki(k, s, o);
     if (s === 'depan') {

@@ -11,7 +11,8 @@ const SUARA_ALAT = (() => {
    * Rekaman berisi beberapa kalimat dibelah di jeda antarkalimat. Letaknya dipilih dari panjang jeda, tanda baca (jeda yang wajar di dalam kalimat),
    * dan panjang ucapan yang sebanding dengan panjang kalimatnya. Hasil: daftar rekaman, atau null kalau ada pilihan lain yang hampir sama baiknya.
    */
-  function potong(x, ucap) {
+  const potong = (x, ucap) => potongKalimat(x, ucap) || potongKlausa(x, ucap);
+  function potongKalimat(x, ucap) {
     const r = bingkai(x), batas = .03 * persen(r, .95), ada = r.flatMap((v, i) => (v > batas ? [i] : [])), N = ucap.length; if (!ada.length) return null;
     let belah = [[ada[0], ada[0] + 1]]; ada.slice(1).forEach(i => { const q = belah[belah.length - 1]; if (i - q[1] > 12) belah.push([i, i + 1]); else q[1] = i + 1; }); belah = belah.filter(q => q[1] - q[0] > 6); const B = belah.length; if (B < N || !B) return null;
     const huruf = ucap.map(s => { const z = s.replace(/<[^>]*>/g, ''); return z.replace(/[^\p{L}\p{N}]/gu, '').length + 4 * (z.match(/\d/g) || []).length + 2; }), koma = ucap.map(s => (s.trim().replace(/[.!?…,:;"”]+$/, '').match(/[.!?…,:;]+/g) || []).length), jumlahHuruf = huruf.reduce((p, q) => p + q, 0), bunyi = [0]; belah.forEach(([p, q]) => bunyi.push(bunyi[bunyi.length - 1] + q - p)); const laju = bunyi[B] / jumlahHuruf;
@@ -20,6 +21,27 @@ const SUARA_ALAT = (() => {
     let kini = [[{ v: 0, p: [0] }]]; for (let k = 0; k < N; k++) { const baru = []; for (let j = k + 1; j <= B - (N - k - 1); j++) { const c = []; for (let i = k; i < j; i++) (kini[i] || []).forEach(s => c.push({ v: s.v + cocok(k, i, j) + (i ? jeda(i) : 0), p: [...s.p, j] })); baru[j] = c.sort((p, q) => q.v - p.v).slice(0, 2); } kini = baru; }
     const [satu, dua] = kini[B] || []; if (!satu || (dua && satu.v - dua.v < .6)) return null;
     if (ucap.some((_, k) => { const z = (bunyi[satu.p[k + 1]] - bunyi[satu.p[k]]) / (huruf[k] * laju); return N > 1 ? z < .45 || z > 2.2 : false; })) return null;
+    return ucap.map((_, k) => x.slice(Math.max(0, belah[satu.p[k]][0] - 4) * H, (belah[satu.p[k + 1] - 1][1] + 8) * H));
+  }
+  /** Pendapat kedua kalau cara di atas ragu: yang dicocokkan tiap anak kalimat (dipecah di tanda baca), jadi jeda sesudah "Oh." tidak dikira pergantian kalimat. */
+  function potongKlausa(x, ucap) {
+    const r = bingkai(x), batas = .03 * persen(r, .95), ada = r.flatMap((v, i) => (v > batas ? [i] : [])), N = ucap.length; if (!ada.length) return null;
+    let belah = [[ada[0], ada[0] + 1]]; ada.slice(1).forEach(i => { const q = belah[belah.length - 1]; if (i - q[1] > 12) belah.push([i, i + 1]); else q[1] = i + 1; }); belah = belah.filter(q => q[1] - q[0] > 6); const B = belah.length; if (B < N || !B) return null;
+    // Anak kalimat: dipecah di tiap tanda baca. akhir = kalimat ke berapa yang selesai di sini, atau -1
+    const klausa = ucap.flatMap((s, k) => { const q = s.replace(/<[^>]*>/g, '').split(/(?<=[.!?…,:;]+)\s+/).map(z => ({ n: z.replace(/[^\p{L}\p{N}]/gu, '').length + 4 * (z.match(/\d/g) || []).length, berat: /[.!?…]["”]?$/.test(z) ? 1 : 0 })).filter(z => z.n); if (!q.length) q.push({ n: 1, berat: 1 }); return q.map((z, i) => ({ ...z, akhir: i === q.length - 1 ? k : -1 })); }), K = klausa.length;
+    const jumlahHuruf = klausa.reduce((a, z) => a + z.n + 1.5, 0), bunyi = [0], huruf = [0]; belah.forEach(([p, q]) => bunyi.push(bunyi[bunyi.length - 1] + q - p)); klausa.forEach(z => huruf.push(huruf[huruf.length - 1] + z.n + 1.5)); const laju = bunyi[B] / jumlahHuruf;
+    const jeda = i => Math.min(belah[i][0] - belah[i - 1][1], 200) / 100;
+    // Dua susunan terbaik untuk tiap (anak kalimat, belahan): a anak kalimat diucapkan dalam b belahan
+    const kini = Array.from({ length: K + 1 }, () => Array.from({ length: B + 1 }, () => [])); kini[0][0] = [{ v: 0, p: [0] }];
+    for (let c = 1; c <= K; c++) for (let j = 1; j <= B; j++) {
+      const calon = []; for (let a = 1; a <= 5 && a <= c; a++) { if (a > 1 && klausa[c - a].akhir >= 0) break; /* jeda antarkalimat selalu ada */
+        for (let b = 1; b <= (a > 1 ? 1 : 4) && b <= j; b++) { const lalu = kini[c - a][j - b]; if (!lalu.length) continue; const harap = (huruf[c] - huruf[c - a]) * laju, nyata = bunyi[j] - bunyi[j - b], beda = Math.log(nyata / harap), lebar = .22 + .9 / Math.sqrt(harap / laju); let v = -.5 * (beda / lebar) ** 2;
+          for (let z = c - a; z < c - 1; z++) v -= klausa[z].berat ? 1.6 : .5; for (let z = j - b + 1; z < j; z++) v -= .9 + 2.2 * jeda(z);
+          if (j < B) { const g = jeda(j), k = klausa[c - 1]; v += k.akhir >= 0 ? 1.6 * Math.log(Math.max(.05, g) / .5) + .8 : k.berat ? -.5 * Math.max(0, g - .7) : -1.4 * Math.max(0, g - .35); }
+          lalu.forEach(s => calon.push({ v: s.v + v, p: klausa[c - 1].akhir >= 0 ? [...s.p, j] : s.p })); } }
+      calon.sort((p, q) => q.v - p.v); const q = calon.slice(0, 1), lain = calon.find(s => q.length && s.p.join() !== q[0].p.join()); if (lain) q.push(lain); kini[c][j] = q;
+    }
+    const [satu, dua] = kini[K][B]; if (!satu) return null; if (dua && satu.v - dua.v < 2.4) return null; /* di bawah ini pernah meleset di rekaman uji */
     return ucap.map((_, k) => x.slice(Math.max(0, belah[satu.p[k]][0] - 4) * H, (belah[satu.p[k + 1] - 1][1] + 8) * H));
   }
   /** Kerasnya disamakan untuk semua tokoh. */
@@ -35,14 +57,17 @@ const SUARA_ALAT = (() => {
     }
     return o.subarray(0, Math.min(o.length, Math.round(x.length / laju)));
   }
-  /** Jeda panjang dipendekkan jadi 0,24 detik, ujungnya dipangkas, lalu dipercepat. Hasil: { x, d, a } dengan a = gerak bibir 0-9 per bingkai video. */
-  function rapi(asal, laju) {
+  /** Jeda yang lebih panjang dari 'jeda' detik dipendekkan jadi segitu, ujungnya dipangkas, lalu dipercepat. 0,24 membuat koma dan titik terdengar sama, jadi rekaman baru memakai 0,5 (lihat jedaRekaman). Hasil: { x, d, a } dengan a = gerak bibir 0-9 per bingkai video. */
+  function rapi(asal, laju, jeda = .24) {
+    const M = Math.round(jeda * 50), batas = jeda > .24 ? 2 * M : 30;
     const r = bingkai(asal), ada = r.flatMap((v, i) => (v > .0126 ? [i] : [])), q = []; if (!ada.length) return { x: asal, d: asal.length / SR, a: '0' }; let kini = Math.max(0, ada[0] - 3); const akhir = Math.min(r.length, ada[ada.length - 1] + 8);
-    ada.slice(1).forEach((b, i) => { if (b - ada[i] > 30) { q.push(asal.slice(kini * H, (ada[i] + 12) * H)); kini = b - 12; } }); q.push(asal.slice(kini * H, akhir * H));
+    ada.slice(1).forEach((b, i) => { if (b - ada[i] > batas) { q.push(asal.slice(kini * H, (ada[i] + M) * H)); kini = b - M; } }); q.push(asal.slice(kini * H, akhir * H));
     q.forEach((z, i) => { for (let k = 0; k < 240; k++) { if (i) z[k] *= k / 240; if (i < q.length - 1) z[z.length - 1 - k] *= k / 240; } });
     const x = regang(gabung(q), laju), v = bingkai(x, 1600), h = v.map((z, i) => .2 * (v[i - 1] ?? z) + .6 * z + .2 * (v[i + 1] ?? z)), p = persen(h, .92) || 1;
     return { x, d: x.length / SR, a: h.map(z => Math.min(9, Math.floor(z / p * 9))).join('') };
   }
+  /** Rekaman lama tetap memakai jeda lama, supaya lama adegan dan potongan suara di video yang sudah jadi tidak bergeser. */
+  const jedaRekaman = x => ((x.dibuat || 0) >= 1798894087000 ? .5 : .24);
   /** Kerasnya menurut telinga (LUFS, BS.1770, mono di dua kanal). */
   function lufs(x) {
     const saring = (x, b, a) => { const o = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = x[i], y = b[0] * v + b[1] * x1 + b[2] * x2 - a[0] * y1 - a[1] * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; o[i] = y; } return o; };
@@ -76,6 +101,6 @@ const SUARA_ALAT = (() => {
     const b = new DataView(new ArrayBuffer(44 + x.length * 2)), t = (i, s) => [...s].forEach((c, k) => b.setUint8(i + k, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + x.length * 2, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, SR, true); b.setUint32(28, SR * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); t(36, 'data'); b.setUint32(40, x.length * 2, true);
     for (let i = 0; i < x.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); return new Blob([b.buffer], { type: 'audio/wav' });
   }
-  return { SR, potong, ratakan, regang, rapi, lufs, campur, kemas, wav, jedaAwal, potongan };
+  return { SR, potong, ratakan, regang, rapi, jedaRekaman, lufs, campur, kemas, wav, jedaAwal, potongan };
 })();
 if (typeof module !== 'undefined') module.exports = SUARA_ALAT;
