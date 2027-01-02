@@ -81,6 +81,8 @@ const GERAKAN = (() => {
     pingsan: ['Pingsan', 'Reaksi', 3.6, t => { const n = halus(jepit((t - .7) / .55)), pantul = t > 1.25 && t < 1.55 ? S((t - 1.25) / .3 * Math.PI) * 24 : 0, z = rebahan(0); return { rebah: -90 * n, condong: .12 * n, tinggi: campur(402, 106, n) + pantul, x: 86 * n + (t < .7 ? S(t * 9) * 16 : 0), kaki: [0, 1].map(i => ({ paha: z.kaki[i].paha * n * .5, lutut: z.kaki[i].lutut * n * .5 })), lengan: [[campur(0, -90, n), campur(190, 120, n)], [campur(60, 60, n), campur(-190, -60, n)]], bayang: campur(178, 470, n), skala: campur(1, .84, n), rasa: t < .9 ? 'capek' : 'tidur', atasLantai: () => n > .98 && bintang(-390, -300, t) }; }, { utama: 'samping', paksa: ['samping'], sekali: true, saat: 2.4, bidang: [-560, -560, 1120, 1020] }],
   };
 
+  Object.assign(ORANG, GERAK_ORANG({ S, C, abs, plus, campur, ulang, kursi, kayu, hp, langkah, ayunLengan, duduk, lurus, dua, PUNDAK })); // gerakan tambahan di gerak-orang.js
+
   // ---------- Hewan dan benda: seluruh gambarnya yang bergerak ----------
   const BENDA = {
     jalan: t => ({ y: -abs(S(t * 7)) * 18, r: S(t * 7) * .07 }), lari: t => ({ y: -abs(S(t * 13)) * 40, r: .13 + S(t * 13) * .06, sy: 1 + S(t * 26) * .03 }), mengendap: t => ({ r: S(t * 3) * .1, sy: .92 + S(t * 6) * .04, x: S(t * 3) * 14 }),
@@ -117,13 +119,13 @@ const GERAKAN = (() => {
     g.save(); g.translate(0, TAPAK * (1 - kc) + angkat); g.scale(kc * (p.balik ? -1 : 1), kc); g.translate(0, TAPAK * (1 - p.k)); g.scale(p.k, p.k);
     const lantai = f => { if (!f) return; g.save(); g.translate(p.x - (p.geser || 0), TAPAK); f(); g.restore(); };
     noda(p.rebah ? 0 : p.x + (p.s === 'samping' ? 20 : 0), TAPAK - 2, (p.bayang || (p.s === 'samping' ? 166 : 196)) * 1.1 * (1 - (p.lompat || 0) / 260), 22, '16,14,26', .42);
-    const dariLantai = f => { g.save(); g.translate(0, TAPAK); f(); g.restore(); }; if (p.belakangLantai) dariLantai(p.belakangLantai); if (p.belakang) lantai(() => p.belakang(p.y + PINGGUL + 70 - TAPAK));
+    const dariLantai = f => { g.save(); g.translate(0, TAPAK); f(c.kulit); g.restore(); }; if (p.belakangLantai) dariLantai(p.belakangLantai); if (p.belakang) lantai(() => p.belakang(p.y + PINGGUL + 70 - TAPAK));
     g.translate(p.x, p.y); if (p.rebah) { g.translate(0, PINGGUL); g.rotate(p.rebah); g.translate(0, -PINGGUL); } if (p.miring) { g.translate(0, TAPAK - p.y); g.rotate(p.miring * .4); g.translate(0, p.y - TAPAK); }
     const M = g.getTransform(), smp = p.s === 'samping', rok = (STOK.BAWAH[id] || [])[0] === 'rok', dulu = !depan ? [0, 1] : smp && !rok ? [0] : [], nanti = depan ? (smp && !rok ? [1] : [0, 1]) : [], lukisKaki = b => b.length && kaki(id, p.s, { sendi: p.sendi, bagian: b });
     lukisKaki(p.s === 'serong' ? dulu.slice().reverse() : dulu); const r = (p.condong || 0) + (p.miring || 0) * .6; if (r) { g.translate(0, 30); g.rotate(r); g.translate(0, -30); }
     // Tangan: yang sedang memegang benda dan yang dipilih sendiri menang atas gerakannya
     let tangan = o.pilihTangan || (p.bebas && o.tangan) || p.tangan || o.tangan, lengan = o.pilihTangan || (p.bebas && o.tangan) ? undefined : p.lengan; if (o.pegang && o.tangan) { tangan = [(tangan || o.tangan)[0], o.tangan[1]]; if (lengan) lengan = [lengan[0], [134, 40]]; }
-    STOK.menekuk = 1; let h; try { h = manusia(id, p.s, { ...o, sendi: p.sendi, tangan, lengan, rasa: (!bicara && p.rasa) || o.rasa, mulut: bicara ? o.mulut : p.kunyah || 0, lirik: o.lirik || p.lirik || 0, angguk: p.angguk, kepala: p.kepala, sebelumLengan: nanti.length ? () => { g.save(); g.setTransform(M); lukisKaki(nanti); g.restore(); } : undefined }); } finally { STOK.menekuk = 0; }
+    STOK.menekuk = 1; let h; try { h = manusia(id, p.s, { ...o, sendi: p.sendi, tangan, lengan, rasa: (!bicara && p.rasa) || ((o.rasa || 'biasa') === 'biasa' && ORANG[o.aksi][4].bawaan) || o.rasa, mulut: bicara ? o.mulut : p.kunyah || 0, lirik: o.lirik || p.lirik || 0, angguk: p.angguk, kepala: p.kepala, sebelumLengan: nanti.length ? () => { g.save(); g.setTransform(M); lukisKaki(nanti); g.restore(); } : undefined }); } finally { STOK.menekuk = 0; }
     if (p.setelah && !o.pegang && !o.pilihTangan) p.setelah([...h, c.kulit], p.s);
     // Letak tangan terhadap titik nol tokoh, untuk benda yang dipegang
     const q = M0.inverse().multiply(g.getTransform()).transformPoint({ x: h[0], y: h[1] }); if (p.setelahLantai && !o.pegang) { const z = M.inverse().multiply(g.getTransform()).transformPoint({ x: h[0], y: h[1] }); g.save(); g.setTransform(M); p.setelahLantai([z.x, z.y, c.kulit]); g.restore(); }

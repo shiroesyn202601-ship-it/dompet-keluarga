@@ -42,7 +42,7 @@ uji('skema AI cukup ringkas untuk Gemini, dan nama yang meleset dicocokkan', () 
 });
 uji('perintah cerita menyebut emosi tokoh yang gambarnya terbatas', () => {
   const B = require(path.join(AKAR, 'web/studio/bantu.js')), P = require(path.join(AKAR, 'web/studio/periksa.js')), baris = B.panduanCerita(katalog, P, { ide: 'x' }).split('\n'), milik = k => baris.find(b => b.startsWith(k + ' = '));
-  Object.entries(katalog.objek).filter(([, o]) => ['orang', 'hewan', 'benda_hidup'].includes(o.jenis)).forEach(([k, o]) => { const m = /\[emosi hanya: (.+)\]$/.exec(milik(k)), ada = P.EMOSI.filter(e => o.sudut.depan.includes(e)); assert.deepStrictEqual(m ? m[1].split(', ') : P.EMOSI, ada, k); });
+  Object.entries(katalog.objek).filter(([, o]) => ['orang', 'hewan', 'benda_hidup'].includes(o.jenis)).forEach(([k, o]) => { const m = /\[emosi hanya: (.+)\]$/.exec(milik(k)), ada = P.EMOSI.filter(e => o.sudut.depan.includes(e)); assert.deepStrictEqual(m ? m[1].split(', ') : P.EMOSI.filter(e => o.jenis === 'orang' || !P.EMOSI_ORANG.includes(e)), ada, k); }); assert.match(baris.join('\n'), /Hanya manusia yang boleh naksir, /);
 });
 uji('emosi yang belum digambar diganti yang paling dekat, juga yang ditebak dari intonasi', () => {
   const terbatas = salin(katalog); terbatas.objek.dompet.sudut.depan = ['biasa', 'senang', 'marah'];

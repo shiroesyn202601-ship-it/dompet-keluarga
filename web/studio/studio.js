@@ -66,7 +66,8 @@
   });
   /** Memutar gambar selama terlihat. daftar: [kanvas, lukis(detik)]. Berhenti sendiri saat kanvasnya hilang; diam kalau perangkat meminta gerakan dikurangi. */
   function hidupkan(daftar) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return daftar.forEach(([c, f]) => f()); const tampak = new Set(), lukis = new Map(daftar), mata = new IntersectionObserver(q => q.forEach(z => (z.isIntersecting ? tampak.add(z.target) : tampak.delete(z.target)))); daftar.forEach(([c, f]) => { f(0); mata.observe(c); }); let lalu = 0; const awal = performance.now();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return daftar.forEach(([c, f]) => f()); const tampak = new Set(), lukis = new Map(daftar), mata = new IntersectionObserver(q => q.forEach(z => (z.isIntersecting ? tampak.add(z.target) : tampak.delete(z.target))), { rootMargin: '200px' }); daftar.forEach(([c, f], i) => { if (i < 24) f(0); mata.observe(c); }); // daftar panjang: sisanya digambar saat hampir terlihat
+    let lalu = 0; const awal = performance.now();
     requestAnimationFrame(function maju(n) { if (!daftar.some(([c]) => c.isConnected && c.closest('dialog, #layar'))) return mata.disconnect(); const d = daftar[0][0].closest('dialog'); if (d && !d.open) return mata.disconnect(); if (n - lalu > 38) { lalu = n; tampak.forEach(c => lukis.get(c)((n - awal) / 1000)); } requestAnimationFrame(maju); });
   }
   const cuplikLatar = (c, l) => denganPena(c, 135, 240, () => { g.scale(.125, .125); STOK.latar[l.id](1, l); });
