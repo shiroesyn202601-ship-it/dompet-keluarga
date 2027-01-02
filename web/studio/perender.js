@@ -94,7 +94,8 @@ const PERENDER = (() => {
   function lukisClosing(t) {
     CLOSING.lukis(R.closing, t); const s = R.adegan[R.adegan.length - 1], p = halus(t / .3); if (!s || t >= .3) return; foto.drawImage(g.canvas, 0, 0); adegan(s, s.d - .001); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(0, TG * (1 - p), L, TG); g.clip(); g.drawImage(TAHAN, 0, TG * (1 - p) * .35); g.restore();
   }
-  function lukis(t) {
+  const lukis = t => PENA.dasar(1, () => lukisBingkai(t));
+  function lukisBingkai(t) {
     if (R.closing && t >= R.isi) return lukisClosing(t - R.isi);
     const n = R.adegan.length; let i = R.adegan.findIndex(s => t < s.awal + s.d / laju(s)); if (i < 0) i = n - 1; const s = R.adegan[i], u = t - s.awal, v = u * laju(s), tr = i ? R.adegan[i - 1].transisi_keluar : { durasi: 0 }; g.setTransform(1, 0, 0, 1, 0, 0);
     if (!i || u >= tr.durasi) return adegan(s, v); const lama = R.adegan[i - 1], p = halus(u / tr.durasi);

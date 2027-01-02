@@ -72,7 +72,7 @@ const SUSUN = (() => {
     if (l.id && STOK.latar[l.id]) { g.save(); g.translate(0, (H - 1920) * y); STOK.latar[l.id](1, l); g.restore(); } else if (l.gambar && foto.get(l.gambar)) penuhi(foto.get(l.gambar), 1080, H, l.geser);
     if (l.redup) { g.fillStyle = `rgba(4,26,29,${l.redup})`; g.fillRect(0, 0, 1080, H); }
   }
-  const lukisUnsur = (u, w) => { g.save(); g.translate(u.x + u.w / 2, u.y + u.h / 2); g.rotate((u.putar || 0) * Math.PI / 180); if (u.balik) g.scale(-1, 1); g.translate(-u.w / 2, -u.h / 2); g.globalAlpha = u.pudar ?? 1; ({ teks: lukisTeks, bentuk: lukisBentuk, objek: lukisObjek, gambar: lukisFoto }[u.jenis] || (() => {}))(u, w); g.restore(); };
+  const lukisUnsur = (u, w) => { const m = g.getTransform(); PENA.dasar(Math.hypot(m.a, m.b), () => lukisSatu(u, w)); }, lukisSatu = (u, w) => { g.save(); g.translate(u.x + u.w / 2, u.y + u.h / 2); g.rotate((u.putar || 0) * Math.PI / 180); if (u.balik) g.scale(-1, 1); g.translate(-u.w / 2, -u.h / 2); g.globalAlpha = u.pudar ?? 1; ({ teks: lukisTeks, bentuk: lukisBentuk, objek: lukisObjek, gambar: lukisFoto }[u.jenis] || (() => {}))(u, w); g.restore(); };
   /** Menggambar slide ke kanvas c selebar `lebar` piksel. `kecuali`: id unsur yang dilewati (teks yang sedang diketik). bungkus(u, gambar): menggerakkan unsur u (contoh efek di editor). Yang tembus pandang digambar dulu di kanvas sendiri supaya bagian yang bertumpuk tidak kelihatan. */
   function lukis(c, s, uk = 'feed', lebar = 1080, kecuali, bungkus) {
     const H = UK[uk], k = lebar / 1080; denganPena(c, lebar, Math.round(H * k), () => { g.scale(k, k); lukisLatar(s.latar || {}, H);

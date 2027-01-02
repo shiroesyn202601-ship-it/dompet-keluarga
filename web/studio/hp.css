@@ -27,6 +27,7 @@ body:has(.kerja) #kabar { top: 104px; bottom: auto; }
 .petak-galeri { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 3px; }
 .dua { grid-template-columns: minmax(0, 1fr); } .tambah { grid-template-columns: minmax(0, 1fr); } .baris { grid-template-columns: 24px minmax(0, 1fr) auto; } .baris > * { overflow-wrap: anywhere; } .baris > .status { grid-column: 2; white-space: normal; } .baris > .ikon { grid-column: 3; justify-self: end; }
 .s-atas { flex-wrap: wrap; } .s-form .dua-kolom { grid-template-columns: minmax(0, 1fr); }
+.gaya-gambar { padding: 10px; } .gaya-gambar > div:first-child { flex-basis: 100%; max-width: none; } .gg-pilihan { flex: 1 1 100%; } .gg-pilihan button { flex-direction: column; gap: 5px; padding: 6px 4px 8px; text-align: center; } .gg-pilihan small { display: none; } .gg-pilihan b { font-size: 13px; }
 .bahan-kisi { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .bahan-kisi.bunyi { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .bo-kepala { flex-wrap: wrap; } .bo-saran-atas { flex-wrap: wrap; } .bo-saran-isi { grid-template-columns: minmax(0, 1fr); }
 

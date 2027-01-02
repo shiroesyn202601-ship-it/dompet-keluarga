@@ -32,25 +32,28 @@ function wajah(k, { t = 0, mulut = 0, rasa = 'biasa', lirik = 0 }) {
   else if (rasa === 'senang') garis([[-28, 48], [0, 76], [28, 48]], 8, '#6d1f25'); else if (rasa === 'sedih' || rasa === 'marah') garis([[-22, 66], [0, 48], [22, 66]], 8, '#6d1f25'); else garis([[-20, 56], [0, 66], [20, 56]], 8, '#6d1f25');
 }
 
+/** Rambut ikal terdiri dari banyak bulatan; di studio garis tepinya hanya di luar (studio/pena.js). */
+const menyatu = f => (typeof PENA === 'undefined' ? f() : PENA.gabung(f));
+
 function orang(x, y, s, k, o = {}) {
   const c = SIAPA[k], t = o.t || 0, napas = Math.sin(t * 2.4 + k.length) * 4, m = o.mulut || 0;
   g.save(); g.translate(x, y); g.scale(s, s); g.rotate(o.miring || 0);
   // lengan belakang & depan memakai titik tangan relatif terhadap bahu
-  const lengan = (sisi, tangan) => { const bx = sisi * 128, by = -205 + napas, hx = bx + tangan[0], hy = by + tangan[1], ex = (bx + hx) / 2 + (tangan[2] ?? sisi * 46), ey = (by + hy) / 2 + (tangan[3] ?? 42); garis([[bx, by], [ex, ey], [hx, hy]], 66, gelap(c.baju, .88)); if (o.telapak) o.telapak(hx, hy, Math.atan2(hy - ey, hx - ex), tangan, sisi); else bulat(hx, hy, 34, 34, c.kulit); return [hx, hy]; };
+  const lengan = (sisi, tangan) => { const bx = sisi * 128, by = -205 + napas, hx = bx + tangan[0], hy = by + tangan[1], ex = (bx + hx) / 2 + (tangan[2] ?? sisi * 46), ey = (by + hy) / 2 + (tangan[3] ?? 42); garis([[bx, by], [ex, ey], [hx, hy]], 66, o.lengan || gelap(c.baju, .88)); if (o.telapak) o.telapak(hx, hy, Math.atan2(hy - ey, hx - ex), tangan, sisi); else bulat(hx, hy, 34, 34, c.kulit); return [hx, hy]; };
   // badan
-  bentuk(c.baju, () => { const bw = o.potong ? 40 : 620; g.moveTo(-160, bw); g.lineTo(-160, 40); g.quadraticCurveTo(-172, -190, -138, -232 + napas); g.quadraticCurveTo(-70, -272 + napas, 0, -272 + napas); g.quadraticCurveTo(70, -272 + napas, 138, -232 + napas); g.quadraticCurveTo(172, -190, 160, 40); g.lineTo(160, bw); });
+  bentuk(c.baju, () => { const bw = o.ujung || (o.potong ? 40 : 620); g.moveTo(-160, bw); g.lineTo(-160, 40); g.quadraticCurveTo(-172, -190, -138, -232 + napas); g.quadraticCurveTo(-70, -272 + napas, 0, -272 + napas); g.quadraticCurveTo(70, -272 + napas, 138, -232 + napas); g.quadraticCurveTo(172, -190, 160, 40); g.lineTo(160, bw); });
   if (c.gaya !== 'hijab') { garis([[0, -300 + napas], [0, -254 + napas]], 74, gelap(c.kulit, .86)); if (c.kerah) garis([[-42, -266 + napas], [0, -222 + napas], [42, -266 + napas]], 16, c.kerah); }
   if (c.jas) { bentuk('#fff', () => { g.moveTo(-44, -270 + napas); g.lineTo(44, -270 + napas); g.lineTo(0, -110); }); bentuk(k === 'penyiar' ? '#d93636' : '#f7b23b', () => { g.moveTo(-14, -236 + napas); g.lineTo(14, -236 + napas); g.lineTo(20, -130); g.lineTo(0, -104); g.lineTo(-20, -130); }); garis([[-46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); garis([[46, -270 + napas], [0, -96]], 14, gelap(c.baju, .7)); }
   if (c.hoodie) { garis([[-66, -262 + napas], [0, -206 + napas], [66, -262 + napas]], 34, gelap(c.baju, .8)); garis([[-24, -222 + napas], [-26, -160]], 6, '#fff'); garis([[24, -222 + napas], [26, -160]], 6, '#fff'); }
   if (c.hias && c.hias.badan) c.hias.badan('depan', napas); // hiasan tokoh tambahan: studio/gaya-datar/tokoh.js
   // kepala
-  g.save(); g.translate((o.kepala || [0])[0], -385 + napas - m * 5 + (o.kepala || [0, 0])[1]); g.rotate((o.angguk || 0) + Math.sin(t * 1.7 + k.length) * .025); if (c.besar) { g.translate(0, 128 * (1 - c.besar)); g.scale(c.besar, c.besar); } if (c.hias && c.hias.dasar) c.hias.dasar('depan', t);
+  g.save(); g.translate((o.kepala || [0])[0], -385 + napas - m * 5 + (o.kepala || [0, 0])[1]); g.rotate((o.angguk || 0) + Math.sin(t * 1.7 + k.length) * .025); const besar = o.besar || c.besar; if (besar) { g.translate(0, 128 * (1 - besar)); g.scale(besar, besar); } if (c.hias && c.hias.dasar) c.hias.dasar('depan', t);
   if (c.gaya === 'hijab') { bentuk(gelap(c.hijab, .86), () => { g.moveTo(-128, 0); g.quadraticCurveTo(-150, 150, -120, 200); g.quadraticCurveTo(0, 262, 120, 200); g.quadraticCurveTo(150, 150, 128, 0); }); bulat(0, -14, 140, 152, c.hijab); bulat(0, 6, 100, 112, c.kulit); garis([[-84, 66], [10, 170], [104, 128]], 14, gelap(c.hijab, .76)); } else {
     if (c.gaya === 'bob') bentuk(c.rambut, () => { g.ellipse(0, -20, 142, 148, 0, Math.PI, 0); g.lineTo(146, 92); g.quadraticCurveTo(110, 128, 70, 100); g.lineTo(-70, 100); g.quadraticCurveTo(-110, 128, -146, 92); });
     if (c.gaya === 'kuncir') { const a = Math.sin(t * 3) * 14; bentuk(c.rambut, () => { g.moveTo(90, -100); g.quadraticCurveTo(230, -120, 206 + a, 90); g.quadraticCurveTo(170 + a, 60, 110, -20); }); }
     bulat(-116, 6, 24, 30, gelap(c.kulit, .9)); bulat(116, 6, 24, 30, gelap(c.kulit, .9));
     bentuk(c.kulit, () => g.roundRect(-114, -118, 228, 246, [106, 106, 112, 112]));
-    if (c.gaya === 'ikal') [[-104, -62, 40], [-84, -108, 48], [-34, -138, 54], [28, -142, 54], [80, -112, 48], [106, -64, 38], [-10, -112, 46], [44, -106, 40], [-52, -100, 40]].forEach(b => bulat(b[0], b[1], b[2], b[2], c.rambut));
+    if (c.gaya === 'ikal') menyatu(() => [[-104, -62, 40], [-84, -108, 48], [-34, -138, 54], [28, -142, 54], [80, -112, 48], [106, -64, 38], [-10, -112, 46], [44, -106, 40], [-52, -100, 40]].forEach(b => bulat(b[0], b[1], b[2], b[2], c.rambut)));
     if (c.gaya === 'rapi') bentuk(c.rambut, () => { g.moveTo(-122, -14); g.quadraticCurveTo(-142, -158, 0, -162); g.quadraticCurveTo(142, -158, 122, -14); g.quadraticCurveTo(112, -70, 84, -84); g.quadraticCurveTo(-10, -62, -66, -96); g.quadraticCurveTo(-104, -70, -122, -14); });
     if (c.gaya === 'jambul') bentuk(c.rambut, () => { g.moveTo(-120, -22); g.quadraticCurveTo(-134, -120, -74, -136); g.quadraticCurveTo(-30, -226, 104, -178); g.quadraticCurveTo(142, -100, 118, -22); g.quadraticCurveTo(108, -84, 60, -90); g.quadraticCurveTo(-60, -70, -92, -92); g.quadraticCurveTo(-112, -60, -120, -22); });
     if (c.gaya === 'bob' || c.gaya === 'kuncir') bentuk(c.rambut, () => { g.moveTo(-120, 0); g.quadraticCurveTo(-136, -156, 0, -160); g.quadraticCurveTo(136, -156, 120, 0); g.quadraticCurveTo(110, -66, 50, -96); g.quadraticCurveTo(-40, -44, -100, -58); });

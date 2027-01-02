@@ -227,5 +227,5 @@ Titip jual, reseller, dan untung yang tipis`.split('\n'), PER = 3;
     });
   }
   addEventListener('beforeunload', e => { if (adaPekerjaan()) e.preventDefault(); });
-  return { gambar, labelTombol };
+  return { gambar, labelTombol, sibuk: adaPekerjaan };
 };

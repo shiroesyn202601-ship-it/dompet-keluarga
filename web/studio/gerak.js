@@ -140,7 +140,7 @@ const GERAKAN = (() => {
     const h = asli(sudut, { ...o, rasa: (!(o.mulut > 0) && p.rasa) || o.rasa }); g.restore(); if (p.z) zzz(b[0] + b[2] * .72, b[1] + 60, t); return h;
   }
   Object.keys(STOK.objek).forEach(pasang);
-  function pasang(id) { const asli = STOK.objek[id]; if (asli.bergerak) return; const f = (s, o = {}) => (!o.aksi || !bisa(id, o.aksi) ? asli(s, o) : orangKah(id) ? lukisOrang(id, s, o) : lukisBenda(asli, id, s, o)); f.bergerak = true; STOK.objek[id] = f; }
+  function pasang(id) { const asli = STOK.objek[id]; if (asli.bergerak) return; const inti = (s, o = {}) => (!o.aksi || !bisa(id, o.aksi) ? asli(s, o) : orangKah(id) ? lukisOrang(id, s, o) : lukisBenda(asli, id, s, o)), M = typeof GAYA_GAMBAR === 'undefined' ? null : GAYA_GAMBAR.objek /* gaya bergaris tepi: pena.js */, f = M ? (s, o) => PENA.pakai(M, () => inti(s, o)) : inti; f.bergerak = true; STOK.objek[id] = f; }
 
   const BAKU = [-330, -620, 660, 1080], NAMA = { napas: 'Bernapas', loncat: 'Meloncat', ayun: 'Berayun', bergetar: 'Bergetar', diam: 'Diam', ...Object.fromEntries(Object.entries(ORANG).map(([k, z]) => [k, z[0]])) };
   return { bisa, arahBadan, kotakWajah, bidangVideo, NAMA, nama: k => NAMA[k] || k,
