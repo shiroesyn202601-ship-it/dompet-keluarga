@@ -53,17 +53,17 @@ const GALERI = al => {
   async function kerjakan() {
     if (jalan) return; jalan = true; let z;
     while ((z = antre.find(x => x.st === 'tunggu'))) {
-      z.st = 'jalan'; z.galat = ''; segar();
-      try { await (z.jenis === 'render' ? render(z) : posting(z)); if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'selesai'; z.p = 1; } } catch (e) { if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'gagal'; z.galat = e.message; z.tanpaSuara = !!e.suara; } } segar();
+      z.st = 'jalan'; z.galat = ''; segar(); z.log = z.jenis === 'render' ? PROSES.mulai({ judul: 'Merender konten', rinci: z.nama, kelompok: 'render' }) : null;
+      try { await (z.jenis === 'render' ? render(z) : posting(z)); if (z.batal) { antre = antre.filter(x => x !== z); if (z.log) z.log.batal(); } else { z.st = 'selesai'; z.p = 1; if (z.log) z.log.selesai('Masuk galeri'); } } catch (e) { if (z.log) z.log[z.batal ? 'batal' : 'gagal'](e.message); if (z.batal) antre = antre.filter(x => x !== z); else { z.st = 'gagal'; z.galat = e.message; z.tanpaSuara = !!e.suara; } } segar();
     } jalan = false; const g = antre.filter(x => x.st === 'gagal').length; if (!g && antre.length) kabar(antre.every(x => x.jenis === 'render') ? `${antre.length} konten masuk galeri` : 'Semua selesai diproses'); clearTimeout(kerjakan.t); kerjakan.t = setTimeout(() => { if (!sibuk()) { antre = antre.filter(x => x.st === 'gagal'); segar(); } }, 12000);
   }
   async function render(z) {
-    const lapor = (p, tahap) => { const l = Math.floor(z.p * 100), t = z.tahap; z.p = p; if (tahap) z.tahap = tahap; if (Math.floor(p * 100) !== l || t !== z.tahap) maju(z); }, batal = () => !!z.batal;
+    const lapor = (p, tahap, langkah) => { const l = Math.floor(z.p * 100), t = z.tahap; z.p = p; if (tahap) z.tahap = tahap; z.log.maju(p); if (langkah || t !== z.tahap) z.log.langkah(langkah || z.tahap); if (Math.floor(p * 100) !== l || t !== z.tahap) maju(z); }, batal = () => !!z.batal;
     // Hasil render disimpan di pekerjaan ini, jadi kalau pengirimannya gagal cukup dikirim ulang
     if (!z.hasil) {
       // Suara untuk semua video yang antre diminta sekalian, supaya jatah gratis Gemini lebih hemat
       if (!z.bisu) await al.lengkapiSuara([z, ...antre.filter(x => x !== z && x.jenis === 'render' && x.st === 'tunggu' && !x.bisu)].map(x => x.karya), (n, dari) => lapor(0, `Membuat suara ${n} dari ${dari}`)); if (z.batal) return;
-      lapor(0, 'Merender'); z.hasil = await al.render(z.karya, p => lapor(p * .7, 'Merender'), batal); if (!z.hasil || z.batal) return; }
+      lapor(0, 'Merender', 'Memeriksa isi dan menyiapkan gambarnya'); z.hasil = await al.render(z.karya, (p, langkah) => lapor(p * .7, 'Merender', langkah), batal); if (!z.hasil || z.batal) return; }
     const h = z.hasil, semua = [...h.berkas, ['kecil.jpg', h.kecil]], total = semua.reduce((n, [, b]) => n + b.size, 0); let kirimSudah = 0; const jadi = []; lapor(.7, 'Menyimpan ke Drive');
     const { folder: tujuan } = await al.api({ aksi: 'galeriMulai', nama: `${new Date().toLocaleDateString('sv')} ${z.nama}` }, true);
     try {
