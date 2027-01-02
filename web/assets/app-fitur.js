@@ -16,7 +16,7 @@ async function jalankanLuncur() {
   const aksi = p.get('aksi');
   if (bukuUsaha() && ['keluar', 'masuk'].includes(aksi)) aksi === 'masuk' ? bukaJual() : bukaCatatUsaha();
   else if (aksi === 'keluar') bukaFormTrx(null, { tipe: TIPE.KELUAR });
-  else if (aksi === 'masuk') bukaFormTrx(null, { tipe: TIPE.MASUK }, T('Catat Pemasukan'));
+  else if (aksi === 'masuk') bukaFormTrx(null, { tipe: TIPE.MASUK, tipeDipilih: TIPE.MASUK }, T('Catat Pemasukan'));
   else if (aksi === 'transfer') bukaFormTrx(null, { tipe: TIPE.TRANSFER }, T('Transfer'));
   else if (aksi === 'struk') {
     bukaFormTrx(null, { tipe: TIPE.KELUAR });

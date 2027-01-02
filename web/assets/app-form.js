@@ -28,7 +28,7 @@ function simpanDrafTrx() {
   if (!F.jumlah && !String(F.catatan || '').trim()) return;
   tulisHp(kunciDrafTrx(), JSON.stringify({ waktu: Date.now(), isian: {
     tipe: F.tipe, jumlah: F.jumlah, kategori: F.kategori, dompet: F.dompet, dompetTujuan: F.dompetTujuan, tanggal: F.tanggal, catatan: F.catatan,
-    biayaAdmin: F.biayaAdmin || 0,
+    biayaAdmin: F.biayaAdmin || 0, tipeDipilih: F.tipeDipilih,
   } }));
 }
 function bacaDrafTrx() {
@@ -924,7 +924,11 @@ function bacaTransfer(teks, tanggal) {
 /** Kata pengisi lisan yang tidak perlu masuk catatan. */
 const KATA_PENGISI = /\b(pakai|pake|pk|via|dari|ke|lewat|bayar|bayarin|membayar|ngebayar|beli|beliin|membeli|buat|untuk|utk|habis|abis|ngabisin|sebesar|seharga|harganya|totalnya|total|kena|catat|catet|catatin|tolong|dong|ya|yah|sih|deh|nih|tuh|kok|lho|loh|kan|nah|banget|aja|saja|doang|cuma|cuman|tadi|td|barusan|udah|udh|sudah|sekitar|sekitaran|kira kira|kurleb|kurang lebih|aku|saya|sy|gue|gua|gw|ane|kita|kami|pengeluaran|pemasukan)\b/g;
 
-function bacaKetikCepat(teks) {
+/**
+ * tipeDipilih: tab yang dipilih sendiri oleh pengguna di form (F.tipeDipilih). Di tab Pemasukan, kalimat tanpa kata
+ * pemasukan (mis. "uang kontrakan 2jt") tetap pemasukan; hanya kata "pengeluaran" yang memindahkannya.
+ */
+function bacaKetikCepat(teks, tipeDipilih) {
   teks = angkaDariKata(teks);
   const waktu = bacaTanggalLisan(teks);
   teks = waktu.sisa;
@@ -961,7 +965,8 @@ function bacaKetikCepat(teks) {
   // Pemasukan atau pengeluaran, dibaca sebelum kata seperti "bayar"/"beli" dibuang dari catatan.
   const kataMasuk = /\b(gaji|gajian|terima|diterima|nerima|dapat|dapet|bonus|thr|masuk|pemasukan|pendapatan|penghasilan|transferan|ditransfer|dikirimin|dikasih|dikasi|dikasih uang|dibayar|bayaran|dana cair|uang cair|sudah cair|udah cair|gaji cair|thr cair|pencairan|upah|honor|honorarium|komisi|insentif|tunjangan|lembur|jual|jualan|penjualan|terjual|omzet|omset|laku|dividen|cashback|refund|uang kembali|untung|laba|menang|bunga (?:deposito|bank|tabungan))\b/;
   const bukanMasuk = /\b(bayar|bayarin|beli|beliin|belanja|pengeluaran|ngasih|kasih ke|kirim ke|transfer ke|terima kasih|masuk angin|tiket masuk|biaya masuk|masuk tol|masuk rumah sakit|masuk rs|uang masuk sekolah|masuk sekolah)\b|\b(gaji|upah|thr|bonus)\s+(art|pembantu|asisten|sopir|supir|tukang|karyawan|pegawai|satpam|babysitter|pengasuh|ob|kurir)\b/;
-  const tipe = (kataMasuk.test(sisa) && !bukanMasuk.test(sisa))
+  const tetapMasuk = tipeDipilih === TIPE.MASUK && !(en ? /\b(pengeluaran|expenses?)\b/ : /\bpengeluaran\b/).test(sisa);
+  const tipe = tetapMasuk || (kataMasuk.test(sisa) && !bukanMasuk.test(sisa))
     || (en && /\b(salary|wages?|paycheck|payroll|income|received|refund|sold|earned|got paid|dividends?|commission|cashback)\b/.test(sisa) && !/\b(paid for|bought|pay for)\b/.test(sisa)) ? TIPE.MASUK : TIPE.KELUAR;
   // Kata pengisi yang tidak perlu masuk catatan ("tadi beli bakso dong 25rb" → "Bakso").
   sisa = sisa.replace(/(^|\s)(rp\.?|rupiah|idr|perak)(?=\s|$)/g, ' ') // sisa mata uang yang tidak menempel ke angka

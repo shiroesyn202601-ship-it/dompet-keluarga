@@ -1516,7 +1516,7 @@ function tampilRingkasanSuara(teks) {
   const pakaiAi = (S.data.kunciGemini || []).length && navigator.onLine;
   hasilSuara = { teks, urutan, sebelum: ambilIsianSuara(), ai: pakaiAi ? 'proses' : '' };
   ringkasEdit = '';
-  terapkanVersiSuara(pecahKalimat(teks.slice(0, 300)), true);
+  terapkanVersiSuara(pecahKalimat(teks.slice(0, 300), F.tipeDipilih), true);
   hasilSuara.versiAturan = isiVersiSuara();
   getar();
   if (pakaiAi) pahamiSuaraDiBelakang(teks, urutan);
@@ -1531,7 +1531,7 @@ function terapkanVersiSuara(daftar, pertama) {
   if (daftar.length > 1) { banyakSuara = null; return tampilBanyakSuara(st.teks, daftar, st); }
   banyakSuara = null;
   st.banyak = false;
-  st.h = daftar[0] || Object.assign(bacaKetikCepat(st.teks.slice(0, 300)), { sumber: 'aturan' });
+  st.h = daftar[0] || Object.assign(bacaKetikCepat(st.teks.slice(0, 300), F.tipeDipilih), { sumber: 'aturan' });
   isiFormCepat(st.h);
   gambarRingkasSuara(pertama);
 }
@@ -1573,6 +1573,7 @@ async function pahamiSuaraDiBelakang(teks, urutan) {
   try {
     const konteks = {
       hariIni: hariIni(),
+      tipeDipilih: F.tipeDipilih === TIPE.MASUK ? F.tipeDipilih : '',
       kategori: S.data.kategori.map(k => ({ nama: k.nama, tipe: k.tipe })),
       dompet: dompetBiasa().map(w => w.nama),
       tabungan: S.data.dompet.filter(w => !dompetBiasa().includes(w) && w.jenis !== JENIS.UTANG).map(w => w.nama),
@@ -1885,8 +1886,8 @@ Object.assign(AKSI, {
  * Aturan biasa untuk kalimat berisi beberapa transaksi: "bakso 25rb, parkir 5rb dan bensin 30rb pakai gopay".
  * Dipecah di koma / "dan" / "terus" kalau tiap bagian punya nominal; dompet & tanggal yang disebut sekali berlaku untuk semua.
  */
-function pecahKalimat(teks) {
-  const utuh = Object.assign(bacaKetikCepat(teks), { sumber: 'aturan' });
+function pecahKalimat(teks, tipeDipilih) {
+  const utuh = Object.assign(bacaKetikCepat(teks, tipeDipilih), { sumber: 'aturan' });
   // Penyambung lisan: "bakso 25rb sama es teh 5rb", "bensin 30rb trus parkir 5rb", "abis itu".
   const bagian = angkaDariKata(teks).split(/\s*(?:,|;|\+|\bdan\b|\bterus\b|\btrus\b|\btrs\b|\bsama\b|\bsm\b|\bplus\b|\bditambah\b|\bkemudian\b|\bserta\b|\b(?:abis|habis|setelah|sesudah|udah|lalu) itu\b)\s*/i).map(x => x.trim()).filter(Boolean)
     // "transfer 500rb dari BCA ke GoPay, biaya admin 2500": biaya adminnya bagian dari transfer itu, bukan transaksi sendiri.
@@ -1896,7 +1897,9 @@ function pecahKalimat(teks) {
       return a;
     }, []);
   if (bagian.length < 2) return [utuh];
-  const hasil = bagian.map(b => Object.assign(bacaKetikCepat(b), { sumber: 'aturan' }));
+  let hasil = bagian.map(b => Object.assign(bacaKetikCepat(b), { sumber: 'aturan' }));
+  // Ada bagian yang jelas pemasukan ("gaji 5jt, bensin 30rb") = kalimat campuran, dibaca dari kata-katanya saja.
+  if (!hasil.some(x => x.tipe === TIPE.MASUK)) hasil = bagian.map(b => Object.assign(bacaKetikCepat(b, tipeDipilih), { sumber: 'aturan' }));
   if (hasil.filter(x => x.jumlah).length < 2) return [utuh]; // bukan daftar transaksi, mis. "nasi dan teh 20rb"
   return hasil.filter(x => x.jumlah).map(x => Object.assign(x, {
     dompet: x.dompet || utuh.dompet,
@@ -2154,6 +2157,7 @@ Object.assign(AKSI, {
     if (suaraAktif) { suaraAktif.onresult = null; try { suaraAktif.stop(); } catch (e) { /* sudah berhenti */ } }
     const input = $('#f-cepat');
     if (input) input.value = el.dataset.teks;
+    if (F) F.tipeDipilih = ''; // contohnya sudah menentukan sendiri pemasukan / pengeluaran
     tampilRingkasanSuara(el.dataset.teks);
   },
   // Dialog versi AI: Ya = isian diganti versi AI (keadaan sekarang dicadangkan), Tidak = versi AI diabaikan.

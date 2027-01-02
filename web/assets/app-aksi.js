@@ -94,6 +94,7 @@ const AKSI = {
   'f-tipe': el => {
     bacaFieldTrx();
     if (F.tipe !== el.dataset.tipe) { F.tipe = el.dataset.tipe; F.kategori = ''; }
+    F.tipeDipilih = F.tipe; // dipilih sendiri: ketik cepat & suara tidak memindahkannya ke Pengeluaran
     renderFormTrx();
   },
   'foto-struk': el => {
@@ -1166,7 +1167,7 @@ document.addEventListener('change', e => {
   if (!F) return;
   if (F.patungan && e.target.id === 'p-total') { bacaFormPatungan(); renderFormPatungan(); return; }
   if (e.target.id === 'f-cepat' && e.target.value.trim()) {
-    const h = bacaKetikCepat(e.target.value.trim());
+    const h = bacaKetikCepat(e.target.value.trim(), F.tipeDipilih);
     isiFormCepat(h);
     if (!h.jumlah && !h.biayaAdmin) toast(h.tipe === TIPE.TRANSFER ? T('Nominalnya belum terbaca. Contoh: 500rb dari BCA ke GoPay') : T('Nominalnya belum terbaca. Contoh: bakso 25rb'), true);
   }

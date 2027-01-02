@@ -64,6 +64,33 @@ async function uji(browser, alamat, bahasa) {
     const terbuka = await p.evaluate(() => !document.getElementById('sheet').hidden || ['catatan', 'kebiasaan'].includes(document.body.dataset.tab));
     if (!terbuka) gagal.push('dialog ' + fn + ' tidak terbuka');
   }
+  // Ketik cepat: tab Pemasukan yang dipilih sendiri tidak balik ke Pengeluaran; tab yang pindah otomatis tidak mengunci.
+  const salahKetik = await p.evaluate(() => {
+    const ket = [];
+    const ketik = (teks, harap) => {
+      const i = document.querySelector('#f-cepat');
+      i.value = teks;
+      i.dispatchEvent(new Event('change', { bubbles: true }));
+      const tab = document.querySelector('#form-trx [data-aksi="f-tipe"].aktif');
+      if (F.tipe !== harap || !tab || tab.dataset.tipe !== harap) ket.push('"' + teks + '" → ' + F.tipe);
+    };
+    const pilih = t => document.querySelector('#form-trx [data-aksi="f-tipe"][data-tipe="' + t + '"]').click();
+    tutupSheet(); F = null; bukaFormTrx();
+    ketik('bakso 25rb', TIPE.KELUAR); ketik('bonus 5jt', TIPE.MASUK); ketik('bakso 25rb', TIPE.KELUAR);
+    pilih(TIPE.MASUK);
+    ketik('uang kontrakan 2jt', TIPE.MASUK); ketik('pelanggan bayar 50rb', TIPE.MASUK);
+    if (F.jumlah !== 50000) ket.push('jumlah ' + F.jumlah);
+    ketik('pengeluaran parkir 5rb', TIPE.KELUAR);
+    pilih(TIPE.KELUAR);
+    ketik('bonus 5jt', TIPE.MASUK);
+    const tipe = (teks, t) => pecahKalimat(teks, t).map(x => x.tipe).join();
+    if (tipe('uang kontrakan 2jt, titipan 50rb', TIPE.MASUK) !== [TIPE.MASUK, TIPE.MASUK].join()) ket.push('suara beberapa pemasukan');
+    if (tipe('bonus 5jt, bensin 30rb', TIPE.MASUK) !== [TIPE.MASUK, TIPE.KELUAR].join()) ket.push('suara campuran');
+    F = null; tutupSheet();
+    return ket.join('; ');
+  });
+  if (salahKetik) gagal.push('ketik cepat: ' + salahKetik);
+
   // Detail emas & form tambah gram.
   await p.evaluate(() => { tutupSheet(); S.tab = 'dompet'; render(); });
   if (await tunggu(() => !!document.querySelector('[data-aksi="lihat-emas"]'), null, 5000)) {

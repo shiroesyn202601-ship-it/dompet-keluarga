@@ -2940,7 +2940,7 @@ const SERVER = (() => {
 
   /**
    * Kalimat lisan → { transaksi: [{ tipe, jumlah, kategori, dompet, dompetTujuan, tanggal, catatan }] } (bisa lebih dari satu).
-   * konteks: { hariIni 'yyyy-mm-dd', kategori: [{nama, tipe}], dompet: [nama], tabungan: [nama] }.
+   * konteks: { hariIni 'yyyy-mm-dd', tipeDipilih (tab yang dipilih di form, boleh kosong), kategori: [{nama, tipe}], dompet: [nama], tabungan: [nama] }.
    * null kalau belum ada kunci Gemini. Hasil tetap divalidasi lagi di aplikasi.
    */
   async function pahamiKalimat(teks, konteks) {
@@ -2958,7 +2958,8 @@ const SERVER = (() => {
       'Dompet atau tanggal yang disebut sekali berlaku untuk semua transaksi di kalimat itu, kecuali disebut lain.',
       'Hari ini ' + hari + ' (' + konteks.hariIni + ').',
       'Aturan:',
-      '- tipe: "Pengeluaran", "Pemasukan", atau "Transfer" (memindahkan uang antar dompet sendiri, termasuk setor/tarik tabungan, top up e-wallet, tarik tunai).',
+      '- tipe: "Pengeluaran", "Pemasukan", atau "Transfer" (memindahkan uang antar dompet sendiri, termasuk setor/tarik tabungan, top up e-wallet, tarik tunai).'
+        + (konteks.tipeDipilih ? ' Pengguna sedang mencatat di tab ' + konteks.tipeDipilih + ': pakai tipe itu, kecuali kalimatnya jelas menyebut yang lain.' : ''),
       '- jumlah: rupiah, bilangan bulat tanpa titik. Akhiran k/rb setelah angka = ribuan: "45k"/"45K"/"45rb"=45000, "2k"=2000. "dua puluh lima ribu"=25000,"1,5 juta"/"satu setengah juta"=1500000, "sejuta"=1000000,',
       '  gopek=500, seceng=1000, goceng=5000, ceban=10000, gocap=50000, cepek=100000. Isi 0 kalau tidak disebut.',
       '- kategori: salin persis salah satu dari daftar sesuai tipe. Kosongkan untuk Transfer atau kalau tidak cocok.',
