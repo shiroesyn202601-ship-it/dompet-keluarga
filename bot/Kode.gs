@@ -2297,22 +2297,59 @@ function apiLisensi_(b) {
 // ----------------------------------------------------------------------
 // Studio konten (web/studio.html): kunci Gemini milik admin dan pembuatan suara tokoh.
 // Kunci hanya ada di Script Property AI_KUNCI: [{ nama, kunci, habis: { model: tanggal }, tolak }]. Halaman hanya menerima 4 huruf terakhirnya.
+// Pemakaiannya dihitung sendiri di AI_PAKAI, karena Google tidak punya API untuk sisa jatah: { hari, n: { idKunci: { model: kali } }, batas: { idKunci: { model: batas sehari } } }.
 // ----------------------------------------------------------------------
 
 /** Model teks yang gratis: untuk mencari topik dan menulis isi slide atau cerita. Model gambar Gemini tidak punya jatah gratis, jadi tidak dipakai. */
 const MODEL_TULIS_AI = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const MODEL_SUARA_AI = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+/** Jatah gratis sehari per model, dari pesan galat Gemini (halaman resminya tidak memuat angkanya). Kalau pesan 429 menyebut angka lain, angka itu yang dipakai. Model yang tidak ada di sini batasnya belum diketahui. */
+const BATAS_AI = { 'gemini-3.8-flash-tts': 10, 'gemini-3.8-flash-lite-tts': 10, 'gemini-3.8-flash': 20, 'gemini-3.5-flash-lite': 500 };
 /** Jatah gratis Gemini dihitung per hari waktu Pasifik. */
-const hariGemini_ = () => Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
+const hariGemini_ = t => Utilities.formatDate(t ? new Date(t) : new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
+/** Saat jatah baru terbuka: tengah malam Pasifik berikutnya (15.00 WIB, atau 14.00 WIB selama jam musim panas di sana). */
+function bukaGemini_() {
+  const hari = hariGemini_();
+  let t = Math.ceil(Date.now() / 36e5) * 36e5;
+  while (hariGemini_(t) === hari) t += 36e5;
+  return t;
+}
 
 function kunciAI_() {
   try { return JSON.parse(properti_('AI_KUNCI') || '[]'); } catch (e) { return []; }
 }
 
-function kunciAIPublik_() {
+const idKunciAI_ = kunci => kunci.slice(-8);
+
+/** Catatan pemakaian hari ini. Hitungan hari sebelumnya dibuang, batas yang sudah dipelajari tetap disimpan selama kuncinya masih ada. */
+function pakaiAI_() {
+  let p;
+  try { p = JSON.parse(properti_('AI_PAKAI') || '{}'); } catch (e) { p = {}; }
   const hari = hariGemini_();
-  return kunciAI_().map(k => ({ nama: k.nama, akhir: k.kunci.slice(-4), tolak: !!k.tolak,
-    sisa: MODEL_SUARA_AI.filter(m => (k.habis || {})[m] !== hari).length, model: MODEL_SUARA_AI.length }));
+  if (p.hari === hari) return { hari, n: p.n || {}, batas: p.batas || {} };
+  const batas = {};
+  kunciAI_().forEach(k => { const id = idKunciAI_(k.kunci); if ((p.batas || {})[id]) batas[id] = p.batas[id]; });
+  return { hari, n: {}, batas };
+}
+
+/** Mencatat satu permintaan yang berhasil, atau batas sehari yang disebut Gemini. Gagal mencatat tidak boleh menggagalkan hasil yang sudah jadi. */
+function catatPakaiAI_(kunci, model, batas) {
+  try {
+    ubahKunciAI_(() => {
+      const p = pakaiAI_(), id = idKunciAI_(kunci), bagian = batas === undefined ? p.n : p.batas, x = bagian[id] = bagian[id] || {};
+      x[model] = batas === undefined ? (x[model] || 0) + 1 : batas;
+      simpanProp_('AI_PAKAI', JSON.stringify(p));
+    });
+  } catch (e) { console.warn('Pemakaian AI tidak tercatat: ' + e.message); }
+}
+
+function kunciAIPublik_() {
+  const hari = hariGemini_(), buka = bukaGemini_(), p = pakaiAI_();
+  return kunciAI_().map(k => {
+    const id = idKunciAI_(k.kunci), habis = m => (k.habis || {})[m] === hari;
+    return { nama: k.nama, akhir: k.kunci.slice(-4), tolak: !!k.tolak, sisa: MODEL_SUARA_AI.filter(m => !habis(m)).length, model: MODEL_SUARA_AI.length, buka,
+      pakai: MODEL_SUARA_AI.concat(MODEL_TULIS_AI).map(m => { const batas = (p.batas[id] || {})[m]; return { model: m, suara: MODEL_SUARA_AI.indexOf(m) >= 0, n: (p.n[id] || {})[m] || 0, batas: batas === undefined ? BATAS_AI[m] : batas, habis: habis(m) }; }) };
+  });
 }
 
 /** Mengubah daftar kunci dengan pengaman, supaya dua permintaan bersamaan tidak saling menimpa. */
@@ -2701,6 +2738,7 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
       } catch (e) { sibuk = true; break; } // terlalu lama menjawab
       const kode = res.getResponseCode(), teks = res.getContentText();
       if (kode === 200) {
+        catatPakaiAI_(k.kunci, model);
         let hasil = '';
         (JSON.parse(teks).steps || []).filter(s => s.type === 'model_output').forEach(s => (s.content || []).forEach(c => {
           if (c.type !== jenis) return;
@@ -2709,8 +2747,11 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
         if (hasil) return { hasil, ringan: model !== daftarModel[0], nama: k.nama, kunci: kunciAIPublik_() };
         sibuk = true;
       } else if (kode === 429) {
-        if (/per ?day/i.test(teks)) tandai(k.kunci, x => { x.habis = Object.assign({}, x.habis, { [model]: hari }); });
-        else {
+        if (/per ?day/i.test(teks)) {
+          tandai(k.kunci, x => { x.habis = Object.assign({}, x.habis, { [model]: hari }); });
+          const batas = (teks.match(/limit: ([\d,]+) requests per ?day/i) || [])[1];
+          if (batas) catatPakaiAI_(k.kunci, model, Number(batas.replace(/,/g, '')));
+        } else {
           const lama = (teks.match(/retry in (\d+)(?:\.\d+)?s/i) || [])[1];
           if (lama && +lama <= 60) tunggu = sibuk && tunggu > 4000 ? Math.min(tunggu, (+lama + 2) * 1000) : Math.max(4000, (+lama + 2) * 1000);
           sibuk = true;
@@ -2729,7 +2770,7 @@ function panggilAI_(daftarModel, kirim, jenis, pesanTolak, sabar) {
     }
    }
   }
-  throw new Error(sibuk ? 'Gemini sedang sibuk. Tunggu semenit, lalu coba lagi.' : 'Jatah gratis semua kunci sudah habis hari ini. Jatah baru terbuka sekitar pukul 15.00 WIB, atau tambah kunci dari akun Google lain.');
+  throw new Error(sibuk ? 'Gemini sedang sibuk. Tunggu semenit, lalu coba lagi.' : 'Jatah gratis semua kunci sudah habis hari ini. Jatah baru terbuka pukul ' + Utilities.formatDate(new Date(bukaGemini_()), 'Asia/Jakarta', 'HH.mm') + ' WIB, atau tambah kunci dari akun Google lain.');
 }
 
 /** Pembeli mengirim bukti transfer untuk buku `b.id`. Akun pengirim harus bisa membuka spreadsheet itu. */
