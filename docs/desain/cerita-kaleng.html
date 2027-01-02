@@ -14,7 +14,7 @@ header{background:var(--merah);color:#fff;border-top:22px solid var(--tua)}
 header .isi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:end}
 header .kata{padding:52px 0;align-self:center}h1{font-size:clamp(44px,6.4vw,76px);color:var(--krem)}header p{margin-top:16px;font-size:18px;max-width:44ch}header canvas{display:block;width:100%;height:auto}
 .versi{display:inline-block;margin-top:22px;padding:11px 18px;border-radius:12px;background:var(--krem);color:var(--tua);font-weight:700;text-decoration:none}.versi:hover{background:#fff}
-nav{position:sticky;top:0;z-index:5;background:var(--tua);color:#fff}nav .isi{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:13px 14px;color:inherit;text-decoration:none;font-weight:700;font-size:15px}nav a:hover{color:var(--krem)}
+nav{position:sticky;top:0;z-index:5;background:var(--tua);color:#fff}nav .isi{display:flex;gap:4px;overflow-x:auto}#menu{display:flex;flex:none;gap:4px}.latar{display:flex;flex:none;align-items:center;gap:4px;margin-right:12px;font-weight:700;font-size:15px}.latar button{min-height:36px;padding:4px 12px;border:0;border-radius:9px;background:#ffffff24;font-weight:700}.latar button:hover{background:#ffffff40}.latar button[aria-pressed=true]{background:var(--krem);color:var(--tua)}nav a{flex:none;padding:13px 14px;color:inherit;text-decoration:none;font-weight:700;font-size:15px}nav a:hover{color:var(--krem)}
 .ep{padding:60px 0}.ep:nth-of-type(even){background:var(--krem)}
 .ep .isi{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:48px;align-items:start}
 .post{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #2b171426}
@@ -32,7 +32,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--tua);color:#fff}nav .isi{di
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><div class="isi"><div class="kata"><h1>Kaleng Biskuit Nenek</h1><p>Nenek menabung dua tahun di kaleng biskuit. Begitu dibuka, isinya rengginang. Kaleng kembarannya sudah telanjur diberikan ke orang, dan sejak itu terus berpindah tangan.</p><p>Cerita bersambung 5 episode untuk carousel Instagram. Semua tokoh, benda, dan tempatnya dari Pustaka.</p><a class="versi" href="komik-tuyul.html">Lihat versi lain: Tuyul Magang →</a></div><canvas id="sampul" width="1240" height="860" role="img" aria-label="Nenek memegang kaleng biskuit, dikelilingi Kakek, Ibu, Bapak, dan Bimo"></canvas></div></header>
-<nav aria-label="Daftar episode"><div class="isi" id="menu"></div></nav>
+<nav aria-label="Daftar episode"><div class="isi"><div class="latar" id="latar" role="group" aria-label="Latar belakang gambar"></div><div id="menu"></div></div></nav>
 <main id="daftar"></main>
 <section class="akhir" id="petunjuk"><div class="isi"><h2>Petunjuk yang disebar</h2><dl>
 <div><dt>Kakek tahu sejak episode 1</dt><dd>Di tiap episode Kakek mencoba bilang “Soal kaleng itu, sebenarnya...” dan selalu dipotong: disuruh nanti, ditutup teleponnya, disuruh duduk sampai ketiduran. Begitu semua akhirnya mendengarkan, dia lupa. Ini yang membuat orang menebak di komentar.</dd></div>
@@ -56,7 +56,25 @@ const W = 1080, H = 1350, MERAH = '#c9352f', TUA = '#8f1f1f', KREM = '#f8e6b8', 
 const ORANG = { nenek: ['Nenek', '#2f7f63'], kakek: ['Kakek', '#2f5480'], ibu: ['Ibu', '#a92f6b'], bapak: ['Bapak', '#4d7040'], bimo: ['Bimo', '#c0332d'], guru: ['Bu Guru', '#866a2c'], udin: ['Mang Udin', '#2f68a8'], sri: ['Bu Sri', '#70409a'], dinda: ['Dinda', '#d0501f'], raka: ['Raka', '#3159c9'] };
 let DI = {}, CATAT = null; const B2 = (t, px) => `${t} ${px}px "Baloo 2", sans-serif`, PJ = (t, px) => `${t} ${px}px "Plus Jakarta Sans", sans-serif`;
 /** Latar Pustaka. (x, y): titik latar 1080 x 1920 yang jadi tengah slide, k: pembesaran. */
-const tempat = (id, waktu = 'siang', x = 540, y = 1180, k = 1) => { const q = (a, ruang, penuh) => Math.max(ruang / 2 / k, Math.min(penuh - ruang / 2 / k, a)); g.save(); g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-q(x, W, 1080), -q(y, H, 2100)); STOK.latar[id](1, { waktu }); g.restore(); };
+const latarAsli = (id, waktu, x, y, k) => { const q = (a, ruang, penuh) => Math.max(ruang / 2 / k, Math.min(penuh - ruang / 2 / k, a)); g.save(); g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-q(x, W, 1080), -q(y, H, 2100)); STOK.latar[id](1, { waktu }); g.restore(); };
+/** Cara meredam latar supaya mata jatuh ke tokohnya. kabur: makin besar makin kabur, pudar: warna yang dibuang, lapis: lapisan di belakang tokoh lalu di tepi slide. */
+const REDAM = {
+  gelap: { nama: 'Gelap', kabur: 3.4, pudar: .35, siang: ['rgba(26,14,12,.46)', 'rgba(26,14,12,.8)'], malam: ['rgba(18,14,30,.3)', 'rgba(18,14,30,.72)'] },
+  terang: { nama: 'Terang', kabur: 3.4, pudar: .4, siang: ['rgba(255,249,234,.84)', 'rgba(253,240,212,.72)'], malam: ['rgba(164,184,226,.82)', 'rgba(138,160,210,.74)'] },
+  asli: { nama: 'Asli' },
+};
+let redam = 'gelap';
+/** Latar yang sudah diredam. jelas: [x, y, lebar, tinggi] bagian yang tetap tajam karena dibicarakan di ceritanya. */
+function tempat(id, waktu = 'siang', x = 540, y = 1180, k = 1, jelas) {
+  const m = REDAM[redam]; if (!m.kabur) { latarAsli(id, waktu, x, y, k); return; }
+  const lama = g, kecil = bagi => { const c = document.createElement('canvas'); c.width = Math.ceil(W / bagi); c.height = Math.ceil(H / bagi); const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.scale(c.width / W, c.height / H); return [c, q]; };
+  const [a, qa] = kecil(3), [b, qb] = kecil(2); g = qa; latarAsli(id, waktu, x, y, k); g = lama; let n = 0;
+  // rata-rata 49 salinan yang digeser sedikit; tepinya dilebihkan supaya tidak ikut bolong
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { qb.globalAlpha = 1 / ++n; qb.drawImage(a, i * m.kabur - 24, j * m.kabur - 24, W + 48, H + 48); }
+  g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, W, H); g.globalCompositeOperation = 'saturation'; g.globalAlpha = m.pudar; g.fillStyle = '#888'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  const s = g.createRadialGradient(W / 2, 560, 140, W / 2, 560, 980), [dalam, tepi] = m[waktu] || m.siang; s.addColorStop(0, dalam); s.addColorStop(1, tepi); g.fillStyle = s; g.fillRect(0, 0, W, H); g.restore();
+  if (jelas) { g.save(); g.beginPath(); g.roundRect(...jelas, 10); g.clip(); latarAsli(id, waktu, x, y, k); g.restore(); }
+}
 const benda = (id, x, y, s = 1, r = 0) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); STOK.objek[id]('depan', { rasa: 'biasa', mulut: 0, t: 1 }); g.restore(); };
 /**
  * Tokoh Pustaka. (x, y): pinggangnya; telapaknya 440 di bawahnya. o: sd sudut, kiri menghadap kiri, rasa ekspresi, aksi gerakan, bicara, lirik,
@@ -107,7 +125,7 @@ function jejak(no, tanya) {
   g.font = PJ(700, 46); const b = baris(tanya, 940), h = b.length * 60 + 56; kotak(0, H - h, W, h, 0, MERAH); b.forEach((z, i) => teks(z, W / 2, H - h + 76 + i * 60, PJ(700, 46), '#fff')); if (CATAT) CATAT.kartu.push([0, H - h, W, h, tanya]);
 }
 const logo = (x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.translate(-257, -229); g.lineJoin = 'round'; g.lineWidth = 20; g.fillStyle = g.strokeStyle = '#0e7c86'; const d = new Path2D('M256 108 418 222V384a32 32 0 0 1-32 32H126a32 32 0 0 1-32-32V222Z'); g.fill(d); g.stroke(d); g.fillStyle = '#f5a524'; g.fill(new Path2D('M342 278h54a42 42 0 0 1 0 84h-54a42 42 0 0 1 0-84Z')); g.restore(); };
-const dapur = (x, y, k) => tempat('dapur', 'siang', x, y, k), guru = (x, y, k) => tempat('rumah-guru', 'siang', x, y, k), ronda = (x, y, k) => tempat('pos-ronda', 'malam', x, y, k), warung = (x, y, k) => tempat('warung', 'siang', x, y, k), tamu = (x, y, k) => tempat('ruang-tamu', 'siang', x, y, k);
+const dapur = (x, y, k) => tempat('dapur', 'siang', x, y, k), guru = (x, y, k) => tempat('rumah-guru', 'siang', x, y, k), ronda = (x, y, k) => tempat('pos-ronda', 'malam', x, y, k), warung = (x, y, k, jelas) => tempat('warung', 'siang', x, y, k, jelas), tamu = (x, y, k) => tempat('ruang-tamu', 'siang', x, y, k);
 
 // ================= Cerita =================
 const EP = [
@@ -158,7 +176,7 @@ const EP = [
     s: [
       () => { warung(540, 1010, 1.15); orang('udin', 250, 830, 1.02, { sd: 'serong', rasa: 'malu' }); orang('sri', 800, 840, 1.08, { rasa: 'senang', kaleng: 1 }); sampul('Utang dibayar pakai rengginang', 4); },
       () => { warung(540, 1340); orang('nenek', 280, 890, 1.06, { sd: 'serong', rasa: 'penasaran', bicara: 1 }); orang('sri', 800, 890, 1.08, { sd: 'serong', kiri: 1, rasa: 'senang', bicara: 1 }); kisah('Minggu pagi, di warung Bu Sri.'); ngobrol(['nenek', 'Kaleng dari Mang Udin mana, Bu?'], ['sri', 'Oh, itu bayar utang. Saya hitung 35 ribu.']); },
-      () => { warung(540, 1300, 1.1); orang('ibu', 165, 890, .96, { sd: 'serong', rasa: 'bingung', bicara: 1 }); orang('sri', 915, 890, .98, { rasa: 'biasa', bicara: 1, lirik: -.6 }); ngobrol(['ibu', 'Di situ tulisannya nggak bisa ngutang.'], ['sri', 'Itu buat orang baru.']); },
+      () => { warung(540, 1300, 1.1, [332, 654, 416, 55]); orang('ibu', 165, 890, .96, { sd: 'serong', rasa: 'bingung', bicara: 1 }); orang('sri', 915, 890, .98, { rasa: 'biasa', bicara: 1, lirik: -.6 }); ngobrol(['ibu', 'Di situ tulisannya nggak bisa ngutang.'], ['sri', 'Itu buat orang baru.']); },
       () => { warung(620, 1000, 1.35); orang('sri', 370, 900, 1.25, { rasa: 'bangga', bicara: 1, aksi: 'hitung-jari' }); orang('ibu', 860, 850, 1.02, { sd: 'serong', kiri: 1, rasa: 'malu', bicara: 1 }); ngobrol(['sri', 'Mang Udin 85 ribu. Bang Jono kopi enam gelas. Ibu kecap, tanggal 3.'], ['ibu', 'Kita ke sini soal kaleng, Bu.']); },
       () => { warung(400, 1260, 1.15); orang('nenek', 280, 890, 1.08, { sd: 'serong', rasa: 'takut', bicara: 1 }); orang('sri', 800, 890, 1.1, { rasa: 'biasa', bicara: 1, aksi: 'angkat-bahu' }); ngobrol(['nenek', 'Sempat dibuka, Bu?'], ['sri', 'Buat apa? Semua juga tahu isinya rengginang.']); },
       () => { warung(560, 1290, 1.05); orang('ibu', 160, 840, .94, { sd: 'serong', rasa: 'penasaran' }); orang('nenek', 850, 860, 1.05, { sd: 'serong', kiri: 1, rasa: 'cemberut', bicara: 1 }); orang('kakek', 500, 860, 1.08, { rasa: 'senang', bicara: 1 }); ngobrol(['nenek', 'Kek, dari kemarin mau ngomong apa, sih?'], ['kakek', 'Nah. Soal kaleng itu.']); },
@@ -188,7 +206,7 @@ const EP = [
     ] },
 ];
 function lukis(c, e, i, lebar = W) { c.width = lebar; c.height = lebar * 1.25; g = c.getContext('2d'); g.setTransform(lebar / W, 0, 0, lebar / W, 0, 0); DI = {}; g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); EP[EP.indexOf(e)].s[i](); g.restore(); }
-window.KALENG = { EP, lukis, periksa: (n, i) => { CATAT = { kartu: [], wajah: [] }; lukis(document.createElement('canvas'), EP[n], i); const h = CATAT; CATAT = null; return h; } };
+window.KALENG = { EP, lukis, redam: m => { redam = m; }, periksa: (n, i) => { CATAT = { kartu: [], wajah: [] }; lukis(document.createElement('canvas'), EP[n], i); const h = CATAT; CATAT = null; return h; } };
 
 // ================= Halaman =================
 const aman = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), daftar = document.getElementById('daftar');
@@ -197,19 +215,23 @@ daftar.innerHTML = EP.map((e, n) => `<section class="ep" id="episode-${n + 1}"><
 <div class="geser" tabindex="0" role="group" aria-label="Slide episode ${n + 1}">${e.s.map((_, i) => `<canvas width="1080" height="1350" role="img" aria-label="Episode ${n + 1}, slide ${i + 1}"></canvas>`).join('')}</div>
 <div class="kendali"><button type="button" data-g="-1" aria-label="Slide sebelumnya" disabled>←</button><span class="titik">${e.s.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span><button type="button" data-g="1" aria-label="Slide berikutnya">→</button></div></div>
 <div class="ket"><h2>Episode ${n + 1}: ${aman(e.judul)}</h2><p>${aman(e.isi)}</p><h3>Yang membuat orang menunggu</h3><p>${aman(e.kait)}</p><h3>Caption</h3><p class="cap">${aman(e.cap)}</p><div class="aksi"><button type="button" data-salin>Salin caption</button><button type="button" data-unduh>Unduh ${e.s.length} gambar PNG</button></div><h3>Semua slide</h3><div class="kecil">${e.s.map((_, i) => `<button type="button" data-ke="${i}" aria-label="Buka slide ${i + 1}"${i ? '' : ' aria-current="true"'}><canvas width="220" height="275"></canvas></button>`).join('')}</div></div></div></section>`).join('');
+document.getElementById('latar').innerHTML = 'Latar' + Object.entries(REDAM).map(([k, m]) => `<button type="button" data-redam="${k}" aria-pressed="${k === redam}">${m.nama}</button>`).join('');
+/** Menggambar semua slide satu episode, satu per satu supaya halaman tidak macet. Yang terakhir diminta membatalkan yang sebelumnya. */
+const gambarSemua = (el, e) => { const mini = el.querySelectorAll('.kecil canvas'), semua = [...el.querySelectorAll('.geser canvas')], tanda = el.giliran = {}; let i = 0; delete el.dataset.jadi; (function satu() { if (el.giliran !== tanda) return; lukis(semua[i], e, i); const k = mini[i].getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(semua[i], 0, 0, 220, 275); if (++i < semua.length) setTimeout(satu); else el.dataset.jadi = 1; })(); };
+document.getElementById('latar').addEventListener('click', z => { const b = z.target.closest('button'); if (!b || b.dataset.redam === redam) return; redam = b.dataset.redam; document.querySelectorAll('#latar button').forEach(t => t.setAttribute('aria-pressed', t === b)); document.querySelectorAll('.ep').forEach((el, n) => { if (el.giliran) gambarSemua(el, EP[n]); }); });
 const mulai = () => {
   ukurKaleng();
   { g = document.getElementById('sampul').getContext('2d'); DI = {}; orang('bapak', 170, 660, .98, { sd: 'serong', rasa: 'curiga' }); orang('ibu', 385, 670, .98, { sd: 'serong', rasa: 'kaget' }); orang('kakek', 1075, 660, .98, { sd: 'serong', kiri: 1, rasa: 'biasa' }); orang('bimo', 875, 680, 1.02, { sd: 'serong', kiri: 1, rasa: 'penasaran' }); orang('nenek', 630, 690, 1.1, { rasa: 'sedih', kaleng: 1 }); }
   document.querySelectorAll('.ep').forEach((el, n) => {
     const e = EP[n], rel = el.querySelector('.geser'), [mundur, maju] = el.querySelectorAll('[data-g]'), titik = el.querySelectorAll('.titik i'), kecil = el.querySelectorAll('[data-ke]'), no = el.querySelector('.akun span'); let kini = 0;
-    new IntersectionObserver((q, o) => { if (!q[0].isIntersecting) return; o.disconnect(); const mini = el.querySelectorAll('.kecil canvas'), semua = [...rel.querySelectorAll('canvas')]; let i = 0; (function satu() { lukis(semua[i], e, i); const k = mini[i].getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(semua[i], 0, 0, 220, 275); if (++i < semua.length) setTimeout(satu); else el.dataset.jadi = 1; })(); }, { rootMargin: '900px' }).observe(el);
+    new IntersectionObserver((q, o) => { if (!q[0].isIntersecting) return; o.disconnect(); gambarSemua(el, e); }, { rootMargin: '900px' }).observe(el);
     const ke = i => rel.scrollTo({ left: Math.max(0, Math.min(e.s.length - 1, i)) * rel.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     rel.addEventListener('scroll', () => { const i = Math.round(rel.scrollLeft / rel.clientWidth); if (i === kini) return; kini = i; no.textContent = `${i + 1}/${e.s.length}`; mundur.disabled = !i; maju.disabled = i === e.s.length - 1; titik.forEach((z, j) => z.classList.toggle('on', j === i)); kecil.forEach((z, j) => (j === i ? z.setAttribute('aria-current', 'true') : z.removeAttribute('aria-current'))); });
     rel.addEventListener('keydown', z => { const a = { ArrowRight: 1, ArrowLeft: -1 }[z.key]; if (a) { z.preventDefault(); ke(kini + a); } });
     el.addEventListener('click', async z => {
       const b = z.target.closest('button'); if (!b) return; if (b.dataset.g) ke(kini + Number(b.dataset.g)); else if (b.dataset.ke) { ke(Number(b.dataset.ke)); rel.parentNode.scrollIntoView({ block: 'nearest' }); }
       else if ('salin' in b.dataset) { try { await navigator.clipboard.writeText(e.cap); b.textContent = 'Tersalin'; } catch (x) { b.textContent = 'Gagal, pilih teksnya lalu salin'; } setTimeout(() => { b.textContent = 'Salin caption'; }, 1800); }
-      else if ('unduh' in b.dataset) { b.disabled = true; const c = document.createElement('canvas'); for (let i = 0; i < e.s.length; i++) { lukis(c, e, i); const u = URL.createObjectURL(await new Promise(o => c.toBlob(o, 'image/png'))), a = document.createElement('a'); a.href = u; a.download = `kaleng-nenek-ep${n + 1}-${String(i + 1).padStart(2, '0')}.png`; a.click(); await new Promise(o => setTimeout(o, 250)); URL.revokeObjectURL(u); } b.disabled = false; }
+      else if ('unduh' in b.dataset) { b.disabled = true; const c = document.createElement('canvas'); for (let i = 0; i < e.s.length; i++) { lukis(c, e, i); const u = URL.createObjectURL(await new Promise(o => c.toBlob(o, 'image/png'))), a = document.createElement('a'); a.href = u; a.download = `kaleng-nenek-${redam}-ep${n + 1}-${String(i + 1).padStart(2, '0')}.png`; a.click(); await new Promise(o => setTimeout(o, 250)); URL.revokeObjectURL(u); } b.disabled = false; }
     });
   });
   window.SIAP = true;
