@@ -13,6 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 header{background:var(--kuning);border-bottom:4px solid var(--tinta)}
 header .isi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:end}
 header .kata{padding:56px 0;align-self:center}h1{font-size:clamp(40px,6vw,68px)}header p{margin-top:16px;font-size:18px;max-width:44ch}header canvas{display:block;width:100%;height:auto}
+.versi{display:inline-block;margin-top:22px;padding:11px 18px;border:3px solid var(--tinta);border-radius:12px;background:var(--kertas);color:var(--tinta);font-weight:700;text-decoration:none}.versi:hover{background:var(--tinta);color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff}nav .isi{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:14px 14px;text-decoration:none;font-weight:700;font-size:15px}nav a:hover{color:var(--kuning)}
 .ep{padding:64px 0;border-bottom:4px solid var(--tinta)}.ep:nth-of-type(even){background:#fdeebd}
 .ep .isi{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:48px;align-items:start}
@@ -31,7 +32,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff}nav .isi{
 @media(max-width:820px){header .isi,.ep .isi,.riset dl>div{grid-template-columns:minmax(0,1fr)}header .kata{padding:36px 0 0}.ep{padding:40px 0}.ep .isi{gap:24px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><div class="isi"><div class="kata"><h1>Tuyul Magang</h1><p>Uang di dompet Bapak hilang terus. Keluarga yakin ini ulah tuyul. Yang tertangkap memang tuyul, tapi baru magang, dan uangnya sudah habis sebelum dia datang.</p><p>Komik bersambung 5 episode untuk carousel Instagram. Geser tiap postingan, atau tekan tombol panahnya.</p></div><canvas id="sampul" width="1240" height="900" role="img" aria-label="Ucil si tuyul magang berdiri di antara Bapak, Ibu, Bimo, dan Kiki"></canvas></div></header>
+<header><div class="isi"><div class="kata"><h1>Tuyul Magang</h1><p>Uang di dompet Bapak hilang terus. Keluarga yakin ini ulah tuyul. Yang tertangkap memang tuyul, tapi baru magang, dan uangnya sudah habis sebelum dia datang.</p><p>Komik bersambung 5 episode untuk carousel Instagram. Geser tiap postingan, atau tekan tombol panahnya.</p><a class="versi" href="cerita-kaleng.html">Lihat versi lain: Kaleng Biskuit Nenek →</a></div><canvas id="sampul" width="1240" height="900" role="img" aria-label="Ucil si tuyul magang berdiri di antara Bapak, Ibu, Bimo, dan Kiki"></canvas></div></header>
 <nav aria-label="Daftar episode"><div class="isi" id="menu"></div></nav>
 <main id="daftar"></main>
 <section class="riset" id="riset"><div class="isi"><h2>Kenapa dibuat begini</h2><dl>
@@ -232,7 +233,7 @@ window.KOMIK = { EP, lukis, periksa: (a, i) => { CATAT = { balon: [], wajah: [],
 
 // ================= Halaman =================
 const aman = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), lokal = window.self === window.top, daftar = document.getElementById('daftar');
-document.getElementById('menu').innerHTML = EP.map((e, i) => `<a href="#episode-${i + 1}">Episode ${i + 1}</a>`).join('') + '<a href="#riset">Alasan dan riset</a>';
+document.getElementById('menu').innerHTML = EP.map((e, i) => `<a href="#episode-${i + 1}">Episode ${i + 1}</a>`).join('') + '<a href="#riset">Alasan dan riset</a><a href="cerita-kaleng.html">Versi Kaleng Nenek →</a>';
 daftar.innerHTML = EP.map((e, n) => `<section class="ep" id="episode-${n + 1}"><div class="isi"><div class="post"><div class="akun"><svg viewBox="50 22 414 414" aria-hidden="true"><path d="M256 108 418 222V384a32 32 0 0 1-32 32H126a32 32 0 0 1-32-32V222Z" fill="#0e7c86" stroke="#0e7c86" stroke-width="20" stroke-linejoin="round"/><path d="M342 278h54a42 42 0 0 1 0 84h-54a42 42 0 0 1 0-84Z" fill="#f5a524"/></svg>Dompet Keluarga<span>1/${e.s.length}</span></div>
 <div class="geser" tabindex="0" role="group" aria-label="Slide episode ${n + 1}">${e.s.map((_, i) => `<canvas width="1080" height="1350" role="img" aria-label="Episode ${n + 1}, slide ${i + 1}"></canvas>`).join('')}</div>
 <div class="kendali"><button type="button" data-g="-1" aria-label="Slide sebelumnya" disabled>←</button><span class="titik">${e.s.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span><button type="button" data-g="1" aria-label="Slide berikutnya">→</button></div></div>
