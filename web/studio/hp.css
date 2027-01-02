@@ -40,7 +40,7 @@ body:has(.kerja) #kabar { top: 104px; bottom: auto; }
 .cara, .cara:has(:nth-child(4)), .topik { grid-template-columns: minmax(0, 1fr) !important; } .kisi.besar { grid-template-columns: repeat(3, 1fr); } .profil { grid-template-columns: 92px minmax(0, 1fr); } .p-media { grid-template-columns: minmax(0, 1fr); } .barisan { flex-wrap: wrap; } .barisan > .isian { flex: 1 1 110px; }
 .baris-suara { grid-template-columns: 40px minmax(0, 1fr) auto; }
 #rinci { height: 94%; padding: 0; } #rinci[open] { grid-template: 42% minmax(0, 1fr) / minmax(0, 1fr); } .r-rinci footer { flex-wrap: wrap; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-#lihat { height: 100%; max-height: 100%; padding: 12px 10px; } #lihat[open] { grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; gap: 10px; } .l-atas { flex-wrap: wrap; } .l-gambar { grid-column: 1 / -1; grid-row: 2; } #lihat > .ikon { grid-row: 3; justify-self: center; }
+#lihat { height: 100%; max-height: 100%; padding: 12px 10px; } #lihat[open] { grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; gap: 10px; } .l-atas { flex-wrap: wrap; } .l-atas:has([data-l=salin]) > div { flex-basis: calc(100% - 58px); } .l-atas:has([data-l=salin]) > .btn { order: 1; } .l-gambar { grid-column: 1 / -1; grid-row: 2; } #lihat > .ikon { grid-row: 3; justify-self: center; }
 
 /* Kepala editor */
 .atas { padding: 0 6px; gap: 2px; z-index: 9; } .atas .nama { flex: 1; width: 0; padding: 5px 4px; text-overflow: ellipsis; } .atas #tersimpan { display: none; } .atas .tengah { margin: 0; gap: 0; } .atas .btn.utama { width: 42px; padding: 0; font-size: 0; gap: 0; margin-left: 4px; }
