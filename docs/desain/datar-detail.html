@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datar Detail: rancangan gaya gambar studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{--tinta:#2a1a16;--redup:#6b574e;--dasar:#fbf6ec;--garis:#e2d6c3;--merah:#c23a22;--toska:#0b6068}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:150px}
+body{margin:0;background:var(--dasar);color:var(--tinta);color-scheme:light;font:500 16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Plus Jakarta Sans",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}p{margin:0}
+button,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--toska);outline-offset:3px}
+.isi{max-width:1360px;margin:auto;padding:0 24px}
+header .isi{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:40px}
+h1{font-size:clamp(44px,6vw,80px)}header p{margin-top:16px;font-size:18px;max-width:40ch}header canvas{display:block;width:100%;height:auto;border-radius:20px}
+.atur{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff}.atur .isi{display:flex;flex-wrap:wrap;gap:8px 32px;padding-top:10px;padding-bottom:10px;align-items:center}
+.grup{display:flex;align-items:center;gap:6px;border:0;padding:0;margin:0}.grup>span{font-weight:700;font-size:14px;margin-right:4px}
+.grup button{min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:700;font-size:15px}.grup button:hover{background:#ffffff24}.grup button[aria-pressed=true]{background:#fff;color:var(--tinta)}
+.grup select{min-height:44px;padding:6px 12px;border:2px solid #ffffff80;border-radius:10px;background:var(--tinta);color:#fff;font-weight:700;font-size:15px}
+section{padding:56px 0 24px}h2{font-size:clamp(32px,4vw,48px)}h2+p{margin-top:8px;color:var(--redup);max-width:64ch}
+.rak{display:grid;align-items:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 20px;margin-top:28px}.rak.dua{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tokoh{display:block;width:100%;padding:0;border:0;background:none;text-align:left}.tokoh canvas{display:block;width:100%;aspect-ratio:3/4;border-radius:18px}.dua .tokoh canvas{aspect-ratio:3/2}
+.tokoh:hover canvas{outline:3px solid var(--tinta);outline-offset:3px}.tokoh b{display:block;margin-top:12px;font:800 22px/1.1 "Baloo 2",sans-serif}.tokoh small{display:block;margin-top:2px;font-size:15px;color:var(--redup)}.tokoh q{display:block;margin-top:6px;font-size:15px;line-height:1.45;quotes:"“" "”"}
+.aturan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px;padding:56px 0 72px}.aturan h2{font-size:34px}.aturan ul{margin:16px 0 0;padding:0;list-style:none}.aturan li{padding:12px 0;border-top:1px solid var(--garis)}
+dialog{width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;border:0;border-radius:22px;background:var(--dasar);color:var(--tinta)}dialog::backdrop{background:#1b100dcc}
+.atas{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.atas h2{font-size:32px}.atas button{min-height:44px;padding:6px 18px;border:2px solid var(--tinta);border-radius:12px;background:transparent;font-weight:700}.atas button:hover{background:var(--tinta);color:#fff}
+.banding{display:grid;grid-template-columns:1fr 1fr;gap:16px}.banding figure{margin:0}.banding canvas{display:block;width:100%;aspect-ratio:3/4;max-height:calc(100dvh - 190px);border-radius:16px}.banding figcaption{margin-top:8px;font-weight:700;text-align:center}
+#gagal{padding:20px 24px;font-weight:700;color:var(--merah)}#gagal:empty{display:none}
+@media(max-width:1000px){.rak{grid-template-columns:repeat(3,minmax(0,1fr))}.rak.dua{grid-template-columns:repeat(2,minmax(0,1fr))}header .isi{gap:28px}}
+@media(max-width:680px){.isi{padding:0 16px}header .isi,.aturan{grid-template-columns:minmax(0,1fr)}header .isi{padding-top:28px;padding-bottom:28px;gap:20px}.rak{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.rak.dua{grid-template-columns:minmax(0,1fr)}.atur .isi{gap:6px}.grup>span{display:none}.grup button{padding:6px 11px;font-size:14px}section{padding-top:36px}dialog{padding:14px}.banding{gap:10px}}
+</style></head><body>
+<header><div class="isi"><div><h1>Datar Detail</h1><p>Pengembangan dari gaya Datar. Warnanya tetap rata, tetapi baju, rambut, tangan, dan bendanya punya potongan yang jelas.</p></div><canvas id="adegan" width="1400" height="900" role="img" aria-label="Ibu, Bapak, Bimo, Dompet, dan Kucing dalam gaya Datar Detail di ruang tamu"></canvas></div></header>
+<div class="atur"><div class="isi"><div class="grup" role="group" aria-label="Gambar yang ditampilkan"><span>Tampilkan</span><button data-lihat="baru" aria-pressed="true">Rancangan</button><button data-lihat="lama" aria-pressed="false">Sekarang</button><button data-lihat="dua" aria-pressed="false">Berdampingan</button></div>
+<div class="grup"><span>Ekspresi</span><select id="rasa" aria-label="Ekspresi"></select><button id="bicara" aria-pressed="false">Bicara</button></div></div></div>
+<p id="gagal" role="alert"></p>
+<main class="isi"><section><h2>10 orang</h2><p>Klik salah satu untuk membandingkan dengan gambar yang sekarang dalam ukuran besar.</p><div class="rak" id="orang"></div></section>
+<section><h2>10 yang bisa bicara</h2><p>Semua punya tangan, kaki, dan ekspresi yang sama, kecuali kucing, ayam, dan Pigi yang memakai tubuhnya sendiri.</p><div class="rak" id="bicaraRak"></div></section>
+<div class="aturan"><div><h2>Yang ditambah</h2><ul><li>Satu bidang teduh bertepi tegas, selalu di sisi kanan</li><li>Potongan baju: kerah, manset, saku, ikat pinggang, lipatan</li><li>Motif: rajut, bunga, kawung, kotak sarung, garis</li><li>Helai rambut, kelopak mata, hidung, daun telinga, ruas jari</li><li>Barang khas di tangan tiap tokoh</li></ul></div>
+<div><h2>Yang sengaja tidak dipakai</h2><ul><li>Gradasi, kilap, tekstur kain, dan jahitan seperti gaya Rinci</li><li>Garis tepi hitam dan mata mengantuk seperti gaya Tahi Lalat</li><li>Bayangan kabur</li></ul></div></div></main>
+<dialog id="besar" aria-labelledby="judul"><div class="atas"><h2 id="judul"></h2><button id="tutup">Tutup</button></div><div class="banding"><figure><canvas></canvas><figcaption>Sekarang</figcaption></figure><figure><canvas></canvas><figcaption>Rancangan</figcaption></figure></div></dialog>
+<script>window.GAYA_UJI = 'datar'; /* pembandingnya selalu gaya Datar, apa pun pilihan di halaman Pustaka */ const gambar = {}; /* dibaca skrip Pustaka; kanvas yang sedang digambar (g) dideklarasikan promosi-halus.js */</script>
+<script src="../../web/studio/panggung.js"></script><script src="../../web/promosi-tokoh.js"></script><script src="../../web/promosi-halus.js"></script><script src="../../web/promosi-cerita.js"></script>
+<script src="../../web/studio/cerita.js"></script><script src="../../web/studio/cerita2.js"></script><script src="../../web/studio/ekspresi.js"></script><script src="../../web/studio/gaya.js"></script><script src="../../web/studio/pena.js"></script>
+<script src="../../web/studio/gaya-datar/stok.js"></script><script src="../../web/studio/gaya-datar/stok2.js"></script><script src="../../web/studio/gaya-datar/tokoh.js"></script>
+<script src="../../web/studio/latar-alat.js"></script><script src="../../web/studio/latar-kerja.js"></script><script src="../../web/studio/latar-dunia.js"></script><script src="../../web/studio/latar-rumah.js"></script><script src="../../web/studio/latar-kota.js"></script><script src="../../web/studio/gaya-datar/tokoh2.js"></script><script src="../../web/studio/gaya-datar/benda.js"></script><script src="../../web/studio/gaya-datar/benda2.js"></script><script src="../../web/studio/gaya-datar/benda3.js"></script>
+<script src="datar-detail/alat.js"></script><script src="datar-detail/orang.js"></script><script src="datar-detail/bicara.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), T = DD.TOKOH, WARNA = { dinda: '#cfe6e2', raka: '#fbdcae', ibu: '#dcebc9', bapak: '#f6d9c6', nenek: '#f4d3da', kakek: '#f3dfae', bimo: '#cbe3f1', jono: '#cfe3d4', udin: '#fbe3a9', maya: '#d5ecd9', dompet: '#fbdcae', kucing: '#bfe0dd', 'ayam-jago': '#cfe3f0', 'celengan-pigi': '#cde8d9', paylater: '#fbe0a6', weker: '#c8e4e6', kopi: '#f6cfc0', 'kulkas-lapar': '#fbdcb6', 'hp-cerewet': '#fbe7a8', 'gas-melon': '#f7d3dd' };
+  const NAMA = { biasa: 'Biasa', senang: 'Senang', ngakak: 'Ngakak', bangga: 'Bangga', kagum: 'Kagum', terharu: 'Terharu', lega: 'Lega', naksir: 'Naksir', tergiur: 'Tergiur', ngeledek: 'Ngeledek', licik: 'Licik', malu: 'Malu', penasaran: 'Penasaran', bingung: 'Bingung', curiga: 'Curiga', kaget: 'Kaget', melongo: 'Melongo', panik: 'Panik', takut: 'Takut', marah: 'Marah', cemberut: 'Cemberut', jijik: 'Jijik', sedih: 'Sedih', nangis: 'Nangis', memelas: 'Memelas', capek: 'Capek', bosan: 'Bosan', ngantuk: 'Ngantuk', tidur: 'Tidur', pusing: 'Pusing' };
+  let lihat = 'baru', rasa = 'biasa', bicara = false, pilih = null; const diam = matchMedia('(prefers-reduced-motion:reduce)').matches, kartu = [];
+  $('#rasa').innerHTML = Object.keys(EKSPRESI.RAUT).map(k => [k, NAMA[k] || k]).sort((a, b) => Object.keys(NAMA).indexOf(a[0]) - Object.keys(NAMA).indexOf(b[0])).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  const mulutnya = (t, i) => (bicara ? jepit(.45 + Math.sin(t * 13 + i) * .35 + Math.sin(t * 7.3 + i * 2) * .25) : 0);
+  /** Satu tokoh di kotak w × h. Lama memakai gambar studio yang sebenarnya. */
+  const tokoh = (id, baru, x, w, h, t, i) => { const orang = !T[id].f, k = Math.min(w / (orang ? 470 : 580), h / (orang ? 1090 : 760)), o = { rasa, t, mulut: mulutnya(t, i), lantai: 1 }; g.save(); g.translate(x + w / 2, orang ? h * .955 - 440 * k : h * .9); g.scale(k, k); if (baru) DD[orang ? 'orang' : 'bicara'](id, o); else if (STOK.objek[id]) STOK.objek[id]('depan', o); g.restore(); };
+  const lukis = (c, id, mode, t, i) => { const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(c.clientWidth * d), H = Math.round(c.clientHeight * d); if (!W) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = WARNA[id]; g.fillRect(0, 0, W, H); if (mode === 'dua') { tokoh(id, false, 0, W / 2, H, t, i); tokoh(id, true, W / 2, W / 2, H, t, i); } else tokoh(id, mode === 'baru', 0, W, H, t, i); };
+  const pasang = (wadah, daftar) => daftar.forEach(id => { const b = document.createElement('button'), v = T[id]; b.className = 'tokoh'; b.innerHTML = `<canvas></canvas><b>${v.nama}</b><small>${v.ket}</small>${v.kata ? `<q>${v.kata}</q>` : ''}`; b.onclick = () => { pilih = id; $('#judul').textContent = v.nama; $('#besar').showModal(); gambarSemua(true); }; wadah.append(b); const k = { id, c: b.firstChild, tampak: false, i: kartu.length }; kartu.push(k); new IntersectionObserver(([e]) => { k.tampak = e.isIntersecting; if (k.tampak) lukis(k.c, k.id, lihat, waktu(), k.i); }, { rootMargin: '120px' }).observe(k.c); });
+  const waktu = () => (diam ? 1 : performance.now() / 1000);
+  function gambarSemua(paksa) { const t = waktu(); if ($('#besar').open) { const [a, b] = document.querySelectorAll('.banding canvas'); lukis(a, pilih, 'lama', t, 0); lukis(b, pilih, 'baru', t, 0); if (!paksa) return; } kartu.forEach(k => k.tampak && lukis(k.c, k.id, lihat, t, k.i)); }
+  /** Gerak halus bergiliran dua kartu per bingkai, supaya halamannya tetap ringan. */
+  let giliran = 0; const gilir = () => { if ($('#besar').open) return gambarSemua(); const a = kartu.filter(k => k.tampak); for (let n = 0; n < Math.min(2, a.length); n++) { const k = a[giliran++ % a.length]; lukis(k.c, k.id, lihat, waktu(), k.i); } };
+  function adegan() { const c = $('#adegan'); g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); const k = 1400 / 1080; g.scale(k, k); g.translate(0, -880); STOK.latar['ruang-tamu'](1, { waktu: 'siang' }); const taruh = (f, id, x, y, s, rasa) => { g.save(); g.translate(x, y); g.scale(s, s); DD[f](id, { rasa, t: 1 }); g.restore(); }; taruh('orang', 'bapak', 190, 1284, .56, 'biasa'); taruh('orang', 'ibu', 415, 1290, .56, 'senang'); taruh('orang', 'bimo', 742, 1300, .56, 'senang'); taruh('bicara', 'dompet', 950, 1552, .5, 'kaget'); taruh('bicara', 'kucing', 560, 1560, .4, 'curiga'); }
+  const tekan = (sel, cocok) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', cocok(b)));
+  document.querySelectorAll('[data-lihat]').forEach(b => (b.onclick = () => { lihat = b.dataset.lihat; tekan('[data-lihat]', x => x === b); document.querySelectorAll('.rak').forEach(r => r.classList.toggle('dua', lihat === 'dua')); gambarSemua(); }));
+  $('#rasa').onchange = e => { rasa = e.target.value; gambarSemua(); }; $('#bicara').onclick = e => { bicara = !bicara; tekan('#bicara', () => bicara); gambarSemua(); }; $('#tutup').onclick = () => $('#besar').close(); $('#besar').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); }; addEventListener('resize', () => gambarSemua(true));
+  Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`, 'Aa')).concat(document.fonts.load('800 40px "Baloo 2"', 'Aa'))).catch(() => {}).then(() => {
+    try { adegan(); pasang($('#orang'), T.ORANG); pasang($('#bicaraRak'), T.BICARA); } catch (e) { $('#gagal').textContent = 'Gambarnya gagal dimuat: ' + e.message; throw e; }
+    if (!diam) { let akhir = 0; (function putar(w) { if (w - akhir > 15 && !document.hidden) { akhir = w; gilir(); } requestAnimationFrame(putar); })(0); }
+  });
+})();
+</script></body></html>
