@@ -59,11 +59,12 @@ const penutup = (kalimat, w = LIME, c = '#14210a', apa = 'gaji') => ({ d: 3, w, 
   const m = pegas(t - .7, .5); if (t > .7) { g.save(); g.translate(80, y + 290); g.scale(m, m); g.font = F(800, 54); const lw = g.measureText('bit.ly/dompet-keluarga').width + 90; kotak(0, -62, lw, 124, 62, c); tulis('bit.ly/dompet-keluarga', 45, 19, F(800, 54), w); g.restore(); }
 }, bunyi: [[0, 'wus'], [.7, 'ting']] });
 /** Takarir kata per kata, paling banyak dua baris. */
+const angkaHuruf = /^(nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|seratus|seribu|belas|puluh|ratus|ribu|juta)\b/i;
 function takarir(s, u, d, { dasar = 1490, muat = 800 } = {}) {
   const kata = s.replace(/\b(Dompet) (?=Keluarga\b)/gi, '$1\u00a0') /* nama aplikasinya tidak terpenggal */.split(' '), jml = kata.reduce((a, k) => a + k.length + 1.5, 0), n = Math.ceil(jml / 36), bagian = [[]]; let lewat = 0, kini = 0;
   kata.forEach((k, i) => { // dibagi rata; pindah lebih awal kalau kalimatnya selesai
     if (lewat / jml <= u / d) kini = i; const q = bagian[bagian.length - 1], isi = q.reduce((a, j) => a + kata[j].length + 1.5, 0), akhir = i && /[.!?…:,]$/.test(kata[i - 1]);
-    if (q.length && bagian.length < n + 1 && jml - lewat > 13 && (isi + k.length > 36 || isi >= jml / n - 3 || (akhir && isi > jml / n * .62 && n > 1))) bagian.push([i]); else q.push(i); lewat += k.length + 1.5; });
+    if (q.length && bagian.length < n + 1 && jml - lewat > 13 && !(isi < 48 && angkaHuruf.test(k) && angkaHuruf.test(kata[i - 1])) /* nominalnya tidak terpenggal */ && (isi + k.length > 36 || isi >= jml / n - 3 || (akhir && isi > jml / n * .62 && n > 1))) bagian.push([i]); else q.push(i); lewat += k.length + 1.5; });
   const b = bagian.find(q => q.includes(kini)); g.font = F(800, 58); const sp = g.measureText(' ').width, brs = [[]]; let w = 0;
   b.forEach(i => { const p = g.measureText(kata[i]).width; if (w && w + sp + p > muat) { brs.push([]); w = 0; } brs[brs.length - 1].push(i); w += (w ? sp : 0) + p; });
   const lebar = brs.map(q => q.reduce((a, i) => a + g.measureText(kata[i]).width, 0) + sp * (q.length - 1)), h = brs.length * 74 + 38, y = dasar - h;
