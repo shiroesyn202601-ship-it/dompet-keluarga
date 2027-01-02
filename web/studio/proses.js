@@ -3,6 +3,7 @@
  * Dipakai saat Gemini menulis, suara dibuat, dan konten dirender atau diunduh. Isinya kejadian yang benar-benar terjadi, tidak ada langkah karangan.
  *   const log = PROSES.mulai({ judul, rinci, kelompok, gemini, kunci }); log.langkah('Gemini sedang menulis…', 'hasil langkah sebelumnya'); log.maju(.4); log.selesai() / log.gagal(pesan) / log.batal()
  * kelompok: tulis, ide, banyak, suara, render, unduh. gemini: langkahnya menunggu jawaban AI. kunci: pekerjaan yang lamanya sebanding, untuk perkiraan "biasanya sekitar".
+ * simpan: kalau gagal atau terputus tanpa sempat dilihat, dicatat di browser ini sampai ditutup (lihat "Yang gagal"). bahan: isian untuk mencobanya lagi.
  * Tampil di elemen mana pun yang punya data-proses: nomor satu pekerjaan, nama kelompok (hanya yang sedang jalan), atau "semua".
  */
 const PROSES = (() => {
@@ -17,19 +18,39 @@ const PROSES = (() => {
   const ingat = (k, ms) => { if (!k) return; const x = catatan(); x[k] = [...riwayat(k), ms].slice(-7); try { localStorage.setItem(SIMPAN, JSON.stringify(x)); } catch (e) { /* mode privat */ } };
   const perkiraan = k => { const q = riwayat(k).sort((a, b) => a - b); return !q.length ? '' : q.length === 1 ? `Sebelumnya selesai dalam ${lama(q[0])}.` : `Biasanya sekitar ${lama(q[q.length >> 1])}.`; };
 
+  // ---------- Yang gagal ----------
+  // Pesan sekejap mudah terlewat, dan halaman yang dimuat ulang mematikan pekerjaannya tanpa kabar. Jadi pekerjaannya dititipkan dulu sejak dimulai, dan baru dihapus setelah selesai.
+  const GAGAL = 'dk_studio_gagal', SISA_GAGAL = 6, TAB = Math.random().toString(36).slice(2) + Date.now().toString(36); let cadang = [];
+  const titipan = () => { try { const q = JSON.parse(localStorage.getItem(GAGAL) || '[]'); return Array.isArray(q) ? q.filter(x => x && x.id && x.judul) : []; } catch (e) { return cadang; /* mode privat */ } };
+  const titip = q => { const g = q.filter(x => x.st !== 'jalan'); cadang = q.filter(x => x.st === 'jalan' || g.indexOf(x) >= g.length - SISA_GAGAL); try { localStorage.setItem(GAGAL, JSON.stringify(cadang)); } catch (e) { /* mode privat atau penuh */ } };
+  const ubahTitipan = (id, isi) => titip(titipan().map(x => (x.id === id ? { ...x, ...isi } : x))), lupakan = id => { titip(titipan().filter(x => x.id !== id)); dengar(); };
+  const gagal = () => titipan().filter(x => x.st !== 'jalan').reverse();
+  // Selama halaman ini terbuka kuncinya dipegang, jadi tab lain tahu pekerjaannya masih hidup
+  const kunciTab = t => 'dk-studio-' + t, adaKunci = !!navigator.locks; if (adaKunci) navigator.locks.request(kunciTab(TAB), () => new Promise(() => {})).catch(() => {});
+  /** Dipanggil sekali saat halaman dibuka: pekerjaan dari halaman yang sudah tidak ada berarti terputus. */
+  async function cekTerputus() {
+    const hidup = new Set([kunciTab(TAB)]); if (adaKunci) try { (await navigator.locks.query()).held.forEach(x => hidup.add(x.name)); } catch (e) { return; }
+    const q = titipan(); if (!q.some(x => x.st === 'jalan' && !hidup.has(kunciTab(x.tab)))) return; titip(q.map(x => (x.st === 'jalan' && !hidup.has(kunciTab(x.tab)) ? { ...x, st: 'putus', pesan: 'Halaman studio ditutup atau dimuat ulang sebelum pekerjaannya selesai.' } : x))); dengar();
+  }
+  addEventListener('storage', e => { if (e.key === GAGAL) dengar(); });
+  // Saat halaman ditinggalkan, browser memutus permintaannya dan itu terbaca seperti koneksi mati. Ditulisnya ditunda: kalau halamannya jadi tertutup, yang tercatat "terputus".
+  let pergi = false; addEventListener('beforeunload', () => { pergi = true; });
+
   // ---------- Mencatat ----------
-  function mulai({ judul, rinci = '', kelompok = '', gemini = false, kunci = '' }) {
+  function mulai({ judul, rinci = '', kelompok = '', gemini = false, kunci = '', simpan = false, bahan = null }) {
+    const id = simpan ? `${TAB}-${nomor + 1}` : ''; if (id) titip([...titipan().filter(x => x.st === 'jalan' || x.judul !== judul || x.rinci !== rinci) /* yang dicoba lagi tidak perlu dicatat dua kali */, { id, tab: TAB, judul, rinci, bahan, mulai: Date.now(), langkah: '', st: 'jalan', pesan: '' }]);
     const x = { no: ++nomor, judul, rinci, kelompok, gemini, kira: perkiraan(kunci), mulai: Date.now(), akhir: 0, st: 'jalan', p: null, baris: [], versi: 0 }, akhir = () => x.baris[x.baris.length - 1], beres = () => x.st !== 'jalan'; semua.push(x);
     const tutup = (st, hasil) => { const b = akhir(); if (!b) return; if (!b.akhir) { b.akhir = Date.now(); b.st = st; } if (hasil) b.hasil = hasil; }, kabari = () => { x.versi++; gambar(); dengar(); };
     const usai = st => { x.st = st; x.akhir = Date.now(); const sudah = semua.filter(z => z.st !== 'jalan'); semua = semua.filter(z => z.st === 'jalan' || sudah.indexOf(z) >= sudah.length - SISA); kabari(); };
     kabari(); return {
       no: x.no,
       /** teks kosong: langkah yang sekarang tidak berhasil dipakai, dan berikutnya dicoba cara lain. */
-      langkah(teks, hasil) { if (beres()) return; if (!teks) tutup('selesai', 'Belum pas, jadi dicoba dengan cara lain'); else { tutup('selesai', typeof hasil === 'string' ? hasil : ''); x.baris.push({ teks: rapi(teks), mulai: Date.now(), akhir: 0, st: 'jalan', hasil: '' }); } kabari(); },
+      langkah(teks, hasil) { if (beres()) return; if (!teks) tutup('selesai', 'Belum pas, jadi dicoba dengan cara lain'); else { tutup('selesai', typeof hasil === 'string' ? hasil : ''); x.baris.push({ teks: rapi(teks), mulai: Date.now(), akhir: 0, st: 'jalan', hasil: '' }); if (id) ubahTitipan(id, { langkah: rapi(teks) }); } kabari(); },
       maju(p) { x.p = Math.min(1, Math.max(0, p)); },
-      selesai(hasil) { if (beres()) return; tutup('selesai', hasil); ingat(kunci, Date.now() - x.mulai); usai('selesai'); },
-      gagal(pesan) { if (beres()) return; if (!akhir()) x.baris.push({ teks: 'Memulai', mulai: x.mulai, akhir: 0, st: 'jalan', hasil: '' }); tutup('gagal', pesan); usai('gagal'); },
-      batal() { semua = semua.filter(z => z !== x); x.st = 'batal'; gambar(); dengar(); },
+      selesai(hasil) { if (beres()) return; if (id) lupakan(id); tutup('selesai', hasil); ingat(kunci, Date.now() - x.mulai); usai('selesai'); },
+      /** dilihat: pesannya sudah tampil di depan pengguna, jadi tidak perlu dicatat. */
+      gagal(pesan, dilihat) { if (beres()) return; if (id) { if (dilihat) lupakan(id); else { const isi = { st: 'gagal', pesan: String(pesan || ''), akhir: Date.now() }; if (pergi) setTimeout(() => { ubahTitipan(id, isi); dengar(); }, 4000); else ubahTitipan(id, isi); } } if (!akhir()) x.baris.push({ teks: 'Memulai', mulai: x.mulai, akhir: 0, st: 'jalan', hasil: '' }); tutup('gagal', pesan); usai('gagal'); },
+      batal() { if (id) lupakan(id); semua = semua.filter(z => z !== x); x.st = 'batal'; gambar(); dengar(); },
     };
   }
 
@@ -53,5 +74,5 @@ const PROSES = (() => {
   }
   /** Ringkasan satu baris untuk bilah bawah: yang tidak punya tempat sendiri di bilah. */
   const ringkas = () => { const q = semua.filter(x => x.st === 'jalan' && ['tulis', 'ide', 'banyak'].includes(x.kelompok)), x = q[q.length - 1]; if (!x) return ''; const b = x.baris[x.baris.length - 1]; return `${x.judul}${b ? ` · ${b.teks}` : ''}${q.length > 1 ? ` (dan ${q.length - 1} lainnya)` : ''}`; };
-  return { mulai, gambar, jalan, ringkas, dengar: f => { dengar = f; } };
+  return { mulai, gambar, jalan, ringkas, gagal, lupakan, cekTerputus, dengar: f => { dengar = f; } };
 })();

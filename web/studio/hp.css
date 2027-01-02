@@ -14,6 +14,7 @@ button, a, select, label { touch-action: manipulation; }
 body:not(:has(.admin, .kerja.cc)) #hp-nav { display: none; }
 #kabar { bottom: calc(74px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
 body:has(.kerja) #kabar { top: 104px; bottom: auto; }
+.gagal { flex-wrap: wrap; gap: 10px 12px; } .gagal > div:not(.barisan) { flex-basis: calc(100% - 40px); } .gagal .barisan { width: 100%; justify-content: space-between; padding-left: 34px; }
 #bilah { height: 34px; display: flex; overflow-x: auto; white-space: nowrap; } #bilah > * { flex: none; } #bilah[hidden] { display: none; }
 
 /* Daftar konten dan halaman lain */
