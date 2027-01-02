@@ -67,6 +67,7 @@ function takarir(s, u, d, { dasar = 1490, muat = 800 } = {}) {
     if (q.length && !tahan && bagian.length < n + 1 && jml - lewat > 13 && !(isi < 40 && angkaHuruf.test(k) && angkaHuruf.test(kata[i - 1])) /* nominalnya tidak terpenggal */ && (isi + k.length > 36 || isi >= jml / n - 3 || (akhir && isi > jml / n * .62 && n > 1) || (n > 1 && isi > 11 && /[.!?…]$/.test(kata[i - 1])))) bagian.push([i]); else q.push(i); lewat += k.length + 1.5; });
   const b = bagian.find(q => q.includes(kini)); g.font = F(800, 58); const sp = g.measureText(' ').width, brs = [[]]; let w = 0;
   b.forEach(i => { const p = g.measureText(kata[i]).width; if (w && w + sp + p > muat) { brs.push([]); w = 0; } brs[brs.length - 1].push(i); w += (w ? sp : 0) + p; });
+  if (brs.length === 2) { const lebarBaris = q => q.reduce((a, i) => a + g.measureText(kata[i]).width, 0) + sp * (q.length - 1), j = b.findIndex((i, x) => x > 0 && x < b.length - 2 && /[.!?]$/.test(kata[i])); if (j > 0 && lebarBaris(b.slice(0, j + 1)) <= muat && lebarBaris(b.slice(j + 1)) <= muat) brs.splice(0, 2, b.slice(0, j + 1), b.slice(j + 1)); } // pindah baris di akhir kalimat
   { const akhir = brs[brs.length - 1], atas = brs[brs.length - 2]; if (atas && akhir.length === 1 && atas.length > 2) akhir.unshift(atas.pop()); } // satu kata tidak sendirian di baris kedua
   const lebar = brs.map(q => q.reduce((a, i) => a + g.measureText(kata[i]).width, 0) + sp * (q.length - 1)), h = brs.length * 74 + 38, y = dasar - h;
   kotak(510 - Math.max(...lebar) / 2 - 40, y, Math.max(...lebar) + 80, h, 30, 'rgba(10,12,14,.9)');

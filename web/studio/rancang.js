@@ -72,7 +72,7 @@ const RANCANG = (() => {
   /** Bahan hukuman untuk taruhan. Kalau dibiarkan memilih, hampir semua cerita berakhir dengan cuci piring seminggu. */
   const HUKUMAN = ['mijitin tiap malam', 'nyapu teras sebulan', 'angkat galon terus', 'cuci motor tiap Minggu', 'bikin kopi tiap pagi', 'jemur baju seminggu', 'buang sampah sebulan', 'traktir makan tiap Jumat', 'nyikat kamar mandi', 'nggak pegang remote seminggu', 'tidur di sofa tiga malam', 'nyikat semua sepatu', 'setrika baju sebulan', 'masak tiap akhir pekan'];
   const acakBarang = (K, n, acak = Math.random) => BARANG.filter(id => K.objek[id]).map(id => [acak(), nama(K, id).toLowerCase()]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
-  function perintahIde(K, { topik = '', n = 8, lama = [], tawaran, urusan = '', arah = '', PD, resep }) {
+  function perintahIde(K, { topik = '', n = 8, lama = [], tawaran, urusan = '', arah = '', PD, resep, situasi = '' }) {
     const barang = acakBarang(K, n + 6);
     const sifat = PD.urai('tokoh'), semuaOrang = Object.keys(K.objek).filter(id => hidup(K, id) && sifat[id]), pakai = id => (((K.objek[id].profil || {}).pakaian || {}).atasan || '').toLowerCase();
     return `Cari ${n} ide untuk video komedi situasi pendek Indonesia${topik ? ` tentang: "${t(topik).slice(0, 400)}"` : ' tentang uang sehari-hari: gaji, jajan, belanja, tagihan, patungan, tabungan, usaha kecil'}.
@@ -85,7 +85,7 @@ Tiap ide hanya PERMULAAN ceritanya. Siapa yang sebenarnya salah, angka di aplika
 - Kejadiannya kecil dan akrab, sehingga penonton merasa "ini rumahku", tetapi barangnya khas. Lemah: "Ibu dan Bapak ribut soal uang belanja." Kuat: "Di dapur, Ibu menemukan ${barang[0]} di belakang galon, padahal Bapak tadi pagi bilang uang jajannya sudah habis."
 - Barangnya masuk akal sebagai sebab uangnya berkurang: bisa dibeli, dimakan, atau dipakai. "Laci kurang karena sibuk merapikan bunga" tidak masuk akal; "laci kurang dan ada vas baru di meja" masuk akal.
 - Barang curigaannya makanan, belanjaan, mainan, perabot, atau benda sehari-hari yang langsung dikenali dari gambarnya. Bukan struk, bungkus, atau kertas: tulisannya tidak terbaca di video, dan sudah terlalu sering dipakai. Barangnya terlihat di tangan orang atau di tempat kejadian, bukan cuma tercium baunya.
-- Kalau topiknya belum menyebut barang, ambil dari daftar ini, satu ide satu barang dan tidak ada yang sama: ${barang.slice(1).join(', ')}.
+${situasi ? situasi + '\n' : ''}${situasi ? '- Satu ide satu barang, dan tidak ada yang sama.' : `- Kalau topiknya belum menyebut barang, ambil dari daftar ini, satu ide satu barang dan tidak ada yang sama: ${barang.slice(1).join(', ')}.`}
 ${topik ? '- Pokok topik di atas harus benar-benar jadi kejadiannya di semua ide, dari sisi yang berbeda-beda, dan keluhannya tertulis di "isi" dengan kata sehari-hari. Topik "malas mencatat karena ribet" berarti salah satu orangnya memang mengeluh mencatat itu ribet; topik "tanggal tua" berarti tanggal tuanya disebut.\n' : ''}- "layar-rutin" hanya untuk tagihan yang berulang tiap bulan (listrik, kos, wifi), bukan barang atau makanan yang dibeli sekali. Yang diributkan di ide itu tagihannya sendiri, misalnya listrik yang membengkak atau langganan yang lupa dimatikan, dan barangnya yang membuat tagihan itu naik (kipas, TV, lampu, HP).
 - Raka dan Dinda berpacaran, jadi mereka tidak berdua di kamar atau kasur; tempatnya teras kos, dapur kos, atau warung.
 - Pasangan tokoh, tempat, dan layarnya beragam${resep ? `. Gaya yang dipilih pengguna: "${resep[0]}" (${t(resep[1]).slice(0, 300)})` : ''}.
