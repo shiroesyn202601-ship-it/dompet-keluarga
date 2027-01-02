@@ -66,7 +66,7 @@ const GARIS_WAKTU = al => {
   }
   // Potongan gambar di klip adegan: digambar sedikit demi sedikit saat tidak sibuk, lalu diingat selama adegannya tidak berubah.
   const film = new Map(), filmLama = new Map(), besar = document.createElement('canvas'); let tundaFilm = 0; besar.width = 1080; besar.height = 1920;
-  const kunciFilm = (s, d) => JSON.stringify([s.latar, s.kamera, s.objek, s.dialog.map(q => [q.siapa, q.ucap, q.emosi]), s.teks_layar, d.toFixed(1), al.R.gaya.takarir]);
+  const kunciFilm = (s, d) => JSON.stringify([s.latar, s.kamera, s.objek, s.dialog.map(q => [q.siapa, q.ucap, q.emosi]), s.teks_layar, d.toFixed(1), al.R.gaya.takarir, al.R.gaya.huruf]);
   function lukisFilm() { pasangFilm(); clearTimeout(tundaFilm); tundaFilm = setTimeout(kerjaFilm, 90); }
   function pasangFilm() {
     $$('#jalur-adegan .klip').forEach((b, i) => { const s = al.R.adegan[i], baru = film.get(kunciFilm(s, al.waktu[i].d)), q = baru || filmLama.get(s.id), c = b.firstChild; if (baru) filmLama.set(s.id, baru); if (!q || !b.offsetWidth) return; const h = 56, l = h * 9 / 16, w = Math.min(4000, b.offsetWidth); c.width = w; c.height = h; const x = c.getContext('2d'); for (let a = 0; a < w; a += l) x.drawImage(q[Math.min(q.length - 1, Math.floor((a + l / 2) / w * q.length))], a, 0, l, h); });

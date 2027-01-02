@@ -20,6 +20,10 @@ const SUSUN = (() => {
     alatUkur.font = font(u); const muat = s => alatUkur.measureText(s).width <= u.w + .5, q = [];
     String(u.teks).split('\n').forEach(p => { let k = ''; p.split(' ').forEach(z => { const c = k ? k + ' ' + z : z; if (muat(c)) { k = c; return; } if (k) q.push(k); while (!muat(z) && z.length > 1) { let n = z.length - 1; while (n > 1 && !muat(z.slice(0, n))) n--; q.push(z.slice(0, n)); z = z.slice(n); } k = z; }); q.push(k); }); return q;
   }
+  /** Kode huruf dari kode atau namanya ("Bebas Neue" → "bebas"), atau undefined. */
+  const kodeHuruf = v => (HURUF[v] ? v : Object.keys(HURUF).find(k => HURUF[k][0].toLowerCase() === String(v || '').trim().toLowerCase()));
+  /** Huruf pilihan untuk tulisan di video: { f(px), naik, turun } (tinggi tintanya untuk huruf setinggi 1), atau null kalau memakai huruf bawaan video. */
+  const hurufVideo = id => { const h = id && id !== 'biasa' && HURUF[id]; if (!h) return null; const f = px => `${h[3]} ${px}px ${h[1]}`; alatUkur.font = f(100); const m = alatUkur.measureText('Adgjp'); return { f, naik: m.actualBoundingBoxAscent / 100, turun: m.actualBoundingBoxDescent / 100 }; };
   const tinggiTeks = u => Math.round(barisTeks(u).length * u.px * u.jarak), lebarTeks = u => { alatUkur.font = font(u); return Math.max(...String(u.teks).split('\n').map(z => alatUkur.measureText(z).width)); };
   const kataTerpanjang = u => { alatUkur.font = font(u); return Math.max(...String(u.teks).split(/\s+/).map(z => alatUkur.measureText(z).width)); };
   function lukisTeks(u) {
@@ -193,5 +197,5 @@ const SUSUN = (() => {
   /** Id gambar unggahan yang dipakai sebuah konten. */
   const gambarDipakai = isi => [...new Set(isi.slide.flatMap(s => [(s.latar || {}).gambar, ...(s.unsur || []).map(u => u.gambar)]).filter(Boolean))];
   const ALAT = { TATA, PENUH, CONTOH, GRUP, kartu, gambarBentuk, belah, nilai, tinggi, imbang, dudukkan, TEBAL, WARNA, TUNTAS, LARANG, MUDA };
-  return { ALAT, GRUP, UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, lupaUkuran: id => ukuran.delete(id), foto, muatFoto, lukis, lukisLatar, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
+  return { kodeHuruf, hurufVideo, ALAT, GRUP, UK, TEMA, NAMATEMA, HURUF, TANGAN, BENTUK, GORES, TEMPLAT, TINTA, TOSKA, no, denganPena, font, barisTeks, tinggiTeks, lebarTeks, bingkai, lupaUkuran: id => ukuran.delete(id), foto, muatFoto, lukis, lukisLatar, lukisUnsur, ubahUkuran, teks, muat, kotak, objek, susun, contoh, kosong, contohKonten, gantiTema, warnaiTeks, dariLama, gambarDipakai, aturKatalog };
 })();

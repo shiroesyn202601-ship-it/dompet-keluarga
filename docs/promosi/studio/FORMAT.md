@@ -17,6 +17,7 @@ Semua gambar digambar kode, tanpa biaya. Gemini hanya dipakai untuk suara, denga
 ## Yang wajib
 
 - Minimal satu adegan, dan tiap adegan berisi dialog, objek, atau `teks_layar`.
+- `teks_layar[].huruf` mengganti huruf satu tulisan, dan `gaya.huruf` mengganti huruf teks dialog di seluruh video. Isinya kode atau nama huruf yang ada di daftar studio, misalnya `"poster"` atau `"Bebas Neue"` (daftarnya di `web/studio/susun.js` dan `huruf.js`). Kosongkan untuk huruf bawaan video.
 - Tiap dialog punya `siapa` dan `ucap`.
 - Tokoh baru yang bicara dijelaskan di `pemeran`: `jenis` (`orang`, `hewan`, `benda_hidup`) dan sebaiknya `ciri`.
 

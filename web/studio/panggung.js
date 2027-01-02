@@ -80,12 +80,13 @@ function bagiTakarir(kata, lebar, sp, muat) {
   }
   return baik[N].q.map(p => p.map(([a, b]) => Array.from({ length: b - a }, (_, i) => a + i)));
 }
-function takarir(s, u, d, { dasar = 1490, muat = 800 } = {}) {
+function takarir(s, u, d, { dasar = 1490, muat = 800, huruf } = {}) {
   const kata = s.replace(/\b(Dompet) (?=Keluarga\b)/gi, '$1\u00a0') /* nama aplikasinya tidak terpenggal */.trim().split(/ +/), jml = kata.reduce((a, k) => a + k.length + 1.5, 0); let lewat = 0, kini = 0; kata.forEach((k, i) => { if (lewat / jml <= u / d) kini = i; lewat += k.length + 1.5; });
-  g.font = F(800, 58); const sp = g.measureText(' ').width, kunci = [muat, Math.round(g.measureText(s).width), s].join('|') /* lebarnya ikut, karena hurufnya bisa baru selesai dimuat */; if (!potonganTakarir.has(kunci)) { if (potonganTakarir.size > 400) potonganTakarir.clear(); potonganTakarir.set(kunci, bagiTakarir(kata, kata.map(k => g.measureText(k).width), sp, muat)); }
+  let uk = 58, turun = 70; const f = huruf ? huruf.f : px => F(800, px); if (huruf) { g.font = f(100); uk = Math.min(58, 72 / (huruf.naik + huruf.turun), muat / Math.max(...kata.map(k => g.measureText(k).width)) * 100); turun = 56 + (huruf.naik - huruf.turun) / 2 * uk; } /* huruf pilihan dikecilkan sampai muat di barisnya */
+  g.font = f(uk); const sp = g.measureText(' ').width, kunci = [g.font, muat, Math.round(g.measureText(s).width), s].join('|') /* lebarnya ikut, karena hurufnya bisa baru selesai dimuat */; if (!potonganTakarir.has(kunci)) { if (potonganTakarir.size > 400) potonganTakarir.clear(); potonganTakarir.set(kunci, bagiTakarir(kata, kata.map(k => g.measureText(k).width), sp, muat)); }
   const brs = potonganTakarir.get(kunci).find(p => p.some(q => q.includes(kini)));
   const lebar = brs.map(q => q.reduce((a, i) => a + g.measureText(kata[i]).width, 0) + sp * (q.length - 1)), h = brs.length * 74 + 38, y = dasar - h;
   kotak(510 - Math.max(...lebar) / 2 - 40, y, Math.max(...lebar) + 80, h, 30, 'rgba(10,12,14,.9)');
-  brs.forEach((q, r) => { let px = 510 - lebar[r] / 2; q.forEach(i => { tulis(kata[i], px, y + 76 + r * 74 - 6, F(800, 58), i === kini ? LIME : '#fff'); px += g.measureText(kata[i]).width + sp; }); });
+  brs.forEach((q, r) => { let px = 510 - lebar[r] / 2; q.forEach(i => { tulis(kata[i], px, y + turun + r * 74, f(uk), i === kini ? LIME : '#fff'); px += g.measureText(kata[i]).width + sp; }); });
 }
 const keB64 = b => new Promise(o => { const r = new FileReader(); r.onload = () => o(r.result.split(',')[1]); r.readAsDataURL(b); });

@@ -18,6 +18,6 @@ const HURUF_LUAR = (() => {
   /** Menunggu huruf-huruf ini siap, paling lama `maks` milidetik supaya internet yang lambat tidak menahan pekerjaan. */
   const muat = (ids, maks = 4000) => Promise.race([Promise.all([...new Set(ids)].map(satu)), new Promise(ok => setTimeout(ok, maks))]);
   /** Huruf tambahan yang dipakai di isi konten (slide, closing, atau daftar konten). */
-  const dipakai = isi => [...new Set([...JSON.stringify(isi || '').matchAll(/"huruf":"(\w+)"/g)].map(m => m[1]))].filter(id => DAFTAR[id]);
+  const dipakai = isi => [...new Set([...JSON.stringify(isi || '').matchAll(/"huruf":"([^"]+)"/g)].map(m => DAFTAR[m[1]] ? m[1] : Object.keys(DAFTAR).find(k => DAFTAR[k][0].toLowerCase() === m[1].toLowerCase())))].filter(Boolean); /* kode atau namanya */
   return { HURUF: Object.fromEntries(Object.entries(DAFTAR).map(([id, x]) => [id, [x[0], `"${x[0]}", ${x[2]}`, x[3], x[4], x[1]]])), muat, dipakai, siap: id => !DAFTAR[id] || termuat.has(id), semua: () => muat(Object.keys(DAFTAR), 60000) };
 })();

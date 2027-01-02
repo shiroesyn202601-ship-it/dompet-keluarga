@@ -13,7 +13,7 @@
 const CLOSING = (() => {
   const LOGO = '_logo', GERAK = { naik: 'Naik', muncul: 'Membesar', geser: 'Dari kiri', pudar: 'Pudar', diam: 'Diam' }, LAMA = [2, 2.5, 3, 3.5, 4, 5, 6], salin = x => JSON.parse(JSON.stringify(x));
   /** Logo didaftarkan seperti foto unggahan. Kodenya diawali garis bawah, jadi tidak mungkin sama dengan kode foto pengguna. */
-  const muat = () => new Promise(ok => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 828; c.getContext('2d').drawImage(i, 0, 0, 828, 828); SUSUN.foto.set(LOGO, c); ok(); }; i.onerror = () => ok(); i.src = 'ikon/logo.svg'; });
+  const muat = (sisa = 3) => new Promise(ok => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 828; c.getContext('2d').drawImage(i, 0, 0, 828, 828); SUSUN.foto.set(LOGO, c); ok(); }; i.onerror = () => (sisa ? setTimeout(() => muat(sisa - 1).then(ok), 1000) : ok()); i.src = 'ikon/logo.svg'; });
   const logo = (x, y, s) => ({ id: SUSUN.no(), jenis: 'gambar', gambar: LOGO, x, y, w: s, h: s, sudut: 0 });
 
   // ---------- Templat (1080 × 1920; yang penting berada di antara y 285 dan 1635 supaya utuh di feed 4:5) ----------
