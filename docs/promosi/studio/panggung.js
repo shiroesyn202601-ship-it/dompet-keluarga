@@ -10,7 +10,7 @@ function bendaPromosi() {
 async function buka(browser, galat, gaya = process.env.GAYA || undefined) {
   const p = await browser.newPage(); if (gaya) await p.addInitScript(k => { window.GAYA_UJI = k; }, gaya); p.on('pageerror', e => galat(e.message)); await p.goto(pathToFileURL(path.join(__dirname, '..', 'video.html')).href);
   await p.addStyleTag({ url: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Patrick+Hand&display=swap' }).catch(() => console.warn('Huruf tambahan tidak termuat; tulisan pada beberapa benda memakai huruf cadangan.'));
-  await p.addScriptTag({ content: bendaPromosi() }); const latar = ['alat', 'kerja', 'rumah', 'dunia', 'alam', 'kota', 'toko', 'acara', 'pola'].map(n => `latar-${n}.js`), lain = ['gerak-orang.js', 'gerak.js', 'efek.js', 'susun.js', 'susun2.js', 'perender.js'];
+  await p.addScriptTag({ content: bendaPromosi() }); const latar = ['alat', 'kerja', 'rumah', 'dunia', 'alam', 'kota', 'toko', 'acara', 'pola'].map(n => `latar-${n}.js`), lain = ['gerak-orang.js', 'gerak.js', 'efek.js', 'huruf.js', 'susun.js', 'susun2.js', 'perender.js'];
   for (const f of ['ekspresi.js', 'gaya.js', 'pena.js', ...GAYA_GAMBAR.berkas('tokoh', gaya), ...latar, ...GAYA_GAMBAR.berkas('benda', gaya), ...lain]) await p.addScriptTag({ path: path.join(AKAR, 'web', 'studio', f) });
   await p.evaluate(async () => { await siap; await Promise.all(['800 40px "Baloo 2"', '600 40px "Baloo 2"', '40px "Patrick Hand"'].map(f => document.fonts.load(f, 'Aa'))); }); return p;
 }
